@@ -143,6 +143,9 @@ for (const page of pages) {
 if (check) {
   if (problems.length) {
     console.log(`nav: ${problems.length} page(s) do not carry the current block: ${problems.join(', ')}`);
+    console.log('nav: likely cause if this follows a build: a page regenerated from tests/template*.html drops the');
+    console.log('nav: block, because the block is applied after the build. Run `node tests/nav.mjs` again after any');
+    console.log('nav: page build (build.mjs, build-ff.mjs, build-lq.mjs), then re-run this check.');
     process.exit(1);
   }
   console.log(`nav: all ${pages.length} tool pages carry the current footer and related links`);

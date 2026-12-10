@@ -37,6 +37,24 @@ const check = (name, ok, detail) => {
 };
 
 const page = await browser.newPage();
+// The placeholder is the first text a visitor sees in the control that fixes findability, so it
+// must fit whole at the narrowest width, measured with the input's own font rather than guessed.
+for (const width of [320, 390]) {
+  await page.setViewport({ width, height: 900 });
+  await page.goto(`${origin}/`, { waitUntil: 'load' });
+  const fit = await page.evaluate(() => {
+    const input = document.getElementById('q');
+    const style = getComputedStyle(input);
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('2d');
+    context.font = `${style.fontSize} ${style.fontFamily}`;
+    const textWidth = context.measureText(input.placeholder).width;
+    const usable = input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    return { placeholder: input.placeholder, textWidth: Math.ceil(textWidth), usable: Math.round(usable), height: document.documentElement.scrollHeight };
+  });
+  check(`${width}px: the search placeholder fits whole (${fit.textWidth} px of ${fit.usable} px)`, fit.textWidth <= fit.usable, fit);
+  console.log(`     ${width}px index height ${fit.height} px`);
+}
 await page.setViewport({ width: 390, height: 900 });
 
 // ---- the front door ---------------------------------------------------------------------------
