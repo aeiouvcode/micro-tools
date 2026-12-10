@@ -374,7 +374,7 @@ export function statementText(result, options = {}) {
         ? 'Each line is rounded to the ' + (UNITS[currency] ? UNITS[currency].one : 'cent') + ' and the lines add exactly to the net.'
         : `Each line is rounded to the ${UNITS[currency] ? UNITS[currency].one : 'cent'} so the columns add; the exact total is ${result.exactNetText}, ${result.driftText} away.`;
     const noticeLine = result.notice && result.notice.short === 0
-        ? `Notice: ${result.notice.served} days served of ${result.notice.required} required, so no shortfall is charged.`
+        ? `Notice: ${result.notice.served} days served of ${result.notice.required} required, so no notice charge is added.`
         : '';
     const lines = [
         `Move-out settlement, last day of stay ${result.lastDayText}`,
@@ -490,6 +490,10 @@ export function claimStatementText(claim, options = {}) {
     return '\n' + lines.join('\n');
 }
 
+// The sentence and the boundary read the same constant, so changing one cannot leave the other
+// saying something that is no longer true.
+export const TOLERANCE_WORDS = `within ${formatMoney(CLAIM_TOLERANCE_PAISE, '\u20b9')}`;
+
 export const CLAIM_MEANING = 'A difference means the two figures were counted under different conventions, or that something not listed above was counted. Ask which convention and which days produced the figure.';
 
 export function claimVerdictText(claim) {
@@ -497,8 +501,8 @@ export function claimVerdictText(claim) {
     const names = (list) => list.map((t) => t.name).join(' and ');
     if (claim.statedMatch) {
         const also = claim.others.length === 0
-            ? 'The amount paid back matches the stated convention on these terms, within one rupee.'
-            : `The amount paid back matches the stated convention on these terms, within one rupee, and it also matches ${names(claim.others)}, which gives the same figure for this part month.`;
+            ? `The amount paid back matches the stated convention on these terms, ${TOLERANCE_WORDS}.`
+            : `The amount paid back matches the stated convention on these terms, ${TOLERANCE_WORDS}, and it also matches ${names(claim.others)}, which gives the same figure for this part month.`;
         return also;
     }
     if (claim.ambiguous) {

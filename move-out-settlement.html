@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Move-out settlement statement: part month, notice, deposit, net</title>
-<meta name="description" content="Turn a move-out into one statement you can forward: the final part month, any notice shortfall, the deposit and itemised deductions, ending in one net figure.">
+<meta name="description" content="Turn a move-out into one statement you can forward: the final part month, any notice the agreement asks for that was not served, the deposit and itemised deductions, ending in one net figure.">
 <link rel="canonical" href="https://aeiouvcode.github.io/micro-tools/move-out-settlement.html"><link rel="icon" href="favicon.ico">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Move-out settlement statement","description":"Turn a move-out into one statement you can forward: the final part month, any notice shortfall, the deposit and itemised deductions, ending in one net figure.","url":"https://aeiouvcode.github.io/micro-tools/move-out-settlement.html","applicationCategory":"FinanceApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":"en"}</script>
 <style>
@@ -489,7 +489,7 @@ function statementText(result, options = {}) {
         ? 'Each line is rounded to the ' + (UNITS[currency] ? UNITS[currency].one : 'cent') + ' and the lines add exactly to the net.'
         : `Each line is rounded to the ${UNITS[currency] ? UNITS[currency].one : 'cent'} so the columns add; the exact total is ${result.exactNetText}, ${result.driftText} away.`;
     const noticeLine = result.notice && result.notice.short === 0
-        ? `Notice: ${result.notice.served} days served of ${result.notice.required} required, so no shortfall is charged.`
+        ? `Notice: ${result.notice.served} days served of ${result.notice.required} required, so no notice charge is added.`
         : '';
     const lines = [
         `Move-out settlement, last day of stay ${result.lastDayText}`,
@@ -578,14 +578,15 @@ function claimStatementText(claim, options = {}) {
     if (options.today) lines.push(`Produced on: ${options.today}`);
     return '\n' + lines.join('\n');
 }
+const TOLERANCE_WORDS = `within ${formatMoney(CLAIM_TOLERANCE_PAISE, '\u20b9')}`;
 const CLAIM_MEANING = 'A difference means the two figures were counted under different conventions, or that something not listed above was counted. Ask which convention and which days produced the figure.';
 function claimVerdictText(claim) {
     if (!claim || !claim.ok) return '';
     const names = (list) => list.map((t) => t.name).join(' and ');
     if (claim.statedMatch) {
         const also = claim.others.length === 0
-            ? 'The amount paid back matches the stated convention on these terms, within one rupee.'
-            : `The amount paid back matches the stated convention on these terms, within one rupee, and it also matches ${names(claim.others)}, which gives the same figure for this part month.`;
+            ? `The amount paid back matches the stated convention on these terms, ${TOLERANCE_WORDS}.`
+            : `The amount paid back matches the stated convention on these terms, ${TOLERANCE_WORDS}, and it also matches ${names(claim.others)}, which gives the same figure for this part month.`;
         return also;
     }
     if (claim.ambiguous) {

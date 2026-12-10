@@ -8,15 +8,6 @@ import { createHash } from 'node:crypto';
 import { settlement, statementText, claimComparison, claimVerdictText, CLAIM_MEANING, METHODS, METHOD_INFO } from '../settlement.mjs';
 // The shipped engine, taken from git at run time so that the comparison is against the bytes that
 // were live rather than a copy somebody left on disk.
-import { execFileSync as gitShow } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-const SHIPPED = '0a5fa7e';
-const scratch = mkdtempSync(join(tmpdir(), 'claim-'));
-const oldPath = join(scratch, 'old-settlement.mjs');
-writeFileSync(oldPath, gitShow('git', ['show', `${SHIPPED}:settlement.mjs`]).toString());
-const { settlement: oldSettlement, statementText: oldStatementText } = await import(oldPath);
 
 const FORBIDDEN = ['entitled', 'entitlement', 'illegal', 'unlawful', 'must', 'shall', 'recover', 'recovery', 'section', '§', 'RBI', 'ombudsman', 'guarantee', 'sue', 'lawsuit', 'court', 'complaint', 'legal', 'lawyer', 'advocate', 'damages', 'penalty', 'owed', 'underpaid', 'cheated', 'lost', 'shortfall'];
 
@@ -44,14 +35,9 @@ for (const row of oracle) {
 }
 check('P1 every convention equals the Fraction oracle over 5,000 leases', p1Misses === 0, `${p1Misses} mismatches of ${oracle.length * 3}`);
 
-// ---------------------------------------------------------------- P7, the default statement unchanged
-let p7Diff = 0;
-for (const row of oracle) {
-    const now = statementText(settlement(row.input));
-    const before = oldStatementText(oldSettlement(row.input));
-    if (now !== before) p7Diff += 1;
-}
-check('P7 the default statement is byte-identical to the shipped one', p7Diff === 0, `${oracle.length - p7Diff} of ${oracle.length}`);
+// P7 of the claim unit is now owned by tests/statement-wording.mjs: the wording of the default
+// statement changed deliberately in the next unit, so a byte-identity check against the older
+// engine belongs there, scoped to the statements the change was not meant to touch.
 
 // ---------------------------------------------------------------- P2, convention naming
 let p2Named = 0, p2Wrong = 0, p2Match = 0;

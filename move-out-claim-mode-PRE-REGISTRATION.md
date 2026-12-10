@@ -246,3 +246,33 @@ to predict a new wording before changing it, not a reason to freeze the word. So
 the notice line for this unit, and the next unit opens with a fresh pre-registration on the statement
 itself: the wording, the cases that must produce it unchanged, and what a reader who never turns the
 mode on sees. Then the word can go.
+
+## Served measurement, and the unit's close
+
+Measured by the relay on the served bytes after the third bundle was applied, and recorded here in
+its terms.
+
+- **The wire number is 26,636 bytes** with `Content-Encoding: gzip`, against a 27,500 bar. **P8
+  passes** on the only quantity a reader pays for. Raw is 61,560 and gzip -9 on disk is 27,796; the
+  server recompresses, so the transferred bytes are below the local gzip -9, and an identity request
+  returns 61,560 with no encoding header, so the page is neither double-compressed nor served
+  uncompressed.
+- **Footer: 32 of 33 root html files carry the block**, `index.html` the only exception, and
+  `move-out-settlement.html` carries exactly one copy, one of each marker. The footer line is
+  character-identical across all 32.
+- **`(the stated convention)` appears once on the claim card**, counted in the rendered DOM with the
+  card unhidden, and **once in the statement**, read from the clipboard after Copy the statement. Two
+  on the page, one per surface, none doubled.
+- The index is unchanged at 32 cards.
+
+### The lesson, recorded where the next unit will read it
+
+Both defects in this unit were the same shape: **a value correct in the place it was measured and
+wrong in the place it shipped.** The gzip -9 figure was the number in hand, not the number that
+crosses the wire. The footer was present in the step that wrote it and absent from the generator that
+rebuilt the page. Neither was an arithmetic error; both were a gap between the instrument and the
+artefact.
+
+Two consequences, both taken into the next pre-registration: a size gate is measured on the
+transferred bytes with the encoding header, which only the server can report, and a decided value
+lives in one constant that the build and the measurement both read, never a number anyone retypes.
