@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Move-out settlement statement: part month, notice, deposit, net</title>
+<meta name="description" content="Turn a move-out into one statement you can forward: the final part month, any notice shortfall, the deposit and itemised deductions, ending in one net figure.">
+<link rel="canonical" href="https://aeiouvcode.github.io/micro-tools/move-out-settlement.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Move-out settlement statement","description":"Turn a move-out into one statement you can forward: the final part month, any notice shortfall, the deposit and itemised deductions, ending in one net figure.","url":"https://aeiouvcode.github.io/micro-tools/move-out-settlement.html","applicationCategory":"FinanceApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":"en"}</script>
+<style>
+@font-face{font-family:"Aime";src:url("data:font/woff2;base64,__FONT_B64__") format("woff2");font-weight:400;font-display:swap}
+:root{--bg:#eef1f5;--card:#fff;--ink:#1b2430;--muted:#5a6673;--line:#d3dae3;--accent:#2f5d8a;--warn:#8f3a2c}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Aime",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.5;padding:20px 16px 44px}
+main{max-width:760px;margin:0 auto}
+h1{font-size:1.6rem;line-height:1.25;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 22px}
+h2{font-size:1.08rem;margin:28px 0 10px}
+h3{font-size:1rem;margin:18px 0 6px}
+label,.lbl{display:block;font-weight:600;font-size:.95rem;margin:0 0 6px}
+input,select,textarea{font:inherit;color:inherit}
+input[type=text],input[type=date],select{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:17px}
+input:focus,select:focus,textarea:focus,button:focus{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:grid;gap:14px;margin:0 0 14px}
+@media(min-width:560px){.two{grid-template-columns:1fr 1fr}}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:10px 14px 12px;margin:0 0 14px;background:#fff}
+legend{font-weight:600;font-size:.95rem;padding:0 6px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-weight:600;margin:0}
+.opt input{margin:4px 0 0;width:20px;height:20px;flex:0 0 auto}
+.opt small{display:block;color:var(--muted);font-weight:400;font-size:.88rem}
+.err{color:var(--warn);font-size:.9rem;margin:6px 0 0}
+.err:empty{display:none}
+.hint{color:var(--muted);font-size:.9rem;margin:8px 0 0}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+.net{font-size:2.1rem;font-weight:700;line-height:1.15;margin:2px 0 6px;word-break:break-word}
+.dir{margin:0}
+.meta{color:var(--muted);font-size:.9rem;margin:10px 0 0}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th:nth-child(1),td:nth-child(1){width:46%}
+th:nth-child(2),td:nth-child(2){width:24%}
+th:nth-child(3),td:nth-child(3){width:30%}
+td .amt{white-space:nowrap}
+.fx-inline{display:none}
+@media(max-width:430px){
+ th:nth-child(2),td:nth-child(2){display:none}
+ th:nth-child(1),td:nth-child(1){width:58%}
+ th:nth-child(3),td:nth-child(3){width:42%}
+ .fx-inline{display:block}
+}
+th,td{text-align:left;padding:10px 10px 10px 0;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+th:last-child,td:last-child{padding-right:0}
+th{font-size:.82rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600}
+th:last-child,td:last-child{text-align:right}
+td small,th small{white-space:normal}
+td small{display:block;color:var(--muted);font-size:.82rem}
+tfoot td{font-weight:700;border-bottom:none;padding-top:14px}
+tfoot small{font-weight:400}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:14px 18px;min-height:48px;cursor:pointer;width:100%}
+button.ghost{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+textarea{width:100%;min-height:280px;padding:12px;border:1px solid var(--line);border-radius:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.45;white-space:pre;overflow:auto;background:#fff}
+.addrow{display:grid;grid-template-columns:1fr 108px 44px;gap:8px;margin:0 0 8px}
+.addrow input{min-height:44px}
+.addrow button{width:44px;min-height:44px;padding:0;background:#fff;color:var(--muted);border:1px solid var(--line);font-size:1.1rem}
+footer{margin-top:34px;color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);padding-top:14px}
+footer a{color:var(--accent)}
+.about p{margin:6px 0}
+</style></head>
+<body><main>
+<h1>Move-out settlement</h1>
+<p class="sub">The final part month, any notice shortfall, the deposit and itemised deductions, turned into one net figure and one statement you can forward.</p>
+
+<h2>The lease</h2>
+<div class="row two">
+  <div><label for="currency">Currency</label>
+    <select id="currency"><option value="₹">₹ rupee</option><option value="$">$ dollar</option><option value="€">€ euro</option><option value="£">£ pound</option></select>
+  </div>
+  <div><label for="rent">Monthly rent</label>
+    <input id="rent" type="text" inputmode="decimal" autocomplete="off" placeholder="45,000">
+    <p class="err" id="err-rent" role="alert"></p>
+  </div>
+</div>
+<fieldset><legend>How the lease counts a part month</legend>
+  <label class="opt"><input type="radio" name="method" value="actual" checked><span>Actual days<small>rent × days ÷ the days in that month</small></span></label>
+  <label class="opt"><input type="radio" name="method" value="thirty"><span>Banker's 30-day month<small>rent × days ÷ 30</small></span></label>
+  <label class="opt"><input type="radio" name="method" value="annual"><span>Annualized 365<small>rent × 12 × days ÷ 365</small></span></label>
+  <p class="hint">Your lease decides this. If it says nothing, actual days is the common default and a 30-day month is the one landlords usually quote.</p>
+  <p class="err" id="err-method" role="alert"></p>
+</fieldset>
+
+<h2>The exit</h2>
+<div class="row two">
+  <div><label for="lastDay">Last day of stay</label>
+    <input id="lastDay" type="date">
+    <p class="err" id="err-lastDay" role="alert"></p>
+  </div>
+  <div><label for="rentPaid">Rent already paid for that month</label>
+    <input id="rentPaid" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+    <p class="err" id="err-rentPaid" role="alert"></p>
+    <p class="hint">Leave it empty if you paid nothing for the final month.</p>
+  </div>
+</div>
+
+<h2>Notice</h2>
+<label class="opt"><input type="checkbox" id="hasNotice"><span>The agreement sets a notice period<small>Leave it unticked if the lease sets none.</small></span></label>
+<div id="noticeFields" hidden>
+  <div class="row two">
+    <div><label for="noticeRequired">Notice required, in days</label>
+      <input id="noticeRequired" type="text" inputmode="numeric" autocomplete="off" placeholder="30">
+      <p class="err" id="err-noticeRequired" role="alert"></p>
+    </div>
+    <div><label for="noticeGiven">Date notice was given</label>
+      <input id="noticeGiven" type="date">
+      <p class="err" id="err-noticeGiven" role="alert"></p>
+    </div>
+  </div>
+</div>
+
+<h2>Deposit, deductions and credits</h2>
+<div class="row"><div><label for="deposit">Deposit paid</label>
+  <input id="deposit" type="text" inputmode="decimal" autocomplete="off" placeholder="90,000">
+  <p class="err" id="err-deposit" role="alert"></p>
+</div></div>
+<p class="lbl">Deductions the landlord claims</p>
+<div id="deductions"></div>
+<p class="err" id="err-deductions" role="alert"></p>
+<button type="button" class="ghost" id="addDeduction">Add a deduction</button>
+<p class="lbl" style="margin-top:20px">Credits owed back to you</p>
+<div id="credits"></div>
+<p class="err" id="err-credits" role="alert"></p>
+<button type="button" class="ghost" id="addCredit">Add a credit</button>
+
+<h2>The statement</h2>
+<div class="card" aria-live="polite">
+  <p class="lbl" id="netLabel">Net</p>
+  <p class="net" id="net">—</p>
+  <p class="dir" id="netDir">Type the lease numbers above and the statement builds here.</p>
+  <p class="meta" id="netMeta"></p>
+</div>
+<div class="scroll"><table>
+  <thead><tr><th>Line</th><th>How it is worked out</th><th>Amount</th></tr></thead>
+  <tbody id="lines"><tr><td colspan="3" class="hint">Nothing to show yet.</td></tr></tbody>
+  <tfoot id="foot"></tfoot>
+</table></div>
+<div class="row" style="margin-top:18px"><button type="button" id="copy">Copy the statement</button></div>
+<p class="hint" id="copyMsg" role="status"></p>
+<label for="statement" class="lbl" style="margin-top:10px">The statement, as text</label>
+<textarea id="statement" readonly placeholder="The statement appears here, ready to paste into a message."></textarea>
+<p class="hint" id="noticeNote" hidden></p>
+<p class="hint">That text is the whole artefact. It carries every line, the net and the address of the page that produced it, so forwarding it loses nothing.</p>
+
+<section class="about">
+<h2>What this does, and what it does not</h2>
+<h3>It does the arithmetic on your numbers</h3>
+<p>Each line shows how it is worked out. The part month runs from the 1st of the month containing your last day to that last day, counting both ends: 1 March to 18 March is 18 days, not 17. If your lease counts the day of departure differently, enter the day before as the last day of stay and the page will match it. A notice shortfall counts the notice date and the last day as served days. Every charge is capped at one month's rent.</p>
+<h3>It does not do the law</h3>
+<p>The lease and your state's rent law decide what is actually owed, including whether a deduction is fair and whether a notice period is enforceable. This page only adds up what you type. It is not legal advice.</p>
+<h3>Why the lines are rounded one by one</h3>
+<p>A statement has to add up in front of a landlord, so each line is rounded to the paisa and the net is the sum of the lines you see. The exact total is kept and shown beside the net, with the difference named when there is one.</p>
+<h3>Nothing leaves this page</h3>
+<p>No upload, no storage, no third party. Close the tab and the numbers are gone.</p>
+</section>
+
+<footer><p>Move-out settlement · <a href="https://aeiouvcode.github.io/micro-tools/move-out-settlement.html">aeiouvcode.github.io/micro-tools/move-out-settlement.html</a><br>Runs entirely on your device · No uploads · No tracking</p></footer>
+</main>
+<script>__ENGINE__</script>
+<script>
+(function(){
+  var byId=function(id){return document.getElementById(id);};
+  var MAX_ROWS=8;
+
+  function rowHtml(kind,index){
+    var nameLabel=kind==='deduction'?'Deduction name':'Credit name';
+    var amountLabel=kind==='deduction'?'Deduction amount':'Credit amount';
+    var hint=kind==='deduction'?'Cleaning, paint, unpaid bills':'Overpaid rent, deposit top-up';
+    return '<div class="addrow">'
+      +'<input type="text" id="'+kind+'-'+index+'-label" aria-label="'+nameLabel+' '+(index+1)+'" autocomplete="off" placeholder="'+hint+'">'
+      +'<input type="text" inputmode="decimal" id="'+kind+'-'+index+'-amount" aria-label="'+amountLabel+' '+(index+1)+'" autocomplete="off" placeholder="0">'
+      +'<button type="button" data-remove="'+kind+'-'+index+'" aria-label="Remove '+kind+' '+(index+1)+'">×</button>'
+      +'</div>';
+  }
+
+  function rowsOf(kind){
+    var root=byId(kind==='deduction'?'deductions':'credits');
+    return Array.prototype.slice.call(root.querySelectorAll('.addrow'));
+  }
+
+  function addRow(kind){
+    var rows=rowsOf(kind);
+    if(rows.length>=MAX_ROWS) return;
+    var root=byId(kind==='deduction'?'deductions':'credits');
+    var index=0;
+    while(byId(kind+'-'+index+'-label')) index+=1;
+    root.insertAdjacentHTML('beforeend',rowHtml(kind,index));
+  }
+
+  function readRows(kind){
+    var out=[];
+    rowsOf(kind).forEach(function(row){
+      var labelInput=row.querySelector('input[type=text]');
+      var amountInput=row.querySelectorAll('input[type=text]')[1];
+      out.push({label:labelInput?labelInput.value:'',amount:amountInput?amountInput.value:''});
+    });
+    return out;
+  }
+
+  function methodValue(){
+    var checked=document.querySelector('input[name=method]:checked');
+    return checked?checked.value:'';
+  }
+
+  function readValues(){
+    var paid=byId('rentPaid').value;
+    return {
+      currency:byId('currency').value,
+      rent:byId('rent').value,
+      method:methodValue(),
+      lastDay:byId('lastDay').value,
+      rentPaid:String(paid).trim()===''?'0':paid,
+      deposit:byId('deposit').value,
+      deductions:readRows('deduction'),
+      credits:readRows('credit'),
+      hasNotice:byId('hasNotice').checked,
+      noticeRequired:byId('noticeRequired').value,
+      noticeGiven:byId('noticeGiven').value
+    };
+  }
+
+  function formulaFor(result,line){
+    var m=result.method;
+    if(line.key==='partMonth'){
+      var d=result.part.days, len=result.part.length;
+      if(m==='actual') return 'rent × '+d+' ÷ '+len+' days';
+      if(m==='thirty') return 'rent × '+d+' ÷ 30';
+      return 'rent × 12 × '+d+' ÷ 365';
+    }
+    if(line.key==='notice'){
+      var s=result.notice.short;
+      if(m==='actual') return 'rent × '+s+' ÷ '+daysInMonth(result.lastDay.year,result.lastDay.month)+' days';
+      if(m==='thirty') return 'rent × '+s+' ÷ 30';
+      return 'rent × 12 × '+s+' ÷ 365';
+    }
+    if(line.key==='deposit') return 'the deposit you typed';
+    if(line.key==='rentPaid') return 'what you typed as paid';
+    if(line.detail==='deduction') return 'typed, subtracted';
+    if(line.detail==='credit') return 'typed, added';
+    return '';
+  }
+
+  function renderAll(values){
+    var errors={},result=null,statement='';
+    var v={
+      currency:values.currency||'₹',
+      rent:values.rent,
+      method:values.method,
+      lastDay:values.lastDay,
+      rentPaid:(String(values.rentPaid==null?'':values.rentPaid).trim()===''?'0':values.rentPaid),
+      deposit:values.deposit,
+      deductions:values.deductions||[],
+      credits:values.credits||[],
+      hasNotice:!!values.hasNotice,
+      noticeRequired:values.noticeRequired,
+      noticeGiven:values.noticeGiven
+    };
+    if(v.hasNotice&&String(v.noticeRequired==null?'':v.noticeRequired).trim()===''){
+      errors.noticeRequired='Type the notice the agreement asks for, in days.';
+      return {errors:errors,result:null,statement:''};
+    }
+    var res=settlement(v);
+    if(!res.ok){
+      var field=res.field||'rent';
+      if(/^deduction-/.test(field)) field='deductions';
+      else if(/^credit-/.test(field)) field='credits';
+      errors[field]=res.error;
+      return {errors:errors,result:null,statement:''};
+    }
+    return {errors:errors,result:res,statement:statementText(res)};
+  }
+
+  var ERROR_IDS=['rent','lastDay','rentPaid','deposit','method','noticeRequired','noticeGiven','deductions','credits'];
+
+  function paint(state){
+    ERROR_IDS.forEach(function(key){
+      byId('err-'+key).textContent=state.errors[key]||'';
+    });
+    var res=state.result;
+    if(!res){
+      byId('netLabel').textContent='Net';
+      byId('net').textContent='—';
+      byId('netMeta').textContent='';
+      byId('netDir').textContent=Object.keys(state.errors).length
+        ? 'Fix the highlighted field and the statement comes back.'
+        : 'Type the lease numbers above and the statement builds here.';
+      byId('lines').innerHTML='<tr><td colspan="3" class="hint">Nothing to show yet.</td></tr>';
+      byId('foot').innerHTML='';
+      byId('statement').value='';
+      byId('noticeNote').hidden=true;
+      byId('noticeNote').textContent='';
+      return;
+    }
+    byId('netLabel').textContent=res.netIsCredit?'The tenant should receive':'The tenant still owes';
+    byId('net').textContent=res.netIsCredit?res.netText:formatMoney(-res.netMinor,res.currency);
+    byId('netDir').textContent=res.netIsCredit
+      ? 'The deposit covers everything listed, and the balance is due back to the tenant.'
+      : 'The deposit does not cover everything listed, so the balance is due from the tenant.';
+    byId('netMeta').textContent=res.driftMinor===0n
+      ? 'Each line is rounded to the '+(UNITS[res.currency]?UNITS[res.currency].one:'cent')+' and the lines add exactly to the net.'
+      : 'The lines are rounded one by one and add to this net. The exact total is '+res.exactNetText+', '+res.driftText+' away.';
+    var html='';
+    res.lines.forEach(function(line){
+      var formula=formulaFor(res,line);
+      html+='<tr><td>'+line.label+(line.detail?'<small>'+line.detail+'</small>':'')+'<small class="fx-inline">'+formula+'</small></td>'
+        +'<td><small>'+formula+'</small></td>'
+        +'<td><span class="amt">'+line.text+'</span>'+(line.isExact?'':'<small>exact '+line.exactText+'</small>')+'</td></tr>';
+    });
+    byId('lines').innerHTML=html;
+    byId('foot').innerHTML='<tr><td colspan="2">Net<small>the sum of the lines above</small></td><td><span class="amt">'+res.netText+'</span></td></tr>';
+    byId('statement').value=state.statement;
+    var note=byId('noticeNote');
+    if(res.notice&&res.notice.short===0){
+      note.hidden=false;
+      note.textContent='Notice: '+res.notice.served+' days served of '+res.notice.required+' required, so no shortfall is charged.';
+    } else if(res.notice){
+      note.hidden=false;
+      note.textContent='Notice: '+res.notice.served+' days served of '+res.notice.required+' required, so '+res.notice.short+' day'+(res.notice.short===1?'':'s')+' are charged above.';
+    } else {
+      note.hidden=true;
+      note.textContent='';
+    }
+  }
+
+  // Nothing is red until the reader has typed something: an error on arrival reads
+  // as a broken page.
+  var touched=false;
+  function update(){
+    var state=renderAll(readValues());
+    if(!touched) state={errors:{},result:state.result,statement:state.statement};
+    paint(state);
+  }
+
+  byId('addDeduction').addEventListener('click',function(){ touched=true; addRow('deduction'); update(); });
+  byId('addCredit').addEventListener('click',function(){ touched=true; addRow('credit'); update(); });
+  document.addEventListener('click',function(event){
+    var target=event.target;
+    if(target&&target.getAttribute&&target.getAttribute('data-remove')){
+      var row=target.closest('.addrow');
+      if(row) row.parentNode.removeChild(row);
+      touched=true; update();
+    }
+  });
+  document.addEventListener('input',function(){ touched=true; update(); });
+  document.addEventListener('change',function(event){
+    touched=true;
+    if(event.target&&event.target.id==='hasNotice'){
+      byId('noticeFields').hidden=!event.target.checked;
+    }
+    update();
+  });
+  byId('copy').addEventListener('click',function(){
+    var text=byId('statement').value;
+    var msg=byId('copyMsg');
+    if(!text){ msg.textContent='There is nothing to copy yet.'; return; }
+    var done=function(){ msg.textContent='Copied. Paste it into a message to the landlord.'; };
+    var fallback=function(){
+      var area=byId('statement');
+      area.removeAttribute('readonly');
+      area.select();
+      var ok=false;
+      try{ ok=document.execCommand('copy'); }catch(e){ ok=false; }
+      area.setAttribute('readonly','readonly');
+      msg.textContent=ok?'Copied. Paste it into a message to the landlord.':'Select the text above and copy it.';
+    };
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done,fallback);
+    } else { fallback(); }
+  });
+
+  window.__settlementPage={readValues:readValues,renderAll:renderAll,update:update,paint:paint};
+  update();
+})();
+</script>
+</body>
+</html>
