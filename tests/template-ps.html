@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payslip deduction check: PF and ESI recomputed on the rates you enter</title>
+<meta name="description" content="Recheck a payslip's PF and ESI deductions on the rates, ceilings and rounding rules you enter, see each line as MATCH, DIFFERS by a stated amount, or CANNOT CHECK, and take a statement that shows its own basis.">
+<link rel="canonical" href="https://aeiouvcode.github.io/micro-tools/payslip-deduction-check.html"><link rel="icon" href="favicon.ico">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Payslip deduction check","description":"Recheck a payslip's PF and ESI deductions on the rates, ceilings and rounding rules you enter, see each line as MATCH, DIFFERS by a stated amount, or CANNOT CHECK, and take a statement that shows its own basis.","url":"https://aeiouvcode.github.io/micro-tools/payslip-deduction-check.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":"en"}</script>
+<style>
+@font-face{font-family:"Aime";src:url("data:font/woff2;base64,__FONT_B64__") format("woff2");font-weight:400;font-display:swap}
+:root{--bg:#f2f1f4;--card:#fff;--ink:#23232e;--muted:#5d5c6b;--line:#dcdbe2;--accent:#4b4a7a;--warn:#8f3a2c}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Aime",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.5;padding:20px 16px 44px}
+main{max-width:760px;margin:0 auto}
+h1{font-size:1.6rem;line-height:1.25;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 22px}
+h2{font-size:1.08rem;margin:28px 0 10px}
+label,.lbl{display:block;font-weight:600;font-size:.95rem;margin:0 0 6px}
+input,select,textarea{font:inherit;color:inherit}
+input[type=text],input[type=month],select{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:17px}
+input:focus,select:focus,textarea:focus,button:focus{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:grid;gap:14px;margin:0 0 14px}
+@media(min-width:560px){.two{grid-template-columns:1fr 1fr}}
+.err{color:var(--warn);font-size:.9rem;margin:6px 0 0}
+.err:empty{display:none}
+.hint{color:var(--muted);font-size:.9rem;margin:8px 0 0}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+.dir{margin:0}
+.meta{color:var(--muted);font-size:.9rem;margin:10px 0 0}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 10px 10px 0;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+th:last-child,td:last-child{padding-right:0;text-align:right;white-space:nowrap}
+th{font-size:.82rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600}
+td small{display:block;color:var(--muted);font-size:.82rem}
+tfoot td{font-weight:700;border-bottom:none;padding-top:14px}
+tfoot small{font-weight:400}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:14px 18px;min-height:48px;cursor:pointer;width:100%}
+button.ghost{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+textarea{width:100%;min-height:280px;padding:12px;border:1px solid var(--line);border-radius:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto;background:#fff}
+.addrow{display:grid;grid-template-columns:1fr 108px 44px;gap:8px;margin:0 0 8px}
+.addrow input{min-height:44px}
+.addrow button{width:44px;min-height:44px;padding:0;background:#fff;color:var(--muted);border:1px solid var(--line);font-size:1.1rem}
+footer{margin-top:34px;color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);padding-top:14px}
+footer a{color:var(--accent)}
+.about p{margin:6px 0}
+.verdict{display:inline-block;font-weight:700;letter-spacing:.03em;font-size:.9rem;padding:6px 12px;border:1px solid var(--accent);border-radius:999px;color:var(--accent);margin:0 0 10px;max-width:100%}
+.verdict[data-kind=differs]{border-style:dashed}
+.verdict[data-kind=cannot]{border-color:var(--line);color:var(--muted)}
+.status-match{color:var(--accent)}
+.status-differs{color:var(--warn)}
+</style>
+</head>
+<body><main>
+<h1>Payslip deduction check</h1>
+<p class="sub">Type the rates, ceilings and rounding rules your payslip uses, and the figures it printed. The page recomputes each PF and ESI line, marks it MATCH, DIFFERS by a stated amount, or CANNOT CHECK, and hands you a statement that shows the basis it was checked on.</p>
+
+<h2>The payslip</h2>
+<div class="row two">
+  <div><label for="month">Month the payslip covers</label>
+    <input id="month" type="month">
+    <p class="err" id="err-month" role="alert"></p>
+  </div>
+  <div><label for="currency">Currency</label>
+    <select id="currency"><option value="₹">₹ rupee</option><option value="$">$ dollar</option><option value="€">€ euro</option><option value="£">£ pound</option></select>
+  </div>
+</div>
+<div class="row"><div><label for="employer">Employer, if you want it on the statement</label>
+  <input id="employer" type="text" autocomplete="off" placeholder="Employer or payroll provider">
+</div></div>
+<div class="row two">
+  <div><label for="gross">Gross wages for the month</label>
+    <input id="gross" type="text" inputmode="decimal" autocomplete="off" placeholder="40,000">
+    <p class="err" id="err-gross" role="alert"></p>
+  </div>
+  <div><label for="base">Wage base for PF: basic plus DA</label>
+    <input id="base" type="text" inputmode="decimal" autocomplete="off" placeholder="30,000">
+    <p class="err" id="err-base" role="alert"></p>
+  </div>
+</div>
+<p class="hint">PF is worked on basic plus DA, never on gross. If your payslip shows the two separately, add them and type the total.</p>
+
+<h2>PF</h2>
+<div class="row two">
+  <div><label for="pfRate">Your PF rate, percent</label>
+    <input id="pfRate" type="text" inputmode="decimal" autocomplete="off" placeholder="12">
+    <p class="err" id="err-pfRate" role="alert"></p>
+  </div>
+  <div><label for="pfCeiling">PF wage ceiling, if the payslip applies one</label>
+    <input id="pfCeiling" type="text" inputmode="decimal" autocomplete="off" placeholder="15,000">
+    <p class="err" id="err-pfCeiling" role="alert"></p>
+  </div>
+</div>
+<div class="row"><div><label for="pfRounding">How the payslip rounds the PF figure</label>
+  <select id="pfRounding">
+    <option value="nearest">Nearest rupee</option>
+    <option value="up">Up to the next rupee</option>
+    <option value="none">Exact, no rounding</option>
+  </select>
+</div></div>
+
+<h2>EPS, the pension share taken out of the employer's contribution</h2>
+<div class="row two">
+  <div><label for="epsRate">EPS rate, percent</label>
+    <input id="epsRate" type="text" inputmode="decimal" autocomplete="off" placeholder="8.33">
+    <p class="err" id="err-epsRate" role="alert"></p>
+  </div>
+  <div><label for="epsCap">EPS cap on the amount, if one applies</label>
+    <input id="epsCap" type="text" inputmode="decimal" autocomplete="off" placeholder="1,250">
+    <p class="err" id="err-epsCap" role="alert"></p>
+  </div>
+</div>
+<p class="hint">The cap is the reason this is not one multiplication: above the ceiling the split stops being proportional, and a calculator that takes a fixed percentage of the contribution no longer gives the EPS figure there.</p>
+
+<h2>ESI</h2>
+<div class="row two">
+  <div><label for="esiWages">ESI wages for the month</label>
+    <input id="esiWages" type="text" inputmode="decimal" autocomplete="off" placeholder="30,000">
+    <p class="err" id="err-esiWages" role="alert"></p>
+  </div>
+  <div><label for="esiCeiling">ESI wage ceiling, if the payslip applies one</label>
+    <input id="esiCeiling" type="text" inputmode="decimal" autocomplete="off" placeholder="21,000">
+    <p class="err" id="err-esiCeiling" role="alert"></p>
+  </div>
+</div>
+<div class="row two">
+  <div><label for="esiRate">Your ESI rate, percent</label>
+    <input id="esiRate" type="text" inputmode="decimal" autocomplete="off" placeholder="0.75">
+    <p class="err" id="err-esiRate" role="alert"></p>
+  </div>
+  <div><label for="esiRounding">How the payslip rounds the ESI figure</label>
+    <select id="esiRounding">
+      <option value="up">Up to the next rupee</option>
+      <option value="nearest">Nearest rupee</option>
+      <option value="none">Exact, no rounding</option>
+    </select>
+  </div>
+</div>
+<p class="hint">Above the ceiling the deduction is zero, not small. Leave the wages empty if the payslip has no ESI line.</p>
+
+<h2>The employer's lines, if you want them checked too</h2>
+<div class="row two">
+  <div><label for="empPfRate">Employer PF rate, percent</label>
+    <input id="empPfRate" type="text" inputmode="decimal" autocomplete="off" placeholder="12">
+    <p class="err" id="err-empPfRate" role="alert"></p>
+  </div>
+  <div><label for="edliRate">EDLI, percent</label>
+    <input id="edliRate" type="text" inputmode="decimal" autocomplete="off" placeholder="0.5">
+    <p class="err" id="err-edliRate" role="alert"></p>
+  </div>
+</div>
+<div class="row two">
+  <div><label for="adminRate">PF admin charges, percent</label>
+    <input id="adminRate" type="text" inputmode="decimal" autocomplete="off" placeholder="0.5">
+    <p class="err" id="err-adminRate" role="alert"></p>
+  </div>
+  <div><label for="empEsiRate">Employer ESI rate, percent</label>
+    <input id="empEsiRate" type="text" inputmode="decimal" autocomplete="off" placeholder="3.25">
+    <p class="err" id="err-empEsiRate" role="alert"></p>
+  </div>
+</div>
+
+<h2>Other deductions on the payslip</h2>
+<div id="others"></div>
+<p class="err" id="err-others" role="alert"></p>
+<button type="button" class="ghost" id="addOther">Add a deduction</button>
+<p class="hint">Professional tax, TDS, a loan instalment: anything the payslip takes off your pay that is not PF or ESI. They are added to your side of the total so the total can be checked.</p>
+
+<h2>What the payslip printed</h2>
+<div class="row two">
+  <div><label for="printedPf">PF, your share</label>
+    <input id="printedPf" type="text" inputmode="decimal" autocomplete="off" placeholder="1,800">
+    <p class="err" id="err-printedPf" role="alert"></p>
+  </div>
+  <div><label for="printedEsi">ESI, your share</label>
+    <input id="printedEsi" type="text" inputmode="decimal" autocomplete="off" placeholder="225">
+    <p class="err" id="err-printedEsi" role="alert"></p>
+  </div>
+</div>
+<div class="row two">
+  <div><label for="printedEmpPf">PF, employer share</label>
+    <input id="printedEmpPf" type="text" inputmode="decimal" autocomplete="off" placeholder="1,800">
+    <p class="err" id="err-printedEmpPf" role="alert"></p>
+  </div>
+  <div><label for="printedTotal">Total deducted from your pay</label>
+    <input id="printedTotal" type="text" inputmode="decimal" autocomplete="off" placeholder="2,025">
+    <p class="err" id="err-printedTotal" role="alert"></p>
+  </div>
+</div>
+<div class="row"><div><label for="printedNet">Net pay the payslip printed</label>
+  <input id="printedNet" type="text" inputmode="decimal" autocomplete="off" placeholder="37,975">
+  <p class="err" id="err-printedNet" role="alert"></p>
+</div></div>
+<p class="hint">Type whichever of these the payslip shows. Each one you type is checked on its own; leave the rest empty.</p>
+
+<h2>The check</h2>
+<div class="card" aria-live="polite">
+  <p class="verdict" id="verdict" data-kind="none">—</p>
+  <p class="dir" id="verdictLine">Type the payslip's numbers above and the check builds here.</p>
+  <p class="meta" id="verdictMeta"></p>
+</div>
+<div class="scroll"><table class="pstable">
+  <thead><tr><th>Line and its basis</th><th>Amount</th></tr></thead>
+  <tbody id="lines"><tr><td colspan="2" class="hint">Nothing to show yet.</td></tr></tbody>
+</table></div>
+<div class="row" style="margin-top:18px"><button type="button" id="copy">Copy the statement</button></div>
+<p class="hint" id="copyMsg" role="status"></p>
+<label for="statement" class="lbl" style="margin-top:10px">The statement, as text</label>
+<textarea id="statement" readonly placeholder="The statement appears here, ready to paste into a message to payroll."></textarea>
+<p class="hint">That text is the whole artefact. It prints every rate, ceiling and rounding rule you entered beside the arithmetic it drives, every line, both totals, the verdict and the address of the page that produced it.</p>
+
+<h2>How the check is worked out</h2>
+<div class="about">
+<p>PF is applied to basic plus DA, and only up to the ceiling you type: above it the contribution stops rising. The EPS share is a rate on the same base with its own cap, so above the ceiling it stops being a fixed fraction of the employer's contribution. ESI is applied to the ESI wages only while they are at or under the ceiling; above it the line is zero. Each figure is rounded by the rule you pick and named with it.</p>
+<p>A figure that equals the other rounding rule's result is reported as rounding, not as a difference. Anything else is DIFFERS by that amount, with the direction, and one sentence naming what this page cannot see. A payslip that prints the employer's share in your column is named as that, because it is a common mix-up and worth knowing which one you are looking at.</p>
+<p>MATCH means every figure you typed agrees with the rates, ceilings and rules you entered. It is not a statement that those rates are the ones in force: rates and ceilings change by notification, and the statement prints yours so the person reading it can see what the arithmetic was checked on.</p>
+<p>The arithmetic is in <a href="payslip.mjs">payslip.mjs</a>, readable in the browser, and every figure is exact: money in paise, rates in hundredths of a percent. Nothing is sent anywhere, and the page keeps no record of what you type.</p>
+</div>
+<!-- suite-nav -->
+<footer class="suite">
+<p class="suite-next">Next: <a href="in-hand-salary-manual.html">In-hand salary calculator</a> · <a href="full-and-final-settlement.html">Full and final settlement statement</a> · <a href="hra-exemption.html">HRA exemption calculator</a></p>
+<p class="suite-line"><a href="./">Free calculators and tools</a> · 35 tools · Updated 10 December 2026</p>
+</footer>
+<!-- /suite-nav -->
+</main>
+<script>
+__ENGINE__
+</script>
+<script>
+(function(){
+  'use strict';
+  var byId = function(id){ return document.getElementById(id); };
+  var MAX_OTHERS = 8;
+
+  function otherRow(name, amount){
+    var wrap = document.createElement('div');
+    wrap.className = 'addrow';
+    var n = document.createElement('input');
+    n.type = 'text'; n.placeholder = 'Professional tax'; n.className = 'o-name'; n.setAttribute('aria-label', 'Name of the deduction');
+    n.value = name || '';
+    var a = document.createElement('input');
+    a.type = 'text'; a.inputMode = 'decimal'; a.placeholder = '200'; a.className = 'o-amount'; a.setAttribute('aria-label', 'Amount of the deduction');
+    a.value = amount || '';
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'o-del'; b.setAttribute('aria-label', 'Remove this deduction'); b.textContent = '×';
+    b.addEventListener('click', function(){ wrap.remove(); render(); });
+    n.addEventListener('input', render); a.addEventListener('input', render);
+    wrap.appendChild(n); wrap.appendChild(a); wrap.appendChild(b);
+    return wrap;
+  }
+
+  function addOther(){
+    var host = byId('others');
+    if (host.children.length >= MAX_OTHERS) return;
+    host.appendChild(otherRow('', ''));
+  }
+
+  function collect(){
+    var others = [];
+    [].forEach.call(byId('others').children, function(row){
+      others.push({ name: row.querySelector('.o-name').value, amount: row.querySelector('.o-amount').value });
+    });
+    return {
+      month: byId('month').value,
+      currency: byId('currency').value,
+      employer: byId('employer').value,
+      gross: byId('gross').value,
+      base: byId('base').value,
+      pfRate: byId('pfRate').value,
+      pfCeiling: byId('pfCeiling').value,
+      pfRounding: byId('pfRounding').value,
+      epsRate: byId('epsRate').value,
+      epsCap: byId('epsCap').value,
+      esiWages: byId('esiWages').value,
+      esiRate: byId('esiRate').value,
+      esiCeiling: byId('esiCeiling').value,
+      esiRounding: byId('esiRounding').value,
+      empPfRate: byId('empPfRate').value,
+      edliRate: byId('edliRate').value,
+      adminRate: byId('adminRate').value,
+      empEsiRate: byId('empEsiRate').value,
+      others: others,
+      printed: {
+        pf: byId('printedPf').value,
+        esi: byId('printedEsi').value,
+        empPf: byId('printedEmpPf').value,
+        total: byId('printedTotal').value,
+        net: byId('printedNet').value
+      }
+    };
+  }
+
+  var ERROR_TARGETS = {
+    'Pick the month the payslip covers.': 'err-month',
+    'Type the wage base the PF is worked on: basic plus DA, not gross.': 'err-base',
+    'Type the gross wages, which the net pay is checked against.': 'err-gross',
+    'Type at least one figure the payslip printed, or there is nothing to check.': 'err-printedPf',
+    'Type the PF rate your payslip uses.': 'err-pfRate'
+  };
+  var ERROR_PREFIX = {
+    'The PF rate': 'err-pfRate',
+    'The PF wage ceiling': 'err-pfCeiling',
+    'The EPS rate': 'err-epsRate',
+    'The EPS cap': 'err-epsCap',
+    'The ESI rate': 'err-esiRate',
+    'The ESI wage ceiling': 'err-esiCeiling',
+    'The ESI wages': 'err-esiWages',
+    'The employer PF rate': 'err-empPfRate',
+    'The EDLI rate': 'err-edliRate',
+    'The PF admin rate': 'err-adminRate',
+    'The employer ESI rate': 'err-empEsiRate'
+  };
+
+  function clearErrors(){
+    [].forEach.call(document.querySelectorAll('.err'), function(p){ p.textContent = ''; });
+  }
+
+  function showErrors(errors){
+    clearErrors();
+    errors.forEach(function(msg){
+      var id = ERROR_TARGETS[msg];
+      if (!id) {
+        for (var prefix in ERROR_PREFIX) { if (msg.indexOf(prefix) === 0) { id = ERROR_PREFIX[prefix]; break; } }
+      }
+      if (!id && msg.indexOf('other deduction') > -1) id = 'err-others';
+      if (!id) id = 'err-printedPf';
+      var p = byId(id);
+      if (p) p.textContent = p.textContent ? p.textContent + ' ' + msg : msg;
+    });
+  }
+
+  function money(paise, c){ return formatMoney(BigInt(paise), c); }
+
+  function render(){
+    var input = collect();
+    var res = checkPayslip(input);
+    var verdictEl = byId('verdict'), lineEl = byId('verdictLine'), metaEl = byId('verdictMeta');
+    var tbody = byId('lines'), statement = byId('statement');
+
+    if (res.errors && res.errors.length) {
+      showErrors(res.errors);
+      verdictEl.textContent = VERDICTS.cannot;
+      verdictEl.setAttribute('data-kind', 'cannot');
+      lineEl.textContent = 'This payslip cannot be checked yet: ' + res.errors[0];
+      metaEl.textContent = '';
+      tbody.innerHTML = '<tr><td colspan="2" class="hint">Nothing to show yet.</td></tr>';
+      statement.value = '';
+      return;
+    }
+    clearErrors();
+
+    verdictEl.textContent = res.verdict;
+    verdictEl.setAttribute('data-kind', res.kind);
+    lineEl.textContent = res.verdictText;
+    var c = res.currency;
+    metaEl.textContent = res.info.label + (res.employer ? ' · ' + res.employer : '') +
+      ' · PF base ' + money(res.pfBase, c) + ' of ' + money(res.base, c) +
+      (res.pfCeiling != null && res.base > res.pfCeiling ? ' (ceiling applied)' : '');
+
+    var rows = '';
+    res.lines.forEach(function(l){
+      var basis = l.other ? 'entered from the payslip' : res.describeLine(l);
+      var printed = l.printed == null ? '' : '<small class="' + (l.printed === l.amount ? 'status-match' : 'status-differs') + '">Payslip printed ' + money(l.printed, c) + '</small>';
+      var note = l.note ? '<small>' + l.note + '</small>' : '';
+      var which = l.kind === 'employer' ? 'employer' : 'your pay';
+      rows += '<tr><td>' + l.label + ' <small>' + basis + ' · ' + which + '</small>' + note + printed + '</td><td>' + money(l.amount, c) + '</td></tr>';
+    });
+    rows += '<tr><td><strong>Total deducted from your pay</strong><small>PF and ESI of yours, plus the other deductions</small></td><td><strong>' + money(res.employeeTotal, c) + '</strong></td></tr>';
+    if (res.netPay != null) rows += '<tr><td>Net pay on those figures<small>' + money(res.gross, c) + ' gross less ' + money(res.employeeTotal, c) + '</small></td><td>' + money(res.netPay, c) + '</td></tr>';
+    tbody.innerHTML = rows;
+
+    var today = new Date();
+    var date = today.getDate() + ' ' + ['January','February','March','April','May','June','July','August','September','October','November','December'][today.getMonth()] + ' ' + today.getFullYear();
+    statement.value = statementText(res, { date: date, url: 'https://aeiouvcode.github.io/micro-tools/payslip-deduction-check.html' });
+  }
+
+  byId('addOther').addEventListener('click', function(){ addOther(); render(); });
+  [].forEach.call(document.querySelectorAll('input, select'), function(el){
+    el.addEventListener('input', render);
+    el.addEventListener('change', render);
+  });
+  byId('copy').addEventListener('click', function(){
+    var ta = byId('statement');
+    if (!ta.value) { byId('copyMsg').textContent = 'There is no statement to copy yet.'; return; }
+    var done = function(){ byId('copyMsg').textContent = 'Copied. Paste it into a message to payroll.'; };
+    var fail = function(){ ta.focus(); ta.select(); byId('copyMsg').textContent = 'Select all and copy, or press Ctrl or Cmd and C.'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(done, fail);
+    else fail();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

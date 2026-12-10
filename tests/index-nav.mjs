@@ -19,7 +19,7 @@ const END = '<!-- /index-nav -->';
 
 const CATEGORIES = [
   ['Money and loans', ['compound-interest.html', 'emi-calculator.html', 'emi-prepayment.html', 'loan-effective-rate.html', 'loan-payoff-quote-check.html', 'deposit-maturity-check.html', 'recurring-deposit-maturity-check.html', 'sip-calculator.html', 'swp-planner.html', 'xirr-cagr.html']],
-  ['Pay, tax and settlements', ['in-hand-salary-manual.html', 'hra-exemption.html', 'india-income-tax-ay2026-27.html', 'gst-calculator.html', 'full-and-final-settlement.html', 'move-out-settlement.html', 'household-split.html', 'rent-proration.html', 'csv-money-reconciliation.html']],
+  ['Pay, tax and settlements', ['in-hand-salary-manual.html', 'hra-exemption.html', 'india-income-tax-ay2026-27.html', 'gst-calculator.html', 'full-and-final-settlement.html', 'move-out-settlement.html', 'household-split.html', 'rent-proration.html', 'payslip-deduction-check.html', 'csv-money-reconciliation.html']],
   ['Text and code', ['json-formatter.html', 'json-pointer.html', 'json-schema-validator.html', 'base64-tool.html', 'myers-diff.html', 'word-counter.html']],
   ['Dates and time', ['age-calculator.html', 'working-days-custom.html', 'cron-next-runs.html']],
   ['Everyday', ['bmi-calculator.html', 'percentage-calculator.html', 'unit-converter.html', 'check-digit.html', 'password-generator.html', 'electricity-bill-check.html']],

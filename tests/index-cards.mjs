@@ -33,6 +33,7 @@ const EXPECTED = [
   ['emi-prepayment.html', 'EMI prepayment calculator'],
   ['full-and-final-settlement.html', 'Full and final settlement statement'],
   ['household-split.html', 'Household split statement'],
+  ['payslip-deduction-check.html', 'Payslip deduction check'],
   ['electricity-bill-check.html', 'Electricity bill check'],
   ['gst-calculator.html', 'GST Calculator'],
   ['hra-exemption.html', 'HRA exemption calculator'],
