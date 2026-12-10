@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Household split: rent and bills by the days each person was there</title>
+<meta name="description" content="Split one month's rent and shared bills by the days each person was in the household, name who covers the rounding remainder, and hand each person a statement that says what to transfer.">
+<link rel="canonical" href="https://aeiouvcode.github.io/micro-tools/household-split.html"><link rel="icon" href="favicon.ico">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Household split statement","description":"Split one month's rent and shared bills by the days each person was in the household and hand each person a statement that says what to transfer.","url":"https://aeiouvcode.github.io/micro-tools/household-split.html","applicationCategory":"FinanceApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":"en"}</script>
+<style>
+@font-face{font-family:"Aime";src:url("data:font/woff2;base64,__FONT_B64__") format("woff2");font-weight:400;font-display:swap}
+:root{--bg:#eef1f5;--card:#fff;--ink:#1b2430;--muted:#5a6673;--line:#d3dae3;--accent:#2f5d8a;--warn:#8f3a2c}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Aime",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.5;padding:20px 16px 44px}
+main{max-width:760px;margin:0 auto}
+h1{font-size:1.6rem;line-height:1.25;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 22px}
+h2{font-size:1.08rem;margin:28px 0 10px}
+h3{font-size:1rem;margin:18px 0 6px}
+label,.lbl{display:block;font-weight:600;font-size:.95rem;margin:0 0 6px}
+input,select,textarea{font:inherit;color:inherit}
+input[type=text],input[type=date],select{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:17px}
+input:focus,select:focus,textarea:focus,button:focus{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:grid;gap:14px;margin:0 0 14px}
+@media(min-width:560px){.two{grid-template-columns:1fr 1fr}}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:10px 14px 12px;margin:0 0 14px;background:#fff}
+legend{font-weight:600;font-size:.95rem;padding:0 6px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-weight:600;margin:0}
+.opt input{margin:4px 0 0;width:20px;height:20px;flex:0 0 auto}
+.opt small{display:block;color:var(--muted);font-weight:400;font-size:.88rem}
+.err{color:var(--warn);font-size:.9rem;margin:6px 0 0}
+.err:empty{display:none}
+.hint{color:var(--muted);font-size:.9rem;margin:8px 0 0}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+.net{font-size:2.1rem;font-weight:700;line-height:1.15;margin:2px 0 6px;word-break:break-word}
+.dir{margin:0}
+.meta{color:var(--muted);font-size:.9rem;margin:10px 0 0}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th:nth-child(1),td:nth-child(1){width:46%}
+th:nth-child(2),td:nth-child(2){width:24%}
+th:nth-child(3),td:nth-child(3){width:30%}
+td .amt{white-space:nowrap}
+.fx-inline{display:none}
+@media(max-width:430px){
+ th:nth-child(2),td:nth-child(2){display:none}
+ th:nth-child(1),td:nth-child(1){width:58%}
+ th:nth-child(3),td:nth-child(3){width:42%}
+ .fx-inline{display:block}
+}
+th,td{text-align:left;padding:10px 10px 10px 0;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+th:last-child,td:last-child{padding-right:0}
+th{font-size:.82rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600}
+th:last-child,td:last-child{text-align:right}
+td small,th small{white-space:normal}
+td small{display:block;color:var(--muted);font-size:.82rem}
+tfoot td{font-weight:700;border-bottom:none;padding-top:14px}
+tfoot small{font-weight:400}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:14px 18px;min-height:48px;cursor:pointer;width:100%}
+button.ghost{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+textarea{width:100%;min-height:280px;padding:12px;border:1px solid var(--line);border-radius:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto;background:#fff}
+.addrow{display:grid;grid-template-columns:1fr 108px 44px;gap:8px;margin:0 0 8px}
+.addrow input{min-height:44px}
+.addrow button{width:44px;min-height:44px;padding:0;background:#fff;color:var(--muted);border:1px solid var(--line);font-size:1.1rem}
+footer{margin-top:34px;color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);padding-top:14px}
+footer a{color:var(--accent)}
+.about p{margin:6px 0}
+</style>
+<style>
+/* The suite's shared table rules drop a middle column under 430px, which suits the settlement page's
+   three-column layout and would hide this page's amounts. These two tables say what they show. */
+.billtable th:nth-child(1),.billtable td:nth-child(1){width:56%}
+.billtable th:nth-child(2),.billtable td:nth-child(2){width:44%;display:table-cell}
+.ptable th:nth-child(1),.ptable td:nth-child(1){width:62%}
+.ptable th:nth-child(2),.ptable td:nth-child(2){width:38%;display:table-cell;text-align:right}
+.shares{display:block;color:var(--muted);font-size:.82rem;margin-top:4px;white-space:normal}
+@media(max-width:430px){
+ .billtable td:nth-child(2),.ptable td:nth-child(2){display:table-cell}
+ .billtable th:nth-child(2),.ptable th:nth-child(2){display:table-cell}
+}
+</style></head>
+<body><main>
+<h1>Household split</h1>
+<p class="sub">One month's rent and shared bills, split by the days each person was actually in the household, ending in a statement per person that says what to transfer.</p>
+
+<h2>The month</h2>
+<div class="row two">
+  <div><label for="month">Month</label>
+    <input id="month" type="month">
+    <p class="err" id="err-month" role="alert"></p>
+  </div>
+  <div><label for="currency">Currency</label>
+    <select id="currency"><option value="₹">₹ rupee</option><option value="$">$ dollar</option><option value="€">€ euro</option><option value="£">£ pound</option></select>
+  </div>
+</div>
+<div class="row"><div><label for="household">Household name, if you want it on the statement</label>
+  <input id="household" type="text" autocomplete="off" placeholder="Flat 4B">
+  <p class="hint">Optional. It appears on every statement so the person receiving it knows which household it belongs to.</p>
+</div></div>
+
+<h2>What the month cost</h2>
+<p class="lbl">Rent and shared bills</p>
+<div id="bills"></div>
+<p class="err" id="err-bills" role="alert"></p>
+<button type="button" class="ghost" id="addBill">Add a bill</button>
+<p class="hint">Rent first, then electricity, internet, water, anything shared. Each one is split the same way, by the days each person was there.</p>
+
+<h2>Who was there</h2>
+<div id="people"></div>
+<p class="err" id="err-people" role="alert"></p>
+<button type="button" class="ghost" id="addPerson">Add a person</button>
+<p class="hint">Leave both day boxes empty for someone who was there all month. A person who arrived on the 16th has 16 in the first box; someone who left on the 10th has 10 in the second. Both ends count.</p>
+
+<h2>Who covers the remainder</h2>
+<div class="row"><div><label for="absorber">Rounding remainder</label>
+  <select id="absorber"></select>
+  <p class="err" id="err-absorber" role="alert"></p>
+  <p class="hint">Rounded shares can come to a paisa more or less than the bills. Nobody is picked for you: name someone and that remainder moves onto their total so the column lands on the bills exactly, or leave it open and the statement says the total is not final yet.</p>
+</div></div>
+
+<h2>The split</h2>
+<div class="card" aria-live="polite">
+  <p class="lbl">Bills for the month</p>
+  <p class="net" id="billed">—</p>
+  <p class="dir" id="driftLine">Type the month and the bills above and the split builds here.</p>
+  <p class="meta" id="totalsMeta"></p>
+</div>
+<div class="scroll"><table class="billtable">
+  <thead><tr><th>Bill and shares</th><th>Remainder</th></tr></thead>
+  <tbody id="billRows"><tr><td colspan="2" class="hint">Nothing to show yet.</td></tr></tbody>
+</table></div>
+
+<h2>Each person</h2>
+<div id="personCards"><p class="hint">Each person's total appears here once the month has people and bills.</p></div>
+
+<h2>The statements</h2>
+<div class="row"><div><label for="personPick">Statement for</label>
+  <select id="personPick"></select>
+</div></div>
+<div class="row"><button type="button" id="copyPerson">Copy this person's statement</button></div>
+<label for="personStatement" class="lbl">Their statement, as text</label>
+<textarea id="personStatement" readonly placeholder="The statement appears here, ready to paste into a message."></textarea>
+<div class="row" style="margin-top:18px"><button type="button" class="ghost" id="copyHousehold">Copy the household statement</button></div>
+<label for="householdStatement" class="lbl">The whole household, as text</label>
+<textarea id="householdStatement" readonly placeholder="Every bill, every share, and the remainder, ready to paste into a message."></textarea>
+<p class="hint" id="copyMsg" role="status"></p>
+<p class="hint">That text is the whole artefact. It carries every bill, the days, the total, the remainder and the address of the page that produced it, so forwarding it loses nothing.</p>
+
+<h2>How the split is worked out</h2>
+<div class="about">
+<p>Each shared bill is divided in proportion to person-days inside the month. A person there all month counts every day of it, someone who arrived on the 16th counts the 16th to the end, and someone who left on the 10th counts the 1st to the 10th.</p>
+<p>Each share is rounded to the paisa, and rounding does not always add back to the bill: three people over unequal days can come to a paisa more or a paisa less. This page prints that difference instead of hiding it in someone's share, and if you name a person to cover it, it shows their total before and after and says which way the paisa moved.</p>
+<p>The arithmetic is in <a href="household.mjs">household.mjs</a>, readable in the browser, and every figure is held in exact paise rather than floating point. Nothing is sent anywhere: the page runs entirely in your browser and keeps no record of what you type.</p>
+</div>
+</main>
+<script>
+__ENGINE__
+</script>
+<script>
+(function(){
+  'use strict';
+  var ENGINE = { computeHousehold: computeHousehold, statementText: statementText, householdText: householdText,
+    formatMoney: formatMoney, formatDays: formatDays, driftSentence: driftSentence,
+    unreconciledSentence: unreconciledSentence, MAX_PEOPLE: MAX_PEOPLE, MAX_BILLS: MAX_BILLS };
+  var byId = function(id){ return document.getElementById(id); };
+
+  function rowEl(kind){
+    var wrap = document.createElement('div');
+    wrap.className = 'addrow';
+    var name = document.createElement('input');
+    name.type = 'text';
+    name.setAttribute('autocomplete','off');
+    name.setAttribute('aria-label', kind === 'bill' ? 'Bill name' : 'Person name');
+    name.placeholder = kind === 'bill' ? 'Electricity' : 'Asha';
+    wrap.appendChild(name);
+    if (kind === 'bill') {
+      var amount = document.createElement('input');
+      amount.type = 'text';
+      amount.inputMode = 'decimal';
+      amount.setAttribute('autocomplete','off');
+      amount.setAttribute('aria-label','Amount');
+      amount.placeholder = '1,200';
+      wrap.appendChild(amount);
+    } else {
+      var from = document.createElement('input');
+      from.type = 'text'; from.inputMode = 'numeric';
+      from.setAttribute('autocomplete','off');
+      from.setAttribute('aria-label','Arrived on day');
+      from.placeholder = 'from';
+      var to = document.createElement('input');
+      to.type = 'text'; to.inputMode = 'numeric';
+      to.setAttribute('autocomplete','off');
+      to.setAttribute('aria-label','Left on day');
+      to.placeholder = 'to';
+      wrap.appendChild(from); wrap.appendChild(to);
+    }
+    var rm = document.createElement('button');
+    rm.type = 'button';
+    rm.textContent = '×';
+    rm.setAttribute('aria-label', kind === 'bill' ? 'Remove this bill' : 'Remove this person');
+    rm.setAttribute('data-remove','1');
+    wrap.appendChild(rm);
+    wrap.setAttribute('data-kind', kind);
+    return wrap;
+  }
+
+  function addRow(kind){
+    var host = byId(kind === 'bill' ? 'bills' : 'people');
+    var max = kind === 'bill' ? ENGINE.MAX_BILLS : ENGINE.MAX_PEOPLE;
+    if (host.children.length >= max) return;
+    host.appendChild(rowEl(kind));
+  }
+
+  function readValues(){
+    var bills = [];
+    Array.prototype.forEach.call(byId('bills').children, function(row){
+      var inputs = row.querySelectorAll('input');
+      bills.push({ name: inputs[0].value, amount: inputs[1].value });
+    });
+    var people = [];
+    Array.prototype.forEach.call(byId('people').children, function(row){
+      var inputs = row.querySelectorAll('input');
+      people.push({ name: inputs[0].value, from: inputs[1].value, to: inputs[2].value });
+    });
+    return {
+      month: byId('month').value, currency: byId('currency').value,
+      household: byId('household').value, bills: bills, people: people,
+      absorber: byId('absorber').value
+    };
+  }
+
+  function todayText(){
+    var d = new Date();
+    var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
+  }
+
+  var PAGE_URL = 'https://aeiouvcode.github.io/micro-tools/household-split.html';
+
+  function syncAbsorberOptions(values){
+    var select = byId('absorber');
+    var wanted = select.value;
+    var names = values.people.map(function(p){ return (p.name || '').trim(); }).filter(Boolean);
+    var html = '<option value="">Nobody yet: show the remainder open</option>';
+    for (var i = 0; i < names.length; i += 1) {
+      html += '<option value="' + names[i].replace(/[&<>"]/g, '') + '">' + names[i].replace(/[&<>]/g, '') + '</option>';
+    }
+    if (select.innerHTML !== html) {
+      select.innerHTML = html;
+      if (names.indexOf(wanted) >= 0) select.value = wanted;
+    }
+  }
+
+  function paint(state){
+    var res = state.result;
+    var errs = state.errors || {};
+    ['month','bills','people','absorber'].forEach(function(key){
+      var el = byId('err-' + key);
+      if (el) el.textContent = errs[key] || '';
+    });
+
+    if (!res || res.errors.length) {
+      byId('billed').textContent = '—';
+      byId('driftLine').textContent = res && res.errors.length
+        ? res.errors[0]
+        : 'Type the month and the bills above and the split builds here.';
+      byId('totalsMeta').textContent = '';
+      byId('billRows').innerHTML = '<tr><td colspan="2" class="hint">Nothing to show yet.</td></tr>';
+      byId('personCards').innerHTML = '<p class="hint">Each person\'s total appears here once the month has people and bills.</p>';
+      byId('personStatement').value = '';
+      byId('householdStatement').value = '';
+      byId('personPick').innerHTML = '';
+      return;
+    }
+
+    var c = res.currency;
+    byId('billed').textContent = ENGINE.formatMoney(res.totals.billed, c);
+    // With no absorber named the total is honest and unfinished at once, and the reader has to see
+    // that next to the figure rather than find it in the text they copy.
+    var driftText = res.totals.drift !== 0n && !res.absorber
+      ? ENGINE.unreconciledSentence(res.totals.drift, c) + ' ' + ENGINE.driftSentence(res.totals.drift, c, res.absorber)
+      : ENGINE.driftSentence(res.totals.drift, c, res.absorber);
+    byId('driftLine').textContent = driftText;
+    var meta = 'Shares add to ' + ENGINE.formatMoney(res.totals.sharesSum, c);
+    if (res.absorber) meta += ' · with ' + res.absorber + ' covering the remainder, ' + ENGINE.formatMoney(res.totals.adjustedSum, c);
+    byId('totalsMeta').textContent = meta;
+
+    var rows = '';
+    for (var i = 0; i < res.bills.length; i += 1) {
+      var b = res.bills[i];
+      var shares = b.shares.map(function(s){ return s.name + ' ' + ENGINE.formatMoney(s.share, c); }).join(' · ');
+      rows += '<tr><td>' + b.name + '<small>' + ENGINE.formatMoney(b.amount, c) + '</small><span class="shares">' + shares + '</span></td><td><span class="amt">' + ENGINE.formatMoney(b.drift, c) + '</span></td></tr>';
+    }
+    byId('billRows').innerHTML = rows;
+
+    var cards = '';
+    for (var j = 0; j < res.perPerson.length; j += 1) {
+      var p = res.perPerson[j];
+      var lines = p.lines.map(function(l){ return '<tr><td>' + l.bill + '</td><td><span class="amt">' + ENGINE.formatMoney(l.share, c) + '</span></td></tr>'; }).join('');
+      cards += '<div class="card"><p class="lbl">' + p.name + '</p><p class="net">' + ENGINE.formatMoney(p.total, c) + '</p>'
+        + '<p class="meta">' + ENGINE.formatDays(p.days) + ' of ' + res.days + '</p>'
+        + (p.absorbs && res.totals.drift !== 0n ? '<p class="dir">Total with the remainder covered: ' + ENGINE.formatMoney(p.adjustedTotal, c) + '</p>' : '')
+        + '<div class="scroll"><table class="ptable"><tbody>' + lines + '</tbody></table></div></div>';
+    }
+    byId('personCards').innerHTML = cards;
+
+    var pick = '';
+    for (var k = 0; k < res.perPerson.length; k += 1) pick += '<option value="' + k + '">' + res.perPerson[k].name + '</option>';
+    var previous = byId('personPick').value;
+    byId('personPick').innerHTML = pick;
+    if (previous && Number(previous) < res.perPerson.length) byId('personPick').value = previous;
+
+    paintStatements(res);
+  }
+
+  function paintStatements(res){
+    var meta = { household: byId('household').value, date: todayText(), url: PAGE_URL };
+    var idx = Number(byId('personPick').value || 0);
+    var person = res.perPerson[idx] || res.perPerson[0];
+    byId('personStatement').value = person ? ENGINE.statementText(person, res, meta) : '';
+    byId('householdStatement').value = ENGINE.householdText(res, meta);
+  }
+
+  function update(){
+    var values = readValues();
+    syncAbsorberOptions(values);
+    var res = ENGINE.computeHousehold({
+      month: values.month, currency: values.currency, bills: values.bills, people: values.people, absorber: values.absorber
+    });
+    var errors = {};
+    if (res.errors.length) {
+      var joined = res.errors.join(' ');
+      if (/month/i.test(joined)) errors.month = res.errors[0];
+      if (/bill/i.test(joined)) errors.bills = res.errors.join(' ');
+      if (/person|name|days|date/i.test(joined)) errors.people = res.errors.join(' ');
+      if (/remainder/i.test(joined)) errors.absorber = res.errors.join(' ');
+    }
+    paint({ result: res, errors: errors });
+  }
+
+  function copyFrom(id, msg){
+    var text = byId(id).value;
+    var out = byId('copyMsg');
+    if (!text) { out.textContent = 'There is nothing to copy yet.'; return; }
+    var done = function(){ out.textContent = msg; };
+    var fallback = function(){
+      var area = byId(id);
+      area.removeAttribute('readonly');
+      area.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      area.setAttribute('readonly','readonly');
+      out.textContent = ok ? msg : 'Select the text above and copy it.';
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  }
+
+  byId('addBill').addEventListener('click', function(){ addRow('bill'); update(); });
+  byId('addPerson').addEventListener('click', function(){ addRow('person'); update(); });
+  document.addEventListener('click', function(event){
+    var target = event.target;
+    if (target && target.getAttribute && target.getAttribute('data-remove')) {
+      var row = target.closest('.addrow');
+      if (row) row.parentNode.removeChild(row);
+      update();
+    }
+  });
+  document.addEventListener('input', update);
+  document.addEventListener('change', update);
+  byId('copyPerson').addEventListener('click', function(){ copyFrom('personStatement','Copied. Paste it into a message to this person.'); });
+  byId('copyHousehold').addEventListener('click', function(){ copyFrom('householdStatement','Copied. Paste it into the household group.'); });
+
+  // A month and two bills, and two people, so the page opens with something to read rather than
+  // an empty form. Nothing is filled in a way that implies a number about anyone's money.
+  (function seed(){
+    var now = new Date();
+    var m = now.getMonth() + 1, y = now.getFullYear();
+    byId('month').value = y + '-' + (m < 10 ? '0' + m : m);
+    addRow('bill'); addRow('bill');
+    addRow('person'); addRow('person');
+    var bills = byId('bills').children;
+    bills[0].querySelectorAll('input')[0].value = 'Rent';
+    bills[1].querySelectorAll('input')[0].value = 'Electricity';
+    var people = byId('people').children;
+    people[0].querySelectorAll('input')[0].value = 'Asha';
+    people[1].querySelectorAll('input')[0].value = 'Bilal';
+    update();
+  })();
+
+  window.__householdPage = { readValues: readValues, update: update, paint: paint, paintStatements: paintStatements, addRow: addRow };
+})();
+</script>
+<!-- suite-nav -->
+<footer class="suite">
+<p class="suite-next">Next: <a href="move-out-settlement.html">Move-out settlement statement</a> · <a href="rent-proration.html">Rent proration</a> · <a href="csv-money-reconciliation.html">CSV money reconciliation</a></p>
+<p class="suite-line"><a href="./">Free calculators and tools</a> · 33 tools · Updated 10 December 2026</p>
+</footer>
+<!-- /suite-nav -->
+</body>
+</html>

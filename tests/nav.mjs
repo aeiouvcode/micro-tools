@@ -41,7 +41,8 @@ const RELATED = {
   'json-schema-validator.html': ['json-formatter.html', 'json-pointer.html', 'check-digit.html'],
   'loan-effective-rate.html': ['emi-calculator.html', 'emi-prepayment.html', 'loan-payoff-quote-check.html'],
   'loan-payoff-quote-check.html': ['emi-prepayment.html', 'loan-effective-rate.html', 'emi-calculator.html'],
-  'move-out-settlement.html': ['full-and-final-settlement.html', 'rent-proration.html', 'csv-money-reconciliation.html'],
+  'household-split.html': ['move-out-settlement.html', 'rent-proration.html', 'csv-money-reconciliation.html'],
+  'move-out-settlement.html': ['household-split.html', 'full-and-final-settlement.html', 'rent-proration.html'],
   'myers-diff.html': ['json-formatter.html', 'word-counter.html', 'base64-tool.html'],
   'password-generator.html': ['check-digit.html', 'base64-tool.html', 'unit-converter.html'],
   'percentage-calculator.html': ['compound-interest.html', 'unit-converter.html', 'age-calculator.html'],
@@ -58,7 +59,7 @@ const RELATED = {
 /** Category grouping for the front door, from the names rather than an invented taxonomy. */
 const CATEGORIES = [
   ['Money and loans', ['compound-interest.html', 'emi-calculator.html', 'emi-prepayment.html', 'loan-effective-rate.html', 'loan-payoff-quote-check.html', 'deposit-maturity-check.html', 'recurring-deposit-maturity-check.html', 'sip-calculator.html', 'swp-planner.html', 'xirr-cagr.html']],
-  ['Pay, tax and settlements', ['in-hand-salary-manual.html', 'hra-exemption.html', 'india-income-tax-ay2026-27.html', 'gst-calculator.html', 'full-and-final-settlement.html', 'move-out-settlement.html', 'rent-proration.html', 'csv-money-reconciliation.html']],
+  ['Pay, tax and settlements', ['in-hand-salary-manual.html', 'hra-exemption.html', 'india-income-tax-ay2026-27.html', 'gst-calculator.html', 'full-and-final-settlement.html', 'move-out-settlement.html', 'household-split.html', 'rent-proration.html', 'csv-money-reconciliation.html']],
   ['Text and code', ['json-formatter.html', 'json-pointer.html', 'json-schema-validator.html', 'base64-tool.html', 'myers-diff.html', 'word-counter.html']],
   ['Dates and time', ['age-calculator.html', 'working-days-custom.html', 'cron-next-runs.html']],
   ['Everyday', ['bmi-calculator.html', 'percentage-calculator.html', 'unit-converter.html', 'check-digit.html', 'password-generator.html']],
@@ -85,6 +86,7 @@ const TITLES = {
   'json-schema-validator.html': 'JSON Schema validator',
   'loan-effective-rate.html': 'Loan effective-rate calculator',
   'loan-payoff-quote-check.html': 'Loan payoff quote check',
+  'household-split.html': 'Household split statement',
   'move-out-settlement.html': 'Move-out settlement statement',
   'myers-diff.html': 'Myers text diff',
   'password-generator.html': 'Password Generator',

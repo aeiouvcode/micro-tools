@@ -308,7 +308,9 @@ export function householdText(result, meta) {
     out.push('');
     out.push(`Bills for the month: ${formatMoney(result.totals.billed, currency)}`);
     out.push(`Sum of everyone's rounded shares: ${formatMoney(result.totals.sharesSum, currency)}`);
-    out.push(`Drift: ${formatMoney(result.totals.drift, currency)}`);
+    out.push(result.absorber
+        ? `Remainder, covered by ${result.absorber}: ${formatMoney(result.totals.drift, currency)}`
+        : `Remainder, shown open: ${formatMoney(result.totals.drift, currency)}`);
     if (result.absorber && result.totals.drift !== 0n) out.push(`Sum with ${result.absorber} covering the remainder: ${formatMoney(result.totals.adjustedSum, currency)}`);
     if (!result.absorber && result.totals.drift !== 0n) out.push(unreconciledSentence(result.totals.drift, currency));
     out.push(driftSentence(result.totals.drift, currency, result.absorber));

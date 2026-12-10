@@ -18,8 +18,8 @@ const START = '<!-- index-nav -->';
 const END = '<!-- /index-nav -->';
 
 const CATEGORIES = [
-  ['Money and loans', ['compound-interest.html', 'emi-calculator.html', 'emi-prepayment.html', 'loan-effective-rate.html', 'loan-payoff-quote-check.html', 'sip-calculator.html', 'swp-planner.html', 'xirr-cagr.html']],
-  ['Pay, tax and settlements', ['in-hand-salary-manual.html', 'hra-exemption.html', 'india-income-tax-ay2026-27.html', 'gst-calculator.html', 'full-and-final-settlement.html', 'move-out-settlement.html', 'rent-proration.html', 'csv-money-reconciliation.html']],
+  ['Money and loans', ['compound-interest.html', 'emi-calculator.html', 'emi-prepayment.html', 'loan-effective-rate.html', 'loan-payoff-quote-check.html', 'deposit-maturity-check.html', 'recurring-deposit-maturity-check.html', 'sip-calculator.html', 'swp-planner.html', 'xirr-cagr.html']],
+  ['Pay, tax and settlements', ['in-hand-salary-manual.html', 'hra-exemption.html', 'india-income-tax-ay2026-27.html', 'gst-calculator.html', 'full-and-final-settlement.html', 'move-out-settlement.html', 'household-split.html', 'rent-proration.html', 'csv-money-reconciliation.html']],
   ['Text and code', ['json-formatter.html', 'json-pointer.html', 'json-schema-validator.html', 'base64-tool.html', 'myers-diff.html', 'word-counter.html']],
   ['Dates and time', ['age-calculator.html', 'working-days-custom.html', 'cron-next-runs.html']],
   ['Everyday', ['bmi-calculator.html', 'percentage-calculator.html', 'unit-converter.html', 'check-digit.html', 'password-generator.html']],
@@ -33,7 +33,11 @@ const cards = new Map();
 for (const match of html.matchAll(/<a class="card" href="([^"]+)"><strong>([\s\S]*?)<\/strong><span>([\s\S]*?)<\/span><\/a>/g)) {
   cards.set(match[1], match[0]);
 }
-if (cards.size !== 30) throw new Error(`index-nav: found ${cards.size} cards, expected 30`);
+// The expected count is derived from the categories rather than typed as a constant: a constant
+// here had gone stale at 30 while the page carried 32, so it could not tell a missing card from a
+// number nobody had updated. A card in no category is now what this catches.
+const expectedCards = CATEGORIES.reduce((n, c) => n + c[1].length, 0);
+if (cards.size !== expectedCards) throw new Error(`index-nav: found ${cards.size} cards, the categories list ${expectedCards}`);
 
 const slug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 const placed = new Set();
@@ -51,7 +55,7 @@ if (missing.length) throw new Error(`index-nav: cards not in a category: ${missi
 const section = `${START}
 <div class="find">
   <label for="q">Find a tool</label>
-  <input type="search" id="q" placeholder="Search 30 tools: EMI, GST" autocomplete="off" aria-describedby="qcount">
+  <input type="search" id="q" placeholder="Search ${cards.size} tools: EMI, GST" autocomplete="off" aria-describedby="qcount">
   <p class="find-count" id="qcount" role="status" aria-live="polite"></p>
 </div>
 <nav class="cats" aria-label="Categories">${CATEGORIES.map(([name]) => `<a href="#cat-${slug(name)}">${name}</a>`).join('')}</nav>
