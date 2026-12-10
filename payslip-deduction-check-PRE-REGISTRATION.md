@@ -1,0 +1,100 @@
+# Pre-registration: payslip deduction check
+
+Written and committed before any code for this page and before the first measurement. Nothing below
+is edited after the first measurement except an appended outcome section.
+
+## Why this page, and why not the one I tested first
+
+I tested GST invoice checking first and **it is not a gap**: galaxyoftools' GST Invoice Validator
+(fetched today) validates GSTIN check characters with the mod-36 algorithm, decides CGST+SGST against
+IGST from the place of supply, checks rates against the invoice date, checks HSN digits and checks the
+totals, and privanetools' tool has a check mode over a pasted invoice register plus a printable tax
+invoice. Two incumbents already do the check direction and hand over an artefact, so that candidate is
+dropped before any code. Recording it because a measured absence of a gap is the same evidence as a
+gap, and cheaper to find now than after a build.
+
+The field pass then went to payslip deductions:
+
+| Query | Results fetched | download | pdf | share | "statement" |
+| --- | --- | --- | --- | --- | --- |
+| check PF ESI deduction in payslip, verify contribution | etoolsx.com, toolsflow.in, kanakkupillai.com | 0 | 8 (kanakkupillai, forms) | 4 | 0 |
+| security deposit interest calculator | leasebinder, moneydeck, dhcd.maryland.gov, leasedecoded | 0 | 0 | 0 | 2 |
+
+For payslip deductions, no fetched result carries a download, and the one PDF count is a forms library.
+Both fields are thin on artefacts; payslip deductions win on stakes and on arithmetic that a
+single-formula calculator gets wrong.
+
+## What the page does
+
+The reader types the wage figures and the rates **from their own payslip or the notification in
+force**, and the page recomputes each deduction and compares it with what the payslip printed:
+**MATCH**, **DIFFERS by a stated amount**, or **CANNOT CHECK** with the reason. The output is a
+statement listing each line, the expected figure and the difference, to send to payroll.
+
+The suite already has `in-hand-salary-manual.html` (CTC to take-home) and `hra-exemption.html` (exemption arithmetic).
+Neither is this page and this page must not drift into either: those compute what a payslip *should* be from a
+CTC, and this one starts from the payslip the reader was handed and ends with a statement of the differences.
+The check direction, the verdict and the statement are the product; a take-home figure is not.
+
+The page ships no statutory rate table. Rates, ceilings and the EPS diversion cap change by
+notification, and a page carrying last year's numbers would be confidently wrong in the one place a
+reader cannot check it.
+
+## The edge cases, which are the reason this is not one multiplication
+
+1. **The wage ceiling.** PF applies to basic + DA up to the ceiling the payslip uses; above it, the
+   contribution stops rising. A calculator that applies 12% to the whole gross is wrong.
+2. **The EPS diversion.** The 8.33% share is capped, and the remainder stays in EPF. The cap binds at
+   the ceiling, so the split is not 8.33 / 3.67 of the same figure at every wage.
+3. **Rounding.** PF is commonly rounded to the nearest rupee and ESI up to the next rupee. The reader
+   picks the rule the payslip uses and the page names which one it applied on the line.
+4. **ESI eligibility.** ESI applies only up to the wage ceiling, and the employee share is 0.75% of
+   wages. Above the ceiling the deduction is zero, not small.
+5. **Basic + DA against gross.** The base for PF is basic + DA, never gross, and the page refuses to
+   guess which column is which.
+6. **Employer lines shown separately**, because a payslip that adds the employer's share into the
+   employee's deduction is a real and common error, and the page says which column each line belongs
+   in.
+
+## Predictions
+
+| # | Claim | Predicted value |
+| --- | --- | --- |
+| P1 | Every line equals an independent Python `Fraction` oracle over 5,000 random payslips, including wages exactly on the ceiling, just above it and far above it | 0 mismatches |
+| P2 | The lines add to the page's total exactly, summed from the printed lines and compared with the payslip's printed total read from the input, never re-derived the engine's way; a one-rupee shift in a line breaks it | 100%, perturbation fails |
+| P3 | Verdict reachability on the rendered page: MATCH, DIFFERS above, DIFFERS below, ESI zero above the ceiling, the rounding case called rounding, and a missing rate refused with no figure | 6 of 6 |
+| P4 | The forbidden-term scan: 0 of 27 accusation and legal terms in the visible text and 200 sampled statements, with a control sentence flagged | 0 hits, control flagged |
+| P5 | Statement completeness: 200 of 200 statements carry the month, the wage base, every line with its rate and rule, both totals, the verdict, the date and the tool URL | 200 of 200 |
+| P6 | Indian digit grouping on every money cell | 0 ungrouped |
+| P7 | Layout at 320, 393, 430, 431 and 900 px with eight deduction lines: **every condition the harness checks passes, zero fail**, at those five widths | zero failing conditions |
+| P8 | Determinism, and an identical statement hash under three timezones | identical |
+| P9 | The generator reproduces the served page byte for byte once the nav block is set aside, `nav.mjs --check` proves the block, the index gains its 35th card, and the card count, reachability and nav checks re-run | all of them |
+| P10 | The size gate is the transferred bytes with `Content-Encoding: gzip` from the origin, under 28,000. Raw and gzip -9 on disk are reported and gate nothing | transferred under 28,000 |
+| P11 | packet-check green, every tracked entry mode 100644, no symlinks, tree listed before the bundle | all four |
+| P12 | Field gap, on the fetched results above: 0 of the fetched payslip-deduction results hand over a statement artefact, with the PDF count on kanakkupillai stated as a forms library rather than a check output | 0 of 4, stated |
+
+**The layout prediction is an outcome, not a count.** P7 says every condition passes and none fails.
+The harness prints how many conditions it ran as a measured fact in its own result, so the count is
+recorded by the thing that knows it rather than claimed in advance.
+
+## Abandon conditions, decided now
+
+1. If fewer than four of the six edge cases can be stated as arithmetic the reader can verify from
+   numbers they typed, the page is not built and the finding is reported.
+2. If P10 misses, the bar stays and the wire number is recorded.
+3. If a fetched incumbent turns out to hand over a payslip check statement, the page is not built and
+   the URL is reported.
+
+## The test set
+
+5,000 random payslips: basic + DA from ₹5,000 to ₹2,00,000, the ceiling set to 15,000 or 20,000 or
+absent, rates from the reader's own figures, rounding nearest or up, ESI below, on and above its
+ceiling, 1 to 8 lines, and a share where the payslip printed figure is exactly right, a share inside
+the rounding band and a share outside it. The oracle is Python `Fraction`, written from the stated
+rules, not ported. Plus the six verdict cases, the 27-term scan with its control, the layout case,
+the built-page identity check, and the served measurement from the origin.
+
+## Outcome
+
+(To be appended after the served measurement. Every prediction reported PASS or MISS with its figure;
+a miss does not move a bar.)
