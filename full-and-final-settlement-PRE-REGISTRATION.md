@@ -266,3 +266,12 @@ again, the threshold would be stated over the cases where a difference is possib
 - The error note for a blank basic said "Type an amount." instead of naming the field's need,
   and a recovery row's error could not be attached to its input because the DOM ids and the
   engine's field names had drifted apart.
+
+### One correction to the measurements above, appended after the fact
+
+The gzip figures in this document are single-machine numbers and must not be read as an
+identity. The same 57,240-byte page measured 25,897 bytes here and 25,906 with a header and
+25,866 without on a different machine, because gzip's header and deflate choices vary by
+implementation. Gzip is a pass against the P8 bar on the machine that measures it. The raw
+sha256 is the identity: `047f6ab65d087a9ce2ba18fc41b9b59fc7884e8116ad96fed882202fdefd4556` for
+the file as first published, and the hash of the current build once the favicon was added.

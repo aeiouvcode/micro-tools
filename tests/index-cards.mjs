@@ -27,6 +27,7 @@ const EXPECTED = [
   ['check-digit.html', 'Check digit calculator'],
   ['compound-interest.html', 'Compound Interest Calculator'],
   ['cron-next-runs.html', 'Cron next-run parser'],
+  ['csv-money-reconciliation.html', 'CSV money reconciliation'],
   ['emi-calculator.html', 'EMI Calculator'],
   ['emi-prepayment.html', 'EMI prepayment calculator'],
   ['full-and-final-settlement.html', 'Full and final settlement statement'],
@@ -54,7 +55,7 @@ const EXPECTED = [
 // Pages that exist in the repository but are not on the front door. Not a silent allow-list:
 // the harness prints each one, and fails if one of them ever gains a card without this list
 // being updated, so the exception cannot rot.
-const KNOWN_UNLISTED = ['csv-money-reconciliation.html'];
+const KNOWN_UNLISTED = [];
 
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new', args: ['--no-sandbox', '--disable-gpu'] });
 const page = await browser.newPage();
@@ -80,7 +81,7 @@ const cards = await page.evaluate(() => Array.from(document.querySelectorAll('a.
   };
 }));
 
-check('28 cards on the front door', cards.length === EXPECTED.length, { got: cards.length, want: EXPECTED.length });
+check('29 cards on the front door', cards.length === EXPECTED.length, { got: cards.length, want: EXPECTED.length });
 
 const hrefs = cards.map((card) => card.href);
 check('hrefs are in alphabetical order', hrefs.join() === [...hrefs].sort().join(), hrefs);

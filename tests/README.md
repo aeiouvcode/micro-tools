@@ -70,3 +70,10 @@ a deliberately mutated copy of the notice function and requires the comparison t
 check that cannot go red has proved nothing. The guard case is constructed rather than sampled,
 because a 30-day basis with a last working day on the 31st of a 31-day month makes the guard bind,
 and that is the one path on the page that silently changes an answer.
+
+# Harnesses for the front door, and for the page nobody had checked
+
+| File | Needs | What it proves |
+| --- | --- | --- |
+| `index-cards.mjs` | node, Chrome, `puppeteer-core` | Every card's RENDERED title, read from `textContent`, against a pinned table; no card renders a literal entity sequence; every href points at a file that exists; the hrefs are in alphabetical order; no page is missing from the front door without being named in the harness; no sideways scroll at 320, 393 and 900. Two cards once displayed the characters "&amp;" to every reader because their source carried a double escape, and a source-level assertion would have passed on it. One disclosure: the pinned table was read off the rendered page and reviewed against screenshots, so it locks the wording against accidental change but cannot catch a wrong wording that was already there. |
+| `csv-reconciliation.mjs` | node, Chrome, `puppeteer-core` | `csv-money-reconciliation.html`, which had no harness before it went on the front door: five inputs with the arithmetic written out beside each expectation, an error path, the widths, and the download control's actual CSV read out of the blob, with every ID including the matches and the signed difference the page displays. |
