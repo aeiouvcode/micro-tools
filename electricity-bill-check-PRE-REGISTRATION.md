@@ -100,3 +100,54 @@ identity check, and the served measurement from the relay.
 
 (To be appended after the served measurement. Every prediction reported PASS or MISS with its figure;
 a miss does not move a bar.)
+
+## Amendment 1, after the build and before the served measurement
+
+**The verdict sentence was ambiguous and is rewritten.** It read "The lines come to ₹2,365.50 below the
+amount the bill printed, ₹2,391.00", which can be parsed as the lines coming to a figure that is
+₹2,365.50 below the printed amount. Two readings, two different numbers, in the one sentence a reader
+acts on. All three verdict sentences now name the figure before comparing it: "The lines come to
+₹2,365.50, which is ₹25.50 below the ₹2,391.00 the bill printed." The rounding sentence had the same
+defect and was fixed with them. No predicted value moved; the statement hash moved because the
+sentence moved.
+
+**A negative other charge is now accepted**, because bills carry credits and adjustments.
+`parseSignedMoney` exists for that field only: a negative rate, a negative fixed charge and negative
+units are still refused.
+
+## Outcome, measured on the served bytes
+
+Live at https://aeiouvcode.github.io/micro-tools/electricity-bill-check.html. **Served sha256
+`3028fb5118d61db4fa0ce5edd6516ff0120af29719c81543cf7031ca92d9fd69`, 50,772 bytes**, identical to the
+local build at HEAD f9eb210. The engine serves at /micro-tools/ebill.mjs, sha256
+`82678896fcf17454ab7f08f266f6f8da4c7c69d7ae86dea35b46bcf46d7cb219`, identical. The front door serves
+sha256 `33ba0648a656ce4160ad68a83ef8e76a899dc328caede1d122d9d3ceb98ff39c`, identical, with its 34th
+card and a search box reading "Search 34 tools". Every harness below was re-run after copying the
+served bytes over the local files, hashes matching first.
+
+The origin served an earlier build for five poll rounds before this one. This measurement is of
+3028fb51, the build carrying the rewritten verdict sentence; the earlier 50,690-byte page is not what
+any of these numbers describe.
+
+| # | Predicted | Measured | Result |
+| --- | --- | --- | --- |
+| P1 | 0 mismatches over 5,000 bills | 0 mismatches over 13,743 slab-line comparisons | PASS |
+| P2 | lines add to the total, perturbation breaks it | 0 of 5,000 bills; the control asserted on both sides of the boundary, one rupee inside the rounding band and two rupees a difference | PASS |
+| P3 | 5 of 5 verdict cases | 5 of 5: MATCH, DIFFERS each direction, rounding called rounding, a missing rate refused with no figure | PASS |
+| P4 | 0 of 27 terms, control flagged | 0 in 200 statements and the page text; the control flagged on five | PASS |
+| P5 | 200 of 200 statements complete | 200 of 200 | PASS |
+| P6 | 0 ungrouped money cells | 0 of 1,978 | PASS |
+| P7 | 25 checks at five widths | 30 conditions run (five widths, six conditions each), all 30 passing | **MISS on the count**: 30 against 25 predicted. The substance passed; the number was written rather than derived. |
+| P8 | identical hash under three timezones | identical, `45a618f9…` | PASS |
+| P9 | generator reproduces the page, 34th card, counts re-run, one footer | build output equals the page once the nav block is set aside and `nav.mjs --check` proves that block; 34 cards, page-paths 14 of 14, nav 34 of 35 with index the exception by design; one suite footer with its own Next line | PASS |
+| P10 | transferred under 28,000 gzip | **24,052 transferred** with `Content-Encoding: gzip`, 24,776 counting the 724-byte header block | PASS, by 3,948 on the body |
+| P11 | packet-check green, all 100644, no symlinks | 105 tracked files, every entry 100644, no symlinks, packet-check green | PASS |
+| P12 | 4 of 5 carry no statement artefact, 1 of 5 does | 4 of 5 and 1 of 5, with the fetch caveat stated | PASS |
+
+Three instruments on the same build: **24,052 on the wire, 25,022 with gzip -9 on disk, 50,772 raw.**
+The wire is 970 bytes smaller than gzip -9 on disk, the same gap as the two pages before it.
+
+**The unit closes with one MISS, P7, on the number of checks I predicted.** That is the second unit
+in a row where I wrote a count instead of deriving it, and the pattern is the same defect I found in
+index-nav's hardcoded 30: a number that nobody recomputes. The next pre-registration will predict the
+count the harness prints, with the harness printing it.
