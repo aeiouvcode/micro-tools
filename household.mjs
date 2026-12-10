@@ -23,6 +23,10 @@ export const DRIFT_WORDS = {
         dir === 'less'
             ? `The rounded shares come to ${n} ${word} less than the bill; ${name}'s total is raised by that ${n} ${word} so the column lands on the bill.`
             : `The rounded shares come to ${n} ${word} more than the bill; ${name}'s total is reduced by that ${n} ${word} so the column lands on the bill.`,
+    // With no absorber the total is honest and unfinished at the same time, and the statement says so
+    // on the total line itself rather than in a note underneath.
+    open: (n, word, dir) =>
+        `THIS TOTAL IS NOT FINAL: the rounded shares come to ${n} ${word} ${dir} than the bills and no one has been named to cover the difference.`,
 };
 
 /** "1 paisa", "2 paise": the unit word belongs to the count, so it agrees with it. */
@@ -249,6 +253,13 @@ export function driftSentence(driftPaise, currency = '₹', absorber = '') {
     return DRIFT_WORDS.some(abs.toString(), word, dir);
 }
 
+/** Says, on the total line, that a total with open drift is not yet a figure to transfer. */
+export function unreconciledSentence(driftPaise, currency = '₹') {
+    const abs = driftPaise < 0n ? -driftPaise : driftPaise;
+    if (abs <= DRIFT_TOLERANCE_PAISE) return DRIFT_WORDS.none;
+    return DRIFT_WORDS.open(abs.toString(), unitWord(abs, currency), driftPaise > 0n ? 'less' : 'more');
+}
+
 /** One person's statement, plain text, ready to paste into a group chat. */
 export function statementText(person, result, meta) {
     const currency = result.currency;
@@ -263,6 +274,7 @@ export function statementText(person, result, meta) {
     if (person.absorbs && result.totals.drift !== 0n) {
         out.push(`Total with the remainder ${person.name} covers: ${formatMoney(person.adjustedTotal, currency)}`);
     }
+    if (result.totals.drift !== 0n && !result.absorber) out.push(unreconciledSentence(result.totals.drift, currency));
     out.push(`Bills for the month: ${formatMoney(result.totals.billed, currency)}`);
     out.push(`Sum of everyone's rounded shares: ${formatMoney(result.totals.sharesSum, currency)}`);
     if (result.totals.drift !== 0n) {
@@ -298,6 +310,7 @@ export function householdText(result, meta) {
     out.push(`Sum of everyone's rounded shares: ${formatMoney(result.totals.sharesSum, currency)}`);
     out.push(`Drift: ${formatMoney(result.totals.drift, currency)}`);
     if (result.absorber && result.totals.drift !== 0n) out.push(`Sum with ${result.absorber} covering the remainder: ${formatMoney(result.totals.adjustedSum, currency)}`);
+    if (!result.absorber && result.totals.drift !== 0n) out.push(unreconciledSentence(result.totals.drift, currency));
     out.push(driftSentence(result.totals.drift, currency, result.absorber));
     if (meta && meta.date) out.push(`Produced ${meta.date}`);
     if (meta && meta.url) out.push(meta.url);
