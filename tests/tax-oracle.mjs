@@ -4,12 +4,13 @@
 // written from the published rules, in exact integer paise, and against figures
 // printed in the Income Tax Department's own documents.
 //
-//
-// Not part of the published site. It is not linked from any page and it is not in the
-// sitemap; GitHub Pages serving it at a public URL is incidental. It is here so the test
-// runs against the artifact rather than against a copy that lives somewhere else.
 // Run:  node tests/tax-oracle.mjs
 // Exit: 0 when every case matches, 1 otherwise.
+
+// This file is not part of the site. It is not linked from any page and it is not in
+// the sitemap. It sits in the repository so that anyone who opens the artifact can see
+// what the page was checked against; GitHub Pages serves the whole repository, so it is
+// reachable by URL, and it holds source only: no data, no secrets, nothing personal.
 //
 // Sources for the rules and for the anchor figures:
 //   S1  Budget 2025-26 speech, new-regime slab table and rebate:
