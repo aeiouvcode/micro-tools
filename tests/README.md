@@ -42,3 +42,31 @@ Scratch files go to the operating system's temp directory, the oracle case file 
 to the same place and takes a path as its first argument, and the two browser harnesses
 serve and read the page relative to their own location. A harness that cannot find its
 fixture says so and stops; none of them pass quietly when something is missing.
+
+# Harnesses for the full-and-final settlement page
+
+The same discipline, one page further on. The shared functions on this page are not a second
+implementation: `tests/build-ff.mjs` lifts `dailyRate`, `partMonthCharge`, `noticeCharge`,
+`roundFraction`, `formatMoney` and the rest out of `settlement.mjs` verbatim, and refuses to
+write a page whose copy is not a byte-identical slice of that file.
+
+| File | Needs | What it proves |
+| --- | --- | --- |
+| `ff-oracle.py` | python3 | An independent full-and-final oracle in exact `fractions.Fraction`, written from the definitions rather than ported from the page. Writes 20,000 cases and their expected values to `/tmp/ff-cases.json`. |
+| `ff-crosscheck.mjs` | node | Compares that oracle against two copies of the engine: `full-and-final.mjs` and the copy embedded in the page. Also P1, P2, P3 with its mutated positive control, P5 with its three constructed guard cases, P6, P10, P11, P15. |
+| `ff-page.mjs` | node, Chrome, `puppeteer-core` | Ten invalid paths, each with its own message and the statement cleared; the statement's contents; the clipboard read-back on a trusted click; accessible names, heading order and the contrast of every pair the page uses. |
+| `ff-layout.mjs` | node, Chrome, `puppeteer-core` | At 320, 393, 430, 431 and 900px in both directions: the card figure, the Net row amount, a line amount, the copy button and the statement are rendered (computed display, visibility, non-zero box), the statement does not scroll sideways, and the rendered figures equal the engine's. |
+
+Run, in this order:
+
+    python3 tests/ff-oracle.py && node tests/ff-crosscheck.mjs
+    node tests/ff-page.mjs
+    node tests/ff-layout.mjs
+
+    node tests/build-ff.mjs        # regenerates full-and-final-settlement.html
+
+Two things about the controls, because they are the point of the file. The fork detector carries
+a deliberately mutated copy of the notice function and requires the comparison to FAIL on it: a
+check that cannot go red has proved nothing. The guard case is constructed rather than sampled,
+because a 30-day basis with a last working day on the 31st of a 31-day month makes the guard bind,
+and that is the one path on the page that silently changes an answer.

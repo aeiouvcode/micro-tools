@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Full and final settlement statement: salary, leave, notice, gratuity, net</title>
+<meta name="description" content="Turn a resignation into one statement you can forward: salary to the last working day, leave encashment, notice recovery, bonus and gratuity, less TDS and recoveries, ending in one net figure.">
+<link rel="canonical" href="https://aeiouvcode.github.io/micro-tools/full-and-final-settlement.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Full and final settlement statement","description":"Turn a resignation into one statement you can forward: salary to the last working day, leave encashment, notice recovery, bonus and gratuity, less TDS and recoveries, ending in one net figure.","url":"https://aeiouvcode.github.io/micro-tools/full-and-final-settlement.html","applicationCategory":"FinanceApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":"en"}</script>
+<style>
+@font-face{font-family:"Aime";src:url("data:font/woff2;base64,__FONT_B64__") format("woff2");font-weight:400;font-display:swap}
+:root{--bg:#f7f3ec;--card:#fff;--ink:#241f1a;--muted:#6b6055;--line:#e2d9ca;--accent:#7a4a2f;--warn:#8a2f2f;--soft:#fbf8f3}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Aime",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.55;padding:20px 16px 48px}
+main{max-width:720px;margin:0 auto}
+h1{font-size:1.55rem;line-height:1.25;margin:0 0 8px}
+.sub{color:var(--muted);margin:0 0 20px}
+h2{font-size:1.05rem;margin:30px 0 10px}
+h3{font-size:1rem;margin:16px 0 4px}
+p{margin:0 0 10px}
+label,.lbl{display:block;font-weight:600;font-size:.95rem;margin:0 0 6px}
+input,select,textarea{font:inherit;color:inherit}
+input[type=text],input[type=date],select{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:17px}
+input[aria-invalid=true]{border-color:var(--warn)}
+input:focus,select:focus,button:focus{outline:2px solid var(--accent);outline-offset:2px}
+.field{margin:0 0 14px}
+.two{display:grid;gap:14px}
+@media(min-width:600px){.two{grid-template-columns:1fr 1fr}}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:12px 14px 4px;margin:0 0 16px;background:var(--soft)}
+legend{font-weight:600;font-size:.95rem;padding:0 6px}
+.tick{display:flex;gap:10px;align-items:flex-start;padding:6px 0 10px;font-weight:600;margin:0}
+.tick input{margin:5px 0 0;width:20px;height:20px;flex:0 0 auto}
+.err{color:var(--warn);font-size:.9rem;margin:6px 0 0}
+.err:empty{display:none}
+.hint{color:var(--muted);font-size:.9rem;margin:6px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0}
+.net{font-size:2.1rem;font-weight:700;line-height:1.15;margin:0 0 6px;word-break:break-word}
+.dir{margin:0;color:var(--ink)}
+ul.lines{list-style:none;margin:16px 0 0;padding:0}
+ul.lines li{display:flex;gap:12px;align-items:baseline;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
+ul.lines li .what{flex:1 1 auto;min-width:0}
+ul.lines li .what b{display:block;font-weight:600;overflow-wrap:anywhere}
+ul.lines li .what small{display:block;color:var(--muted);font-size:.85rem;overflow-wrap:anywhere}
+ul.lines li .amt{flex:0 0 auto;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+ul.lines li.total{border-top:2px solid var(--ink);margin-top:4px;padding-top:12px}
+ul.lines li.total .what b{font-weight:700}
+.meta{color:var(--muted);font-size:.9rem;margin:14px 0 0}
+.stmt{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;line-height:1.5;margin:0 0 14px;max-width:100%}
+.stmt:empty{display:none}
+button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:14px 18px;min-height:48px;cursor:pointer;width:100%}
+button[disabled]{opacity:.55;cursor:default}
+details{border-top:1px solid var(--line);padding:12px 0 0;margin:0 0 12px}
+summary{font-weight:600;cursor:pointer;min-height:32px}
+details p,details li{color:var(--ink);font-size:.95rem}
+details ul{padding-left:20px;margin:8px 0 0}
+details li{margin:0 0 8px}
+footer{margin:34px 0 0;color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);padding-top:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>Full and final settlement, ready to forward</h1>
+<p class="sub">Type the numbers of the exit. You get one statement you can paste into WhatsApp or an email to HR: salary to the last working day, leave encashment, notice, and the rest, ending in one net figure. Nothing you type leaves this page.</p>
+
+<form id="ff" novalidate>
+  <div class="two">
+    <div class="field">
+      <label for="gross">Monthly gross</label>
+      <input type="text" id="gross" inputmode="decimal" autocomplete="off" placeholder="e.g. 85,000" aria-describedby="err-gross">
+      <p class="err" id="err-gross"></p>
+    </div>
+    <div class="field">
+      <label for="lastDay">Last working day</label>
+      <input type="date" id="lastDay" aria-describedby="err-lastDay">
+      <p class="err" id="err-lastDay"></p>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="basis">Part months worked out by</label>
+    <select id="basis" aria-describedby="err-basis">
+      <option value="actual">Calendar days in that month</option>
+      <option value="thirty">A 30-day month</option>
+    </select>
+    <p class="err" id="err-basis"></p>
+  </div>
+
+  <div class="two">
+    <div class="field">
+      <label for="leaveDays">Leave days left</label>
+      <input type="text" id="leaveDays" inputmode="numeric" autocomplete="off" value="0" aria-describedby="err-leaveDays">
+      <p class="err" id="err-leaveDays"></p>
+    </div>
+    <div class="field">
+      <label for="leaveBasis">Leave encashed on</label>
+      <select id="leaveBasis" aria-describedby="err-leaveBasis">
+        <option value="gross">Gross divided by 30</option>
+        <option value="basic">Basic divided by 30</option>
+      </select>
+      <p class="err" id="err-leaveBasis"></p>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="basic">Monthly basic</label>
+    <input type="text" id="basic" inputmode="decimal" autocomplete="off" placeholder="e.g. 40,000" aria-describedby="hint-basic err-basic">
+    <p class="hint" id="hint-basic">Needed only if leave is encashed on basic, or gratuity is included.</p>
+    <p class="err" id="err-basic"></p>
+  </div>
+
+  <fieldset>
+    <legend>Notice</legend>
+    <label class="tick" for="noticeApplies"><input type="checkbox" id="noticeApplies"> A notice period applies</label>
+    <div class="two">
+      <div class="field">
+        <label for="noticeRequired">Days the contract asks for</label>
+        <input type="text" id="noticeRequired" inputmode="numeric" autocomplete="off" value="30" aria-describedby="err-noticeRequired">
+        <p class="err" id="err-noticeRequired"></p>
+      </div>
+      <div class="field">
+        <label for="noticeGiven">Notice given on</label>
+        <input type="date" id="noticeGiven" aria-describedby="err-noticeGiven">
+        <p class="err" id="err-noticeGiven"></p>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Bonus</legend>
+    <label class="tick" for="bonusApplies"><input type="checkbox" id="bonusApplies"> The employer prorates the annual bonus</label>
+    <div class="two">
+      <div class="field">
+        <label for="bonusAnnual">Annual bonus</label>
+        <input type="text" id="bonusAnnual" inputmode="decimal" autocomplete="off" placeholder="e.g. 1,00,000" aria-describedby="err-bonusAnnual">
+        <p class="err" id="err-bonusAnnual"></p>
+      </div>
+      <div class="field">
+        <label for="bonusMonths">Whole months served this year</label>
+        <input type="text" id="bonusMonths" inputmode="numeric" autocomplete="off" value="0" aria-describedby="err-bonusMonths">
+        <p class="err" id="err-bonusMonths"></p>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Gratuity</legend>
+    <label class="tick" for="gratuityApplies"><input type="checkbox" id="gratuityApplies"> Five years or more of service</label>
+    <div class="two">
+      <div class="field">
+        <label for="gratuityYears">Whole years of service</label>
+        <input type="text" id="gratuityYears" inputmode="numeric" autocomplete="off" value="0" aria-describedby="err-gratuityYears">
+        <p class="err" id="err-gratuityYears"></p>
+      </div>
+      <div class="field">
+        <label for="tds">TDS deducted</label>
+        <input type="text" id="tds" inputmode="decimal" autocomplete="off" value="0" aria-describedby="hint-tds err-tds">
+        <p class="hint" id="hint-tds">Type what was deducted, or your own estimate. The tool does not work TDS out.</p>
+        <p class="err" id="err-tds"></p>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Recoveries the employer claims</legend>
+    <div class="two">
+      <div class="field"><label for="recovery-0-label">What for</label><input type="text" id="recovery-0-label" autocomplete="off" placeholder="e.g. laptop"><p class="err" id="err-recovery-0"></p></div>
+      <div class="field"><label for="recovery-0-amount">Amount</label><input type="text" id="recovery-0-amount" inputmode="decimal" autocomplete="off" placeholder="e.g. 25,000"></div>
+    </div>
+    <div class="two">
+      <div class="field"><label for="recovery-1-label">What for</label><input type="text" id="recovery-1-label" autocomplete="off" placeholder="e.g. salary advance"><p class="err" id="err-recovery-1"></p></div>
+      <div class="field"><label for="recovery-1-amount">Amount</label><input type="text" id="recovery-1-amount" inputmode="decimal" autocomplete="off"></div>
+    </div>
+    <div class="two">
+      <div class="field"><label for="recovery-2-label">What for</label><input type="text" id="recovery-2-label" autocomplete="off" placeholder="e.g. bond"><p class="err" id="err-recovery-2"></p></div>
+      <div class="field"><label for="recovery-2-amount">Amount</label><input type="text" id="recovery-2-amount" inputmode="decimal" autocomplete="off"></div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Already paid to you</legend>
+    <div class="two">
+      <div class="field"><label for="paid-0-label">What for</label><input type="text" id="paid-0-label" autocomplete="off" placeholder="e.g. salary for November"><p class="err" id="err-paid-0"></p></div>
+      <div class="field"><label for="paid-0-amount">Amount</label><input type="text" id="paid-0-amount" inputmode="decimal" autocomplete="off"></div>
+    </div>
+    <div class="two">
+      <div class="field"><label for="paid-1-label">What for</label><input type="text" id="paid-1-label" autocomplete="off" placeholder="e.g. leave encashed in October"><p class="err" id="err-paid-1"></p></div>
+      <div class="field"><label for="paid-1-amount">Amount</label><input type="text" id="paid-1-amount" inputmode="decimal" autocomplete="off"></div>
+    </div>
+  </fieldset>
+</form>
+
+<section class="card" id="out" aria-live="polite">
+  <p class="lbl" id="net-label">Net</p>
+  <p class="net" id="net">Nothing yet</p>
+  <p class="dir" id="dir">Fill in the monthly gross and the last working day and the statement appears below.</p>
+  <ul class="lines" id="lines"></ul>
+  <p class="meta" id="meta"></p>
+</section>
+
+<h2>The statement</h2>
+<p class="hint" id="stmt-hint">This is what the copy button hands over: plain text, ready to paste into WhatsApp or an email.</p>
+<pre class="stmt" id="statement"></pre>
+<button id="copy" type="button" disabled>Copy the statement</button>
+<p class="hint" id="copy-note" role="status" aria-live="polite"></p>
+
+<h2>How each line is worked out</h2>
+<details>
+<summary>Salary to the last working day</summary>
+<p>Monthly gross times days worked, divided by the length of the month (or by 30 if that is the convention your employer uses). Days worked run from the 1st of that month to the last working day. If the day count would exceed a whole month, the line is held at one month's salary, and the page says so: that is an input check on the dates you typed, not a legal cap.</p>
+</details>
+<details>
+<summary>Leave encashment</summary>
+<p>Leave days left times one day's pay. Whether a day's pay is gross divided by 30 or basic divided by 30 is a policy question, so you pick it.</p>
+</details>
+<details>
+<summary>Notice</summary>
+<p>The notice the contract asks for, minus the days actually served, counting the notice date and the last working day. If you served more than the contract asks for, the line is zero and the statement says no shortfall is charged. The recovery is capped at the notice period: that cap is a rule, not a guard.</p>
+</details>
+<details>
+<summary>Bonus and gratuity</summary>
+<p>Both are behind a tick because both depend on a policy this tool does not know. The bonus line prorates an annual bonus by whole months served. The gratuity line uses the 15/26 formula the Payment of Gratuity Act, 1972 sets out in section 4(2): fifteen days' wages for each completed year, a month counted as twenty-six working days. That is where the arithmetic comes from; whether you qualify is a question for the Act and your employer, and this tool does not answer it.</p>
+</details>
+<details>
+<summary>TDS and recoveries</summary>
+<p>Typed, never worked out. TDS needs the regime, your declarations and the slabs, and the employer's figure governs. Recoveries are whatever the employer claims: type them so the statement shows them and the net answers them.</p>
+</details>
+<details>
+<summary>Rounding</summary>
+<p>Each line is rounded once to the paisa, and the net is the sum of the lines you can see, so the statement adds up in front of whoever reads it. The exact total is shown beside the net when it differs, with the difference named.</p>
+</details>
+
+<footer>This page does no arithmetic on anyone's behalf but yours: every figure comes from what you typed. It does not decide what you are entitled to, and it sends nothing anywhere. <a href="https://aeiouvcode.github.io/micro-tools/index.html">More tools</a></footer>
+</main>
+<script>__ENGINE__</script>
+<script>
+(function () {
+  var byId = function (id) { return document.getElementById(id); };
+  var touched = Object.create(null);
+  var statementText = '';
+  var listOf = function (prefix, count) {
+    var rows = [];
+    for (var i = 0; i < count; i += 1) {
+      var label = byId(prefix + '-' + i + '-label').value;
+      var amount = byId(prefix + '-' + i + '-amount').value;
+      if (String(label).trim() === '' && String(amount).trim() === '') continue;
+      rows.push({ label: label, amount: amount });
+    }
+    return rows;
+  };
+  var inputs = ['gross','lastDay','basis','leaveDays','leaveBasis','basic','noticeApplies','noticeRequired','noticeGiven','bonusApplies','bonusAnnual','bonusMonths','gratuityApplies','gratuityYears','tds',
+    'recovery-0-label','recovery-0-amount','recovery-1-label','recovery-1-amount','recovery-2-label','recovery-2-amount','paid-0-label','paid-0-amount','paid-1-label','paid-1-amount'];
+
+  var clearErrors = function () {
+    var nodes = document.querySelectorAll('.err');
+    for (var i = 0; i < nodes.length; i += 1) nodes[i].textContent = '';
+    var fields = document.querySelectorAll('input,select');
+    for (var j = 0; j < fields.length; j += 1) fields[j].removeAttribute('aria-invalid');
+  };
+
+  var showError = function (field, message) {
+    var target = byId('err-' + field);
+    var input = byId(field) || byId(field.replace(/-(\d+)$/, '-$1-label'));
+    if (target) target.textContent = message;
+    if (input) input.setAttribute('aria-invalid', 'true');
+    return Boolean(target);
+  };
+
+  var render = function () {
+    clearErrors();
+    var result = ffSettlement({
+      gross: byId('gross').value,
+      lastDay: byId('lastDay').value,
+      basis: byId('basis').value,
+      leaveDays: byId('leaveDays').value,
+      leaveBasis: byId('leaveBasis').value,
+      basic: byId('basic').value,
+      noticeApplies: byId('noticeApplies').checked,
+      noticeRequired: byId('noticeRequired').value,
+      noticeGiven: byId('noticeGiven').value,
+      bonusApplies: byId('bonusApplies').checked,
+      bonusAnnual: byId('bonusAnnual').value,
+      bonusMonths: byId('bonusMonths').value,
+      gratuityApplies: byId('gratuityApplies').checked,
+      gratuityYears: byId('gratuityYears').value,
+      tds: byId('tds').value,
+      recoveries: listOf('recovery', 3),
+      paid: listOf('paid', 2)
+    });
+    var lines = byId('lines');
+    if (!result.ok) {
+      lines.innerHTML = '';
+      byId('statement').textContent = '';
+      statementText = '';
+      byId('copy').disabled = true;
+      byId('meta').textContent = '';
+      var inProgress = Object.keys(touched).length > 0;
+      if (touched[result.field] || inProgress) {
+        byId('net').textContent = 'Not yet';
+        byId('net-label').textContent = 'Net';
+        byId('dir').textContent = 'One number above needs a look: the note under the field says what.';
+        showError(result.field, result.error);
+      } else {
+        byId('net').textContent = 'Nothing yet';
+        byId('net-label').textContent = 'Net';
+        byId('dir').textContent = 'Fill in the monthly gross and the last working day and the statement appears below.';
+      }
+      return;
+    }
+    byId('net-label').textContent = result.netIsZero ? 'Net' : (result.netIsCredit ? 'Net the employee should receive' : 'Net the employee owes the employer');
+    byId('net').textContent = result.netIsZero ? 'Nothing either way' : (result.netIsCredit ? result.netText : formatMoney(-result.netMinor, result.currency));
+    byId('dir').textContent = result.netIsZero
+      ? 'The dues and the deductions come to the same figure.'
+      : (result.netIsCredit ? 'The employer owes this balance to the employee.' : 'The deductions are larger than the dues, so this balance is owed back to the employer.');
+    var html = '';
+    for (var i = 0; i < result.lines.length; i += 1) {
+      var line = result.lines[i];
+      html += '<li><span class="what"><b>' + escapeHtml(line.label) + '</b>' + (line.detail ? '<small>' + escapeHtml(line.detail) + '</small>' : '') + '</span><span class="amt">' + escapeHtml(line.text) + '</span></li>';
+    }
+    html += '<li class="total"><span class="what"><b>Net</b><small>' + (result.driftMinor === 0n ? 'the lines add exactly to this' : 'exact total ' + escapeHtml(result.exactNetText) + ', ' + escapeHtml(result.driftText) + ' away') + '</small></span><span class="amt" id="net-row">' + escapeHtml(result.netText) + '</span></li>';
+    lines.innerHTML = html;
+    byId('meta').textContent = 'Each line is rounded once to the paisa and the net is the sum of the lines above.';
+    statementText = ffStatementText(result);
+    byId('statement').textContent = statementText;
+    byId('copy').disabled = false;
+  };
+
+  function escapeHtml(text) {
+    return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  var mark = function (event) {
+    var id = event.target.id || '';
+    touched[id] = true;
+    // 'recovery-0-label' marks 'recovery-0', which is the field name the engine reports.
+    touched[id.replace(/-(label|amount)$/, '')] = true;
+    render();
+  };
+
+  for (var i = 0; i < inputs.length; i += 1) {
+    var el = byId(inputs[i]);
+    if (!el) continue;
+    el.addEventListener('input', mark);
+    el.addEventListener('change', mark);
+  }
+
+  var announce = function (message) { byId('copy-note').textContent = message; };
+
+  byId('copy').addEventListener('click', function () {
+    if (!statementText) return;
+    var done = function () { announce('Copied. Paste it into WhatsApp or an email to HR.'); };
+    var fallback = function () {
+      var box = document.createElement('textarea');
+      box.value = statementText;
+      box.setAttribute('readonly', 'readonly');
+      box.style.position = 'fixed';
+      box.style.top = '0';
+      box.style.left = '0';
+      box.style.opacity = '0';
+      document.body.appendChild(box);
+      box.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (error) { ok = false; }
+      document.body.removeChild(box);
+      if (ok) done(); else announce('The clipboard refused the copy. Select the statement above and copy it by hand.');
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(statementText).then(done, fallback);
+    } else {
+      fallback();
+    }
+  });
+
+  render();
+}());
+</script>
+</body>
+</html>
