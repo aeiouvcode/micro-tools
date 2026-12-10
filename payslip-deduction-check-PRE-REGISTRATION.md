@@ -98,3 +98,25 @@ the built-page identity check, and the served measurement from the origin.
 
 (To be appended after the served measurement. Every prediction reported PASS or MISS with its figure;
 a miss does not move a bar.)
+
+## Amendment 1, before any code and before any measurement
+
+Two additions from review, both recorded here before the engine exists. They add predictions; they
+change none of P1 to P12.
+
+**The statement carries its own basis.** The electricity check refuses to bake a rate table; this page
+goes further, because its artefact can put someone in a room with their employer. Every rate, ceiling
+and rounding rule the reader typed is printed on the statement itself, and each line prints the base
+and rate it was computed from beside its amount. A DIFFERS statement whose working is invisible is an
+assertion: the reader cannot check it before sending, and payroll cannot see what it was checked
+against.
+
+**MATCH names what it matched against.** A match against rates the reader typed is not correctness. A
+reader who typed last year's rate would otherwise get a green result on a wrong payslip and walk away
+confident. So the verdict reads as agreement with the entered figures, in those words, and never as
+agreement with the law or with what is in force.
+
+| # | Claim | Predicted value |
+| --- | --- | --- |
+| P13 | Statement basis: 200 of 200 statements carry every rate, ceiling and rounding rule entered, and every computed line prints the base and rate beside its amount | 200 of 200 |
+| P14 | Verdict wording: no verdict text claims correctness or legality, scanned for 9 such words against a control sentence that must be flagged, and every MATCH text names the entered figures as what it agreed with | 0 hits, control flagged, every MATCH names them |
