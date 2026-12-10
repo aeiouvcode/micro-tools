@@ -163,3 +163,10 @@ The rule from here: **a layout prediction states the outcome - every condition p
 the widths named - and the harness prints how many conditions it ran as a measured fact in its
 result.** The count is still recorded, by the thing that knows it, and the prediction is about the
 page again.
+
+## Known gap, recorded while it is fresh
+
+This page went live on 10 December 2026 without a real-touch run on a phone, and so did the payslip
+deduction check. What was measured is the served bytes and the layout conditions at five widths in a
+headless browser; what was not measured is a real device and a real thumb. The bar asks for a phone run
+before go-live, and it was not met here. Recorded as a gap in the process, not a claim about the page.

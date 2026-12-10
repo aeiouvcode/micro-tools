@@ -139,3 +139,11 @@ agreement with the law or with what is in force.
 | P12 | PASS | 0 of the 4 fetched payslip-deduction results hand over a statement artefact; kanakkupillai's 8 PDFs are a forms library |
 | P13 | PASS | every computed line prints its base and rate beside its amount, and the statement prints every entered rate, ceiling and rounding rule |
 | P14 | PASS | no verdict text claims correctness or legality; every MATCH names the entered figures as what it agreed with and says it is not a statement that they are in force |
+
+## Known gap, recorded while it is fresh
+
+This page and the electricity bill check both went live on 10 December 2026 without a real-touch run on
+a phone. What was measured is the served bytes and the layout conditions at five widths in a headless
+browser; what was not measured is a real device and a real thumb. The bar asks for a phone run before
+go-live, and it was not met for either page. That is a gap in the process, not a claim about the pages,
+and it is written here rather than left to be noticed.
