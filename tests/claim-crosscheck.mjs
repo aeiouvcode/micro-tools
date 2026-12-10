@@ -191,6 +191,7 @@ for (let i = 0; i < 200; i += 1) {
         /Date it arrived: \d{1,2} [A-Z][a-z]{2} \d{4}/.test(block),
         block.includes(`Amount paid back: ${claim.returnedText}`),
         block.includes('Conventions tried:') && METHODS.every((m) => block.includes(METHOD_INFO[m].name)),
+        (block.match(/\(the stated convention\)/g) || []).length === 1 && block.includes(`${METHOD_INFO[claim.stated.method].name} ${claim.stated.netText} (the stated convention)`),
         block.includes(claimVerdictText(claim)),
         claim.stated.lines.every((line) => full.includes(line.label)),
     ];

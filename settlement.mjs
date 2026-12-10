@@ -481,7 +481,9 @@ export function claimStatementText(claim, options = {}) {
     if (!claim || !claim.ok) return '';
     const lines = ['', `Amount paid back: ${claim.returnedText}`];
     if (claim.returnedOnText) lines.push(`Date it arrived: ${claim.returnedOnText}`);
-    lines.push(`Conventions tried: ${claim.tried.map((t) => `${t.name} ${t.netText}`).join('; ')}`);
+    // The sentence says "the stated convention", so the list has to say which one that is: a reader
+    // holding three figures and a clause with no name in it cannot answer "compared to what".
+    lines.push(`Conventions tried: ${claim.tried.map((t) => `${t.name} ${t.netText}${t.isStated ? ' (the stated convention)' : ''}`).join('; ')}`);
     lines.push(claimVerdictText(claim));
     lines.push(CLAIM_MEANING);
     if (options.today) lines.push(`Produced on: ${options.today}`);

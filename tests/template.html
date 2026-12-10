@@ -372,7 +372,7 @@ footer a{color:var(--accent)}
       byId('claimNet').textContent=state.claim.returnedText;
       byId('claimVerdict').textContent=claimVerdictText(state.claim);
       byId('claimMeaning').textContent=CLAIM_MEANING;
-      byId('claimTried').textContent='Conventions tried: '+state.claim.tried.map(function(t){return t.name+' '+t.netText;}).join(' \u00b7 ');
+      byId('claimTried').textContent='Conventions tried: '+state.claim.tried.map(function(t){return t.name+' '+t.netText+(t.isStated?' (the stated convention)':'');}).join(' \u00b7 ');
     } else {
       card.hidden=true;
       byId('claimNet').textContent='\u2014';

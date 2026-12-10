@@ -572,7 +572,7 @@ function claimStatementText(claim, options = {}) {
     if (!claim || !claim.ok) return '';
     const lines = ['', `Amount paid back: ${claim.returnedText}`];
     if (claim.returnedOnText) lines.push(`Date it arrived: ${claim.returnedOnText}`);
-    lines.push(`Conventions tried: ${claim.tried.map((t) => `${t.name} ${t.netText}`).join('; ')}`);
+    lines.push(`Conventions tried: ${claim.tried.map((t) => `${t.name} ${t.netText}${t.isStated ? ' (the stated convention)' : ''}`).join('; ')}`);
     lines.push(claimVerdictText(claim));
     lines.push(CLAIM_MEANING);
     if (options.today) lines.push(`Produced on: ${options.today}`);
@@ -780,7 +780,7 @@ function claimVerdictText(claim) {
       byId('claimNet').textContent=state.claim.returnedText;
       byId('claimVerdict').textContent=claimVerdictText(state.claim);
       byId('claimMeaning').textContent=CLAIM_MEANING;
-      byId('claimTried').textContent='Conventions tried: '+state.claim.tried.map(function(t){return t.name+' '+t.netText;}).join(' \u00b7 ');
+      byId('claimTried').textContent='Conventions tried: '+state.claim.tried.map(function(t){return t.name+' '+t.netText+(t.isStated?' (the stated convention)':'');}).join(' \u00b7 ');
     } else {
       card.hidden=true;
       byId('claimNet').textContent='\u2014';

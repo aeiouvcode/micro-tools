@@ -63,6 +63,10 @@ const first = await page.evaluate(() => ({
     statement: document.getElementById('statement').value,
 }));
 check('the claim card appears when the mode is ticked', first.cardShown && first.paidBack.includes('84,000'), first.paidBack);
+check('the card says which convention the sentence is comparing against',
+    (await page.evaluate(() => document.getElementById('claimTried').textContent)).match(/\(the stated convention\)/g || []) !== null
+    && ((await page.evaluate(() => document.getElementById('claimTried').textContent)).match(/\(the stated convention\)/g) || []).length === 1,
+    await page.evaluate(() => document.getElementById('claimTried').textContent));
 check('the card names the conventions it tried', /Actual days/.test(first.tried) && /Banker's 30-day/.test(first.tried) && /Annualized 365/.test(first.tried));
 check('the statement carries the claim block and a produced date', /Amount paid back: ₹84,000\.00/.test(first.statement) && /Produced on: \d{4}-\d{2}-\d{2}/.test(first.statement));
 check('the card says what a difference means, in the result and not in a footer',

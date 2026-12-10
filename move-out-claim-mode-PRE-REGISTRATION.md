@@ -225,3 +225,24 @@ The first version of the page harness carried state between cases: a returned-on
 case leaked into the next case and turned three checks into false failures. Every field the page keeps
 is now reset on each fill, and that is written down because a leaked field looks exactly like a real
 defect when you read the failure list.
+
+## Ruling on P8, recorded in the parent's terms
+
+The parent's ruling, appended after the outcome so the prediction is not rewritten:
+
+> P8 exceeded both bars, shipped anyway, the gzip bar by 0.3% and the raw bar is not a user-facing
+> quantity.
+
+So: not "P8 passed", not "P8 abandoned". It exceeded the pre-registered condition and the condition
+did not bind, because one of the two bars was measuring something no reader experiences. 27,585
+against 27,500 is 85 bytes, inside the variance between gzip implementations. 61,068 against 58,000 is
+a number that is neither what goes over the wire nor what the browser parses. The bars stay recorded
+as they were written, and the next unit gates on gzip only and reports raw without gating it.
+
+## Ruling on P6c, recorded in the parent's terms
+
+Byte identity exists so the prediction protects readers who never turn the mode on. That is a reason
+to predict a new wording before changing it, not a reason to freeze the word. So `shortfall` stays in
+the notice line for this unit, and the next unit opens with a fresh pre-registration on the statement
+itself: the wording, the cases that must produce it unchanged, and what a reader who never turns the
+mode on sees. Then the word can go.
