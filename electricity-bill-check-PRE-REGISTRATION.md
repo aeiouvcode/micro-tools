@@ -151,3 +151,15 @@ The wire is 970 bytes smaller than gzip -9 on disk, the same gap as the two page
 in a row where I wrote a count instead of deriving it, and the pattern is the same defect I found in
 index-nav's hardcoded 30: a number that nobody recomputes. The next pre-registration will predict the
 count the harness prints, with the harness printing it.
+
+## Correction to the plan I wrote in the outcome above
+
+I wrote that the next pre-registration would predict the count the harness prints. That is wrong and
+the parent caught it: a prediction derived from the thing that produces the number cannot fail, so it
+is a description with a timestamp rather than a prediction, and it would move the failure from a count
+that was off by five to a count that is right by construction.
+
+The rule from here: **a layout prediction states the outcome - every condition passes, zero fail, at
+the widths named - and the harness prints how many conditions it ran as a measured fact in its
+result.** The count is still recorded, by the thing that knows it, and the prediction is about the
+page again.
