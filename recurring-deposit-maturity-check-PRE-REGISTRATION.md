@@ -196,3 +196,46 @@ The page is built in two steps: `build-rd.mjs` writes the page, then `nav.mjs` i
 navigation block. Running them in the other order leaves the page without the block, and
 `build-rd --check` catches it. Any byte size quoted for this page has to say which of the two files
 it is: 59,950 bytes is the generator output, 60,350 bytes is what is served.
+
+## Outcome, served bytes
+
+Appended after the page went live, which is the only place P7 and P12's favicon clause could be
+settled. Measured twice and independently: by the relay that deployed it, and by me in the cloud
+browser at the public URL.
+
+**The page.** HTTP 200, 60,350 bytes decoded, sha256
+`dece8360ab7aad9d06b17934609533c0f2b60d150109d0d293feae71b23bc684`, served with
+`Content-Encoding: gzip` and a 26,134-byte transfer. The committed file hashes to the same
+`dece8360…`, so the served bytes are the committed bytes and every local harness result applies to
+what a reader actually loads. The relay's own gzip -9 of those bytes is 26,831 against my local
+26,859; 28 bytes of compressor-version difference, with the raw bytes agreeing, which is why the
+raw hash is the identity and the compressed size is not.
+
+**P7 is now a PASS on the served bytes**, and the bar never moved. It was recorded above as a MISS
+on method because the numbers came from a local server; they now come from the live site. 60,350
+raw under 62 KB, gzip under 27 KB, 2 network requests, 0 other origins.
+
+**The request count, with its two definitions named**, because tonight proved they are different
+numbers on the same page:
+
+- **Server requests: 2.** The document, and one same-origin `favicon.ico` that answers 200. Zero
+  requests to any other origin.
+- **Interception events: 4.** The same 2, plus 2 `data:` URIs the browser resolves without a
+  network request: the woff2 font at 13,440 bytes decoded, and a 267-byte SVG that Chrome generates
+  for `<input type="date">`. Resource timing does not list `data:` URIs at all, which is why a
+  resource-timing count says 2 and an interception count says 4. Both are correct about different
+  things, and any future claim states which one it counts.
+- My own two probe fetches of the page and the index appear as resource entries when I measure this
+  way. They are mine, not the page's, and are named here so the count can be reproduced.
+
+**P12's outstanding clause is closed.** `link rel="icon" href="favicon.ico"` is in the served head
+and the icon resolves same-origin 200. The index serves 200 at 13,324 bytes, sha256
+`5207b87f67db31c50b624ff862bc5beb11baa60a55f7e4b5a3fcbdc2b182c156`, with 32 cards in the served
+bytes and a card linking to this page.
+
+**The footer denominator, stated properly.** There are 33 root html files: 32 tool pages and one
+index. 32 of the 33 carry the suite footer line and `index.html` is the exception, so the truthful
+form of the claim is "32 of 33, the index being the exception", never "31 of 32". Across those 32
+the footer line is character-identical, exactly one distinct string. The relay checked that page by
+page on served bytes; I re-checked it across the repository files, whose hashes match the served
+pages.

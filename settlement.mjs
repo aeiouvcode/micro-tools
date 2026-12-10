@@ -391,5 +391,119 @@ export function statementText(result, options = {}) {
         '',
         `Every figure above is arithmetic on the numbers entered at ${url}`,
     ];
-    return lines.join('\n');
+    const claim = options.claim ? claimStatementText(options.claim, options) : '';
+    return lines.join('\n') + claim;
+}
+
+/** One rupee, the same tolerance the deposit pages use, in paise. */
+export const CLAIM_TOLERANCE_PAISE = 100n;
+
+function gap(a, b) {
+    const d = a - b;
+    return d < 0n ? -d : d;
+}
+
+/**
+ * Compare the amount actually returned with the net each convention produces.
+ *
+ * input is a settlement input. options: { returned, returnedOn }.
+ *
+ * The point of trying every convention is that a difference between two figures is evidence about
+ * a convention before it is evidence about a person: a part month counted over thirty days is not a
+ * landlord taking money. Where two conventions give the same answer, the page names neither, because
+ * the arithmetic cannot tell them apart.
+ */
+export function claimComparison(input, options = {}) {
+    const stated = settlement(input);
+    if (!stated.ok) return stated;
+    const currency = stated.currency;
+
+    const raw = String(options.returned == null ? '' : options.returned).trim();
+    if (raw === '') return { ok: false, error: 'Type the amount you were actually paid back.', field: 'returned' };
+    const returned = moneyInput(raw, 'returned', 'Amount paid back');
+    if (!returned.ok) return returned;
+    if (returned.minor < 0n) return { ok: false, error: 'Use a positive amount and let the page work out the direction.', field: 'returned' };
+
+    let returnedOn = null;
+    const onRaw = String(options.returnedOn == null ? '' : options.returnedOn).trim();
+    if (onRaw !== '') {
+        const on = parseDateInput(onRaw);
+        if (!on.ok) return { ok: false, error: on.error, field: 'returnedOn' };
+        if (on.dayNumber < stated.lastDay.dayNumber) return { ok: false, error: 'That date is before the last day of stay.', field: 'returnedOn' };
+        returnedOn = on;
+    }
+
+    const tried = METHODS.map((method) => {
+        const r = method === stated.method ? stated : settlement({ ...input, method });
+        return {
+            method,
+            name: METHOD_INFO[method].name,
+            convention: METHOD_INFO[method].convention,
+            netMinor: r.netMinor,
+            netText: r.netText,
+            isStated: method === stated.method,
+        };
+    });
+
+    const matching = tried.filter((t) => gap(t.netMinor, returned.minor) <= CLAIM_TOLERANCE_PAISE);
+    const statedMatch = matching.some((t) => t.isStated);
+    const others = matching.filter((t) => !t.isStated);
+    // Two conventions can give the same figure: a thirty-day month is one day off from every month
+    // of thirty days, and the annual basis coincides when the part month is 365/12 days rounded. So
+    // the page says "more than one" instead of naming whichever happens to come first.
+    const ambiguous = others.length > 1;
+    const differenceMinor = returned.minor - stated.netMinor;
+    const direction = differenceMinor > 0n ? 'above' : differenceMinor < 0n ? 'below' : 'equal';
+
+    return {
+        ok: true,
+        currency,
+        stated,
+        returnedMinor: returned.minor,
+        returnedText: formatMoney(returned.minor, currency),
+        returnedOn,
+        returnedOnText: returnedOn ? formatDate(returnedOn.year, returnedOn.month, returnedOn.day) : '',
+        tried,
+        matching,
+        statedMatch,
+        others,
+        ambiguous,
+        differenceMinor,
+        differenceText: formatMoney(gap(returned.minor, stated.netMinor), currency),
+        direction,
+        isMatch: statedMatch,
+        anyMatch: matching.length > 0,
+    };
+}
+
+/** The words the claim block adds to the statement. No forbidden term, same wording at every size. */
+export function claimStatementText(claim, options = {}) {
+    if (!claim || !claim.ok) return '';
+    const lines = ['', `Amount paid back: ${claim.returnedText}`];
+    if (claim.returnedOnText) lines.push(`Date it arrived: ${claim.returnedOnText}`);
+    lines.push(`Conventions tried: ${claim.tried.map((t) => `${t.name} ${t.netText}`).join('; ')}`);
+    lines.push(claimVerdictText(claim));
+    lines.push(CLAIM_MEANING);
+    if (options.today) lines.push(`Produced on: ${options.today}`);
+    return '\n' + lines.join('\n');
+}
+
+export const CLAIM_MEANING = 'A difference means the two figures were counted under different conventions, or that something not listed above was counted. Ask which convention and which days produced the figure.';
+
+export function claimVerdictText(claim) {
+    if (!claim || !claim.ok) return '';
+    const names = (list) => list.map((t) => t.name).join(' and ');
+    if (claim.statedMatch) {
+        const also = claim.others.length === 0
+            ? 'The amount paid back matches the stated convention on these terms, within one rupee.'
+            : `The amount paid back matches the stated convention on these terms, within one rupee, and it also matches ${names(claim.others)}, which gives the same figure for this part month.`;
+        return also;
+    }
+    if (claim.ambiguous) {
+        return `The amount paid back is consistent with more than one basis on these terms: ${names(claim.others)}. The stated convention gives a figure ${claim.differenceText} ${claim.direction === 'above' ? 'below' : 'above'} the amount paid back.`;
+    }
+    if (claim.others.length === 1) {
+        return `The amount paid back matches ${claim.others[0].name} on these terms. The stated convention gives a figure ${claim.differenceText} ${claim.direction === 'above' ? 'below' : 'above'} the amount paid back.`;
+    }
+    return `The amount paid back is ${claim.differenceText} ${claim.direction} the figure the stated convention gives.`;
 }

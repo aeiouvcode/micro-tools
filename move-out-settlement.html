@@ -66,11 +66,10 @@ textarea{width:100%;min-height:280px;padding:12px;border:1px solid var(--line);b
 footer{margin-top:34px;color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);padding-top:14px}
 footer a{color:var(--accent)}
 .about p{margin:6px 0}
-</style><style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.82rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}</style>
-</head>
+</style></head>
 <body><main>
 <h1>Move-out settlement</h1>
-<p class="sub">The final part month, any notice shortfall, the deposit and itemised deductions, turned into one net figure and one statement you can forward.</p>
+<p class="sub">The final part month, any notice the agreement asks for that was not served, the deposit and itemised deductions, turned into one net figure and one statement you can forward.</p>
 
 <h2>The lease</h2>
 <div class="row two">
@@ -127,10 +126,26 @@ footer a{color:var(--accent)}
 <div id="deductions"></div>
 <p class="err" id="err-deductions" role="alert"></p>
 <button type="button" class="ghost" id="addDeduction">Add a deduction</button>
-<p class="lbl" style="margin-top:20px">Credits owed back to you</p>
+<p class="lbl" style="margin-top:20px">Credits back to you</p>
 <div id="credits"></div>
 <p class="err" id="err-credits" role="alert"></p>
 <button type="button" class="ghost" id="addCredit">Add a credit</button>
+
+<h2>What you were paid back</h2>
+<label class="opt"><input type="checkbox" id="hasClaim"><span>Compare with the amount actually paid back<small>Leave it unticked to see the settlement on its own.</small></span></label>
+<div id="claimFields" hidden>
+  <div class="row two">
+    <div><label for="returned">Amount paid back</label>
+      <input id="returned" type="text" inputmode="decimal" autocomplete="off" placeholder="84,000">
+      <p class="err" id="err-returned" role="alert"></p>
+    </div>
+    <div><label for="returnedOn">Date it arrived</label>
+      <input id="returnedOn" type="date">
+      <p class="err" id="err-returnedOn" role="alert"></p>
+    </div>
+  </div>
+  <p class="hint">Zero is a valid answer if nothing came back. Leave the date empty if you would rather not give it.</p>
+</div>
 
 <h2>The statement</h2>
 <div class="card" aria-live="polite">
@@ -138,6 +153,13 @@ footer a{color:var(--accent)}
   <p class="net" id="net">—</p>
   <p class="dir" id="netDir">Type the lease numbers above and the statement builds here.</p>
   <p class="meta" id="netMeta"></p>
+</div>
+<div class="card" id="claimCard" hidden aria-live="polite" style="margin-top:14px">
+  <p class="lbl">Paid back to you</p>
+  <p class="net" id="claimNet">&mdash;</p>
+  <p class="dir" id="claimVerdict"></p>
+  <p class="meta" id="claimMeaning"></p>
+  <p class="meta" id="claimTried"></p>
 </div>
 <div class="scroll"><table>
   <thead><tr><th>Line</th><th>How it is worked out</th><th>Amount</th></tr></thead>
@@ -154,9 +176,9 @@ footer a{color:var(--accent)}
 <section class="about">
 <h2>What this does, and what it does not</h2>
 <h3>It does the arithmetic on your numbers</h3>
-<p>Each line shows how it is worked out. The part month runs from the 1st of the month containing your last day to that last day, counting both ends: 1 March to 18 March is 18 days, not 17. If your lease counts the day of departure differently, enter the day before as the last day of stay and the page will match it. A notice shortfall counts the notice date and the last day as served days. Every charge is capped at one month's rent.</p>
+<p>Each line shows how it is worked out. The part month runs from the 1st of the month containing your last day to that last day, counting both ends: 1 March to 18 March is 18 days, not 17. If your lease counts the day of departure differently, enter the day before as the last day of stay and the page will match it. A notice charge counts the notice date and the last day as served days. Every charge is capped at one month's rent.</p>
 <h3>It does not do the law</h3>
-<p>The lease and your state's rent law decide what is actually owed, including whether a deduction is fair and whether a notice period is enforceable. This page only adds up what you type. It is not legal advice.</p>
+<p>The lease and your state's rent law decide what is actually due, including whether a deduction is fair and whether a notice period is enforceable. This page only adds up what you type. It is not advice.</p>
 <h3>Why the lines are rounded one by one</h3>
 <p>A statement has to add up in front of a landlord, so each line is rounded to the paisa and the net is the sum of the lines you see. The exact total is kept and shown beside the net, with the difference named when there is one.</p>
 <h3>Nothing leaves this page</h3>
@@ -164,12 +186,6 @@ footer a{color:var(--accent)}
 </section>
 
 <footer><p>Move-out settlement · <a href="https://aeiouvcode.github.io/micro-tools/move-out-settlement.html">aeiouvcode.github.io/micro-tools/move-out-settlement.html</a><br>Runs entirely on your device · No uploads · No tracking</p></footer>
-<!-- suite-nav -->
-<footer class="suite">
-<p class="suite-next">Next: <a href="full-and-final-settlement.html">Full and final settlement statement</a> · <a href="rent-proration.html">Rent proration calculator</a> · <a href="csv-money-reconciliation.html">CSV money reconciliation</a></p>
-<p class="suite-line"><a href="./">Free calculators and tools</a> · 32 tools · Updated 10 December 2026</p>
-</footer>
-<!-- /suite-nav -->
 </main>
 <script>const SCALE = 2;
 const BASIS = 377580n;
@@ -490,7 +506,95 @@ function statementText(result, options = {}) {
         '',
         `Every figure above is arithmetic on the numbers entered at ${url}`,
     ];
-    return lines.join('\n');
+    const claim = options.claim ? claimStatementText(options.claim, options) : '';
+    return lines.join('\n') + claim;
+}
+const CLAIM_TOLERANCE_PAISE = 100n;
+function gap(a, b) {
+    const d = a - b;
+    return d < 0n ? -d : d;
+}
+function claimComparison(input, options = {}) {
+    const stated = settlement(input);
+    if (!stated.ok) return stated;
+    const currency = stated.currency;
+    const raw = String(options.returned == null ? '' : options.returned).trim();
+    if (raw === '') return { ok: false, error: 'Type the amount you were actually paid back.', field: 'returned' };
+    const returned = moneyInput(raw, 'returned', 'Amount paid back');
+    if (!returned.ok) return returned;
+    if (returned.minor < 0n) return { ok: false, error: 'Use a positive amount and let the page work out the direction.', field: 'returned' };
+    let returnedOn = null;
+    const onRaw = String(options.returnedOn == null ? '' : options.returnedOn).trim();
+    if (onRaw !== '') {
+        const on = parseDateInput(onRaw);
+        if (!on.ok) return { ok: false, error: on.error, field: 'returnedOn' };
+        if (on.dayNumber < stated.lastDay.dayNumber) return { ok: false, error: 'That date is before the last day of stay.', field: 'returnedOn' };
+        returnedOn = on;
+    }
+    const tried = METHODS.map((method) => {
+        const r = method === stated.method ? stated : settlement({ ...input, method });
+        return {
+            method,
+            name: METHOD_INFO[method].name,
+            convention: METHOD_INFO[method].convention,
+            netMinor: r.netMinor,
+            netText: r.netText,
+            isStated: method === stated.method,
+        };
+    });
+    const matching = tried.filter((t) => gap(t.netMinor, returned.minor) <= CLAIM_TOLERANCE_PAISE);
+    const statedMatch = matching.some((t) => t.isStated);
+    const others = matching.filter((t) => !t.isStated);
+    const ambiguous = others.length > 1;
+    const differenceMinor = returned.minor - stated.netMinor;
+    const direction = differenceMinor > 0n ? 'above' : differenceMinor < 0n ? 'below' : 'equal';
+    return {
+        ok: true,
+        currency,
+        stated,
+        returnedMinor: returned.minor,
+        returnedText: formatMoney(returned.minor, currency),
+        returnedOn,
+        returnedOnText: returnedOn ? formatDate(returnedOn.year, returnedOn.month, returnedOn.day) : '',
+        tried,
+        matching,
+        statedMatch,
+        others,
+        ambiguous,
+        differenceMinor,
+        differenceText: formatMoney(gap(returned.minor, stated.netMinor), currency),
+        direction,
+        isMatch: statedMatch,
+        anyMatch: matching.length > 0,
+    };
+}
+function claimStatementText(claim, options = {}) {
+    if (!claim || !claim.ok) return '';
+    const lines = ['', `Amount paid back: ${claim.returnedText}`];
+    if (claim.returnedOnText) lines.push(`Date it arrived: ${claim.returnedOnText}`);
+    lines.push(`Conventions tried: ${claim.tried.map((t) => `${t.name} ${t.netText}`).join('; ')}`);
+    lines.push(claimVerdictText(claim));
+    lines.push(CLAIM_MEANING);
+    if (options.today) lines.push(`Produced on: ${options.today}`);
+    return '\n' + lines.join('\n');
+}
+const CLAIM_MEANING = 'A difference means the two figures were counted under different conventions, or that something not listed above was counted. Ask which convention and which days produced the figure.';
+function claimVerdictText(claim) {
+    if (!claim || !claim.ok) return '';
+    const names = (list) => list.map((t) => t.name).join(' and ');
+    if (claim.statedMatch) {
+        const also = claim.others.length === 0
+            ? 'The amount paid back matches the stated convention on these terms, within one rupee.'
+            : `The amount paid back matches the stated convention on these terms, within one rupee, and it also matches ${names(claim.others)}, which gives the same figure for this part month.`;
+        return also;
+    }
+    if (claim.ambiguous) {
+        return `The amount paid back is consistent with more than one basis on these terms: ${names(claim.others)}. The stated convention gives a figure ${claim.differenceText} ${claim.direction === 'above' ? 'below' : 'above'} the amount paid back.`;
+    }
+    if (claim.others.length === 1) {
+        return `The amount paid back matches ${claim.others[0].name} on these terms. The stated convention gives a figure ${claim.differenceText} ${claim.direction === 'above' ? 'below' : 'above'} the amount paid back.`;
+    }
+    return `The amount paid back is ${claim.differenceText} ${claim.direction} the figure the stated convention gives.`;
 }</script>
 <script>
 (function(){
@@ -604,10 +708,29 @@ function statementText(result, options = {}) {
       errors[field]=res.error;
       return {errors:errors,result:null,statement:''};
     }
-    return {errors:errors,result:res,statement:statementText(res)};
+    // The claim mode reads its two fields straight from the page so that readValues, which the
+    // harnesses use, keeps its shape.
+    var claim=null;
+    if(byId('hasClaim')&&byId('hasClaim').checked){
+      var comp=claimComparison(v,{returned:byId('returned').value,returnedOn:byId('returnedOn').value});
+      if(comp.ok){
+        claim=comp;
+      } else {
+        var cf=comp.field||'returned';
+        errors[cf]=comp.error;
+      }
+    }
+    return {errors:errors,result:res,statement:statementText(res,{claim:claim,today:claim?localToday():''}),claim:claim};
   }
 
-  var ERROR_IDS=['rent','lastDay','rentPaid','deposit','method','noticeRequired','noticeGiven','deductions','credits'];
+  // The reader's own date, so a statement says when it was produced without asking a server.
+  function localToday(){
+    var d=new Date();
+    var p=function(n){return (n<10?'0':'')+n;};
+    return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+  }
+
+  var ERROR_IDS=['rent','lastDay','rentPaid','deposit','method','noticeRequired','noticeGiven','deductions','credits','returned','returnedOn'];
 
   function paint(state){
     ERROR_IDS.forEach(function(key){
@@ -624,6 +747,11 @@ function statementText(result, options = {}) {
       byId('lines').innerHTML='<tr><td colspan="3" class="hint">Nothing to show yet.</td></tr>';
       byId('foot').innerHTML='';
       byId('statement').value='';
+      byId('claimCard').hidden=true;
+      byId('claimNet').textContent='\u2014';
+      byId('claimVerdict').textContent='';
+      byId('claimMeaning').textContent='';
+      byId('claimTried').textContent='';
       byId('noticeNote').hidden=true;
       byId('noticeNote').textContent='';
       return;
@@ -646,10 +774,23 @@ function statementText(result, options = {}) {
     byId('lines').innerHTML=html;
     byId('foot').innerHTML='<tr><td>Net<small>the sum of the lines above</small></td><td></td><td><span class="amt">'+res.netText+'</span></td></tr>';
     byId('statement').value=state.statement;
+    var card=byId('claimCard');
+    if(state.claim){
+      card.hidden=false;
+      byId('claimNet').textContent=state.claim.returnedText;
+      byId('claimVerdict').textContent=claimVerdictText(state.claim);
+      byId('claimMeaning').textContent=CLAIM_MEANING;
+      byId('claimTried').textContent='Conventions tried: '+state.claim.tried.map(function(t){return t.name+' '+t.netText;}).join(' \u00b7 ');
+    } else {
+      card.hidden=true;
+      byId('claimNet').textContent='\u2014';
+      byId('claimVerdict').textContent='';
+      byId('claimTried').textContent='';
+    }
     var note=byId('noticeNote');
     if(res.notice&&res.notice.short===0){
       note.hidden=false;
-      note.textContent='Notice: '+res.notice.served+' days served of '+res.notice.required+' required, so no shortfall is charged.';
+      note.textContent='Notice: '+res.notice.served+' days served of '+res.notice.required+' required, so no charge is added for notice.';
     } else if(res.notice){
       note.hidden=false;
       note.textContent='Notice: '+res.notice.served+' days served of '+res.notice.required+' required, so '+res.notice.short+' day'+(res.notice.short===1?'':'s')+' are charged above.';
@@ -683,6 +824,9 @@ function statementText(result, options = {}) {
     touched=true;
     if(event.target&&event.target.id==='hasNotice'){
       byId('noticeFields').hidden=!event.target.checked;
+    }
+    if(event.target&&event.target.id==='hasClaim'){
+      byId('claimFields').hidden=!event.target.checked;
     }
     update();
   });

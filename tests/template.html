@@ -69,7 +69,7 @@ footer a{color:var(--accent)}
 </style></head>
 <body><main>
 <h1>Move-out settlement</h1>
-<p class="sub">The final part month, any notice shortfall, the deposit and itemised deductions, turned into one net figure and one statement you can forward.</p>
+<p class="sub">The final part month, any notice the agreement asks for that was not served, the deposit and itemised deductions, turned into one net figure and one statement you can forward.</p>
 
 <h2>The lease</h2>
 <div class="row two">
@@ -126,10 +126,26 @@ footer a{color:var(--accent)}
 <div id="deductions"></div>
 <p class="err" id="err-deductions" role="alert"></p>
 <button type="button" class="ghost" id="addDeduction">Add a deduction</button>
-<p class="lbl" style="margin-top:20px">Credits owed back to you</p>
+<p class="lbl" style="margin-top:20px">Credits back to you</p>
 <div id="credits"></div>
 <p class="err" id="err-credits" role="alert"></p>
 <button type="button" class="ghost" id="addCredit">Add a credit</button>
+
+<h2>What you were paid back</h2>
+<label class="opt"><input type="checkbox" id="hasClaim"><span>Compare with the amount actually paid back<small>Leave it unticked to see the settlement on its own.</small></span></label>
+<div id="claimFields" hidden>
+  <div class="row two">
+    <div><label for="returned">Amount paid back</label>
+      <input id="returned" type="text" inputmode="decimal" autocomplete="off" placeholder="84,000">
+      <p class="err" id="err-returned" role="alert"></p>
+    </div>
+    <div><label for="returnedOn">Date it arrived</label>
+      <input id="returnedOn" type="date">
+      <p class="err" id="err-returnedOn" role="alert"></p>
+    </div>
+  </div>
+  <p class="hint">Zero is a valid answer if nothing came back. Leave the date empty if you would rather not give it.</p>
+</div>
 
 <h2>The statement</h2>
 <div class="card" aria-live="polite">
@@ -137,6 +153,13 @@ footer a{color:var(--accent)}
   <p class="net" id="net">—</p>
   <p class="dir" id="netDir">Type the lease numbers above and the statement builds here.</p>
   <p class="meta" id="netMeta"></p>
+</div>
+<div class="card" id="claimCard" hidden aria-live="polite" style="margin-top:14px">
+  <p class="lbl">Paid back to you</p>
+  <p class="net" id="claimNet">&mdash;</p>
+  <p class="dir" id="claimVerdict"></p>
+  <p class="meta" id="claimMeaning"></p>
+  <p class="meta" id="claimTried"></p>
 </div>
 <div class="scroll"><table>
   <thead><tr><th>Line</th><th>How it is worked out</th><th>Amount</th></tr></thead>
@@ -153,9 +176,9 @@ footer a{color:var(--accent)}
 <section class="about">
 <h2>What this does, and what it does not</h2>
 <h3>It does the arithmetic on your numbers</h3>
-<p>Each line shows how it is worked out. The part month runs from the 1st of the month containing your last day to that last day, counting both ends: 1 March to 18 March is 18 days, not 17. If your lease counts the day of departure differently, enter the day before as the last day of stay and the page will match it. A notice shortfall counts the notice date and the last day as served days. Every charge is capped at one month's rent.</p>
+<p>Each line shows how it is worked out. The part month runs from the 1st of the month containing your last day to that last day, counting both ends: 1 March to 18 March is 18 days, not 17. If your lease counts the day of departure differently, enter the day before as the last day of stay and the page will match it. A notice charge counts the notice date and the last day as served days. Every charge is capped at one month's rent.</p>
 <h3>It does not do the law</h3>
-<p>The lease and your state's rent law decide what is actually owed, including whether a deduction is fair and whether a notice period is enforceable. This page only adds up what you type. It is not legal advice.</p>
+<p>The lease and your state's rent law decide what is actually due, including whether a deduction is fair and whether a notice period is enforceable. This page only adds up what you type. It is not advice.</p>
 <h3>Why the lines are rounded one by one</h3>
 <p>A statement has to add up in front of a landlord, so each line is rounded to the paisa and the net is the sum of the lines you see. The exact total is kept and shown beside the net, with the difference named when there is one.</p>
 <h3>Nothing leaves this page</h3>
@@ -277,10 +300,29 @@ footer a{color:var(--accent)}
       errors[field]=res.error;
       return {errors:errors,result:null,statement:''};
     }
-    return {errors:errors,result:res,statement:statementText(res)};
+    // The claim mode reads its two fields straight from the page so that readValues, which the
+    // harnesses use, keeps its shape.
+    var claim=null;
+    if(byId('hasClaim')&&byId('hasClaim').checked){
+      var comp=claimComparison(v,{returned:byId('returned').value,returnedOn:byId('returnedOn').value});
+      if(comp.ok){
+        claim=comp;
+      } else {
+        var cf=comp.field||'returned';
+        errors[cf]=comp.error;
+      }
+    }
+    return {errors:errors,result:res,statement:statementText(res,{claim:claim,today:claim?localToday():''}),claim:claim};
   }
 
-  var ERROR_IDS=['rent','lastDay','rentPaid','deposit','method','noticeRequired','noticeGiven','deductions','credits'];
+  // The reader's own date, so a statement says when it was produced without asking a server.
+  function localToday(){
+    var d=new Date();
+    var p=function(n){return (n<10?'0':'')+n;};
+    return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+  }
+
+  var ERROR_IDS=['rent','lastDay','rentPaid','deposit','method','noticeRequired','noticeGiven','deductions','credits','returned','returnedOn'];
 
   function paint(state){
     ERROR_IDS.forEach(function(key){
@@ -297,6 +339,11 @@ footer a{color:var(--accent)}
       byId('lines').innerHTML='<tr><td colspan="3" class="hint">Nothing to show yet.</td></tr>';
       byId('foot').innerHTML='';
       byId('statement').value='';
+      byId('claimCard').hidden=true;
+      byId('claimNet').textContent='\u2014';
+      byId('claimVerdict').textContent='';
+      byId('claimMeaning').textContent='';
+      byId('claimTried').textContent='';
       byId('noticeNote').hidden=true;
       byId('noticeNote').textContent='';
       return;
@@ -319,10 +366,23 @@ footer a{color:var(--accent)}
     byId('lines').innerHTML=html;
     byId('foot').innerHTML='<tr><td>Net<small>the sum of the lines above</small></td><td></td><td><span class="amt">'+res.netText+'</span></td></tr>';
     byId('statement').value=state.statement;
+    var card=byId('claimCard');
+    if(state.claim){
+      card.hidden=false;
+      byId('claimNet').textContent=state.claim.returnedText;
+      byId('claimVerdict').textContent=claimVerdictText(state.claim);
+      byId('claimMeaning').textContent=CLAIM_MEANING;
+      byId('claimTried').textContent='Conventions tried: '+state.claim.tried.map(function(t){return t.name+' '+t.netText;}).join(' \u00b7 ');
+    } else {
+      card.hidden=true;
+      byId('claimNet').textContent='\u2014';
+      byId('claimVerdict').textContent='';
+      byId('claimTried').textContent='';
+    }
     var note=byId('noticeNote');
     if(res.notice&&res.notice.short===0){
       note.hidden=false;
-      note.textContent='Notice: '+res.notice.served+' days served of '+res.notice.required+' required, so no shortfall is charged.';
+      note.textContent='Notice: '+res.notice.served+' days served of '+res.notice.required+' required, so no charge is added for notice.';
     } else if(res.notice){
       note.hidden=false;
       note.textContent='Notice: '+res.notice.served+' days served of '+res.notice.required+' required, so '+res.notice.short+' day'+(res.notice.short===1?'':'s')+' are charged above.';
@@ -356,6 +416,9 @@ footer a{color:var(--accent)}
     touched=true;
     if(event.target&&event.target.id==='hasNotice'){
       byId('noticeFields').hidden=!event.target.checked;
+    }
+    if(event.target&&event.target.id==='hasClaim'){
+      byId('claimFields').hidden=!event.target.checked;
     }
     update();
   });
