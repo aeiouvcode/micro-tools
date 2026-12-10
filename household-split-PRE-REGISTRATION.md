@@ -229,3 +229,19 @@ bills. 0 of 200.
 
 **The unit closes with one MISS, P8, on the number of checks I predicted rather than on any check
 failing.** The bar did not move and neither did the prediction.
+
+## Two hashes for one file, and which is current
+
+This page was closed on served bytes hashing 9fb6f808fb392d2727f8c53a495dd645af5861a3b25d64b0bbdfbf704f30246c
+at 53,090 bytes. The file served from the site on 10 December 2026 at 21:21 hashes
+2a0460ee424dfc378ab11391a3aa63a66e5181ecb1c21b2a1d51c5b9f4aaae15 at the same 53,090 bytes.
+
+The difference is commit a43f0cc, the electricity page's nav pass, which rewrote every page's footer and
+took this page's suite line from "33 tools" to "34 tools": one character swapped for one character, so the
+byte count did not move and only the hash did. No content of this page changed, and the measured wire
+number still describes the same file apart from that one digit.
+
+9fb6f808 is current up to 317e213. 2a0460ee is current from a43f0cc onward, and it is what the site
+serves now. A record quoting 9fb6f808 for the served bytes is one commit behind, not a typo to be quietly
+corrected: the size is the same either way, which is exactly why the hash has to be carried with its
+commit.
