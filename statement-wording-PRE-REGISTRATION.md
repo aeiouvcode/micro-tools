@@ -124,3 +124,17 @@ The diff guard's purpose is to catch a change nobody named. It caught none: all 
 three named changes, one of which needed a supporting constant to read the tolerance. The count of six
 was my guess at how many lines that would take, and it was wrong by three. Recording it as a miss
 keeps the guard honest, because a guard whose limit is quietly raised whenever it trips is a formality.
+
+## P5 closes on the wire, and the unit with it
+
+Reported by the relay on the served bytes, both instruments given rather than the friendlier one:
+
+- **Transferred 26,675 bytes** with `Content-Encoding: gzip`, against the 27,500 bar. It passes by 825
+  bytes on the body, and by 400 even counting the HTTP/2 header block at 27,100.
+- **P5 PASSES.** The unit closes with exactly one MISS, P4, the changed-line count.
+- **The wording cost 39 bytes on the wire**, 26,636 to 26,675.
+- **gzip -9 on disk reads 27,798 while the wire reads 26,675**, a gap of 1,123 bytes on the same build.
+  That gap is why the earlier bars were measuring the wrong thing, and it is now measured twice, on
+  two different builds, from two directions.
+
+The bar was never softened and neither figure was re-measured with a friendlier instrument.
