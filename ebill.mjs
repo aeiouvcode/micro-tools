@@ -27,12 +27,16 @@ export const VERDICTS = {
     cannot: 'CANNOT CHECK',
 };
 
+// Every verdict sentence names the figure it is talking about before it compares it. "The lines come to
+// 2,365.50 below the amount the bill printed, 2,391.00" can be read as the lines coming to 2,365.50
+// below that amount, which is a different number from the same sentence; the comparison is closed in
+// one clause so there is only one reading.
 export const VERDICT_WORDS = {
-    match: (printed) => `The lines add to the amount the bill printed, ${printed}, to the rupee.`,
-    rounding: (printed, by) =>
-        `The lines come to ${by} away from the amount the bill printed, ${printed}. A difference inside one rupee is the bill's rounding to the rupee, not a difference in the charge.`,
-    differs: (printed, by, direction) =>
-        `The lines come to ${by} ${direction} the amount the bill printed, ${printed}. That is larger than the bill's rounding, so something on this bill follows a convention this page cannot see.`,
+    match: (printed) => `The lines add to ${printed}, the amount the bill printed.`,
+    rounding: (lines, by, printed) =>
+        `The lines come to ${lines}, which is ${by} away from the ${printed} the bill printed. A difference inside one rupee is the bill's rounding to the rupee, not a difference in the charge.`,
+    differs: (lines, by, direction, printed) =>
+        `The lines come to ${lines}, which is ${by} ${direction} the ${printed} the bill printed. That is larger than the bill's rounding, so something on this bill follows a convention this page cannot see.`,
     cannot: (reason) => `This bill cannot be checked yet: ${reason}`,
 };
 
@@ -266,11 +270,11 @@ export function checkBill(input) {
         verdictText = VERDICT_WORDS.match(formatMoney(printed, currency));
     } else if (magnitude <= ROUNDING_TOLERANCE_PAISE) {
         verdict = VERDICTS.match;
-        verdictText = VERDICT_WORDS.rounding(formatMoney(printed, currency), formatMoney(magnitude, currency));
+        verdictText = VERDICT_WORDS.rounding(formatMoney(total, currency), formatMoney(magnitude, currency), formatMoney(printed, currency));
     } else {
         verdict = VERDICTS.differs;
-        verdictText = VERDICT_WORDS.differs(formatMoney(printed, currency), formatMoney(magnitude, currency),
-            difference > 0n ? 'below' : 'above');
+        verdictText = VERDICT_WORDS.differs(formatMoney(total, currency), formatMoney(magnitude, currency),
+            difference > 0n ? 'below' : 'above', formatMoney(printed, currency));
     }
 
     return {
