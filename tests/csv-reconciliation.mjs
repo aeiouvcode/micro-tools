@@ -56,9 +56,18 @@ const CASES = [
     left: 'id,amt\np,1234567.89\nq,0.11',
     right: 'id,amt\np,1234567.89\nq,0.11',
     // 1,234,567.89 + 0.11 = 1,234,568.00 exactly, which is the case a float would get wrong.
-    // Grouping: this page groups in threes, so the total reads 1,234,568.00. The money pages on
-    // this site group the Indian way for the rupee. The expectation below is what this page does,
-    // recorded rather than corrected; the inconsistency is reported rather than silently fixed.
+    // Grouping: the label is INR, so the total groups the Indian way like every other money page
+    // on this site. The case below proves the other branch: a non-rupee label groups in threes.
+    verdict: '0 changed amounts, 0 A-only and 0 B-only IDs. 2 equal-amount IDs.',
+    totals: ['12,34,568.00', '12,34,568.00', '0.00'],
+    differences: ['No differences under these assumptions.'],
+  },
+  {
+    name: 'the same total under a non-rupee label',
+    currency: 'USD',
+    left: 'id,amt\np,1234567.89\nq,0.11',
+    right: 'id,amt\np,1234567.89\nq,0.11',
+    // Same arithmetic, but the label is not INR, so the digits group in threes.
     verdict: '0 changed amounts, 0 A-only and 0 B-only IDs. 2 equal-amount IDs.',
     totals: ['1,234,568.00', '1,234,568.00', '0.00'],
     differences: ['No differences under these assumptions.'],
@@ -103,7 +112,7 @@ const readState = () => page.evaluate(() => ({
 
 for (const testCase of CASES) {
   await page.goto(PAGE, { waitUntil: 'load' });
-  await setAll({ currency: 'INR', basis: 'Cash basis', key: 'id', amount: 'amt', left: testCase.left, right: testCase.right });
+  await setAll({ currency: testCase.currency || 'INR', basis: 'Cash basis', key: 'id', amount: 'amt', left: testCase.left, right: testCase.right });
   const state = await readState();
   check(`${testCase.name}: verdict`, state.verdict === testCase.verdict, { got: state.verdict, want: testCase.verdict });
   const totals = state.stats.slice(0, 3).map(([, value]) => value);
@@ -162,6 +171,25 @@ for (const width of [320, 393, 900]) {
   check(`at ${width}px the verdict, totals, differences and download are rendered`, rendered(layout.verdict) && rendered(layout.stats) && rendered(layout.differences) && rendered(layout.download), layout);
   check(`at ${width}px the page does not scroll sideways`, layout.doc <= layout.inner + 1, { doc: layout.doc, inner: layout.inner });
 }
+// A seven-figure total is the widest thing the cards ever have to hold, so the narrowest width
+// gets it: a card that clips its own number is the failure the settlement page taught us to look
+// for, and small fixtures never show it.
+await page.setViewport({ width: 320, height: 900 });
+await page.goto(PAGE, { waitUntil: 'load' });
+await setAll({ currency: 'INR', basis: 'Cash basis', key: 'id', amount: 'amt', left: 'id,amt\np,1234567.89\nq,0.11', right: 'id,amt\np,1234567.89\nq,0.11' });
+const wide = await page.evaluate(() => {
+  const cards = Array.from(document.querySelectorAll('#stats .card'));
+  return {
+    values: cards.slice(0, 3).map((card) => card.querySelector('strong').textContent.trim()),
+    overflowing: cards.filter((card) => { const value = card.querySelector('strong'); return value.scrollWidth > value.clientWidth + 1; }).map((card) => card.textContent.trim()),
+    doc: document.documentElement.scrollWidth,
+    inner: window.innerWidth,
+  };
+});
+check('a seven-figure rupee total groups the Indian way at 320px', wide.values[0] === '12,34,568.00', wide.values);
+check('no stat card clips its own number at 320px', wide.overflowing.length === 0, wide.overflowing);
+check('the seven-figure case does not scroll sideways at 320px', wide.doc <= wide.inner + 1, { doc: wide.doc, inner: wide.inner });
+
 check('no page errors', pageErrors.length === 0, pageErrors);
 const foreign = requests.filter((url) => !url.startsWith('file://') && !url.startsWith('data:'));
 check('the page requests nothing from the network', foreign.length === 0, foreign);
