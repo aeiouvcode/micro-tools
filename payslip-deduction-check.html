@@ -487,12 +487,12 @@ function checkPayslip(input) {
     } else if (kind === 'rounding') {
         const first = roundingOnly[0];
         const dir = first.diff > 0n ? 'below' : 'above';
-        verdictText = `The lines come to ${formatMoney(first.computed, c)} on the rounding rule entered, which is ${formatMoney(first.magnitude, c)} ${dir} the ${formatMoney(first.printed, c)} the payslip printed for ${first.label}. The payslip used the other rounding rule: the same rate on the same base lands on that figure when it is ${first.printed > first.computed ? 'rounded up to the next rupee' : 'rounded to the nearest rupee'}.`;
+        verdictText = `On ${first.label} the lines come to ${formatMoney(first.computed, c)} on the rounding rule entered, which is ${formatMoney(first.magnitude, c)} ${dir} the ${formatMoney(first.printed, c)} the payslip printed. The payslip used the other rounding rule: the same rate on the same base lands on that figure when it is ${first.printed > first.computed ? 'rounded up to the next rupee' : 'rounded to the nearest rupee'}.`;
     } else {
         const total = differing.reduce((s, d) => s + d.diff, 0n);
         const first = differing[0];
         const dir = first.diff > 0n ? 'below' : 'above';
-        verdictText = `The lines come to ${formatMoney(first.computed, c)} on the figures entered above, which is ${formatMoney(first.magnitude, c)} ${dir} the ${formatMoney(first.printed, c)} the payslip printed for ${first.label}, and ${differing.length} of the ${compares.length} figures checked ${differing.length === 1n ? 'does' : 'do'} not agree.`;
+        verdictText = `On ${first.label} the lines come to ${formatMoney(first.computed, c)} on the figures entered above, which is ${formatMoney(first.magnitude, c)} ${dir} the ${formatMoney(first.printed, c)} the payslip printed, and ${differing.length} of the ${compares.length} figures checked ${differing.length === 1n ? 'does' : 'do'} not agree.`;
         if (looksLikeEmployerShare) {
             verdictText += ` The figure the payslip printed as your own PF is the employer's share on these rates (${formatMoney(pfEmployer, c)}), so the two columns may be swapped.`;
         }

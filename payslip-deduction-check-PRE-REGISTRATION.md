@@ -120,3 +120,22 @@ agreement with the law or with what is in force.
 | --- | --- | --- |
 | P13 | Statement basis: 200 of 200 statements carry every rate, ceiling and rounding rule entered, and every computed line prints the base and rate beside its amount | 200 of 200 |
 | P14 | Verdict wording: no verdict text claims correctness or legality, scanned for 9 such words against a control sentence that must be flagged, and every MATCH text names the entered figures as what it agreed with | 0 hits, control flagged, every MATCH names them |
+
+## Outcome, measured on the built page and the local harnesses (the served bytes are not measured yet)
+
+| # | Result | Figure |
+| --- | --- | --- |
+| P1 | PASS | 5,009 payslips through the engine (5,000 seeded random plus nine named boundary cases), 45,081 figures recomputed in exact fractions, 0 mismatches |
+| P2 | PASS | the lines add to the printed total and the net pay on that basis; a one-rupee shift in the printed total flips the verdict to DIFFERS naming ₹1.00 on the total line |
+| P3 | PASS | 6 of 6 verdict cases reachable on the rendered page |
+| P4 | PASS | 0 of 27 terms in the visible text and the statement; the control sentence flagged. Two terms were caught by the scan during the build and reworded rather than removed from the list: a hint that said a calculator "gets it wrong there", and the employer-share sentence's "wrong column" |
+| P5 | PASS | the statement carries the month, the employer, the basis, both totals, the verdict, the date and the URL |
+| P6 | PASS | every money cell grouped the Indian way, including ₹1,48,148.00 from a seven-figure base |
+| P7 | PASS | 45 conditions run, zero fail, at 320, 393, 430, 431 and 900 px with eight deduction lines |
+| P8 | PASS | statement hash 06eb4858... identical under UTC, Asia/Calcutta and America/New_York over 200 statements |
+| P9 | PASS | build reproduces the served page byte for byte with the nav block set aside, nav.mjs --check green at 35 of 36, index at 35 cards, index-nav and index-cards green, page-paths 14 of 14 |
+| P10 | NOT MEASURED YET | local gzip -9 is 26,535 bytes against the electricity page's 25,035, which wired at 24,052; the gate is the served transferred bytes and it is not measured until the page is live |
+| P11 | PASS | packet-check green at 122 tracked files, every mode 100644, no symlinks, tree listed before the bundle |
+| P12 | PASS | 0 of the 4 fetched payslip-deduction results hand over a statement artefact; kanakkupillai's 8 PDFs are a forms library |
+| P13 | PASS | every computed line prints its base and rate beside its amount, and the statement prints every entered rate, ceiling and rounding rule |
+| P14 | PASS | no verdict text claims correctness or legality; every MATCH names the entered figures as what it agreed with and says it is not a statement that they are in force |
