@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recurring deposit maturity check: does the bank's figure add up?</title>
+<meta name="description" content="Type the instalments and terms on a recurring deposit passbook and the amount the bank credited at maturity. Each line comes back marked MATCH, DIFFERS by a stated amount, or CANNOT CHECK, with a statement you can send to the branch.">
+<link rel="canonical" href="https://aeiouvcode.github.io/micro-tools/recurring-deposit-maturity-check.html"><link rel="icon" href="favicon.ico">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Recurring deposit maturity check","description":"Recheck a recurring deposit's maturity value against the instalments and terms on the passbook and the amount the bank credited, line by line, and get a statement with the question a difference raises.","url":"https://aeiouvcode.github.io/micro-tools/recurring-deposit-maturity-check.html","applicationCategory":"FinanceApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":"en"}</script>
+<style>
+@font-face{font-family:"Aime";src:url("data:font/woff2;base64,__FONT_B64__") format("woff2");font-weight:400;font-display:swap}
+:root{--bg:#f5f4f8;--card:#ffffff;--ink:#221f28;--muted:#5e5b66;--line:#dcd9e4;--accent:#5b3d78;--soft:#f1eff5;--warn:#8a2f2f;--ok:#1d5c37}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Aime",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.55;padding:20px 16px 48px}
+main{max-width:720px;margin:0 auto}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 8px;padding-left:12px;border-left:5px solid var(--accent)}
+.sub{color:var(--muted);margin:0 0 20px}
+h2{font-size:1.05rem;margin:30px 0 10px}
+h3{font-size:1rem;margin:18px 0 4px}
+p{margin:0 0 10px}
+label,.lbl{display:block;font-weight:600;font-size:.95rem;margin:0 0 6px}
+input,select,textarea{font:inherit;color:inherit}
+input[type=text],input[type=date],select{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:17px}
+input[aria-invalid=true]{border-color:var(--warn)}
+input:focus,select:focus,button:focus{outline:2px solid var(--accent);outline-offset:2px}
+.field{margin:0 0 14px}
+.two{display:grid;gap:14px}
+@media(min-width:600px){.two{grid-template-columns:1fr 1fr}}
+fieldset{border:1px solid var(--line);border-radius:11px;padding:12px 14px 4px;margin:0 0 16px;background:var(--soft)}
+legend{font-weight:600;font-size:.95rem;padding:0 6px}
+.tick{display:flex;gap:10px;align-items:flex-start;padding:6px 0 10px;font-weight:600;margin:0}
+.tick input{margin:5px 0 0;width:20px;height:20px;flex:0 0 auto}
+.err{color:var(--warn);font-size:.9rem;margin:6px 0 0}
+.err:empty{display:none}
+.hint{color:var(--muted);font-size:.9rem;margin:6px 0 0}
+.hidden{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:18px;margin:16px 0;min-width:0}
+.verdict{font-size:1.85rem;font-weight:700;line-height:1.15;margin:0 0 4px;word-break:break-word}
+.verdict.match{color:var(--ok)}
+.verdict.differs{color:var(--warn)}
+.verdict.cannot-check{color:var(--muted)}
+.verdict-note{margin:0;color:var(--ink)}
+ul.lines{list-style:none;margin:16px 0 0;padding:0}
+ul.lines li{display:flex;gap:12px;align-items:baseline;justify-content:space-between;padding:11px 0;border-top:1px solid var(--line)}
+ul.lines li .what{flex:1 1 auto;min-width:0}
+ul.lines li .what b{display:block;font-weight:600;overflow-wrap:anywhere}
+ul.lines li .what small{display:block;color:var(--muted);font-size:.85rem;overflow-wrap:anywhere}
+ul.lines li .amt{flex:0 0 auto;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600;text-align:right;max-width:52%}
+ul.lines li .amt em{display:block;font-style:normal;font-size:.78rem;font-weight:700;letter-spacing:.02em}
+ul.lines li .amt em.match{color:var(--ok)}
+ul.lines li .amt em.differs{color:var(--warn)}
+ul.lines li .amt em.cannot-check{color:var(--muted)}
+ul.lines li.total{border-top:2px solid var(--ink);margin-top:4px;padding-top:12px}
+.sumcheck{color:var(--muted);font-size:.92rem;margin:14px 0 0}
+.basis{color:var(--muted);font-size:.92rem;margin:8px 0 0}
+.why{margin:12px 0 0;padding:0 0 0 18px;color:var(--ink);font-size:.95rem}
+.why li{margin:0 0 6px}
+.stmt{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:16px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.5;margin:0 0 14px;max-width:100%}
+.stmt:empty{display:none}
+.buttons{display:grid;gap:10px}
+@media(min-width:560px){.buttons{grid-template-columns:1fr 1fr}}
+button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:9px;padding:14px 18px;min-height:48px;cursor:pointer;width:100%}
+button.secondary{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+button[disabled]{opacity:.55;cursor:default}
+.said{color:var(--muted);font-size:.9rem;margin:10px 0 0}
+details{border-top:1px solid var(--line);padding:12px 0 0;margin:0 0 12px}
+summary{font-weight:600;cursor:pointer;min-height:32px}
+details p,details li{color:var(--ink);font-size:.95rem}
+details ul{padding-left:20px;margin:8px 0 0}
+details li{margin:0 0 8px}
+footer{margin:34px 0 0;color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);padding-top:14px}
+@media print{
+  body{background:#fff;padding:0;font-size:12pt}
+  form,#copyRow,#said,.about,footer,summary{display:none!important}
+  details{display:none!important}
+  .card{border:0;padding:0;margin:0 0 10px}
+  .stmt{border:0;padding:0;font-size:11pt;white-space:pre-wrap}
+  h1{font-size:16pt;border-left:0;padding-left:0}
+  .sub{display:none}
+}
+
+table.sched{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.92rem}
+table.sched caption{text-align:left;color:var(--muted);font-size:.85rem;padding:0 0 8px}
+table.sched{table-layout:fixed}
+table.sched th,table.sched td{text-align:right;padding:6px 4px;border-bottom:1px solid var(--line);white-space:normal;overflow-wrap:anywhere}
+table.sched th:nth-child(1),table.sched td:nth-child(1){width:10%}
+table.sched th:nth-child(2),table.sched td:nth-child(2){width:36%}
+table.sched th:nth-child(3),table.sched td:nth-child(3){width:54%;white-space:nowrap;overflow-wrap:normal}
+table.sched th:first-child,table.sched td:first-child{text-align:left}
+table.sched th{font-size:.8rem;color:var(--muted);font-weight:600}
+.schedbox{max-height:280px;overflow-y:auto;overflow-x:hidden;border:1px solid var(--line);border-radius:10px;padding:0 10px;margin:14px 0 0;background:var(--card)}
+.convention{color:var(--ink);font-size:.93rem;margin:14px 0 0;padding:12px 14px;background:var(--soft);border:1px solid var(--line);border-radius:10px}
+.convention:empty{display:none}
+</style>
+<body>
+<main>
+<h1>Recurring deposit maturity check</h1>
+<p class="sub">Type the instalments and the terms from the passbook, and the amount the bank credited at maturity. Each line comes back marked against the arithmetic: a match, a difference with the amount, or a plain statement that it cannot be checked. You get a statement to send to the branch. Nothing you type leaves this page.</p>
+
+<form id="rd" novalidate>
+  <fieldset>
+    <legend>The deposit</legend>
+    <div class="two">
+      <div class="field">
+        <label for="amount">Instalment, every month</label>
+        <input type="text" id="amount" inputmode="decimal" autocomplete="off" placeholder="e.g. 5,000" aria-describedby="err-amount">
+        <p class="err" id="err-amount"></p>
+      </div>
+      <div class="field">
+        <label for="rate">Rate on the passbook, % a year</label>
+        <input type="text" id="rate" inputmode="decimal" autocomplete="off" placeholder="e.g. 7.00" aria-describedby="err-rate">
+        <p class="err" id="err-rate"></p>
+      </div>
+      <div class="field">
+        <label for="instalments">Instalments in the term</label>
+        <input type="text" id="instalments" inputmode="numeric" autocomplete="off" placeholder="e.g. 24" aria-describedby="err-instalments">
+        <p class="err" id="err-instalments"></p>
+      </div>
+      <div class="field">
+        <label for="paid">Instalments actually paid</label>
+        <input type="text" id="paid" inputmode="numeric" autocomplete="off" placeholder="same as the term, if you paid them all" aria-describedby="err-paid">
+        <p class="err" id="err-paid"></p>
+      </div>
+      <div class="field">
+        <label for="firstDate">Date of the first instalment (optional)</label>
+        <input type="date" id="firstDate" aria-describedby="err-firstDate">
+        <p class="err" id="err-firstDate"></p>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Tax at source</legend>
+    <div class="two">
+      <div class="field">
+        <label for="tdsMode">The rate the bank applied</label>
+        <select id="tdsMode" aria-describedby="err-tdsMode">
+          <option value="">Choose one</option>
+          <option value="0">Nil, 0%</option>
+          <option value="10">10%</option>
+          <option value="20">20%</option>
+          <option value="custom">Another whole rate I type</option>
+          <option value="amount">The amount on my Form 26AS</option>
+        </select>
+        <p class="err" id="err-tdsMode"></p>
+        <p class="hint">The page does not assume a rate and does not work out your tax position. It uses the figure you give.</p>
+      </div>
+      <div class="field hidden" id="tdsCustomRow">
+        <label for="tdsCustom">That rate, %</label>
+        <input type="text" id="tdsCustom" inputmode="numeric" autocomplete="off" placeholder="e.g. 15" aria-describedby="err-tdsCustom">
+        <p class="err" id="err-tdsCustom"></p>
+      </div>
+      <div class="field hidden" id="tdsAmountRow">
+        <label for="tdsAmount">The amount on Form 26AS</label>
+        <input type="text" id="tdsAmount" inputmode="decimal" autocomplete="off" aria-describedby="err-tdsAmount">
+        <p class="err" id="err-tdsAmount"></p>
+        <p class="hint">A total for the year cannot be attributed to one deposit, so the page stops here rather than splitting it.</p>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>What the bank paid</legend>
+    <div class="two">
+      <div class="field">
+        <label for="credited">Maturity value credited</label>
+        <input type="text" id="credited" inputmode="decimal" autocomplete="off" placeholder="the figure in the credit" aria-describedby="err-credited">
+        <p class="err" id="err-credited"></p>
+      </div>
+      <div class="field">
+        <label for="qInterest">Interest the passbook shows (optional)</label>
+        <input type="text" id="qInterest" inputmode="decimal" autocomplete="off" placeholder="blank: check the total only" aria-describedby="err-qInterest">
+        <p class="err" id="err-qInterest"></p>
+      </div>
+      <div class="field">
+        <label for="qTds">Tax deducted, as shown (optional)</label>
+        <input type="text" id="qTds" inputmode="decimal" autocomplete="off" placeholder="blank: not checked" aria-describedby="err-qTds">
+        <p class="err" id="err-qTds"></p>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>If any of this is true, the page stops instead of guessing</legend>
+    <label class="tick" for="fPremature"><input type="checkbox" id="fPremature"><span>The deposit was closed before maturity</span></label>
+    <label class="tick" for="fRateChange"><input type="checkbox" id="fRateChange"><span>The rate changed during the term</span></label>
+    <label class="tick" for="fLoanBacked"><input type="checkbox" id="fLoanBacked"><span>The deposit was used as security for a loan</span></label>
+    <label class="tick" for="fTdsDiffers"><input type="checkbox" id="fTdsDiffers"><span>The tax deducted differs from the rate you gave above</span></label>
+    <label class="tick" for="fAmountChanged"><input type="checkbox" id="fAmountChanged"><span>I paid a different amount in some months</span></label>
+  </fieldset>
+</form>
+
+<section id="result" aria-live="polite">
+  <div class="card" id="verdictCard">
+    <p class="verdict" id="verdictWord">Nothing to check yet</p>
+    <p class="verdict-note" id="verdictNote">Fill in the instalments, the terms and the credited amount. The lines appear here, each marked against the arithmetic.</p>
+    <ul class="lines" id="lines"></ul>
+    <p class="sumcheck" id="sumcheck"></p>
+    <p class="basis" id="basisNote"></p>
+    <p class="basis" id="dateNote"></p>
+    <ul class="why" id="why"></ul>
+    <div class="schedbox" id="schedBox"><table class="sched" id="sched"><caption id="schedCaption"></caption><thead><tr><th>#</th><th>Earns for</th><th>Value at maturity</th></tr></thead><tbody id="schedBody"></tbody></table></div>
+    <p class="convention" id="conventionNote"></p>
+  </div>
+</section>
+
+<h2>Send it</h2>
+<div class="buttons" id="copyRow">
+  <button type="button" id="copy" disabled>Copy the statement</button>
+  <button type="button" id="printBtn" class="secondary" disabled>Print or save as PDF</button>
+</div>
+<p class="said" id="said"></p>
+<pre class="stmt" id="statement"></pre>
+
+<section class="about">
+  <h2>What this page does, and what it will not do</h2>
+  <p>Every instalment in a recurring deposit earns for a different length of time: the first one earns for the whole term and the last one for a single month. This page computes each instalment separately under one stated rule, adds them up, takes off the tax you name, and puts the result beside the figure the bank credited.</p>
+  <p>The stated rule: each instalment earns from the day it is deposited until maturity, compounded quarterly at the rate you type with the interest rounded to the paise at every completed quarter, and the months after the last completed quarter earn simple interest on that balance. The table under the result shows what the rule does to each instalment.</p>
+  <p>Banks do not all use that rule. Some pay simple interest throughout, and the page shows that figure beside the stated one. Where the credit matches the second and not the first, the page says which convention the credit is consistent with rather than calling it a difference in your favour or against you. Neither convention is presented as the correct one.</p>
+  <p>It does not assume a rate of tax at source. If you do not name one, every line reads CANNOT CHECK with no figure, because a wrong assumption there would put a difference on a credit that is correct. It does not model your tax position or your total interest for the year.</p>
+  <p>It does not know whether anything is due to you, and it does not say so.</p>
+</section>
+
+<footer>Runs entirely on your device: no uploads, no accounts, no tracking. Arithmetic on the numbers you type, not advice.</footer>
+</main>
+
+<script>__ENGINE__</script>
+<script>
+(function () {
+  var FIELDS = ['amount', 'rate', 'instalments', 'paid', 'credited', 'qInterest', 'qTds', 'tdsCustom', 'tdsAmount'];
+  var byId = function (id) { return document.getElementById(id); };
+  var state = { text: '' };
+  var touched = {};
+
+  function money(id, required) {
+    var raw = byId(id).value.trim();
+    if (raw === '') return required ? { error: 'Type the amount.' } : { minor: null };
+    var parsed = parseDecimal(raw);
+    if (!parsed.ok) return { error: parsed.error };
+    var minor = toMinor(parsed.value);
+    if (!minor.ok) return { error: minor.error };
+    return { minor: minor.minor };
+  }
+
+  function wholeNumber(id, low, high, message, required) {
+    var raw = byId(id).value.trim();
+    if (raw === '') return required === false ? { value: null } : { error: 'Type a number.' };
+    if (!/^\d+$/.test(raw)) return { error: 'Use whole numbers only.' };
+    var n = Number(raw);
+    if (n < low || n > high) return { error: message };
+    return { value: n };
+  }
+
+  function clearErrors() {
+    FIELDS.concat(['tdsMode', 'firstDate']).forEach(function (id) {
+      var err = byId('err-' + id);
+      if (err) err.textContent = '';
+      var input = byId(id);
+      if (input) input.removeAttribute('aria-invalid');
+    });
+  }
+
+  function fail(id, message) {
+    if (!touched[id]) return;
+    var err = byId('err-' + id);
+    if (err) err.textContent = message;
+    var input = byId(id);
+    if (input) input.setAttribute('aria-invalid', 'true');
+  }
+
+  function clearResult() {
+    state.text = '';
+    byId('verdictWord').textContent = 'Nothing to check yet';
+    byId('verdictWord').className = 'verdict';
+    byId('verdictNote').textContent = 'Fill in the instalments, the terms and the credited amount. The lines appear here, each marked against the arithmetic.';
+    byId('lines').innerHTML = '';
+    byId('sumcheck').textContent = '';
+    byId('basisNote').textContent = '';
+    byId('dateNote').textContent = '';
+    byId('why').innerHTML = '';
+    byId('schedBody').innerHTML = '';
+    byId('schedCaption').textContent = '';
+    byId('schedBox').style.display = 'none';
+    byId('conventionNote').textContent = '';
+    byId('statement').textContent = '';
+    byId('copy').disabled = true;
+    byId('printBtn').disabled = true;
+    byId('said').textContent = '';
+  }
+
+  function addMonths(value, months) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ''));
+    if (!m) return null;
+    var year = Number(m[1]), month = Number(m[2]) - 1, day = Number(m[3]);
+    var total = year * 12 + month + months;
+    var nextYear = Math.floor(total / 12), nextMonth = total - nextYear * 12;
+    var lastDay = new Date(Date.UTC(nextYear, nextMonth + 1, 0)).getUTCDate();
+    var keptDay = Math.min(day, lastDay);
+    return nextYear + '-' + String(nextMonth + 1).padStart(2, '0') + '-' + String(keptDay).padStart(2, '0');
+  }
+
+  function syncTaxRows() {
+    var mode = byId('tdsMode').value;
+    byId('tdsCustomRow').className = mode === 'custom' ? 'field' : 'field hidden';
+    byId('tdsAmountRow').className = mode === 'amount' ? 'field' : 'field hidden';
+  }
+
+  var CONVENTION_SENTENCE = 'This compares your credit against one stated convention. A difference means your bank used a different one: banks differ on stub-period interest, on whether the last quarter compounds, on rounding at the paise or the rupee, and on when tax at source is deducted. Ask them which convention and which day count produced the figure.';
+
+  function render() {
+    clearErrors();
+    syncTaxRows();
+    var problems = 0;
+
+    var amount = money('amount', true);
+    if (amount.error) { fail('amount', amount.error); problems += 1; }
+    else if (amount.minor <= 0n) { fail('amount', 'Type an amount above zero.'); problems += 1; }
+
+    var rateMicro = rateMicroOf(byId('rate').value);
+    if (byId('rate').value.trim() === '') { fail('rate', 'Type the rate.'); problems += 1; }
+    else if (rateMicro === null || rateMicro === 0n) { fail('rate', 'Type a rate like 7.00.'); problems += 1; }
+
+    var term = wholeNumber('instalments', 3, 600, 'Use 3 to 600 instalments.');
+    if (term.error) { fail('instalments', term.error); problems += 1; }
+    var paid = wholeNumber('paid', 1, 600, 'Use 1 to 600 instalments.');
+    if (paid.error) { fail('paid', paid.error); problems += 1; }
+
+    var credited = money('credited', true);
+    if (credited.error) { fail('credited', credited.error); problems += 1; }
+    var qInterest = money('qInterest', false);
+    if (qInterest.error) { fail('qInterest', qInterest.error); problems += 1; }
+    var qTds = money('qTds', false);
+    if (qTds.error) { fail('qTds', qTds.error); problems += 1; }
+
+    var mode = byId('tdsMode').value;
+    var tdsPct = null;
+    if (mode === '0' || mode === '10' || mode === '20') tdsPct = Number(mode);
+    if (mode === 'custom') {
+      var custom = wholeNumber('tdsCustom', 1, 99, 'Use a whole rate from 1 to 99.');
+      if (custom.error) { fail('tdsCustom', custom.error); problems += 1; }
+      else tdsPct = custom.value;
+    }
+    if (mode === 'amount') {
+      var amountFromForm = money('tdsAmount', true);
+      if (amountFromForm.error) { fail('tdsAmount', amountFromForm.error); problems += 1; }
+    }
+
+    var firstDate = byId('firstDate').value.trim();
+    var firstDay = firstDate === '' ? null : dayNumber(firstDate);
+    if (firstDate !== '' && firstDay === null) { fail('firstDate', 'Pick a real date.'); problems += 1; }
+
+    if (problems > 0) { clearResult(); return; }
+
+    // Every output line is rewritten below. Clearing them first is what stops a figure from a
+    // previous state standing beside a refusal that says no figure is offered.
+    byId('sumcheck').textContent = '';
+    byId('basisNote').textContent = '';
+    byId('dateNote').textContent = '';
+    byId('why').innerHTML = '';
+    byId('schedBody').innerHTML = '';
+    byId('schedCaption').textContent = '';
+    byId('schedBox').style.display = 'none';
+    byId('conventionNote').textContent = '';
+
+    var reasons = [];
+    if (byId('fPremature').checked) reasons.push('The deposit was closed before maturity, and the rate for a premature closure is not on the passbook.');
+    if (byId('fRateChange').checked) reasons.push('The rate changed during the term, so a single rate cannot rebuild the value.');
+    if (byId('fLoanBacked').checked) reasons.push('The deposit was security for a loan, so the terms on the passbook are not the whole story.');
+    if (byId('fTdsDiffers').checked) reasons.push('The tax deducted differs from the rate you named, and the page will not work out which one the bank should have used.');
+    if (byId('fAmountChanged').checked) reasons.push('The instalment amount changed during the term, so one amount cannot rebuild the schedule.');
+    if (mode === '') reasons.push('No rate of tax at source was named. The page does not assume one.');
+    if (mode === 'amount') reasons.push('Tax at source was given as a total for the year, which cannot be attributed to one deposit.');
+    if (!term.error && !paid.error && paid.value !== null && term.value !== paid.value) reasons.push('The instalments paid (' + paid.value + ') do not match the term (' + term.value + '), so the schedule on the passbook is not the schedule these terms describe.');
+
+    var result = checkRecurringDeposit({
+      amountPaise: amount.minor,
+      rateMicro: rateMicro,
+      instalments: term.value,
+      tdsPct: tdsPct === null ? 0 : tdsPct,
+      creditedPaise: credited.minor,
+      quotedInterestPaise: qInterest.minor,
+      quotedTdsPaise: qTds.minor,
+      refuse: reasons,
+    });
+
+    var list = byId('lines');
+    list.innerHTML = '';
+    result.lines.forEach(function (item) {
+      var li = document.createElement('li');
+      if (item.key === 'maturity') li.className = 'total';
+      li.setAttribute('data-key', item.key);
+      var what = document.createElement('span');
+      what.className = 'what';
+      var b = document.createElement('b');
+      b.textContent = item.label;
+      what.appendChild(b);
+      var small = document.createElement('small');
+      small.textContent = item.note;
+      what.appendChild(small);
+      var amt = document.createElement('span');
+      amt.className = 'amt';
+      amt.setAttribute('data-verdict', item.verdict);
+      amt.textContent = item.quotedPaise === null
+        ? (item.recomputedPaise === null ? 'not checked' : formatMoney(item.recomputedPaise, '\u20b9'))
+        : formatMoney(item.quotedPaise, '\u20b9');
+      var em = document.createElement('em');
+      em.className = item.verdict;
+      // The amount paid in is arithmetic on what the reader typed, not a figure from the passbook,
+      // so it carries no verdict word: there is nothing there to match it against.
+      em.textContent = item.key === 'deposited' ? '' : item.verdict === 'match' ? 'MATCH' : item.verdict === 'differs' ? 'DIFFERS ' + formatMoney(item.diffPaise < 0n ? -item.diffPaise : item.diffPaise, '\u20b9') : 'CANNOT CHECK';
+      // A bank that paid simple interest is using another convention, not making an error, so its
+      // lines are marked in the neutral colour and the maturity line says which convention it is.
+      if (result.convention === 'simple') {
+        em.className = 'cannot-check';
+        if (item.key === 'maturity') em.textContent = 'OTHER CONVENTION';
+      }
+      amt.appendChild(em);
+      li.appendChild(what);
+      li.appendChild(amt);
+      list.appendChild(li);
+    });
+
+    var word = byId('verdictWord');
+    var note = byId('verdictNote');
+    var why = byId('why');
+
+    if (result.refused) {
+      word.textContent = 'This deposit cannot be checked from these terms';
+      word.className = 'verdict cannot-check';
+      note.textContent = 'No figure is offered on any line, because a rebuilt value here would be a guess and a guess would put a difference on a credit that may be right.';
+      reasons.forEach(function (reason) {
+        var li = document.createElement('li');
+        li.textContent = reason;
+        why.appendChild(li);
+      });
+    } else {
+      if (result.convention === 'stated') {
+        word.textContent = 'The credited value matches the arithmetic';
+        word.className = 'verdict match';
+        note.textContent = 'The credit agrees with these terms within one rupee.';
+      } else if (result.convention === 'simple') {
+        word.textContent = 'The credit matches the other convention';
+        word.className = 'verdict cannot-check';
+        note.textContent = 'Your bank paid simple interest throughout, which is a different convention, not a different answer. The lines above are marked against the convention this page states.';
+      } else {
+        word.textContent = 'The credited value does not match either convention';
+        word.className = 'verdict differs';
+        var d = result.total.diffPaise;
+        note.textContent = 'The credit is ' + formatMoney(d < 0n ? -d : d, '\u20b9') + ' ' + (d > 0n ? 'above' : 'below') + ' the stated convention, and it does not match the simple-interest figure either.';
+      }
+      var sum = result.sumCheck;
+      byId('sumcheck').textContent = 'Instalments plus interest less tax comes to ' + formatMoney(sum.componentSumPaise, '\u20b9') + ', and the passbook says ' + formatMoney(sum.quotedTotalPaise, '\u20b9') + ': ' + (sum.verdict === 'match' ? 'they agree within one rupee.' : 'they differ by ' + formatMoney(sum.diffPaise < 0n ? -sum.diffPaise : sum.diffPaise, '\u20b9') + '.');
+      var gap = result.basis.gapPaise;
+      byId('basisNote').textContent = 'Compounded quarterly per instalment with the stub months on simple interest: ' + formatMoney(result.basis.statedPaise, '\u20b9') + '. Simple interest throughout: ' + formatMoney(result.basis.simplePaise, '\u20b9') + '. The two conventions differ by ' + formatMoney(gap < 0n ? -gap : gap, '\u20b9') + ' on these terms.';
+
+      if (firstDate !== '' && firstDay !== null) {
+        var maturityDate = addMonths(firstDate, term.value);
+        var maturityDay = dayNumber(maturityDate);
+        var days = maturityDay === null ? null : maturityDay - firstDay;
+        var dayOfMonth = Number(firstDate.slice(8, 10));
+        byId('dateNote').textContent = 'Maturity date on these terms: ' + monthLabel(maturityDate) + (days === null ? '' : ' (' + days + ' days after the first instalment)') + '.' + (dayOfMonth > 28 ? ' The first instalment is near the end of a month, and banks roll that date in more than one way, so compare it with the date printed on the passbook.' : '');
+      }
+
+      // The schedule, every row, in a box that scrolls rather than widening the page.
+      var body = byId('schedBody');
+      for (var k = 1; k <= term.value; k += 1) {
+        var months = term.value - k + 1;
+        var row = document.createElement('tr');
+        var cell1 = document.createElement('td');
+        cell1.textContent = String(k);
+        var cell2 = document.createElement('td');
+        cell2.textContent = months + (months === 1 ? ' month' : ' months');
+        var cell3 = document.createElement('td');
+        cell3.textContent = formatMoney(instalmentValue(amount.minor, rateMicro, months), '\u20b9');
+        row.appendChild(cell1);
+        row.appendChild(cell2);
+        row.appendChild(cell3);
+        body.appendChild(row);
+      }
+      byId('schedCaption').textContent = 'What the stated rule does to each of the ' + term.value + ' instalments, oldest first.';
+      byId('schedBox').style.display = '';
+      byId('conventionNote').textContent = CONVENTION_SENTENCE;
+    }
+
+    var rateText = byId('rate').value.trim().replace(/%$/, '');
+    var termsLine = formatMoney(amount.minor, '\u20b9') + ' a month for ' + term.value + ' instalments, at ' + rateText + '% a year';
+    var datesLine = '';
+    if (firstDate !== '' && firstDay !== null) {
+      datesLine = 'First instalment ' + monthLabel(firstDate) + ', matures ' + monthLabel(addMonths(firstDate, term.value)) + '.';
+    }
+    var tdsLabel = mode === 'custom' ? (tdsPct + '% of the interest, the rate you gave') : mode === '' || mode === 'amount' ? '' : (tdsPct + '% of the interest');
+
+    state.text = rdStatementText(result, { terms: termsLine, dates: datesLine, tdsLabel: tdsLabel });
+    byId('statement').textContent = state.text;
+    byId('copy').disabled = false;
+    byId('printBtn').disabled = false;
+    byId('said').textContent = '';
+  }
+
+  FIELDS.concat(['firstDate']).forEach(function (id) {
+    var el = byId(id);
+    if (!el) return;
+    el.addEventListener('input', function () { touched[id] = true; render(); });
+    el.addEventListener('blur', function () { touched[id] = true; render(); });
+  });
+  ['tdsMode', 'fPremature', 'fRateChange', 'fLoanBacked', 'fTdsDiffers', 'fAmountChanged'].forEach(function (id) {
+    byId(id).addEventListener('change', function () { touched[id] = true; render(); });
+  });
+
+  function fallbackCopy(text) {
+    var box = document.createElement('textarea');
+    box.value = text;
+    box.setAttribute('readonly', '');
+    box.style.position = 'fixed';
+    box.style.top = '-1000px';
+    box.style.opacity = '0';
+    document.body.appendChild(box);
+    box.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (error) { ok = false; }
+    document.body.removeChild(box);
+    return ok;
+  }
+
+  byId('copy').addEventListener('click', function () {
+    var text = state.text;
+    if (!text) return;
+    var done = function (ok) { byId('said').textContent = ok ? 'Copied. Paste it into the email or message to the branch.' : 'Copy did not work in this browser: select the statement above and copy it by hand.'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text)); });
+    } else { done(fallbackCopy(text)); }
+  });
+
+  byId('printBtn').addEventListener('click', function () { if (state.text) window.print(); });
+})();
+</script>
+</body>
+</html>

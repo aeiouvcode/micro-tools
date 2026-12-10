@@ -273,3 +273,16 @@ relay removed it in one commit, after which the same tree built in 38 seconds. I
 leave with a symlink, anything under `node_modules`, a build or cache artefact, or a tracked file
 that names this machine's tooling paths. Every harness was green throughout: none of them looks at
 the tree.
+
+### The fourth interception event, named
+
+The relay's request log had four events: the document, the `data:font/woff2`, a `data:image/svg+xml`
+of 267 bytes, and `favicon.ico`. The third is not the page's. It is the calendar glyph Chrome
+renders inside `<input type="date">`, shadow content generated at parse time, which is why its
+initiator reads as the parser and why it cannot be found in the document: it is not in the served
+bytes. The page has no `img` element and no background image, and one date input.
+
+So the count this page stands behind is: 2 network requests, the document and the favicon, both
+same origin; 1 declared data font; 0 other-origin. The useful part of the correction is not the
+number. It is that a browser's own interface can appear in an interception log and be counted as
+the page's traffic, so an interception count and a served-bytes count answer different questions.

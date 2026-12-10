@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recurring deposit maturity check: does the bank's figure add up?</title>
+<meta name="description" content="Type the instalments and terms on a recurring deposit passbook and the amount the bank credited at maturity. Each line comes back marked MATCH, DIFFERS by a stated amount, or CANNOT CHECK, with a statement you can send to the branch.">
+<link rel="canonical" href="https://aeiouvcode.github.io/micro-tools/recurring-deposit-maturity-check.html"><link rel="icon" href="favicon.ico">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Recurring deposit maturity check","description":"Recheck a recurring deposit's maturity value against the instalments and terms on the passbook and the amount the bank credited, line by line, and get a statement with the question a difference raises.","url":"https://aeiouvcode.github.io/micro-tools/recurring-deposit-maturity-check.html","applicationCategory":"FinanceApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":"en"}</script>
+<style>
+@font-face{font-family:"Aime";src:url("data:font/woff2;base64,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") format("woff2");font-weight:400;font-display:swap}
+:root{--bg:#f5f4f8;--card:#ffffff;--ink:#221f28;--muted:#5e5b66;--line:#dcd9e4;--accent:#5b3d78;--soft:#f1eff5;--warn:#8a2f2f;--ok:#1d5c37}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Aime",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.55;padding:20px 16px 48px}
+main{max-width:720px;margin:0 auto}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 8px;padding-left:12px;border-left:5px solid var(--accent)}
+.sub{color:var(--muted);margin:0 0 20px}
+h2{font-size:1.05rem;margin:30px 0 10px}
+h3{font-size:1rem;margin:18px 0 4px}
+p{margin:0 0 10px}
+label,.lbl{display:block;font-weight:600;font-size:.95rem;margin:0 0 6px}
+input,select,textarea{font:inherit;color:inherit}
+input[type=text],input[type=date],select{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:17px}
+input[aria-invalid=true]{border-color:var(--warn)}
+input:focus,select:focus,button:focus{outline:2px solid var(--accent);outline-offset:2px}
+.field{margin:0 0 14px}
+.two{display:grid;gap:14px}
+@media(min-width:600px){.two{grid-template-columns:1fr 1fr}}
+fieldset{border:1px solid var(--line);border-radius:11px;padding:12px 14px 4px;margin:0 0 16px;background:var(--soft)}
+legend{font-weight:600;font-size:.95rem;padding:0 6px}
+.tick{display:flex;gap:10px;align-items:flex-start;padding:6px 0 10px;font-weight:600;margin:0}
+.tick input{margin:5px 0 0;width:20px;height:20px;flex:0 0 auto}
+.err{color:var(--warn);font-size:.9rem;margin:6px 0 0}
+.err:empty{display:none}
+.hint{color:var(--muted);font-size:.9rem;margin:6px 0 0}
+.hidden{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:18px;margin:16px 0;min-width:0}
+.verdict{font-size:1.85rem;font-weight:700;line-height:1.15;margin:0 0 4px;word-break:break-word}
+.verdict.match{color:var(--ok)}
+.verdict.differs{color:var(--warn)}
+.verdict.cannot-check{color:var(--muted)}
+.verdict-note{margin:0;color:var(--ink)}
+ul.lines{list-style:none;margin:16px 0 0;padding:0}
+ul.lines li{display:flex;gap:12px;align-items:baseline;justify-content:space-between;padding:11px 0;border-top:1px solid var(--line)}
+ul.lines li .what{flex:1 1 auto;min-width:0}
+ul.lines li .what b{display:block;font-weight:600;overflow-wrap:anywhere}
+ul.lines li .what small{display:block;color:var(--muted);font-size:.85rem;overflow-wrap:anywhere}
+ul.lines li .amt{flex:0 0 auto;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600;text-align:right;max-width:52%}
+ul.lines li .amt em{display:block;font-style:normal;font-size:.78rem;font-weight:700;letter-spacing:.02em}
+ul.lines li .amt em.match{color:var(--ok)}
+ul.lines li .amt em.differs{color:var(--warn)}
+ul.lines li .amt em.cannot-check{color:var(--muted)}
+ul.lines li.total{border-top:2px solid var(--ink);margin-top:4px;padding-top:12px}
+.sumcheck{color:var(--muted);font-size:.92rem;margin:14px 0 0}
+.basis{color:var(--muted);font-size:.92rem;margin:8px 0 0}
+.why{margin:12px 0 0;padding:0 0 0 18px;color:var(--ink);font-size:.95rem}
+.why li{margin:0 0 6px}
+.stmt{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:16px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.5;margin:0 0 14px;max-width:100%}
+.stmt:empty{display:none}
+.buttons{display:grid;gap:10px}
+@media(min-width:560px){.buttons{grid-template-columns:1fr 1fr}}
+button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:9px;padding:14px 18px;min-height:48px;cursor:pointer;width:100%}
+button.secondary{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+button[disabled]{opacity:.55;cursor:default}
+.said{color:var(--muted);font-size:.9rem;margin:10px 0 0}
+details{border-top:1px solid var(--line);padding:12px 0 0;margin:0 0 12px}
+summary{font-weight:600;cursor:pointer;min-height:32px}
+details p,details li{color:var(--ink);font-size:.95rem}
+details ul{padding-left:20px;margin:8px 0 0}
+details li{margin:0 0 8px}
+footer{margin:34px 0 0;color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);padding-top:14px}
+@media print{
+  body{background:#fff;padding:0;font-size:12pt}
+  form,#copyRow,#said,.about,footer,summary{display:none!important}
+  details{display:none!important}
+  .card{border:0;padding:0;margin:0 0 10px}
+  .stmt{border:0;padding:0;font-size:11pt;white-space:pre-wrap}
+  h1{font-size:16pt;border-left:0;padding-left:0}
+  .sub{display:none}
+}
+
+table.sched{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.92rem}
+table.sched caption{text-align:left;color:var(--muted);font-size:.85rem;padding:0 0 8px}
+table.sched{table-layout:fixed}
+table.sched th,table.sched td{text-align:right;padding:6px 4px;border-bottom:1px solid var(--line);white-space:normal;overflow-wrap:anywhere}
+table.sched th:nth-child(1),table.sched td:nth-child(1){width:10%}
+table.sched th:nth-child(2),table.sched td:nth-child(2){width:36%}
+table.sched th:nth-child(3),table.sched td:nth-child(3){width:54%;white-space:nowrap;overflow-wrap:normal}
+table.sched th:first-child,table.sched td:first-child{text-align:left}
+table.sched th{font-size:.8rem;color:var(--muted);font-weight:600}
+.schedbox{max-height:280px;overflow-y:auto;overflow-x:hidden;border:1px solid var(--line);border-radius:10px;padding:0 10px;margin:14px 0 0;background:var(--card)}
+.convention{color:var(--ink);font-size:.93rem;margin:14px 0 0;padding:12px 14px;background:var(--soft);border:1px solid var(--line);border-radius:10px}
+.convention:empty{display:none}
+</style>
+<body>
+<main>
+<h1>Recurring deposit maturity check</h1>
+<p class="sub">Type the instalments and the terms from the passbook, and the amount the bank credited at maturity. Each line comes back marked against the arithmetic: a match, a difference with the amount, or a plain statement that it cannot be checked. You get a statement to send to the branch. Nothing you type leaves this page.</p>
+
+<form id="rd" novalidate>
+  <fieldset>
+    <legend>The deposit</legend>
+    <div class="two">
+      <div class="field">
+        <label for="amount">Instalment, every month</label>
+        <input type="text" id="amount" inputmode="decimal" autocomplete="off" placeholder="e.g. 5,000" aria-describedby="err-amount">
+        <p class="err" id="err-amount"></p>
+      </div>
+      <div class="field">
+        <label for="rate">Rate on the passbook, % a year</label>
+        <input type="text" id="rate" inputmode="decimal" autocomplete="off" placeholder="e.g. 7.00" aria-describedby="err-rate">
+        <p class="err" id="err-rate"></p>
+      </div>
+      <div class="field">
+        <label for="instalments">Instalments in the term</label>
+        <input type="text" id="instalments" inputmode="numeric" autocomplete="off" placeholder="e.g. 24" aria-describedby="err-instalments">
+        <p class="err" id="err-instalments"></p>
+      </div>
+      <div class="field">
+        <label for="paid">Instalments actually paid</label>
+        <input type="text" id="paid" inputmode="numeric" autocomplete="off" placeholder="same as the term, if you paid them all" aria-describedby="err-paid">
+        <p class="err" id="err-paid"></p>
+      </div>
+      <div class="field">
+        <label for="firstDate">Date of the first instalment (optional)</label>
+        <input type="date" id="firstDate" aria-describedby="err-firstDate">
+        <p class="err" id="err-firstDate"></p>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Tax at source</legend>
+    <div class="two">
+      <div class="field">
+        <label for="tdsMode">The rate the bank applied</label>
+        <select id="tdsMode" aria-describedby="err-tdsMode">
+          <option value="">Choose one</option>
+          <option value="0">Nil, 0%</option>
+          <option value="10">10%</option>
+          <option value="20">20%</option>
+          <option value="custom">Another whole rate I type</option>
+          <option value="amount">The amount on my Form 26AS</option>
+        </select>
+        <p class="err" id="err-tdsMode"></p>
+        <p class="hint">The page does not assume a rate and does not work out your tax position. It uses the figure you give.</p>
+      </div>
+      <div class="field hidden" id="tdsCustomRow">
+        <label for="tdsCustom">That rate, %</label>
+        <input type="text" id="tdsCustom" inputmode="numeric" autocomplete="off" placeholder="e.g. 15" aria-describedby="err-tdsCustom">
+        <p class="err" id="err-tdsCustom"></p>
+      </div>
+      <div class="field hidden" id="tdsAmountRow">
+        <label for="tdsAmount">The amount on Form 26AS</label>
+        <input type="text" id="tdsAmount" inputmode="decimal" autocomplete="off" aria-describedby="err-tdsAmount">
+        <p class="err" id="err-tdsAmount"></p>
+        <p class="hint">A total for the year cannot be attributed to one deposit, so the page stops here rather than splitting it.</p>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>What the bank paid</legend>
+    <div class="two">
+      <div class="field">
+        <label for="credited">Maturity value credited</label>
+        <input type="text" id="credited" inputmode="decimal" autocomplete="off" placeholder="the figure in the credit" aria-describedby="err-credited">
+        <p class="err" id="err-credited"></p>
+      </div>
+      <div class="field">
+        <label for="qInterest">Interest the passbook shows (optional)</label>
+        <input type="text" id="qInterest" inputmode="decimal" autocomplete="off" placeholder="blank: check the total only" aria-describedby="err-qInterest">
+        <p class="err" id="err-qInterest"></p>
+      </div>
+      <div class="field">
+        <label for="qTds">Tax deducted, as shown (optional)</label>
+        <input type="text" id="qTds" inputmode="decimal" autocomplete="off" placeholder="blank: not checked" aria-describedby="err-qTds">
+        <p class="err" id="err-qTds"></p>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>If any of this is true, the page stops instead of guessing</legend>
+    <label class="tick" for="fPremature"><input type="checkbox" id="fPremature"><span>The deposit was closed before maturity</span></label>
+    <label class="tick" for="fRateChange"><input type="checkbox" id="fRateChange"><span>The rate changed during the term</span></label>
+    <label class="tick" for="fLoanBacked"><input type="checkbox" id="fLoanBacked"><span>The deposit was used as security for a loan</span></label>
+    <label class="tick" for="fTdsDiffers"><input type="checkbox" id="fTdsDiffers"><span>The tax deducted differs from the rate you gave above</span></label>
+    <label class="tick" for="fAmountChanged"><input type="checkbox" id="fAmountChanged"><span>I paid a different amount in some months</span></label>
+  </fieldset>
+</form>
+
+<section id="result" aria-live="polite">
+  <div class="card" id="verdictCard">
+    <p class="verdict" id="verdictWord">Nothing to check yet</p>
+    <p class="verdict-note" id="verdictNote">Fill in the instalments, the terms and the credited amount. The lines appear here, each marked against the arithmetic.</p>
+    <ul class="lines" id="lines"></ul>
+    <p class="sumcheck" id="sumcheck"></p>
+    <p class="basis" id="basisNote"></p>
+    <p class="basis" id="dateNote"></p>
+    <ul class="why" id="why"></ul>
+    <div class="schedbox" id="schedBox"><table class="sched" id="sched"><caption id="schedCaption"></caption><thead><tr><th>#</th><th>Earns for</th><th>Value at maturity</th></tr></thead><tbody id="schedBody"></tbody></table></div>
+    <p class="convention" id="conventionNote"></p>
+  </div>
+</section>
+
+<h2>Send it</h2>
+<div class="buttons" id="copyRow">
+  <button type="button" id="copy" disabled>Copy the statement</button>
+  <button type="button" id="printBtn" class="secondary" disabled>Print or save as PDF</button>
+</div>
+<p class="said" id="said"></p>
+<pre class="stmt" id="statement"></pre>
+
+<section class="about">
+  <h2>What this page does, and what it will not do</h2>
+  <p>Every instalment in a recurring deposit earns for a different length of time: the first one earns for the whole term and the last one for a single month. This page computes each instalment separately under one stated rule, adds them up, takes off the tax you name, and puts the result beside the figure the bank credited.</p>
+  <p>The stated rule: each instalment earns from the day it is deposited until maturity, compounded quarterly at the rate you type with the interest rounded to the paise at every completed quarter, and the months after the last completed quarter earn simple interest on that balance. The table under the result shows what the rule does to each instalment.</p>
+  <p>Banks do not all use that rule. Some pay simple interest throughout, and the page shows that figure beside the stated one. Where the credit matches the second and not the first, the page says which convention the credit is consistent with rather than calling it a difference in your favour or against you. Neither convention is presented as the correct one.</p>
+  <p>It does not assume a rate of tax at source. If you do not name one, every line reads CANNOT CHECK with no figure, because a wrong assumption there would put a difference on a credit that is correct. It does not model your tax position or your total interest for the year.</p>
+  <p>It does not know whether anything is due to you, and it does not say so.</p>
+</section>
+
+<footer>Runs entirely on your device: no uploads, no accounts, no tracking. Arithmetic on the numbers you type, not advice.</footer>
+<!-- suite-nav -->
+<footer class="suite">
+<p class="suite-next">Next: <a href="deposit-maturity-check.html">Deposit maturity check</a> · <a href="compound-interest.html">Compound Interest Calculator</a> · <a href="sip-calculator.html">SIP Calculator</a></p>
+<p class="suite-line"><a href="./">Free calculators and tools</a> · 32 tools · Updated 10 December 2026</p>
+</footer>
+<!-- /suite-nav -->
+</main>
+
+<script>const SCALE = 2;
+const MAX_DECIMALS = 6;
+function parseDecimal(raw) {
+    const cleaned = String(raw).replace(/[\s,]/g, '').replace(/^[₹$€£]/, '');
+    if (cleaned === '') return { ok: false, error: 'Type an amount.' };
+    const match = /^(-?)(\d*)(?:\.(\d*))?$/.exec(cleaned);
+    if (!match) return { ok: false, error: 'Use digits only, like 2400 or 2,400.50.' };
+    const whole = match[2] || '';
+    const fraction = match[3] || '';
+    if (whole === '' && fraction === '') return { ok: false, error: 'Type an amount.' };
+    if (fraction.length > MAX_DECIMALS) return { ok: false, error: `Use at most ${MAX_DECIMALS} decimals.` };
+    const sign = match[1] === '-' ? -1n : 1n;
+    return { ok: true, value: { digits: BigInt((whole === '' ? '0' : whole) + fraction) * sign, exp: fraction.length } };
+}
+function toMinor(value, scale = SCALE) {
+    if (value.exp > scale) return { ok: false, error: `Use at most ${scale} decimals here.` };
+    return { ok: true, minor: value.digits * 10n ** BigInt(scale - value.exp) };
+}
+function group(whole, style) {
+    if (style === 'plain') return whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    const last = whole.slice(-3);
+    const rest = whole.slice(0, -3);
+    return rest === '' ? last : `${rest.replace(/\B(?=(\d{2})+(?!\d))/g, ',')},${last}`;
+}
+function formatMoney(minor, currency, scale = SCALE) {
+    const negative = minor < 0n;
+    const magnitude = negative ? -minor : minor;
+    const divisor = 10n ** BigInt(scale);
+    const whole = (magnitude / divisor).toString();
+    const fraction = (magnitude % divisor).toString().padStart(scale, '0');
+    const grouping = currency === '₹' ? 'indian' : 'plain';
+    return `${negative ? '−' : ''}${currency}${group(whole, grouping)}${scale === 0 ? '' : `.${fraction}`}`;
+}
+function roundFraction(numerator, denominator) {
+    const negative = numerator < 0n;
+    const magnitude = negative ? -numerator : numerator;
+    const rounded = (2n * magnitude + denominator) / (2n * denominator);
+    return negative ? -rounded : rounded;
+}
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function dayNumber(value) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ''));
+  if (!m) return null;
+  const year = Number(m[1]), month = Number(m[2]), day = Number(m[3]);
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+  const ms = Date.UTC(year, month - 1, day);
+  const back = new Date(ms);
+  if (back.getUTCFullYear() !== year || back.getUTCMonth() !== month - 1 || back.getUTCDate() !== day) return null;
+  return Math.round(ms / 86400000);
+}
+function monthLabel(value) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ''));
+  if (!m) return '';
+  return Number(m[3]) + ' ' + MONTH_NAMES[Number(m[2]) - 1] + ' ' + m[1];
+}
+function rateMicroOf(text) {
+  const cleaned = String(text).trim().replace(/%$/, '');
+  if (!/^\d{1,2}(\.\d{1,2})?$/.test(cleaned)) return null;
+  const [whole, fraction = ''] = cleaned.split('.');
+  const micro = BigInt(whole) * 100n + BigInt(fraction.padEnd(2, '0'));
+  return micro;
+}
+const TOLERANCE_PAISE = 100n;
+function tdsPaise(interestPaise, tdsPct) {
+  return roundFraction(interestPaise * BigInt(tdsPct), 100n);
+}
+function verdictFor(diffPaise) {
+  if (diffPaise === null || diffPaise === undefined) return 'cannot-check';
+  return (diffPaise < 0n ? -diffPaise : diffPaise) <= TOLERANCE_PAISE ? 'match' : 'differs';
+}
+
+const TOOL_URL = 'https://aeiouvcode.github.io/micro-tools/recurring-deposit-maturity-check.html';
+function instalmentValue(amountPaise, rateMicro, months) {
+  const quarters = Math.floor(months / 3);
+  const stub = months - quarters * 3;
+  let balance = amountPaise;
+  for (let q = 0; q < quarters; q += 1) {
+    balance = roundFraction(balance * (40000n + rateMicro), 40000n);
+  }
+  if (stub > 0) {
+    balance = roundFraction(balance * (120000n + rateMicro * BigInt(stub)), 120000n);
+  }
+  return balance;
+}
+function instalmentValueSimple(amountPaise, rateMicro, months) {
+  return roundFraction(amountPaise * (120000n + rateMicro * BigInt(months)), 120000n);
+}
+function rdTotals(amountPaise, rateMicro, instalments) {
+  let stated = 0n;
+  let simple = 0n;
+  for (let k = 1; k <= instalments; k += 1) {
+    const months = instalments - k + 1;
+    stated += instalmentValue(amountPaise, rateMicro, months);
+    simple += instalmentValueSimple(amountPaise, rateMicro, months);
+  }
+  const deposited = amountPaise * BigInt(instalments);
+  return {
+    statedPaise: stated,
+    simplePaise: simple,
+    depositedPaise: deposited,
+    statedInterestPaise: stated - deposited,
+    simpleInterestPaise: simple - deposited,
+  };
+}
+function conventionFor(creditedPaise, statedMaturityPaise, simpleMaturityPaise) {
+  if (creditedPaise === null || creditedPaise === undefined) return 'unknown';
+  const gap = (a, b) => (a - b < 0n ? b - a : a - b);
+  if (gap(creditedPaise, statedMaturityPaise) <= TOLERANCE_PAISE) return 'stated';
+  if (gap(creditedPaise, simpleMaturityPaise) <= TOLERANCE_PAISE) return 'simple';
+  return 'neither';
+}
+function checkRecurringDeposit(input) {
+  const {
+    amountPaise, rateMicro, instalments, tdsPct, creditedPaise,
+    quotedInterestPaise = null, quotedTdsPaise = null, refuse = [],
+  } = input;
+  const refuses = refuse.filter(Boolean);
+  if (refuses.length > 0) {
+    return {
+      ok: true, refused: true, reasons: refuses,
+      lines: [
+        { key: 'deposited', label: 'Instalments paid in', quotedPaise: null, recomputedPaise: null, diffPaise: null, verdict: 'cannot-check', note: refuses[0] },
+        { key: 'interest', label: 'Interest to maturity', quotedPaise: null, recomputedPaise: null, diffPaise: null, verdict: 'cannot-check', note: 'Not rebuilt.' },
+        { key: 'tds', label: 'Tax deducted at source', quotedPaise: null, recomputedPaise: null, diffPaise: null, verdict: 'cannot-check', note: 'Not rebuilt.' },
+        { key: 'maturity', label: 'Maturity value', quotedPaise: null, recomputedPaise: null, diffPaise: null, verdict: 'cannot-check', note: 'No verdict: the terms cannot produce a figure.' },
+      ],
+      total: { key: 'maturity', label: 'Maturity value', quotedPaise: null, recomputedPaise: null, diffPaise: null, verdict: 'cannot-check' },
+      sumCheck: { componentSumPaise: null, quotedTotalPaise: null, diffPaise: null, verdict: 'cannot-check' },
+      basis: { statedPaise: null, simplePaise: null, gapPaise: null },
+      convention: 'unknown',
+    };
+  }
+  const totals = rdTotals(amountPaise, rateMicro, instalments);
+  const tax = tdsPaise(totals.statedInterestPaise, tdsPct);
+  const maturity = totals.statedPaise - tax;
+  const simpleTax = tdsPaise(totals.simpleInterestPaise, tdsPct);
+  const simpleMaturity = totals.simplePaise - simpleTax;
+  const line = (key, label, quoted, recomputed, note) => {
+    const diff = quoted === null || recomputed === null ? null : quoted - recomputed;
+    return { key, label, quotedPaise: quoted, recomputedPaise: recomputed, diffPaise: diff, verdict: verdictFor(diff), note: note || '' };
+  };
+  const lines = [
+    line('deposited', 'Instalments paid in', null, totals.depositedPaise, `${instalments} instalments of the amount you typed.`),
+    line('interest', 'Interest to maturity', quotedInterestPaise, totals.statedInterestPaise, 'Each instalment earns from its own date: completed quarters compounded, the stub months on simple interest.'),
+    line('tds', 'Tax deducted at source', quotedTdsPaise, tax, `At the ${tdsPct}% you gave. The page does not model your tax position.`),
+    line('maturity', 'Maturity value', creditedPaise, maturity, 'Instalments plus interest, less tax at source.'),
+  ];
+  const componentSum = totals.depositedPaise + totals.statedInterestPaise - tax;
+  const sumDiff = creditedPaise === null ? null : creditedPaise - componentSum;
+  return {
+    ok: true, refused: false, reasons: [],
+    lines,
+    total: lines[3],
+    sumCheck: { componentSumPaise: componentSum, quotedTotalPaise: creditedPaise, diffPaise: sumDiff, verdict: verdictFor(sumDiff) },
+    basis: { statedPaise: maturity, simplePaise: simpleMaturity, gapPaise: simpleMaturity - maturity },
+    convention: conventionFor(creditedPaise, maturity, simpleMaturity),
+    interestPaise: totals.statedInterestPaise,
+    tdsPaise: tax,
+    maturityPaise: maturity,
+    depositedPaise: totals.depositedPaise,
+  };
+}
+function amount(paise) {
+  const value = paise < 0n ? -paise : paise;
+  return formatMoney(value, '₹');
+}
+function rdStatementText(result, meta = {}) {
+  const out = [];
+  out.push('Recurring deposit maturity check');
+  if (meta.terms) out.push(meta.terms);
+  if (meta.dates) out.push(meta.dates);
+  if (meta.tdsLabel) out.push('Tax at source: ' + meta.tdsLabel);
+  out.push('');
+  if (result.refused) {
+    for (const item of result.lines) out.push(`${item.label}: not checked`);
+    out.push('');
+    out.push('Why: ' + result.reasons.join(' '));
+  } else {
+    for (const item of result.lines) {
+      if (item.key === 'deposited') {
+        out.push(`${item.label}: ${formatMoney(item.recomputedPaise, '₹')}`);
+        continue;
+      }
+      if (item.quotedPaise === null) {
+        out.push(`${item.label}: not shown on the passbook; the arithmetic gives ${formatMoney(item.recomputedPaise, '₹')}`);
+        continue;
+      }
+      const verdict = item.verdict === 'match' ? 'MATCH' : item.verdict === 'differs' ? 'DIFFERS ' + amount(item.diffPaise) : 'CANNOT CHECK';
+      out.push(`${item.label}: passbook ${formatMoney(item.quotedPaise, '₹')}, arithmetic ${formatMoney(item.recomputedPaise, '₹')}, ${verdict}`);
+    }
+    out.push('');
+    out.push(`Compounded quarterly per instalment with the stub months on simple interest: ${formatMoney(result.basis.statedPaise, '₹')}. Simple interest throughout: ${formatMoney(result.basis.simplePaise, '₹')}. The two differ by ${amount(result.basis.gapPaise)} on these terms.`);
+    out.push('');
+    if (result.convention === 'stated') {
+      out.push('The credited maturity value agrees with the stated convention within one rupee.');
+    } else if (result.convention === 'simple') {
+      out.push('The credited maturity value agrees with the simple-interest convention, not with the one this page computes with. That is a different convention, not a different answer.');
+    } else {
+      out.push(`The credited maturity value is ${amount(result.total.diffPaise)} ${result.total.diffPaise > 0n ? 'above' : 'below'} the stated convention, and it does not match the simple-interest convention either.`);
+    }
+    out.push('');
+    out.push('This compares your credit against one stated convention. A difference means your bank used a different one: banks differ on stub-period interest, on whether the last quarter compounds, on rounding at the paise or the rupee, and on when tax at source is deducted. Ask them which convention and which day count produced the figure.');
+  }
+  out.push('');
+  out.push(TOOL_URL);
+  return out.join('\n');
+}</script>
+<script>
+(function () {
+  var FIELDS = ['amount', 'rate', 'instalments', 'paid', 'credited', 'qInterest', 'qTds', 'tdsCustom', 'tdsAmount'];
+  var byId = function (id) { return document.getElementById(id); };
+  var state = { text: '' };
+  var touched = {};
+
+  function money(id, required) {
+    var raw = byId(id).value.trim();
+    if (raw === '') return required ? { error: 'Type the amount.' } : { minor: null };
+    var parsed = parseDecimal(raw);
+    if (!parsed.ok) return { error: parsed.error };
+    var minor = toMinor(parsed.value);
+    if (!minor.ok) return { error: minor.error };
+    return { minor: minor.minor };
+  }
+
+  function wholeNumber(id, low, high, message, required) {
+    var raw = byId(id).value.trim();
+    if (raw === '') return required === false ? { value: null } : { error: 'Type a number.' };
+    if (!/^\d+$/.test(raw)) return { error: 'Use whole numbers only.' };
+    var n = Number(raw);
+    if (n < low || n > high) return { error: message };
+    return { value: n };
+  }
+
+  function clearErrors() {
+    FIELDS.concat(['tdsMode', 'firstDate']).forEach(function (id) {
+      var err = byId('err-' + id);
+      if (err) err.textContent = '';
+      var input = byId(id);
+      if (input) input.removeAttribute('aria-invalid');
+    });
+  }
+
+  function fail(id, message) {
+    if (!touched[id]) return;
+    var err = byId('err-' + id);
+    if (err) err.textContent = message;
+    var input = byId(id);
+    if (input) input.setAttribute('aria-invalid', 'true');
+  }
+
+  function clearResult() {
+    state.text = '';
+    byId('verdictWord').textContent = 'Nothing to check yet';
+    byId('verdictWord').className = 'verdict';
+    byId('verdictNote').textContent = 'Fill in the instalments, the terms and the credited amount. The lines appear here, each marked against the arithmetic.';
+    byId('lines').innerHTML = '';
+    byId('sumcheck').textContent = '';
+    byId('basisNote').textContent = '';
+    byId('dateNote').textContent = '';
+    byId('why').innerHTML = '';
+    byId('schedBody').innerHTML = '';
+    byId('schedCaption').textContent = '';
+    byId('schedBox').style.display = 'none';
+    byId('conventionNote').textContent = '';
+    byId('statement').textContent = '';
+    byId('copy').disabled = true;
+    byId('printBtn').disabled = true;
+    byId('said').textContent = '';
+  }
+
+  function addMonths(value, months) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ''));
+    if (!m) return null;
+    var year = Number(m[1]), month = Number(m[2]) - 1, day = Number(m[3]);
+    var total = year * 12 + month + months;
+    var nextYear = Math.floor(total / 12), nextMonth = total - nextYear * 12;
+    var lastDay = new Date(Date.UTC(nextYear, nextMonth + 1, 0)).getUTCDate();
+    var keptDay = Math.min(day, lastDay);
+    return nextYear + '-' + String(nextMonth + 1).padStart(2, '0') + '-' + String(keptDay).padStart(2, '0');
+  }
+
+  function syncTaxRows() {
+    var mode = byId('tdsMode').value;
+    byId('tdsCustomRow').className = mode === 'custom' ? 'field' : 'field hidden';
+    byId('tdsAmountRow').className = mode === 'amount' ? 'field' : 'field hidden';
+  }
+
+  var CONVENTION_SENTENCE = 'This compares your credit against one stated convention. A difference means your bank used a different one: banks differ on stub-period interest, on whether the last quarter compounds, on rounding at the paise or the rupee, and on when tax at source is deducted. Ask them which convention and which day count produced the figure.';
+
+  function render() {
+    clearErrors();
+    syncTaxRows();
+    var problems = 0;
+
+    var amount = money('amount', true);
+    if (amount.error) { fail('amount', amount.error); problems += 1; }
+    else if (amount.minor <= 0n) { fail('amount', 'Type an amount above zero.'); problems += 1; }
+
+    var rateMicro = rateMicroOf(byId('rate').value);
+    if (byId('rate').value.trim() === '') { fail('rate', 'Type the rate.'); problems += 1; }
+    else if (rateMicro === null || rateMicro === 0n) { fail('rate', 'Type a rate like 7.00.'); problems += 1; }
+
+    var term = wholeNumber('instalments', 3, 600, 'Use 3 to 600 instalments.');
+    if (term.error) { fail('instalments', term.error); problems += 1; }
+    var paid = wholeNumber('paid', 1, 600, 'Use 1 to 600 instalments.');
+    if (paid.error) { fail('paid', paid.error); problems += 1; }
+
+    var credited = money('credited', true);
+    if (credited.error) { fail('credited', credited.error); problems += 1; }
+    var qInterest = money('qInterest', false);
+    if (qInterest.error) { fail('qInterest', qInterest.error); problems += 1; }
+    var qTds = money('qTds', false);
+    if (qTds.error) { fail('qTds', qTds.error); problems += 1; }
+
+    var mode = byId('tdsMode').value;
+    var tdsPct = null;
+    if (mode === '0' || mode === '10' || mode === '20') tdsPct = Number(mode);
+    if (mode === 'custom') {
+      var custom = wholeNumber('tdsCustom', 1, 99, 'Use a whole rate from 1 to 99.');
+      if (custom.error) { fail('tdsCustom', custom.error); problems += 1; }
+      else tdsPct = custom.value;
+    }
+    if (mode === 'amount') {
+      var amountFromForm = money('tdsAmount', true);
+      if (amountFromForm.error) { fail('tdsAmount', amountFromForm.error); problems += 1; }
+    }
+
+    var firstDate = byId('firstDate').value.trim();
+    var firstDay = firstDate === '' ? null : dayNumber(firstDate);
+    if (firstDate !== '' && firstDay === null) { fail('firstDate', 'Pick a real date.'); problems += 1; }
+
+    if (problems > 0) { clearResult(); return; }
+
+    // Every output line is rewritten below. Clearing them first is what stops a figure from a
+    // previous state standing beside a refusal that says no figure is offered.
+    byId('sumcheck').textContent = '';
+    byId('basisNote').textContent = '';
+    byId('dateNote').textContent = '';
+    byId('why').innerHTML = '';
+    byId('schedBody').innerHTML = '';
+    byId('schedCaption').textContent = '';
+    byId('schedBox').style.display = 'none';
+    byId('conventionNote').textContent = '';
+
+    var reasons = [];
+    if (byId('fPremature').checked) reasons.push('The deposit was closed before maturity, and the rate for a premature closure is not on the passbook.');
+    if (byId('fRateChange').checked) reasons.push('The rate changed during the term, so a single rate cannot rebuild the value.');
+    if (byId('fLoanBacked').checked) reasons.push('The deposit was security for a loan, so the terms on the passbook are not the whole story.');
+    if (byId('fTdsDiffers').checked) reasons.push('The tax deducted differs from the rate you named, and the page will not work out which one the bank should have used.');
+    if (byId('fAmountChanged').checked) reasons.push('The instalment amount changed during the term, so one amount cannot rebuild the schedule.');
+    if (mode === '') reasons.push('No rate of tax at source was named. The page does not assume one.');
+    if (mode === 'amount') reasons.push('Tax at source was given as a total for the year, which cannot be attributed to one deposit.');
+    if (!term.error && !paid.error && paid.value !== null && term.value !== paid.value) reasons.push('The instalments paid (' + paid.value + ') do not match the term (' + term.value + '), so the schedule on the passbook is not the schedule these terms describe.');
+
+    var result = checkRecurringDeposit({
+      amountPaise: amount.minor,
+      rateMicro: rateMicro,
+      instalments: term.value,
+      tdsPct: tdsPct === null ? 0 : tdsPct,
+      creditedPaise: credited.minor,
+      quotedInterestPaise: qInterest.minor,
+      quotedTdsPaise: qTds.minor,
+      refuse: reasons,
+    });
+
+    var list = byId('lines');
+    list.innerHTML = '';
+    result.lines.forEach(function (item) {
+      var li = document.createElement('li');
+      if (item.key === 'maturity') li.className = 'total';
+      li.setAttribute('data-key', item.key);
+      var what = document.createElement('span');
+      what.className = 'what';
+      var b = document.createElement('b');
+      b.textContent = item.label;
+      what.appendChild(b);
+      var small = document.createElement('small');
+      small.textContent = item.note;
+      what.appendChild(small);
+      var amt = document.createElement('span');
+      amt.className = 'amt';
+      amt.setAttribute('data-verdict', item.verdict);
+      amt.textContent = item.quotedPaise === null
+        ? (item.recomputedPaise === null ? 'not checked' : formatMoney(item.recomputedPaise, '\u20b9'))
+        : formatMoney(item.quotedPaise, '\u20b9');
+      var em = document.createElement('em');
+      em.className = item.verdict;
+      // The amount paid in is arithmetic on what the reader typed, not a figure from the passbook,
+      // so it carries no verdict word: there is nothing there to match it against.
+      em.textContent = item.key === 'deposited' ? '' : item.verdict === 'match' ? 'MATCH' : item.verdict === 'differs' ? 'DIFFERS ' + formatMoney(item.diffPaise < 0n ? -item.diffPaise : item.diffPaise, '\u20b9') : 'CANNOT CHECK';
+      // A bank that paid simple interest is using another convention, not making an error, so its
+      // lines are marked in the neutral colour and the maturity line says which convention it is.
+      if (result.convention === 'simple') {
+        em.className = 'cannot-check';
+        if (item.key === 'maturity') em.textContent = 'OTHER CONVENTION';
+      }
+      amt.appendChild(em);
+      li.appendChild(what);
+      li.appendChild(amt);
+      list.appendChild(li);
+    });
+
+    var word = byId('verdictWord');
+    var note = byId('verdictNote');
+    var why = byId('why');
+
+    if (result.refused) {
+      word.textContent = 'This deposit cannot be checked from these terms';
+      word.className = 'verdict cannot-check';
+      note.textContent = 'No figure is offered on any line, because a rebuilt value here would be a guess and a guess would put a difference on a credit that may be right.';
+      reasons.forEach(function (reason) {
+        var li = document.createElement('li');
+        li.textContent = reason;
+        why.appendChild(li);
+      });
+    } else {
+      if (result.convention === 'stated') {
+        word.textContent = 'The credited value matches the arithmetic';
+        word.className = 'verdict match';
+        note.textContent = 'The credit agrees with these terms within one rupee.';
+      } else if (result.convention === 'simple') {
+        word.textContent = 'The credit matches the other convention';
+        word.className = 'verdict cannot-check';
+        note.textContent = 'Your bank paid simple interest throughout, which is a different convention, not a different answer. The lines above are marked against the convention this page states.';
+      } else {
+        word.textContent = 'The credited value does not match either convention';
+        word.className = 'verdict differs';
+        var d = result.total.diffPaise;
+        note.textContent = 'The credit is ' + formatMoney(d < 0n ? -d : d, '\u20b9') + ' ' + (d > 0n ? 'above' : 'below') + ' the stated convention, and it does not match the simple-interest figure either.';
+      }
+      var sum = result.sumCheck;
+      byId('sumcheck').textContent = 'Instalments plus interest less tax comes to ' + formatMoney(sum.componentSumPaise, '\u20b9') + ', and the passbook says ' + formatMoney(sum.quotedTotalPaise, '\u20b9') + ': ' + (sum.verdict === 'match' ? 'they agree within one rupee.' : 'they differ by ' + formatMoney(sum.diffPaise < 0n ? -sum.diffPaise : sum.diffPaise, '\u20b9') + '.');
+      var gap = result.basis.gapPaise;
+      byId('basisNote').textContent = 'Compounded quarterly per instalment with the stub months on simple interest: ' + formatMoney(result.basis.statedPaise, '\u20b9') + '. Simple interest throughout: ' + formatMoney(result.basis.simplePaise, '\u20b9') + '. The two conventions differ by ' + formatMoney(gap < 0n ? -gap : gap, '\u20b9') + ' on these terms.';
+
+      if (firstDate !== '' && firstDay !== null) {
+        var maturityDate = addMonths(firstDate, term.value);
+        var maturityDay = dayNumber(maturityDate);
+        var days = maturityDay === null ? null : maturityDay - firstDay;
+        var dayOfMonth = Number(firstDate.slice(8, 10));
+        byId('dateNote').textContent = 'Maturity date on these terms: ' + monthLabel(maturityDate) + (days === null ? '' : ' (' + days + ' days after the first instalment)') + '.' + (dayOfMonth > 28 ? ' The first instalment is near the end of a month, and banks roll that date in more than one way, so compare it with the date printed on the passbook.' : '');
+      }
+
+      // The schedule, every row, in a box that scrolls rather than widening the page.
+      var body = byId('schedBody');
+      for (var k = 1; k <= term.value; k += 1) {
+        var months = term.value - k + 1;
+        var row = document.createElement('tr');
+        var cell1 = document.createElement('td');
+        cell1.textContent = String(k);
+        var cell2 = document.createElement('td');
+        cell2.textContent = months + (months === 1 ? ' month' : ' months');
+        var cell3 = document.createElement('td');
+        cell3.textContent = formatMoney(instalmentValue(amount.minor, rateMicro, months), '\u20b9');
+        row.appendChild(cell1);
+        row.appendChild(cell2);
+        row.appendChild(cell3);
+        body.appendChild(row);
+      }
+      byId('schedCaption').textContent = 'What the stated rule does to each of the ' + term.value + ' instalments, oldest first.';
+      byId('schedBox').style.display = '';
+      byId('conventionNote').textContent = CONVENTION_SENTENCE;
+    }
+
+    var rateText = byId('rate').value.trim().replace(/%$/, '');
+    var termsLine = formatMoney(amount.minor, '\u20b9') + ' a month for ' + term.value + ' instalments, at ' + rateText + '% a year';
+    var datesLine = '';
+    if (firstDate !== '' && firstDay !== null) {
+      datesLine = 'First instalment ' + monthLabel(firstDate) + ', matures ' + monthLabel(addMonths(firstDate, term.value)) + '.';
+    }
+    var tdsLabel = mode === 'custom' ? (tdsPct + '% of the interest, the rate you gave') : mode === '' || mode === 'amount' ? '' : (tdsPct + '% of the interest');
+
+    state.text = rdStatementText(result, { terms: termsLine, dates: datesLine, tdsLabel: tdsLabel });
+    byId('statement').textContent = state.text;
+    byId('copy').disabled = false;
+    byId('printBtn').disabled = false;
+    byId('said').textContent = '';
+  }
+
+  FIELDS.concat(['firstDate']).forEach(function (id) {
+    var el = byId(id);
+    if (!el) return;
+    el.addEventListener('input', function () { touched[id] = true; render(); });
+    el.addEventListener('blur', function () { touched[id] = true; render(); });
+  });
+  ['tdsMode', 'fPremature', 'fRateChange', 'fLoanBacked', 'fTdsDiffers', 'fAmountChanged'].forEach(function (id) {
+    byId(id).addEventListener('change', function () { touched[id] = true; render(); });
+  });
+
+  function fallbackCopy(text) {
+    var box = document.createElement('textarea');
+    box.value = text;
+    box.setAttribute('readonly', '');
+    box.style.position = 'fixed';
+    box.style.top = '-1000px';
+    box.style.opacity = '0';
+    document.body.appendChild(box);
+    box.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (error) { ok = false; }
+    document.body.removeChild(box);
+    return ok;
+  }
+
+  byId('copy').addEventListener('click', function () {
+    var text = state.text;
+    if (!text) return;
+    var done = function (ok) { byId('said').textContent = ok ? 'Copied. Paste it into the email or message to the branch.' : 'Copy did not work in this browser: select the statement above and copy it by hand.'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text)); });
+    } else { done(fallbackCopy(text)); }
+  });
+
+  byId('printBtn').addEventListener('click', function () { if (state.text) window.print(); });
+})();
+</script>
+</body>
+</html>

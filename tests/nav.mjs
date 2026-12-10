@@ -45,6 +45,7 @@ const RELATED = {
   'myers-diff.html': ['json-formatter.html', 'word-counter.html', 'base64-tool.html'],
   'password-generator.html': ['check-digit.html', 'base64-tool.html', 'unit-converter.html'],
   'percentage-calculator.html': ['compound-interest.html', 'unit-converter.html', 'age-calculator.html'],
+  'recurring-deposit-maturity-check.html': ['deposit-maturity-check.html', 'compound-interest.html', 'sip-calculator.html'],
   'rent-proration.html': ['move-out-settlement.html', 'hra-exemption.html', 'full-and-final-settlement.html'],
   'sip-calculator.html': ['compound-interest.html', 'swp-planner.html', 'xirr-cagr.html'],
   'swp-planner.html': ['sip-calculator.html', 'compound-interest.html', 'xirr-cagr.html'],
@@ -56,7 +57,7 @@ const RELATED = {
 
 /** Category grouping for the front door, from the names rather than an invented taxonomy. */
 const CATEGORIES = [
-  ['Money and loans', ['compound-interest.html', 'emi-calculator.html', 'emi-prepayment.html', 'loan-effective-rate.html', 'loan-payoff-quote-check.html', 'deposit-maturity-check.html', 'sip-calculator.html', 'swp-planner.html', 'xirr-cagr.html']],
+  ['Money and loans', ['compound-interest.html', 'emi-calculator.html', 'emi-prepayment.html', 'loan-effective-rate.html', 'loan-payoff-quote-check.html', 'deposit-maturity-check.html', 'recurring-deposit-maturity-check.html', 'sip-calculator.html', 'swp-planner.html', 'xirr-cagr.html']],
   ['Pay, tax and settlements', ['in-hand-salary-manual.html', 'hra-exemption.html', 'india-income-tax-ay2026-27.html', 'gst-calculator.html', 'full-and-final-settlement.html', 'move-out-settlement.html', 'rent-proration.html', 'csv-money-reconciliation.html']],
   ['Text and code', ['json-formatter.html', 'json-pointer.html', 'json-schema-validator.html', 'base64-tool.html', 'myers-diff.html', 'word-counter.html']],
   ['Dates and time', ['age-calculator.html', 'working-days-custom.html', 'cron-next-runs.html']],
@@ -88,6 +89,7 @@ const TITLES = {
   'myers-diff.html': 'Myers text diff',
   'password-generator.html': 'Password Generator',
   'percentage-calculator.html': 'Percentage Calculator',
+  'recurring-deposit-maturity-check.html': 'Recurring deposit maturity check',
   'rent-proration.html': 'Rent proration calculator',
   'sip-calculator.html': 'SIP Calculator',
   'swp-planner.html': 'SWP withdrawal planner',

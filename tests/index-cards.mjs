@@ -45,6 +45,7 @@ const EXPECTED = [
   ['myers-diff.html', 'Myers text diff'],
   ['password-generator.html', 'Password Generator'],
   ['percentage-calculator.html', 'Percentage Calculator'],
+  ['recurring-deposit-maturity-check.html', 'Recurring deposit maturity check'],
   ['rent-proration.html', 'Rent proration calculator'],
   ['sip-calculator.html', 'SIP Calculator'],
   ['swp-planner.html', 'SWP withdrawal planner'],
