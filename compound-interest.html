@@ -39,6 +39,7 @@ table{min-width:420px}
 
 footer{color:#66626b}
 </style>
+<style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.82rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}</style>
 </head>
 <body>
 <div class="wrap">
@@ -84,4 +85,10 @@ function effectiveAnnual(ratePct,freq){if(!Number.isFinite(ratePct)||ratePct<0||
 function compoundYearly(P,monthly,ratePct,freq,years){if(![P,monthly,years].every(Number.isFinite)||P<0||monthly<0||P>1e12||monthly>1e12||years<=0||years>100)throw Error('Use non-negative amounts up to 1 trillion and a duration above zero, at most 100 years.');var months=years*12,n=Math.round(months);if(n<1||Math.abs(months-n)>1e-7)throw Error('Duration must equal whole months. For example, 1.5 years = 18 months.');effectiveAnnual(ratePct,freq);var monthlyRate=Math.expm1(freq*Math.log1p(ratePct/100/freq)/12),rows=[],bal=P,dep=P;for(var m=1;m<=n;m++){bal=(bal+monthly)*(1+monthlyRate);dep+=monthly;if(!Number.isFinite(bal))throw Error('The result is too large. Reduce the amount, rate or duration.');if(m%12===0||m===n)rows.push({year:m/12,month:m,deposited:dep,interest:bal-dep,balance:bal})}return {final:bal,deposited:dep,interest:bal-dep,months:n,rows:rows}}
 function inr(n){return Number.isFinite(n)?'₹'+Math.round(n).toLocaleString('en-IN'):'-'}
 if(typeof document!=='undefined'&&document.getElementById){var ids=['p','c','r','y','f'],get=id=>document.getElementById(id);function render(){['fv','dep','int'].forEach(id=>get(id).textContent='-');get('rows').replaceChildren();try{if(ids.some(id=>!get(id).value.trim()))throw Error('Fill every field; enter zero explicitly for no principal or contribution.');var values=ids.map(id=>Number(get(id).value)),r=compoundYearly(values[0],values[1],values[2],values[4],values[3]);get('fv').textContent=inr(r.final);get('dep').textContent=inr(r.deposited);get('int').textContent=inr(r.interest);for(var row of r.rows){var tr=document.createElement('tr');[row.month,inr(row.deposited),inr(row.interest),inr(row.balance)].forEach(v=>{var td=document.createElement('td');td.textContent=v;tr.appendChild(td)});get('rows').appendChild(tr)}get('err').textContent=''}catch(e){get('err').textContent=e.message}}ids.forEach(id=>get(id).addEventListener('input',render));render()}
-</script></body></html>
+</script><!-- suite-nav -->
+<footer class="suite">
+<p class="suite-next">Next: <a href="sip-calculator.html">SIP Calculator</a> · <a href="xirr-cagr.html">XIRR &amp; CAGR calculator</a> · <a href="swp-planner.html">SWP withdrawal planner</a></p>
+<p class="suite-line"><a href="./">Free calculators and tools</a> · 30 tools · Updated 10 December 2026</p>
+</footer>
+<!-- /suite-nav -->
+</body></html>

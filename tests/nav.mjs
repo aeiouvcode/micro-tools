@@ -1,0 +1,152 @@
+// The suite's one navigation component, applied to every page from this single definition.
+//
+// Run:  node tests/nav.mjs          write the footer and related links into every page
+//       node tests/nav.mjs --check  assert every page carries exactly the current block
+//
+// Nothing is pasted by hand: each run strips the block it wrote last time and writes the current
+// one, so a page cannot drift. The block is inline markup rather than a shared script or stylesheet
+// because a second request per page is the one budget this lane protects; the pages stay
+// self-contained and the component still lives in one place.
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = join(here, '..');
+
+const SUITE = 'Free calculators and tools';
+const UPDATED = '10 December 2026';
+const START = '<!-- suite-nav -->';
+const END = '<!-- /suite-nav -->';
+
+/** Adjacency, chosen: what a reader plausibly wants next from this page. */
+const RELATED = {
+  'age-calculator.html': ['working-days-custom.html', 'bmi-calculator.html', 'percentage-calculator.html'],
+  'base64-tool.html': ['json-formatter.html', 'word-counter.html', 'myers-diff.html'],
+  'bmi-calculator.html': ['age-calculator.html', 'percentage-calculator.html', 'working-days-custom.html'],
+  'check-digit.html': ['unit-converter.html', 'json-schema-validator.html', 'password-generator.html'],
+  'compound-interest.html': ['sip-calculator.html', 'xirr-cagr.html', 'swp-planner.html'],
+  'cron-next-runs.html': ['working-days-custom.html', 'age-calculator.html', 'unit-converter.html'],
+  'csv-money-reconciliation.html': ['in-hand-salary-manual.html', 'gst-calculator.html', 'full-and-final-settlement.html'],
+  'emi-calculator.html': ['emi-prepayment.html', 'loan-effective-rate.html', 'loan-payoff-quote-check.html'],
+  'emi-prepayment.html': ['emi-calculator.html', 'loan-effective-rate.html', 'loan-payoff-quote-check.html'],
+  'full-and-final-settlement.html': ['move-out-settlement.html', 'in-hand-salary-manual.html', 'rent-proration.html'],
+  'gst-calculator.html': ['india-income-tax-ay2026-27.html', 'csv-money-reconciliation.html', 'percentage-calculator.html'],
+  'hra-exemption.html': ['in-hand-salary-manual.html', 'india-income-tax-ay2026-27.html', 'rent-proration.html'],
+  'in-hand-salary-manual.html': ['hra-exemption.html', 'full-and-final-settlement.html', 'india-income-tax-ay2026-27.html'],
+  'india-income-tax-ay2026-27.html': ['hra-exemption.html', 'in-hand-salary-manual.html', 'gst-calculator.html'],
+  'json-formatter.html': ['json-pointer.html', 'json-schema-validator.html', 'base64-tool.html'],
+  'json-pointer.html': ['json-formatter.html', 'json-schema-validator.html', 'myers-diff.html'],
+  'json-schema-validator.html': ['json-formatter.html', 'json-pointer.html', 'check-digit.html'],
+  'loan-effective-rate.html': ['emi-calculator.html', 'emi-prepayment.html', 'loan-payoff-quote-check.html'],
+  'loan-payoff-quote-check.html': ['emi-prepayment.html', 'loan-effective-rate.html', 'emi-calculator.html'],
+  'move-out-settlement.html': ['full-and-final-settlement.html', 'rent-proration.html', 'csv-money-reconciliation.html'],
+  'myers-diff.html': ['json-formatter.html', 'word-counter.html', 'base64-tool.html'],
+  'password-generator.html': ['check-digit.html', 'base64-tool.html', 'unit-converter.html'],
+  'percentage-calculator.html': ['compound-interest.html', 'unit-converter.html', 'age-calculator.html'],
+  'rent-proration.html': ['move-out-settlement.html', 'hra-exemption.html', 'full-and-final-settlement.html'],
+  'sip-calculator.html': ['compound-interest.html', 'swp-planner.html', 'xirr-cagr.html'],
+  'swp-planner.html': ['sip-calculator.html', 'compound-interest.html', 'xirr-cagr.html'],
+  'unit-converter.html': ['percentage-calculator.html', 'check-digit.html', 'age-calculator.html'],
+  'word-counter.html': ['myers-diff.html', 'base64-tool.html', 'json-formatter.html'],
+  'working-days-custom.html': ['age-calculator.html', 'cron-next-runs.html', 'percentage-calculator.html'],
+  'xirr-cagr.html': ['sip-calculator.html', 'compound-interest.html', 'swp-planner.html'],
+};
+
+/** Category grouping for the front door, from the names rather than an invented taxonomy. */
+const CATEGORIES = [
+  ['Money and loans', ['compound-interest.html', 'emi-calculator.html', 'emi-prepayment.html', 'loan-effective-rate.html', 'loan-payoff-quote-check.html', 'sip-calculator.html', 'swp-planner.html', 'xirr-cagr.html']],
+  ['Pay, tax and settlements', ['in-hand-salary-manual.html', 'hra-exemption.html', 'india-income-tax-ay2026-27.html', 'gst-calculator.html', 'full-and-final-settlement.html', 'move-out-settlement.html', 'rent-proration.html', 'csv-money-reconciliation.html']],
+  ['Text and code', ['json-formatter.html', 'json-pointer.html', 'json-schema-validator.html', 'base64-tool.html', 'myers-diff.html', 'word-counter.html']],
+  ['Dates and time', ['age-calculator.html', 'working-days-custom.html', 'cron-next-runs.html']],
+  ['Everyday', ['bmi-calculator.html', 'percentage-calculator.html', 'unit-converter.html', 'check-digit.html', 'password-generator.html']],
+];
+
+const TITLES = {
+  'age-calculator.html': 'Age Calculator',
+  'base64-tool.html': 'Base64 Encode & Decode',
+  'bmi-calculator.html': 'BMI Calculator',
+  'check-digit.html': 'Check digit calculator',
+  'compound-interest.html': 'Compound Interest Calculator',
+  'cron-next-runs.html': 'Cron next-run parser',
+  'csv-money-reconciliation.html': 'CSV money reconciliation',
+  'emi-calculator.html': 'EMI Calculator',
+  'emi-prepayment.html': 'EMI prepayment calculator',
+  'full-and-final-settlement.html': 'Full and final settlement statement',
+  'gst-calculator.html': 'GST Calculator',
+  'hra-exemption.html': 'HRA exemption calculator',
+  'in-hand-salary-manual.html': 'In-hand salary calculator',
+  'india-income-tax-ay2026-27.html': 'Income tax: AY 2026-27',
+  'json-formatter.html': 'JSON Formatter & Validator',
+  'json-pointer.html': 'JSON Pointer resolver',
+  'json-schema-validator.html': 'JSON Schema validator',
+  'loan-effective-rate.html': 'Loan effective-rate calculator',
+  'loan-payoff-quote-check.html': 'Loan payoff quote check',
+  'move-out-settlement.html': 'Move-out settlement statement',
+  'myers-diff.html': 'Myers text diff',
+  'password-generator.html': 'Password Generator',
+  'percentage-calculator.html': 'Percentage Calculator',
+  'rent-proration.html': 'Rent proration calculator',
+  'sip-calculator.html': 'SIP Calculator',
+  'swp-planner.html': 'SWP withdrawal planner',
+  'unit-converter.html': 'Unit Converter',
+  'word-counter.html': 'Word Counter',
+  'working-days-custom.html': 'Working days calculator',
+  'xirr-cagr.html': 'XIRR & CAGR calculator',
+};
+
+const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+function block(page) {
+  const related = (RELATED[page] || []).filter((href) => TITLES[href]);
+  const links = related.map((href) => `<a href="${href}">${escape(TITLES[href])}</a>`).join(' · ');
+  return `${START}
+<footer class="suite">
+<p class="suite-next">Next: ${links}</p>
+<p class="suite-line"><a href="./">${escape(SUITE)}</a> · ${Object.keys(TITLES).length} tools · Updated ${UPDATED}</p>
+</footer>
+${END}`;
+}
+
+const STYLE = `<style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.82rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}</style>`;
+
+function apply(html, page) {
+  let out = html.replace(new RegExp(`${START}[\\s\\S]*?${END}\n?`, 'g'), '');
+  out = out.replace(/<style id="suite-nav-style">[\s\S]*?<\/style>\n?/g, '');
+  const styleTag = STYLE;
+  const nav = block(page);
+  if (out.includes('</main>')) {
+    out = out.replace('</main>', `${nav}\n</main>`);
+  } else {
+    out = out.replace('</body>', `${nav}\n</body>`);
+  }
+  return out.replace('</head>', `${styleTag}\n</head>`);
+}
+
+const pages = Object.keys(TITLES).sort();
+const check = process.argv.includes('--check');
+let written = 0;
+const problems = [];
+
+for (const page of pages) {
+  const path = join(root, page);
+  const before = readFileSync(path, 'utf8');
+  const after = apply(before, page);
+  if (check) {
+    if (before !== after) problems.push(page);
+  } else if (before !== after) {
+    writeFileSync(path, after);
+    written += 1;
+  }
+}
+
+if (check) {
+  if (problems.length) {
+    console.log(`nav: ${problems.length} page(s) do not carry the current block: ${problems.join(', ')}`);
+    process.exit(1);
+  }
+  console.log(`nav: all ${pages.length} tool pages carry the current footer and related links`);
+} else {
+  console.log(`nav: wrote the block into ${written} of ${pages.length} pages (${pages.length - written} already current)`);
+}
+console.log(`nav: ${pages.length} pages, ${CATEGORIES.reduce((n, c) => n + c[1].length, 0)} categorised`);

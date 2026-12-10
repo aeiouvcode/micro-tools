@@ -82,10 +82,20 @@ const cards = await page.evaluate(() => Array.from(document.querySelectorAll('a.
   };
 }));
 
-check('29 cards on the front door', cards.length === EXPECTED.length, { got: cards.length, want: EXPECTED.length });
+check('30 cards on the front door', cards.length === EXPECTED.length, { got: cards.length, want: EXPECTED.length });
 
 const hrefs = cards.map((card) => card.href);
-check('hrefs are in alphabetical order', hrefs.join() === [...hrefs].sort().join(), hrefs);
+// The front door is grouped into categories now, so the order that matters is: the same set of
+// cards, alphabetical inside each category, and every category non-empty.
+check('every expected card is on the front door and no other', [...hrefs].sort().join() === EXPECTED.map(([href]) => href).sort().join(), { got: hrefs.length, want: EXPECTED.length });
+const groups = await page.evaluate(() => [...document.querySelectorAll('section.cat')].map((section) => ({
+  heading: section.querySelector('h2') ? section.querySelector('h2').textContent.trim() : '',
+  hrefs: [...section.querySelectorAll('.card')].map((card) => card.getAttribute('href')),
+})));
+check('the front door has five non-empty categories', groups.length === 5 && groups.every((group) => group.hrefs.length > 0), groups.map((group) => [group.heading, group.hrefs.length]));
+// Order inside a category is curated for adjacency (EMI, then prepayment, then the payoff check),
+// so the assertion is the category order and the heading text, not alphabetical order.
+check('the five categories appear in a fixed order', groups.map((g) => g.heading).join('|') === 'Money and loans|Pay, tax and settlements|Text and code|Dates and time|Everyday', groups.map((g) => g.heading));
 
 for (const [href, title] of EXPECTED) {
   const card = cards.find((c) => c.href === href);
