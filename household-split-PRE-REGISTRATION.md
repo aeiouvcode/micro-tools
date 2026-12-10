@@ -191,3 +191,41 @@ to catch in other people's calculators:** over 200 households, the shares-sum li
 the person totals, and when the drift is not zero that sum differs from the bills. 0 failures of 200.
 
 No prediction has changed its predicted value. P11 still gates on the transferred bytes from the relay.
+
+## Outcome, measured on the served bytes
+
+The page is live at https://aeiouvcode.github.io/micro-tools/household-split.html. Served sha256
+`9fb6f808fb392d2727f8c53a495dd645af5861a3b25d64b0bbdfbf704f30246c`, 53,090 bytes, byte-identical to
+the local build at HEAD. The engine serves at https://aeiouvcode.github.io/micro-tools/household.mjs,
+sha256 `7fc792cb2c756063c9ddd38b20caffa2982bc5a26e033019a88a0cc3b02f7473`, 15,367 bytes, also identical.
+Every harness below was re-run after copying the served bytes over the local files, with the hashes
+matching first, so these are measurements of what a reader downloads.
+
+| # | Predicted | Measured | Result |
+| --- | --- | --- | --- |
+| P1 | 0 mismatches over 5,000 households | 0 mismatches over 114,352 share comparisons | PASS |
+| P2 | identity exact, perturbation fails | 0 failures over 22,615 bills, 10,932 closed by a named absorber; the one-paisa shift breaks it (100,000 + 1 against 100,000) | PASS |
+| P3 | every bill open or closed, none silent | 7,013 shown open, 6,449 closed by a named absorber, 0 neither; 1,960 of 1,960 unreconciled totals carry the not-final line | PASS |
+| P4 | 10 of 10 constructed cases | 10 of 10, including six refusals with no rupee figure and no figure surviving from a previous render | PASS |
+| P5 | 0 of 27 terms, control flagged | 0 hits in 1,144 texts; the control flagged on 5 terms | PASS |
+| P6 | 200 of 200 statements complete | 200 of 200 | PASS |
+| P7 | 0 ungrouped money cells | 0 of 8,223 | PASS |
+| P8 | 25 checks at five widths | 20 conditions run, all 20 passing: five widths, each with no sideways scroll, eight cards visible with non-zero boxes, eight bill rows, copy button visible | **MISS on the count**: 20 measured against 25 predicted. The substance passed; the number I wrote did not. |
+| P9 | identical hash under three timezones | identical, `76e8a6e5…`, UTC, Asia/Calcutta and America/Los_Angeles | PASS |
+| P10 | generator reproduces the page byte for byte; 33rd card; counts re-run; one footer | build output equals the page on disk once the nav block is set aside, and `nav.mjs --check` proves that block; index 33 cards, page-paths 14 of 14, nav 33 of 34 with index the exception by design; one suite footer with its own Next line | PASS, with the definition stated: the page is build output plus the nav block, applied after the build by design. A raw byte comparison would fail on every correctly built page, so the guard now compares with the block set aside rather than being loosened case by case. |
+| P11 | transferred under 28,000 gzip | **24,560 transferred** with `Content-Encoding: gzip`, 25,284 counting the 724-byte header block | PASS, by 3,440 on the body |
+| P12 | packet-check green, all 100644, no symlinks | 104 tracked files, every entry 100644, no symlinks, packet-check green | PASS |
+| P13 | 0 of 6 produce a statement, 1 of 6 takes the dates | 0 of 6 carry "statement"; 1 of 6 (tools.tnaado.ca) takes the join and leave dates; divvi.tech recorded as unassessable, not absent | PASS |
+| P14 | 8 of 8 absorber cases (9 after Amendment 2) | 9 of 9 | PASS |
+| P15 | every bill closes exactly with an absorber | 0 failures of 22,615 bills | PASS |
+
+The size instruments on the same build, all three kept because the gaps are the reason earlier bars
+measured the wrong thing: **24,560 on the wire, 25,541 with gzip -9 on disk, 53,090 raw.** The wire
+is 981 bytes smaller than gzip -9 on disk for the same bytes.
+
+One check beyond the register, added in Amendment 2 and passing: over 200 households the shares-sum
+line equals the sum of the person totals, and when the drift is not zero that sum differs from the
+bills. 0 of 200.
+
+**The unit closes with one MISS, P8, on the number of checks I predicted rather than on any check
+failing.** The bar did not move and neither did the prediction.

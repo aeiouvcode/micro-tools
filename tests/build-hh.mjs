@@ -56,13 +56,21 @@ for (const fn of ['function computeHousehold(', 'function statementText(', 'func
   if (!out.includes(fn)) throw new Error('build-hh: engine incomplete, missing ' + fn);
 }
 
+// The page is build output plus the nav block, and nav.mjs runs after the build by design. The
+// identity is therefore the two together: this check proves the template and engine reproduce
+// everything except the nav block, and `nav.mjs --check` proves the block itself is current. Comparing
+// raw bytes here would fail on every correctly built page, which is how a guard gets switched off.
+const stripNav = (html) => html
+  .replace(/<!-- suite-nav -->[\s\S]*?<!-- \/suite-nav -->\n?/g, '')
+  .replace(/<style id="suite-nav-style">[\s\S]*?<\/style>\n?/g, '');
+
 if (check) {
   const current = existsSync(outPath) ? readFileSync(outPath, 'utf8') : '';
-  if (current !== out) {
-    console.error(`build-hh: the page on disk differs from the template and engine (${Buffer.byteLength(out)} would be written, ${Buffer.byteLength(current)} on disk)`);
+  if (stripNav(current) !== stripNav(out)) {
+    console.error(`build-hh: the page on disk differs from the template and engine (${Buffer.byteLength(out)} would be written, ${Buffer.byteLength(current)} on disk, compared with the nav block set aside)`);
     process.exit(1);
   }
-  console.log(`build-hh: the page on disk is byte for byte what this build produces (${Buffer.byteLength(out)} bytes)`);
+  console.log(`build-hh: the page on disk is byte for byte what this build produces, once the nav block is set aside (${Buffer.byteLength(out)} built, ${Buffer.byteLength(current)} on disk)`);
 } else {
   writeFileSync(outPath, out);
   console.log(`build-hh: wrote ${outPath} (${Buffer.byteLength(out)} bytes)`);

@@ -22,7 +22,7 @@ const CATEGORIES = [
   ['Pay, tax and settlements', ['in-hand-salary-manual.html', 'hra-exemption.html', 'india-income-tax-ay2026-27.html', 'gst-calculator.html', 'full-and-final-settlement.html', 'move-out-settlement.html', 'household-split.html', 'rent-proration.html', 'csv-money-reconciliation.html']],
   ['Text and code', ['json-formatter.html', 'json-pointer.html', 'json-schema-validator.html', 'base64-tool.html', 'myers-diff.html', 'word-counter.html']],
   ['Dates and time', ['age-calculator.html', 'working-days-custom.html', 'cron-next-runs.html']],
-  ['Everyday', ['bmi-calculator.html', 'percentage-calculator.html', 'unit-converter.html', 'check-digit.html', 'password-generator.html']],
+  ['Everyday', ['bmi-calculator.html', 'percentage-calculator.html', 'unit-converter.html', 'check-digit.html', 'password-generator.html', 'electricity-bill-check.html']],
 ];
 
 const STYLE = `<style id="index-nav-style">.find{margin:24px 0 10px}.find label{display:block;font-size:.82rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5b6673;margin:0 0 6px}.find input{width:100%;min-height:48px;padding:11px 13px;font:inherit;font-size:16px;border:1px solid #d5d9de;border-radius:11px;background:#fff;color:#27313d}.find input:focus{outline:2px solid #465d8d;outline-offset:2px}.find-count{margin:6px 0 0;font-size:.85rem;color:#5b6673}.cats{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}.cats a{font-size:.82rem;text-decoration:none;color:#27313d;border:1px solid #d5d9de;border-radius:999px;padding:7px 11px;background:#fff}.cats a:hover,.cats a:focus{border-color:#465d8d}.cat h2{font-size:.95rem;margin:26px 0 0;color:#3a4552;letter-spacing:.02em}[hidden]{display:none!important}

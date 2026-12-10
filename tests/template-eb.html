@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Electricity bill check: slabs, fixed charges and duty against the printed total</title>
+<meta name="description" content="Recheck an electricity bill line by line: telescope the slabs you type, add fixed and other charges, apply the duty on the base your bill states, and see MATCH, DIFFERS by a stated amount, or CANNOT CHECK, with a statement you can send.">
+<link rel="canonical" href="https://aeiouvcode.github.io/micro-tools/electricity-bill-check.html"><link rel="icon" href="favicon.ico">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Electricity bill check","description":"Recheck an electricity bill line by line: telescope the slabs you type, add fixed and other charges, apply the duty on the base the bill states, and see MATCH, DIFFERS by a stated amount, or CANNOT CHECK.","url":"https://aeiouvcode.github.io/micro-tools/electricity-bill-check.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":"en"}</script>
+<style>
+@font-face{font-family:"Aime";src:url("data:font/woff2;base64,__FONT_B64__") format("woff2");font-weight:400;font-display:swap}
+:root{--bg:#eef1f5;--card:#fff;--ink:#1b2430;--muted:#5a6673;--line:#d3dae3;--accent:#2f5d8a;--warn:#8f3a2c}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Aime",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.5;padding:20px 16px 44px}
+main{max-width:760px;margin:0 auto}
+h1{font-size:1.6rem;line-height:1.25;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 22px}
+h2{font-size:1.08rem;margin:28px 0 10px}
+h3{font-size:1rem;margin:18px 0 6px}
+label,.lbl{display:block;font-weight:600;font-size:.95rem;margin:0 0 6px}
+input,select,textarea{font:inherit;color:inherit}
+input[type=text],input[type=date],select{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:17px}
+input:focus,select:focus,textarea:focus,button:focus{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:grid;gap:14px;margin:0 0 14px}
+@media(min-width:560px){.two{grid-template-columns:1fr 1fr}}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:10px 14px 12px;margin:0 0 14px;background:#fff}
+legend{font-weight:600;font-size:.95rem;padding:0 6px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-weight:600;margin:0}
+.opt input{margin:4px 0 0;width:20px;height:20px;flex:0 0 auto}
+.opt small{display:block;color:var(--muted);font-weight:400;font-size:.88rem}
+.err{color:var(--warn);font-size:.9rem;margin:6px 0 0}
+.err:empty{display:none}
+.hint{color:var(--muted);font-size:.9rem;margin:8px 0 0}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+.net{font-size:2.1rem;font-weight:700;line-height:1.15;margin:2px 0 6px;word-break:break-word}
+.dir{margin:0}
+.meta{color:var(--muted);font-size:.9rem;margin:10px 0 0}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th:nth-child(1),td:nth-child(1){width:46%}
+th:nth-child(2),td:nth-child(2){width:24%}
+th:nth-child(3),td:nth-child(3){width:30%}
+td .amt{white-space:nowrap}
+.fx-inline{display:none}
+@media(max-width:430px){
+ th:nth-child(2),td:nth-child(2){display:none}
+ th:nth-child(1),td:nth-child(1){width:58%}
+ th:nth-child(3),td:nth-child(3){width:42%}
+ .fx-inline{display:block}
+}
+th,td{text-align:left;padding:10px 10px 10px 0;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+th:last-child,td:last-child{padding-right:0}
+th{font-size:.82rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600}
+th:last-child,td:last-child{text-align:right}
+td small,th small{white-space:normal}
+td small{display:block;color:var(--muted);font-size:.82rem}
+tfoot td{font-weight:700;border-bottom:none;padding-top:14px}
+tfoot small{font-weight:400}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:14px 18px;min-height:48px;cursor:pointer;width:100%}
+button.ghost{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+textarea{width:100%;min-height:280px;padding:12px;border:1px solid var(--line);border-radius:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto;background:#fff}
+.addrow{display:grid;grid-template-columns:1fr 108px 44px;gap:8px;margin:0 0 8px}
+.addrow input{min-height:44px}
+.addrow button{width:44px;min-height:44px;padding:0;background:#fff;color:var(--muted);border:1px solid var(--line);font-size:1.1rem}
+footer{margin-top:34px;color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);padding-top:14px}
+footer a{color:var(--accent)}
+.about p{margin:6px 0}
+</style>
+<style>
+/* The suite's shared table rules drop a middle column under 430px, which suits a three-column page
+   and would hide this page's amounts. This table says what it shows. */
+.ebtable th:nth-child(1),.ebtable td:nth-child(1){width:56%}
+.ebtable th:nth-child(2),.ebtable td:nth-child(2){width:44%;display:table-cell}
+@media(max-width:430px){
+ .ebtable td:nth-child(2),.ebtable th:nth-child(2){display:table-cell}
+}
+.verdict{display:inline-block;font-weight:700;letter-spacing:.04em;font-size:.95rem;padding:6px 12px;border:1px solid var(--accent);border-radius:999px;color:var(--accent);margin:0 0 10px}
+.verdict[data-kind=differs]{border-style:dashed}
+.verdict[data-kind=cannot]{border-color:var(--line);color:var(--muted)}
+</style></head>
+<body><main>
+<h1>Electricity bill check</h1>
+<p class="sub">Type the terms from your own bill and the total it printed. The page telescopes the slabs, adds the charges, applies the duty on the base you pick, and says whether the arithmetic on the bill holds.</p>
+
+<h2>The bill</h2>
+<div class="row two">
+  <div><label for="month">Month the bill covers</label>
+    <input id="month" type="month">
+    <p class="err" id="err-month" role="alert"></p>
+  </div>
+  <div><label for="currency">Currency</label>
+    <select id="currency"><option value="₹">₹ rupee</option><option value="$">$ dollar</option><option value="€">€ euro</option><option value="£">£ pound</option></select>
+  </div>
+</div>
+<div class="row"><div><label for="provider">Who the bill is from, if you want it on the statement</label>
+  <input id="provider" type="text" autocomplete="off" placeholder="State electricity board">
+</div></div>
+<div class="row two">
+  <div><label for="units">Units charged</label>
+    <input id="units" type="text" inputmode="decimal" autocomplete="off" placeholder="350">
+    <p class="err" id="err-units" role="alert"></p>
+  </div>
+  <div><label for="printed">Total the bill printed</label>
+    <input id="printed" type="text" inputmode="decimal" autocomplete="off" placeholder="2,391">
+    <p class="err" id="err-printed" role="alert"></p>
+  </div>
+</div>
+
+<h2>The slab table, from your bill or your state's order</h2>
+<div id="slabs"></div>
+<p class="err" id="err-slabs" role="alert"></p>
+<button type="button" class="ghost" id="addSlab">Add a slab</button>
+<p class="hint">First slab up to 100 units at one rate, the next up to 300 at another, and the last row is the rate for everything above the row before it: leave its limit empty. This page carries no state's tariff on purpose. Rates change, and a table baked into a page would be out of date without saying so.</p>
+
+<h2>Fixed and other charges</h2>
+<div class="row two">
+  <div><label for="fixed">Fixed charges</label>
+    <input id="fixed" type="text" inputmode="decimal" autocomplete="off" placeholder="150">
+    <p class="err" id="err-fixed" role="alert"></p>
+  </div>
+  <div><label for="multiplier">Meter multiplier, if the bill applies one</label>
+    <input id="multiplier" type="text" inputmode="decimal" autocomplete="off" placeholder="1">
+    <p class="err" id="err-multiplier" role="alert"></p>
+  </div>
+</div>
+<div class="row"><div><label for="prorataDays">Fixed charges for part of the month, in days</label>
+  <input id="prorataDays" type="text" inputmode="numeric" autocomplete="off" placeholder="Leave empty for the whole month">
+  <p class="err" id="err-prorataDays" role="alert"></p>
+</div></div>
+<p class="lbl">Other charges the bill shows</p>
+<div id="others"></div>
+<p class="err" id="err-others" role="alert"></p>
+<button type="button" class="ghost" id="addOther">Add a charge</button>
+
+<h2>Duty</h2>
+<div class="row two">
+  <div><label for="duty">Duty, percent</label>
+    <input id="duty" type="text" inputmode="decimal" autocomplete="off" placeholder="5">
+    <p class="err" id="err-duty" role="alert"></p>
+  </div>
+  <div><label for="dutyBase">What the duty is charged on</label>
+    <select id="dutyBase">
+      <option value="energyFixed">Energy and fixed charges</option>
+      <option value="energy">Energy alone</option>
+    </select>
+  </div>
+</div>
+<p class="hint">Your bill shows which base it uses. If it prints duty as a rupee amount instead, leave the percentage at 0 and enter that amount as an other charge.</p>
+
+<h2>The check</h2>
+<div class="card" aria-live="polite">
+  <p class="verdict" id="verdict" data-kind="none">—</p>
+  <p class="dir" id="verdictLine">Type the bill's numbers above and the check builds here.</p>
+  <p class="meta" id="verdictMeta"></p>
+</div>
+<div class="scroll"><table class="ebtable">
+  <thead><tr><th>Line</th><th>Amount</th></tr></thead>
+  <tbody id="lines"><tr><td colspan="2" class="hint">Nothing to show yet.</td></tr></tbody>
+</table></div>
+<div class="row" style="margin-top:18px"><button type="button" id="copy">Copy the statement</button></div>
+<p class="hint" id="copyMsg" role="status"></p>
+<label for="statement" class="lbl" style="margin-top:10px">The statement, as text</label>
+<textarea id="statement" readonly placeholder="The statement appears here, ready to paste into a message."></textarea>
+<p class="hint">That text is the whole artefact. It carries every line, both totals, the verdict and the address of the page that produced it.</p>
+
+<h2>How the check is worked out</h2>
+<div class="about">
+<p>Units are telescoped through the slabs you typed: the first slab's units at its rate, the next band at the next rate, and everything above the last limit at the last rate. The multiplier, if you give one, scales the units before the slabs. Fixed charges are added, or pro-rated over the days you type. The duty is charged on the base you picked and rounded to the paisa. The lines are added and compared with the total the bill printed.</p>
+<p>A difference inside one rupee is the bill's rounding to the rupee and is reported as rounding, not as a difference. Anything larger is reported as DIFFERS by that amount, with the direction, and one sentence naming what this page cannot see: average billing, a different duty base, a slab edge typed differently, a part-month fixed charge.</p>
+<p>The arithmetic is in <a href="ebill.mjs">ebill.mjs</a>, readable in the browser, and every figure is exact: money in paise, units in thousandths. Nothing is sent anywhere, and the page keeps no record of what you type.</p>
+</div>
+</main>
+<script>
+__ENGINE__
+</script>
+<script>
+(function(){
+  'use strict';
+  var byId = function(id){ return document.getElementById(id); };
+  var PAGE_URL = 'https://aeiouvcode.github.io/micro-tools/electricity-bill-check.html';
+
+  function rowEl(kind){
+    var wrap = document.createElement('div');
+    wrap.className = 'addrow';
+    wrap.setAttribute('data-kind', kind);
+    var a = document.createElement('input');
+    a.type = 'text';
+    a.setAttribute('autocomplete','off');
+    var b = document.createElement('input');
+    b.type = 'text';
+    b.setAttribute('autocomplete','off');
+    if (kind === 'slab') {
+      a.inputMode = 'decimal'; a.setAttribute('aria-label','Units up to, empty on the last row');
+      a.placeholder = 'up to 100';
+      b.inputMode = 'decimal'; b.setAttribute('aria-label','Rate per unit');
+      b.placeholder = 'rate 4.50';
+    } else {
+      a.setAttribute('aria-label','Charge name'); a.placeholder = 'Fuel surcharge';
+      b.inputMode = 'decimal'; b.setAttribute('aria-label','Amount'); b.placeholder = '45';
+    }
+    var rm = document.createElement('button');
+    rm.type = 'button'; rm.textContent = '×';
+    rm.setAttribute('aria-label', kind === 'slab' ? 'Remove this slab' : 'Remove this charge');
+    rm.setAttribute('data-remove','1');
+    wrap.appendChild(a); wrap.appendChild(b); wrap.appendChild(rm);
+    return wrap;
+  }
+
+  function addRow(kind){
+    var host = byId(kind === 'slab' ? 'slabs' : 'others');
+    var max = kind === 'slab' ? MAX_SLABS : MAX_OTHER;
+    if (host.children.length >= max) return;
+    host.appendChild(rowEl(kind));
+  }
+
+  function readRows(host){
+    var out = [];
+    Array.prototype.forEach.call(byId(host).children, function(row){
+      var inputs = row.querySelectorAll('input');
+      out.push({ a: inputs[0].value, b: inputs[1].value });
+    });
+    return out;
+  }
+
+  function readValues(){
+    return {
+      month: byId('month').value, currency: byId('currency').value, provider: byId('provider').value,
+      units: byId('units').value, printed: byId('printed').value,
+      slabs: readRows('slabs').map(function(r){ return { upTo: r.a, rate: r.b }; }),
+      others: readRows('others').map(function(r){ return { name: r.a, amount: r.b }; }),
+      fixed: byId('fixed').value, multiplier: byId('multiplier').value,
+      prorataDays: byId('prorataDays').value, duty: byId('duty').value, dutyBase: byId('dutyBase').value
+    };
+  }
+
+  function todayText(){
+    var d = new Date();
+    var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
+  }
+
+  function paint(state){
+    var res = state.result;
+    var errs = state.errors || {};
+    ['month','units','printed','slabs','others','fixed','multiplier','prorataDays','duty'].forEach(function(k){
+      var el = byId('err-' + k);
+      if (el) el.textContent = errs[k] || '';
+    });
+
+    if (!res || res.errors.length) {
+      byId('verdict').textContent = '—';
+      byId('verdict').setAttribute('data-kind','none');
+      byId('verdictLine').textContent = res && res.errors.length ? res.errors[0] : 'Type the bill\'s numbers above and the check builds here.';
+      byId('verdictMeta').textContent = '';
+      byId('lines').innerHTML = '<tr><td colspan="2" class="hint">Nothing to show yet.</td></tr>';
+      byId('statement').value = '';
+      return;
+    }
+
+    var c = res.currency;
+    var kind = res.verdict === 'DIFFERS' ? 'differs' : (res.verdict === 'CANNOT CHECK' ? 'cannot' : 'match');
+    byId('verdict').textContent = res.verdict;
+    byId('verdict').setAttribute('data-kind', kind);
+    byId('verdictLine').textContent = res.verdictText;
+    byId('verdictMeta').textContent = 'The lines add to ' + formatMoney(res.total, c) + ' · the bill printed ' + formatMoney(res.printed, c) + ' · difference ' + formatMoney(res.difference, c);
+
+    var rows = '';
+    for (var i = 0; i < res.slabLines.length; i += 1) {
+      var l = res.slabLines[i];
+      rows += '<tr><td>' + formatUnits(l.from) + ' to ' + formatUnits(l.to) + ' units at ' + formatMoney(l.rate, c) + '</td><td><span class="amt">' + formatMoney(l.amount, c) + '</span></td></tr>';
+    }
+    rows += '<tr><td>Fixed charges' + (res.prorataDays ? ' (' + res.prorataDays + ' of ' + res.days + ' days)' : '') + '</td><td><span class="amt">' + formatMoney(res.fixedCharged, c) + '</span></td></tr>';
+    for (var j = 0; j < res.others.length; j += 1) {
+      rows += '<tr><td>' + res.others[j].name + '</td><td><span class="amt">' + formatMoney(res.others[j].amount, c) + '</span></td></tr>';
+    }
+    rows += '<tr><td>Duty at ' + (Number(res.dutyPct) / 100).toFixed(2) + '% on ' + (res.dutyBase === 'energyFixed' ? 'energy and fixed charges' : 'energy') + '</td><td><span class="amt">' + formatMoney(res.duty, c) + '</span></td></tr>';
+    byId('lines').innerHTML = rows;
+    byId('statement').value = statementText(res, { provider: byId('provider').value, date: todayText(), url: PAGE_URL });
+  }
+
+  function update(){
+    var values = readValues();
+    var res = checkBill(values);
+    var errors = {};
+    if (res.errors.length) {
+      var joined = res.errors.join(' ');
+      if (/month|currency/i.test(joined)) errors.month = joined;
+      if (/units/i.test(joined)) errors.units = joined;
+      if (/printed/i.test(joined)) errors.printed = joined;
+      if (/slab|rate/i.test(joined)) errors.slabs = joined;
+      if (/charge|other/i.test(joined)) errors.others = joined;
+      if (/fixed/i.test(joined)) errors.fixed = joined;
+      if (/multiplier/i.test(joined)) errors.multiplier = joined;
+      if (/days/i.test(joined)) errors.prorataDays = joined;
+      if (/duty/i.test(joined)) errors.duty = joined;
+      if (!Object.keys(errors).length) errors.units = joined;
+    }
+    paint({ result: res, errors: errors });
+  }
+
+  byId('addSlab').addEventListener('click', function(){ addRow('slab'); update(); });
+  byId('addOther').addEventListener('click', function(){ addRow('other'); update(); });
+  document.addEventListener('click', function(event){
+    var t = event.target;
+    if (t && t.getAttribute && t.getAttribute('data-remove')) {
+      var row = t.closest('.addrow');
+      if (row) row.parentNode.removeChild(row);
+      update();
+    }
+  });
+  document.addEventListener('input', update);
+  document.addEventListener('change', update);
+  byId('copy').addEventListener('click', function(){
+    var text = byId('statement').value;
+    var out = byId('copyMsg');
+    if (!text) { out.textContent = 'There is nothing to copy yet.'; return; }
+    var done = function(){ out.textContent = 'Copied. Paste it into a message to the board or the landlord.'; };
+    var fallback = function(){
+      var area = byId('statement');
+      area.removeAttribute('readonly');
+      area.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      area.setAttribute('readonly','readonly');
+      out.textContent = ok ? 'Copied. Paste it into a message to the board or the landlord.' : 'Select the text above and copy it.';
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  // Three slabs, a fixed charge and one other charge, so the page opens with the shape of a bill
+  // rather than an empty form. No numbers that imply anything about anyone's bill.
+  (function seed(){
+    var now = new Date();
+    var m = now.getMonth() + 1, y = now.getFullYear();
+    byId('month').value = y + '-' + (m < 10 ? '0' + m : m);
+    byId('multiplier').value = '1';
+    addRow('slab'); addRow('slab'); addRow('slab');
+    var slabs = byId('slabs').children;
+    slabs[0].querySelectorAll('input')[0].value = '100';
+    slabs[0].querySelectorAll('input')[1].value = '4.50';
+    slabs[1].querySelectorAll('input')[0].value = '300';
+    slabs[1].querySelectorAll('input')[1].value = '6.20';
+    slabs[2].querySelectorAll('input')[1].value = '7.40';
+    addRow('other');
+    var o = byId('others').children[0].querySelectorAll('input');
+    o[0].value = 'Fuel surcharge';
+    update();
+  })();
+
+  window.__ebillPage = { readValues: readValues, update: update, paint: paint, addRow: addRow };
+})();
+</script>
+<!-- suite-nav -->
+<footer class="suite">
+<p class="suite-next">Next: <a href="deposit-maturity-check.html">Deposit maturity check</a> · <a href="household-split.html">Household split statement</a> · <a href="unit-converter.html">Unit Converter</a></p>
+<p class="suite-line"><a href="./">Free calculators and tools</a> · 34 tools · Updated 10 December 2026</p>
+</footer>
+<!-- /suite-nav -->
+</body>
+</html>

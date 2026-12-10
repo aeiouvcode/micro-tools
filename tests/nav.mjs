@@ -30,6 +30,7 @@ const RELATED = {
   'deposit-maturity-check.html': ['loan-payoff-quote-check.html', 'compound-interest.html', 'emi-calculator.html'],
   'csv-money-reconciliation.html': ['in-hand-salary-manual.html', 'gst-calculator.html', 'full-and-final-settlement.html'],
   'emi-calculator.html': ['emi-prepayment.html', 'loan-effective-rate.html', 'loan-payoff-quote-check.html'],
+  'electricity-bill-check.html': ['deposit-maturity-check.html', 'household-split.html', 'unit-converter.html'],
   'emi-prepayment.html': ['emi-calculator.html', 'loan-effective-rate.html', 'loan-payoff-quote-check.html'],
   'full-and-final-settlement.html': ['move-out-settlement.html', 'in-hand-salary-manual.html', 'rent-proration.html'],
   'gst-calculator.html': ['india-income-tax-ay2026-27.html', 'csv-money-reconciliation.html', 'percentage-calculator.html'],
@@ -62,7 +63,7 @@ const CATEGORIES = [
   ['Pay, tax and settlements', ['in-hand-salary-manual.html', 'hra-exemption.html', 'india-income-tax-ay2026-27.html', 'gst-calculator.html', 'full-and-final-settlement.html', 'move-out-settlement.html', 'household-split.html', 'rent-proration.html', 'csv-money-reconciliation.html']],
   ['Text and code', ['json-formatter.html', 'json-pointer.html', 'json-schema-validator.html', 'base64-tool.html', 'myers-diff.html', 'word-counter.html']],
   ['Dates and time', ['age-calculator.html', 'working-days-custom.html', 'cron-next-runs.html']],
-  ['Everyday', ['bmi-calculator.html', 'percentage-calculator.html', 'unit-converter.html', 'check-digit.html', 'password-generator.html']],
+  ['Everyday', ['bmi-calculator.html', 'percentage-calculator.html', 'unit-converter.html', 'check-digit.html', 'password-generator.html', 'electricity-bill-check.html']],
 ];
 
 const TITLES = {
@@ -74,6 +75,7 @@ const TITLES = {
   'cron-next-runs.html': 'Cron next-run parser',
   'deposit-maturity-check.html': 'Deposit maturity check',
   'csv-money-reconciliation.html': 'CSV money reconciliation',
+  'electricity-bill-check.html': 'Electricity bill check',
   'emi-calculator.html': 'EMI Calculator',
   'emi-prepayment.html': 'EMI prepayment calculator',
   'full-and-final-settlement.html': 'Full and final settlement statement',
