@@ -1,26 +1,61 @@
-import { readFileSync, writeFileSync } from 'node:fs';
-
-const template = readFileSync('/tmp/mt/page/template.html', 'utf8');
-const font = readFileSync('/downloads/settlement/fonts/aime-400.woff2').toString('base64');
+// Regenerate move-out-settlement.html from tests/template.html and settlement.mjs.
+//
+// Run:  node tests/build.mjs
+//
 // The page carries the engine with comments and blank lines stripped: same code,
-// same behaviour, and the harness runs both the page's copy and settlement.mjs
-// against the oracle so the two cannot drift.
-const engine = readFileSync('/tmp/mt/settlement.mjs', 'utf8')
+// same behaviour, and the harnesses run both the page's copy and settlement.mjs
+// against the oracle so the two cannot drift. The build refuses to write a page
+// whose engine is incomplete or whose script tags do not line up, because that
+// class of failure still renders in a browser.
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = join(here, '..');
+const templatePath = join(here, 'template.html');
+const enginePath = join(root, 'settlement.mjs');
+const outPath = join(root, 'move-out-settlement.html');
+
+for (const path of [templatePath, enginePath]) {
+  if (!existsSync(path)) throw new Error(`build: missing ${path}`);
+}
+
+const template = readFileSync(templatePath, 'utf8');
+
+// The display face: use tests/fonts/aime-400.woff2 when it is present, otherwise
+// reuse the base64 already embedded in the built page. A missing font is a loud
+// failure, never a page that silently falls back to a system face.
+let font;
+const fontPath = join(here, 'fonts', 'aime-400.woff2');
+if (existsSync(fontPath)) {
+  font = readFileSync(fontPath).toString('base64');
+} else if (existsSync(outPath)) {
+  const match = /src:url\("data:font\/woff2;base64,([A-Za-z0-9+/=]+)"\)/.exec(readFileSync(outPath, 'utf8'));
+  if (!match) throw new Error('build: no font in tests/fonts/ and none to reuse from the built page');
+  font = match[1];
+} else {
+  throw new Error('build: no font at tests/fonts/aime-400.woff2 and no built page to reuse it from');
+}
+
+const engine = readFileSync(enginePath, 'utf8')
   .replace(/^export /gm, '')
   .replace(/\/\*\*[\s\S]*?\*\//g, '')
   .replace(/^[ \t]*\/\/.*\n/gm, '')
   .replace(/\n{2,}/g, '\n')
   .trim();
 
-if (/export /.test(engine)) throw new Error('an export survived');
+if (/export /.test(engine)) throw new Error('build: an export survived');
+
 // Replacer functions, not replacement strings: the engine contains the literal
 // '$' (a currency key) and '$'' is a special replacement pattern that silently
 // spliced the rest of the template into the middle of the engine.
 const out = template.replace('__FONT_B64__', () => font).replace('__ENGINE__', () => engine);
-if ((out.match(/<script>/g) || []).length !== 2) throw new Error('script tag count is wrong: ' + (out.match(/<script>/g) || []).length);
+if (out.includes('__FONT_B64__') || out.includes('__ENGINE__')) throw new Error('build: placeholder left in the output');
+if ((out.match(/<script>/g) || []).length !== 2) throw new Error('build: script tag count is wrong: ' + (out.match(/<script>/g) || []).length);
 for (const fn of ['function settlement(', 'function statementText(', 'function formatMoney(', 'function partMonthCharge(']) {
-  if (!out.includes(fn)) throw new Error('engine incomplete, missing ' + fn);
+  if (!out.includes(fn)) throw new Error('build: engine incomplete, missing ' + fn);
 }
-if (out.includes('__FONT_B64__') || out.includes('__ENGINE__')) throw new Error('placeholder left');
-writeFileSync('/tmp/mt/move-out-settlement.html', out);
-console.log('wrote', out.length, 'bytes');
+
+writeFileSync(outPath, out);
+console.log(`build: wrote ${outPath} (${Buffer.byteLength(out)} bytes)`);

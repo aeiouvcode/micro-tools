@@ -4,6 +4,8 @@
 // Run:  node tests/page-paths.mjs
 // Needs a Chrome binary (CHROME_BIN or google-chrome on PATH). Exits 1 on a miss.
 import { readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
 const CHROME = process.env.CHROME_BIN || 'google-chrome';
@@ -35,7 +37,7 @@ window.addEventListener('load', function(){
   });
 });
 </script>`;
-  const file = '/tmp/probe.html';
+  const file = join(tmpdir(), 'settlement-page-paths-probe.html');
   writeFileSync(file, page.replace('</body>', injected + '</body>'));
   const dom = execFileSync(CHROME, ['--headless=new', '--disable-gpu', '--no-sandbox', '--virtual-time-budget=3000', '--dump-dom', 'file://' + file], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
   const match = /<div id="testout">([\s\S]*?)<\/div>/.exec(dom);

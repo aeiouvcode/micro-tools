@@ -25,3 +25,20 @@ Run, in this order:
 `puppeteer-core` is needed for the last two because a real viewport and a trusted click
 cannot be produced from Chrome's command line: headless Chrome clamps `--window-size`
 to 500px, so a 320 or 393px layout has to be set through the DevTools protocol.
+
+## The page is generated, and the generator refuses to emit a wrong one
+
+    node tests/build.mjs
+
+`tests/template.html` plus `settlement.mjs` produce `move-out-settlement.html`. Running
+it on a clean checkout reproduces the served page byte for byte; if it does not, the
+template and the page have drifted and that is a bug in its own right. The build fails
+loudly rather than writing a page whose engine is missing named functions, whose script
+tags do not line up, or whose font is missing.
+
+## Nothing here depends on a directory outside the repository
+
+Scratch files go to the operating system's temp directory, the oracle case file defaults
+to the same place and takes a path as its first argument, and the two browser harnesses
+serve and read the page relative to their own location. A harness that cannot find its
+fixture says so and stops; none of them pass quietly when something is missing.

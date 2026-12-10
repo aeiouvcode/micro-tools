@@ -59,7 +59,7 @@ tfoot small{font-weight:400}
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:14px 18px;min-height:48px;cursor:pointer;width:100%}
 button.ghost{background:#fff;color:var(--accent);border:1px solid var(--accent)}
-textarea{width:100%;min-height:280px;padding:12px;border:1px solid var(--line);border-radius:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.45;white-space:pre;overflow:auto;background:#fff}
+textarea{width:100%;min-height:280px;padding:12px;border:1px solid var(--line);border-radius:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto;background:#fff}
 .addrow{display:grid;grid-template-columns:1fr 108px 44px;gap:8px;margin:0 0 8px}
 .addrow input{min-height:44px}
 .addrow button{width:44px;min-height:44px;padding:0;background:#fff;color:var(--muted);border:1px solid var(--line);font-size:1.1rem}
@@ -217,7 +217,7 @@ footer a{color:var(--accent)}
       rent:byId('rent').value,
       method:methodValue(),
       lastDay:byId('lastDay').value,
-      rentPaid:String(paid).trim()===''?'0':paid,
+      rentPaid:paid,
       deposit:byId('deposit').value,
       deductions:readRows('deduction'),
       credits:readRows('credit'),
@@ -242,7 +242,7 @@ footer a{color:var(--accent)}
       return 'rent × 12 × '+s+' ÷ 365';
     }
     if(line.key==='deposit') return 'the deposit you typed';
-    if(line.key==='rentPaid') return 'what you typed as paid';
+    if(line.key==='rentPaid') return result.rentPaidWasEmpty ? 'left empty' : 'what you typed as paid';
     if(line.detail==='deduction') return 'typed, subtracted';
     if(line.detail==='credit') return 'typed, added';
     return '';
@@ -267,7 +267,9 @@ footer a{color:var(--accent)}
       errors.noticeRequired='Type the notice the agreement asks for, in days.';
       return {errors:errors,result:null,statement:''};
     }
+    var rawPaid=String(values.rentPaid==null?'':values.rentPaid).trim();
     var res=settlement(v);
+    if(res.ok) res.rentPaidWasEmpty=(rawPaid==='');
     if(!res.ok){
       var field=res.field||'rent';
       if(/^deduction-/.test(field)) field='deductions';
@@ -315,7 +317,7 @@ footer a{color:var(--accent)}
         +'<td><span class="amt">'+line.text+'</span>'+(line.isExact?'':'<small>exact '+line.exactText+'</small>')+'</td></tr>';
     });
     byId('lines').innerHTML=html;
-    byId('foot').innerHTML='<tr><td colspan="2">Net<small>the sum of the lines above</small></td><td><span class="amt">'+res.netText+'</span></td></tr>';
+    byId('foot').innerHTML='<tr><td>Net<small>the sum of the lines above</small></td><td></td><td><span class="amt">'+res.netText+'</span></td></tr>';
     byId('statement').value=state.statement;
     var note=byId('noticeNote');
     if(res.notice&&res.notice.short===0){

@@ -7,6 +7,8 @@
 //
 // Run:  node tests/copy-path.mjs     (needs Chrome; CHROME_BIN to override)
 import { readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
 const CHROME = process.env.CHROME_BIN || 'google-chrome';
@@ -30,8 +32,9 @@ window.addEventListener('load', function(){
   ${body}
 });
 </script>`;
-  writeFileSync('/tmp/probe-copy.html', page.replace('</body>', injected + '</body>'));
-  const dom = execFileSync(CHROME, ['--headless=new', '--disable-gpu', '--no-sandbox', '--virtual-time-budget=6000', '--dump-dom', 'file:///tmp/probe-copy.html'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  const probe = join(tmpdir(), 'settlement-copy-probe.html');
+  writeFileSync(probe, page.replace('</body>', injected + '</body>'));
+  const dom = execFileSync(CHROME, ['--headless=new', '--disable-gpu', '--no-sandbox', '--virtual-time-budget=6000', '--dump-dom', 'file://' + probe], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
   const m = /<div id="testout">([\s\S]*?)<\/div>/.exec(dom);
   if (!m || !m[1].trim()) throw new Error('probe produced no output');
   return JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;/g, "'"));
@@ -92,9 +95,15 @@ const real = run(`
   },300);
 `);
 console.log('\nreal clipboard: ' + JSON.stringify(real));
-check('with no clipboard permission the reader is still told what happened', (real.msg || '').length > 0, real);
-if (real.outcome === 'read') check('the real clipboard holds exactly the statement', real.same === true, real);
-else console.log('     (this run could not read the clipboard back: ' + real.outcome + '; the trusted-click read-back is tests/copy-real.mjs)');
+// Deterministic either way: if the clipboard refused or did not settle, the page must
+// not claim it copied. Whether a refusal is announced is covered by the fallback probe
+// above; whether a permitted write lands byte for byte is tests/copy-real.mjs.
+if (real.outcome === 'read') {
+  check('the real clipboard holds exactly the statement', real.same === true, real);
+} else {
+  check('no false success message when the clipboard did not take the text', !/Copied/.test(real.msg || ''), real);
+  console.log('     (this run could not read the clipboard back: ' + real.outcome + '; the trusted-click read-back is tests/copy-real.mjs)');
+}
 
 const failed = checks.filter((c) => !c.ok).length;
 console.log(`\n${checks.length - failed}/${checks.length} copy-path checks`);

@@ -6,9 +6,16 @@
 // Two copies of the engine are checked, not one: settlement.mjs, and the copy
 // embedded in move-out-settlement.html, extracted from the file the browser
 // actually loads. A difference between them is a failure here.
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
-const cases = JSON.parse(readFileSync('/tmp/oracle-cases.json', 'utf8'));
+const oraclePath = process.argv[2] || join(tmpdir(), 'oracle-cases.json');
+if (!existsSync(oraclePath)) {
+  // A harness that cannot find its fixture must say so and stop, not pass quietly.
+  throw new Error(`crosscheck: no oracle cases at ${oraclePath}. Run: python3 tests/oracle.py ${oraclePath}`);
+}
+const cases = JSON.parse(readFileSync(oraclePath, 'utf8'));
 const html = readFileSync(new URL('../move-out-settlement.html', import.meta.url), 'utf8');
 
 function engineFrom(source, label) {

@@ -15,7 +15,7 @@ Conventions, fixed here and stated on the page:
   notice       served = last day - notice date + 1; short = max(0, required - served)
   rounding     every line to the paisa, half away from zero; net = sum of the lines
 """
-import json, random
+import json, os, random, sys, tempfile
 from datetime import date
 from fractions import Fraction
 
@@ -142,7 +142,9 @@ def main():
         }
         expected = settlement(case)
         cases.append({'input': case, 'expected': expected})
-    json.dump(cases, open('/tmp/oracle-cases.json', 'w'))
+    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(tempfile.gettempdir(), 'oracle-cases.json')
+    json.dump(cases, open(out, 'w'))
+    print(f'written to {out}')
     print(f'cases {len(cases)}')
     print(f'notice shortfalls {sum(1 for c in cases if c["expected"]["notice"] and c["expected"]["notice"]["short"])}')
     print(f'capped part months {sum(1 for c in cases if c["expected"]["part"]["capped"])}')

@@ -1,10 +1,20 @@
 // Real end-to-end copy test: a trusted click, a granted clipboard, a read-back.
 // Needs puppeteer-core (npm i puppeteer-core) and a Chrome binary.
 import { spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
 import puppeteer from 'puppeteer-core';
 
 const PORT = 8765;
-const server = spawn('python3', ['-m', 'http.server', String(PORT), '--directory', '/tmp/mt'], { stdio: 'ignore' });
+// Serve the directory the page actually lives in, resolved from this file, so the
+// harness runs from a bare checkout. A missing page is a loud failure: a copy test
+// that silently cannot run is worse than one that fails.
+const here = dirname(fileURLToPath(import.meta.url));
+const root = join(here, '..');
+const pagePath = join(root, 'move-out-settlement.html');
+if (!existsSync(pagePath)) throw new Error(`copy-real: no page at ${pagePath}`);
+const server = spawn('python3', ['-m', 'http.server', String(PORT), '--directory', root], { stdio: 'ignore' });
 await new Promise((r) => setTimeout(r, 900));
 
 const browser = await puppeteer.launch({
