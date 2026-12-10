@@ -52,6 +52,11 @@ if (/export /.test(engine)) throw new Error('build: an export survived');
 // spliced the rest of the template into the middle of the engine.
 const out = template.replace('__FONT_B64__', () => font).replace('__ENGINE__', () => engine);
 if (out.includes('__FONT_B64__') || out.includes('__ENGINE__')) throw new Error('build: placeholder left in the output');
+// The suite footer is written by nav.mjs, but a rebuild from this template must not be able to
+// lose it: the template carries the block and the build refuses an output without it.
+for (const marker of ['<!-- suite-nav -->', '<!-- /suite-nav -->', 'class="suite-next"', 'class="suite-line"']) {
+  if (!out.includes(marker)) throw new Error('build: the suite footer is missing ' + marker + ', so this page would ship without it');
+}
 if ((out.match(/<script>/g) || []).length !== 2) throw new Error('build: script tag count is wrong: ' + (out.match(/<script>/g) || []).length);
 for (const fn of ['function settlement(', 'function statementText(', 'function formatMoney(', 'function partMonthCharge(']) {
   if (!out.includes(fn)) throw new Error('build: engine incomplete, missing ' + fn);
