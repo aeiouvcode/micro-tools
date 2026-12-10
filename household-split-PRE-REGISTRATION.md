@@ -116,3 +116,59 @@ drift and the sentence move together.
 
 (To be appended after the served-bytes measurement. Predictions are reported as PASS or MISS with the
 actual figure; a miss is not a bar that moves.)
+
+## Amendment 1, appended before any measurement
+
+Nothing in this document had been measured when this amendment was written: no code existed, no
+oracle had run, and no page had been built. The predictions in the table above stand as written and
+the two this amendment restates are marked here, beside their originals rather than over them.
+
+**The gap the parent found, and it is the point of the page.** Naming the drift tells a person their
+numbers do not add up and then stops. Someone splitting a bill wants to know what to transfer. So the
+page gains one control, and it is not a rounding function: **a visible choice of who covers the
+remainder, defaulted to none**, with that person's adjusted total shown next to their unadjusted one
+and the household total shown landing exactly on the bills. The user makes the call, the page does
+the arithmetic, and the person who absorbs the remainder is named on the page and in the statement.
+
+**P2, restated precisely.** The original sentence, "the identity holds exactly across 5,000 random
+households", is ambiguous and, read the weak way, true by construction. What is asserted is this, and
+the harness must fail if it is the weaker one:
+
+> For every bill in every one of the 5,000 households, the sum of the people's rounded shares plus
+> the named drift equals that bill's amount, exactly, with no tolerance. And with an absorber named,
+> the sum of that bill's adjusted lines equals the bill's amount exactly.
+
+The test must not assert the second half by re-deriving it the way the engine derived it. It computes
+the bill total independently, sums the lines it is given, and compares. A one-paisa perturbation of a
+single share must make both halves fail; a test that survives that perturbation was checking a
+definition, not an identity.
+
+**P3, restated with its second half.** The original predicted zero bills where a share was adjusted
+with the drift unstated, which is satisfied by never adjusting, and never adjusting is the dead end.
+
+> (a) Zero bills where a share was adjusted with the drift unstated, as before.
+> (b) Every bill whose drift is non-zero is either shown **open**, with the drift figure on its own
+> line, or shown **closed** with a named absorber. The count of each is reported as a figure over the
+> 5,000 households, and a bill that is neither is a MISS with the bill printed.
+
+**P14, added: the absorber control is reachable and it does what it says.**
+
+> Eight constructed cases: default is none and no adjusted figure appears anywhere; choosing a person
+> puts their adjusted total beside their unadjusted total; the household total on the page equals the
+> bills exactly; the statement text names the absorber; changing the absorber moves the adjusted
+> figure to that person and nobody else's rounded share changes; a name that is not in the household
+> is refused with no figure shown; the drift sentence changes with the choice and reads the same
+> constant; and the absorber's own rounded share is still shown, so the two figures are visible
+> together. 8 of 8.
+
+**P15, added: the closed form is exact.** Over the 5,000 households, with the first person set as
+absorber, every bill's adjusted lines sum to the bill exactly, 5,000 of 5,000, checked by the
+independent sum described under P2 rather than by the engine's own derivation.
+
+**What the drift sentence does, in all three states.** With the drift inside tolerance it says the
+shares add back exactly. With drift and no absorber it names the drift and says it is shown rather
+than taken from anyone. With drift and an absorber it names the person and says the remainder is
+covered by them. All three read `DRIFT_TOLERANCE_PAISE`, so a change to the rule cannot leave the
+sentence saying something else.
+
+The size bar, the abandon conditions and the rest of the prediction table are unchanged.
