@@ -39,6 +39,7 @@ const EXPECTED = [
   ['json-pointer.html', 'JSON Pointer resolver'],
   ['json-schema-validator.html', 'JSON Schema validator'],
   ['loan-effective-rate.html', 'Loan effective-rate calculator'],
+  ['loan-payoff-quote-check.html', 'Loan payoff quote check'],
   ['move-out-settlement.html', 'Move-out settlement statement'],
   ['myers-diff.html', 'Myers text diff'],
   ['password-generator.html', 'Password Generator'],

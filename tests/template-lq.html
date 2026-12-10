@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loan payoff quote check: does the lender's foreclosure figure add up?</title>
+<meta name="description" content="Type the payoff figure your lender sent and the loan's own terms. Every line is marked MATCH, DIFFERS by a stated amount, or CANNOT CHECK, and you get a statement you can send back with the questions the differences raise.">
+<link rel="canonical" href="https://aeiouvcode.github.io/micro-tools/loan-payoff-quote-check.html"><link rel="icon" href="favicon.ico">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Loan payoff quote check","description":"Recheck a lender's payoff or foreclosure figure line by line against the loan's own terms, and get a statement with the questions the differences raise.","url":"https://aeiouvcode.github.io/micro-tools/loan-payoff-quote-check.html","applicationCategory":"FinanceApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":"en"}</script>
+<style>
+@font-face{font-family:"Aime";src:url("data:font/woff2;base64,__FONT_B64__") format("woff2");font-weight:400;font-display:swap}
+:root{--bg:#f4f4f7;--card:#fff;--ink:#1f2430;--muted:#5d6474;--line:#dbdfe8;--accent:#3d4a7a;--soft:#f8f8fb;--warn:#8a2f2f;--ok:#245a3a}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Aime",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.55;padding:20px 16px 48px}
+main{max-width:720px;margin:0 auto}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 8px}
+.sub{color:var(--muted);margin:0 0 20px}
+h2{font-size:1.05rem;margin:30px 0 10px}
+h3{font-size:1rem;margin:18px 0 4px}
+p{margin:0 0 10px}
+label,.lbl{display:block;font-weight:600;font-size:.95rem;margin:0 0 6px}
+input,select,textarea{font:inherit;color:inherit}
+input[type=text],input[type=date],select{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:17px}
+input[aria-invalid=true]{border-color:var(--warn)}
+input:focus,select:focus,button:focus{outline:2px solid var(--accent);outline-offset:2px}
+.field{margin:0 0 14px}
+.two{display:grid;gap:14px}
+@media(min-width:600px){.two{grid-template-columns:1fr 1fr}}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:12px 14px 4px;margin:0 0 16px;background:var(--soft)}
+legend{font-weight:600;font-size:.95rem;padding:0 6px}
+.tick{display:flex;gap:10px;align-items:flex-start;padding:6px 0 10px;font-weight:600;margin:0}
+.tick input{margin:5px 0 0;width:20px;height:20px;flex:0 0 auto}
+.err{color:var(--warn);font-size:.9rem;margin:6px 0 0}
+.err:empty{display:none}
+.hint{color:var(--muted);font-size:.9rem;margin:6px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0;min-width:0}
+.verdict{font-size:1.9rem;font-weight:700;line-height:1.15;margin:0 0 4px;word-break:break-word}
+.verdict.match{color:var(--ok)}
+.verdict.differs{color:var(--warn)}
+.verdict.cannot-check{color:var(--muted)}
+.verdict-note{margin:0;color:var(--ink)}
+ul.lines{list-style:none;margin:16px 0 0;padding:0}
+ul.lines li{display:flex;gap:12px;align-items:baseline;justify-content:space-between;padding:11px 0;border-top:1px solid var(--line)}
+ul.lines li .what{flex:1 1 auto;min-width:0}
+ul.lines li .what b{display:block;font-weight:600;overflow-wrap:anywhere}
+ul.lines li .what small{display:block;color:var(--muted);font-size:.85rem;overflow-wrap:anywhere}
+ul.lines li .amt{flex:0 0 auto;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600;text-align:right}
+ul.lines li .amt em{display:block;font-style:normal;font-size:.78rem;font-weight:700;letter-spacing:.02em}
+ul.lines li .amt em.match{color:var(--ok)}
+ul.lines li .amt em.differs{color:var(--warn)}
+ul.lines li .amt em.cannot-check{color:var(--muted)}
+ul.lines li.total{border-top:2px solid var(--ink);margin-top:4px;padding-top:12px}
+.sumcheck{color:var(--muted);font-size:.92rem;margin:14px 0 0}
+.stmt{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.5;margin:0 0 14px;max-width:100%}
+.stmt:empty{display:none}
+.buttons{display:grid;gap:10px}
+@media(min-width:560px){.buttons{grid-template-columns:1fr 1fr}}
+button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:14px 18px;min-height:48px;cursor:pointer;width:100%}
+button.secondary{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+button[disabled]{opacity:.55;cursor:default}
+.said{color:var(--muted);font-size:.9rem;margin:10px 0 0}
+details{border-top:1px solid var(--line);padding:12px 0 0;margin:0 0 12px}
+summary{font-weight:600;cursor:pointer;min-height:32px}
+details p,details li{color:var(--ink);font-size:.95rem}
+details ul{padding-left:20px;margin:8px 0 0}
+details li{margin:0 0 8px}
+footer{margin:34px 0 0;color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);padding-top:14px}
+@media print{
+  body{background:#fff;padding:0;font-size:12pt}
+  form,#copyRow,#said,.about,footer,summary{display:none!important}
+  details{display:none!important}
+  .card{border:0;padding:0;margin:0 0 10px}
+  .stmt{border:0;padding:0;font-size:11pt;white-space:pre-wrap}
+  h1{font-size:16pt}
+  .sub{display:none}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Loan payoff quote check</h1>
+<p class="sub">Type the payoff figure your lender sent and the loan's own terms. Each line comes back marked against the arithmetic: a match, a difference with the amount, or a plain statement that it cannot be checked. You get a statement to send back with the questions the differences raise. Nothing you type leaves this page.</p>
+
+<form id="lq" novalidate>
+  <fieldset>
+    <legend>The loan</legend>
+    <div class="two">
+      <div class="field">
+        <label for="principal">Amount borrowed</label>
+        <input type="text" id="principal" inputmode="decimal" autocomplete="off" placeholder="e.g. 30,00,000" aria-describedby="err-principal">
+        <p class="err" id="err-principal"></p>
+      </div>
+      <div class="field">
+        <label for="rate">Interest rate, % a year</label>
+        <input type="text" id="rate" inputmode="decimal" autocomplete="off" placeholder="e.g. 9.25" aria-describedby="err-rate">
+        <p class="err" id="err-rate"></p>
+      </div>
+      <div class="field">
+        <label for="term">Term in months</label>
+        <input type="text" id="term" inputmode="numeric" autocomplete="off" placeholder="e.g. 240" aria-describedby="err-term">
+        <p class="err" id="err-term"></p>
+      </div>
+      <div class="field">
+        <label for="emisPaid">EMIs already paid</label>
+        <input type="text" id="emisPaid" inputmode="numeric" autocomplete="off" placeholder="e.g. 36" aria-describedby="err-emisPaid">
+        <p class="err" id="err-emisPaid"></p>
+      </div>
+      <div class="field">
+        <label for="lastEmi">Date of the last EMI paid</label>
+        <input type="date" id="lastEmi" aria-describedby="err-lastEmi">
+        <p class="err" id="err-lastEmi"></p>
+      </div>
+      <div class="field">
+        <label for="payoffDate">Payoff date in the quote</label>
+        <input type="date" id="payoffDate" aria-describedby="err-payoffDate">
+        <p class="err" id="err-payoffDate"></p>
+      </div>
+      <div class="field">
+        <label for="emiQuoted">EMI the lender charges (optional)</label>
+        <input type="text" id="emiQuoted" inputmode="decimal" autocomplete="off" placeholder="blank: work it out from the terms" aria-describedby="err-emiQuoted">
+        <p class="err" id="err-emiQuoted"></p>
+      </div>
+      <div class="field">
+        <label for="basis">Interest basis to recheck on</label>
+        <select id="basis">
+          <option value="daily">Daily at 365</option>
+          <option value="monthly">Monthly rests</option>
+        </select>
+        <p class="hint">Lenders differ. Both figures are shown, and the quote is compared with the one you pick.</p>
+      </div>
+    </div>
+    <label class="tick" for="hadChange"><input type="checkbox" id="hadChange"><span>This loan had a part-payment, a rate reset or an EMI change</span></label>
+  </fieldset>
+
+  <fieldset>
+    <legend>What the quote says</legend>
+    <div class="two">
+      <div class="field">
+        <label for="qOutstanding">Outstanding principal</label>
+        <input type="text" id="qOutstanding" inputmode="decimal" autocomplete="off" placeholder="as printed in the quote" aria-describedby="err-qOutstanding">
+        <p class="err" id="err-qOutstanding"></p>
+      </div>
+      <div class="field">
+        <label for="qInterest">Interest to the payoff date</label>
+        <input type="text" id="qInterest" inputmode="decimal" autocomplete="off" placeholder="as printed in the quote" aria-describedby="err-qInterest">
+        <p class="err" id="err-qInterest"></p>
+      </div>
+      <div class="field">
+        <label for="qCharges">Charges, total</label>
+        <input type="text" id="qCharges" inputmode="decimal" autocomplete="off" placeholder="0 if none" aria-describedby="err-qCharges">
+        <p class="err" id="err-qCharges"></p>
+      </div>
+      <div class="field">
+        <label for="gstPct">GST rate on charges</label>
+        <select id="gstPct">
+          <option value="0">0%</option>
+          <option value="5">5%</option>
+          <option value="18">18%</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="qGst">GST amount in the quote</label>
+        <input type="text" id="qGst" inputmode="decimal" autocomplete="off" placeholder="0 if none" aria-describedby="err-qGst">
+        <p class="err" id="err-qGst"></p>
+      </div>
+      <div class="field">
+        <label for="qTotal">Total the lender asks for</label>
+        <input type="text" id="qTotal" inputmode="decimal" autocomplete="off" placeholder="the final figure" aria-describedby="err-qTotal">
+        <p class="err" id="err-qTotal"></p>
+      </div>
+    </div>
+    <div class="two">
+      <div class="field">
+        <label for="charge1Label">Charge line 1 (optional)</label>
+        <input type="text" id="charge1Label" autocomplete="off" placeholder="e.g. foreclosure charge">
+      </div>
+      <div class="field">
+        <label for="charge1">Its amount</label>
+        <input type="text" id="charge1" inputmode="decimal" autocomplete="off" aria-describedby="err-charge1">
+        <p class="err" id="err-charge1"></p>
+      </div>
+      <div class="field">
+        <label for="charge2Label">Charge line 2 (optional)</label>
+        <input type="text" id="charge2Label" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="charge2">Its amount</label>
+        <input type="text" id="charge2" inputmode="decimal" autocomplete="off" aria-describedby="err-charge2">
+        <p class="err" id="err-charge2"></p>
+      </div>
+      <div class="field">
+        <label for="charge3Label">Charge line 3 (optional)</label>
+        <input type="text" id="charge3Label" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="charge3">Its amount</label>
+        <input type="text" id="charge3" inputmode="decimal" autocomplete="off" aria-describedby="err-charge3">
+        <p class="err" id="err-charge3"></p>
+      </div>
+    </div>
+  </fieldset>
+</form>
+
+<section id="result" aria-live="polite">
+  <div class="card" id="verdictCard">
+    <p class="verdict" id="verdictWord">Nothing to check yet</p>
+    <p class="verdict-note" id="verdictNote">Fill in the loan and the quote. The lines appear here, each marked against the arithmetic.</p>
+    <ul class="lines" id="lines"></ul>
+    <p class="sumcheck" id="sumcheck"></p>
+  </div>
+</section>
+
+<h2>Send it</h2>
+<div class="buttons" id="copyRow">
+  <button type="button" id="copy" disabled>Copy the statement</button>
+  <button type="button" id="printBtn" class="secondary" disabled>Print or save as PDF</button>
+</div>
+<p class="said" id="said"></p>
+<pre class="stmt" id="statement"></pre>
+
+<section class="about">
+  <h2>What this page does, and what it will not do</h2>
+  <p>It rebuilds the loan from the terms you type, on monthly rests with the EMI and each month's interest rounded to the paise, and compares the result with each line of the quote. A line is <b>MATCH</b> when the two agree within one rupee, <b>DIFFERS</b> when they do not (with the amount and which side is higher), and <b>CANNOT CHECK</b> when the terms you typed cannot produce a figure at all.</p>
+  <p>Interest to the payoff date is shown on two bases because lenders use both: one month's interest on the balance, or a daily rate at 365 for the days since the last EMI. The page compares the quote with the basis you pick and shows the other figure, so you can see which one the quote is consistent with.</p>
+  <p>It does not know whether a charge is permissible, refundable or negotiable, and it does not say. It never says a figure is wrong: it says the arithmetic on the terms you typed gives a different number, and hands you the question to ask. If the loan had a part-payment, a rate reset or an EMI change, the balance and the interest cannot be rebuilt from these terms, and those lines say CANNOT CHECK instead of guessing.</p>
+  <p>The quote's own lines are added up against its own total as well, which needs nothing but the quote. That check still runs when the schedule cannot be rebuilt.</p>
+</section>
+
+<footer>Runs entirely on your device: no uploads, no accounts, no tracking. Arithmetic on the numbers you type, not advice.</footer>
+</main>
+<script>__ENGINE__</script>
+<script>
+(function () {
+  var MONEY = ['principal', 'emiQuoted', 'qOutstanding', 'qInterest', 'qCharges', 'qGst', 'qTotal', 'charge1', 'charge2', 'charge3'];
+  var REQUIRED = ['principal', 'rate', 'term', 'emisPaid', 'lastEmi', 'payoffDate', 'qOutstanding', 'qInterest', 'qCharges', 'qGst', 'qTotal'];
+  var byId = function (id) { return document.getElementById(id); };
+  var state = { text: '' };
+  var touched = {};
+
+  var dayNumberFromInput = dayNumber;
+  var monthName = monthLabel;
+
+  function money(id, required) {
+    var el = byId(id);
+    var raw = el.value.trim();
+    if (raw === '') return required ? { error: 'Type the amount.' } : { minor: null };
+    var parsed = parseDecimal(raw);
+    if (!parsed.ok) return { error: parsed.error };
+    var minor = toMinor(parsed.value);
+    if (!minor.ok) return { error: minor.error };
+    return { minor: minor.minor };
+  }
+
+  function wholeNumber(id, low, high, message) {
+    var raw = byId(id).value.trim();
+    if (raw === '') return { error: 'Type a number.' };
+    if (!/^\d+$/.test(raw)) return { error: 'Use whole numbers only.' };
+    var n = Number(raw);
+    if (n < low || n > high) return { error: message };
+    return { value: n };
+  }
+
+  function clearErrors() {
+    REQUIRED.concat(['emiQuoted', 'charge1', 'charge2', 'charge3']).forEach(function (id) {
+      var err = byId('err-' + id);
+      if (err) err.textContent = '';
+      var input = byId(id);
+      if (input) input.removeAttribute('aria-invalid');
+    });
+  }
+
+  function fail(id, message) {
+    if (!touched[id]) return;
+    var err = byId('err-' + id);
+    var err = byId('err-' + id);
+    if (err) err.textContent = message;
+    var input = byId(id);
+    if (input) input.setAttribute('aria-invalid', 'true');
+  }
+
+  function clearResult() {
+    state.text = '';
+    byId('verdictWord').textContent = 'Nothing to check yet';
+    byId('verdictWord').className = 'verdict';
+    byId('verdictNote').textContent = 'Fill in the loan and the quote. The lines appear here, each marked against the arithmetic.';
+    byId('lines').innerHTML = '';
+    byId('sumcheck').textContent = '';
+    byId('statement').textContent = '';
+    byId('copy').disabled = true;
+    byId('printBtn').disabled = true;
+    byId('said').textContent = '';
+  }
+
+  function render() {
+    clearErrors();
+    var problems = 0;
+    var principal = money('principal', true);
+    if (principal.error) { fail('principal', principal.error); problems += 1; }
+    else if (principal.minor <= 0n) { fail('principal', 'Type an amount above zero.'); problems += 1; }
+
+    var rateMicro = rateMicroOf(byId('rate').value);
+    if (byId('rate').value.trim() === '') { fail('rate', 'Type the rate.'); problems += 1; }
+    else if (rateMicro === null || rateMicro === 0n) { fail('rate', 'Type a rate like 9.25.'); problems += 1; }
+
+    var term = wholeNumber('term', 2, 600, 'Use 2 to 600 months.');
+    if (term.error) { fail('term', term.error); problems += 1; }
+
+    var emisPaid = wholeNumber('emisPaid', 1, 599, 'Use 1 to 599 EMIs.');
+    if (emisPaid.error) { fail('emisPaid', emisPaid.error); problems += 1; }
+    else if (!term.error && emisPaid.value >= term.value) { fail('emisPaid', 'Paid EMIs must be fewer than the term.'); problems += 1; }
+
+    var lastEmi = dayNumberFromInput(byId('lastEmi').value);
+    if (lastEmi === null) { fail('lastEmi', 'Pick the date of the last EMI.'); problems += 1; }
+    var payoffDay = dayNumberFromInput(byId('payoffDate').value);
+    if (payoffDay === null) { fail('payoffDate', 'Pick the payoff date.'); problems += 1; }
+    var days = lastEmi !== null && payoffDay !== null ? payoffDay - lastEmi : null;
+    if (days !== null && days < 0) { fail('payoffDate', 'The payoff date is before the last EMI.'); problems += 1; }
+    if (days !== null && days > 400) { fail('payoffDate', 'More than 400 days after the last EMI: check the dates.'); problems += 1; }
+
+    var emiQuoted = money('emiQuoted', false);
+    if (emiQuoted.error) { fail('emiQuoted', emiQuoted.error); problems += 1; }
+
+    var quoted = {};
+    ['qOutstanding', 'qInterest', 'qCharges', 'qGst', 'qTotal'].forEach(function (id) {
+      var value = money(id, true);
+      if (value.error) { fail(id, value.error); problems += 1; }
+      quoted[id] = value.minor;
+    });
+
+    var chargeLines = [];
+    ['charge1', 'charge2', 'charge3'].forEach(function (id) {
+      var value = money(id, false);
+      if (value.error) { fail(id, value.error); problems += 1; }
+      if (value.minor !== null && value.minor > 0n) {
+        var label = byId(id + 'Label').value.trim() || 'Charge ' + (chargeLines.length + 1);
+        chargeLines.push({ label: label, paise: value.minor });
+      }
+    });
+
+    if (problems > 0) { clearResult(); return; }
+
+    var result = checkQuote({
+      principalPaise: principal.minor,
+      rateMicro: rateMicro,
+      rateText: byId('rate').value.trim(),
+      termMonths: term.value,
+      emisPaid: emisPaid.value,
+      emiQuotedPaise: emiQuoted.minor,
+      daysToPayoff: days,
+      basis: byId('basis').value,
+      gstPct: Number(byId('gstPct').value),
+      hadChange: byId('hadChange').checked,
+      quotedOutstandingPaise: quoted.qOutstanding,
+      quotedInterestPaise: quoted.qInterest,
+      chargeLines: chargeLines,
+      quotedChargesPaise: quoted.qCharges,
+      quotedGstPaise: quoted.qGst,
+      quotedTotalPaise: quoted.qTotal,
+      payoffDateLabel: monthName(byId('payoffDate').value),
+      lastEmiDateLabel: monthName(byId('lastEmi').value),
+    });
+
+    var worst = result.total.verdict;
+    var word = byId('verdictWord');
+    word.textContent = worst === 'match' ? 'The quote matches the recheck' : worst === 'differs' ? 'The quote differs from the recheck' : 'Part of this quote cannot be checked';
+    word.className = 'verdict ' + worst;
+    var note = byId('verdictNote');
+    if (worst === 'differs') {
+      var d = result.total.diffPaise;
+      note.textContent = 'Total: the quote asks for ' + formatMoney(d < 0n ? -d : d, '₹') + ' ' + (d > 0n ? 'more' : 'less') + ' than the arithmetic gives on the terms you typed.';
+    } else if (worst === 'match') {
+      note.textContent = 'Every line agrees within one rupee. Nothing to question here, though the basis you picked still matters: try the other one.';
+    } else {
+      note.textContent = 'The loan had a part-payment, a rate reset or an EMI change, so the balance and the interest are not rebuilt. The quote\'s own lines are still added up below.';
+    }
+
+    var list = byId('lines');
+    list.innerHTML = '';
+    result.lines.concat([result.total]).forEach(function (item) {
+      var li = document.createElement('li');
+      if (item.key === 'total') li.className = 'total';
+      li.setAttribute('data-key', item.key);
+      var what = document.createElement('span');
+      what.className = 'what';
+      var b = document.createElement('b');
+      b.textContent = item.label;
+      what.appendChild(b);
+      var small = document.createElement('small');
+      small.textContent = item.note;
+      what.appendChild(small);
+      var amt = document.createElement('span');
+      amt.className = 'amt';
+      amt.setAttribute('data-verdict', item.verdict);
+      amt.textContent = item.quotedPaise === null ? 'not given' : formatMoney(item.quotedPaise, '₹');
+      var em = document.createElement('em');
+      em.className = item.verdict;
+      em.textContent = item.verdict === 'match' ? 'MATCH' : item.verdict === 'differs' ? 'DIFFERS ' + formatMoney(item.diffPaise < 0n ? -item.diffPaise : item.diffPaise, '₹') : 'CANNOT CHECK';
+      amt.appendChild(em);
+      li.appendChild(what);
+      li.appendChild(amt);
+      list.appendChild(li);
+    });
+
+    var sum = result.sumCheck;
+    byId('sumcheck').textContent = sum.quotedTotalPaise === null
+      ? 'The quote\'s own lines were not added up: type the total.'
+      : 'The quote\'s own lines add up to ' + formatMoney(sum.componentSumPaise, '₹') + ' against its stated total: ' + (sum.verdict === 'match' ? 'they agree.' : 'they differ by ' + formatMoney(sum.diffPaise < 0n ? -sum.diffPaise : sum.diffPaise, '₹') + '.');
+
+    state.text = result.statements.text;
+    byId('statement').textContent = state.text;
+    byId('copy').disabled = false;
+    byId('printBtn').disabled = false;
+    byId('said').textContent = '';
+  }
+
+  REQUIRED.concat(['emiQuoted', 'charge1', 'charge2', 'charge3']).forEach(function (id) {
+    var el = byId(id);
+    if (!el) return;
+    el.addEventListener('input', function () { touched[id] = true; render(); });
+    el.addEventListener('blur', function () { touched[id] = true; render(); });
+  });
+  ['basis', 'gstPct', 'hadChange'].forEach(function (id) { byId(id).addEventListener('change', render); });
+
+  function fallbackCopy(text) {
+    var box = document.createElement('textarea');
+    box.value = text;
+    box.setAttribute('readonly', '');
+    box.style.position = 'fixed';
+    box.style.top = '-1000px';
+    box.style.opacity = '0';
+    document.body.appendChild(box);
+    box.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (error) { ok = false; }
+    document.body.removeChild(box);
+    return ok;
+  }
+
+  byId('copy').addEventListener('click', function () {
+    var text = state.text;
+    if (!text) return;
+    var done = function (ok) { byId('said').textContent = ok ? 'Copied. Paste it into the email or message to the lender.' : 'Copy did not work in this browser: select the statement above and copy it by hand.'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text)); });
+    } else { done(fallbackCopy(text)); }
+  });
+
+  byId('printBtn').addEventListener('click', function () { if (state.text) window.print(); });
+})();
+</script>
+</body>
+</html>
