@@ -172,3 +172,22 @@ covered by them. All three read `DRIFT_TOLERANCE_PAISE`, so a change to the rule
 sentence saying something else.
 
 The size bar, the abandon conditions and the rest of the prediction table are unchanged.
+
+## Amendment 2, appended after the page was built and before the served measurement
+
+Two changes, both from looking at the rendered page rather than the DOM, and both recorded here
+rather than folded silently into the code.
+
+**The absorber's card and statement now lead with the figure they transfer.** They led with the
+rounded share and put the adjusted total underneath, which is backwards for the one person on the
+page who has to send money: reading the large figure would overshoot the household total by the very
+paisa the absorber was named to absorb. The card now shows the transfer figure, with "Rounded share
+X, adjusted by the remainder this person covers" underneath, and the statement reads the same way.
+Both figures stay visible, so the paisa can be seen moving. P14's case list grows from 8 to 9 to
+cover the ordering rather than only the presence of the number.
+
+**One more check, because a number that does not match its own parts is the failure this page exists
+to catch in other people's calculators:** over 200 households, the shares-sum line equals the sum of
+the person totals, and when the drift is not zero that sum differs from the bills. 0 failures of 200.
+
+No prediction has changed its predicted value. P11 still gates on the transferred bytes from the relay.

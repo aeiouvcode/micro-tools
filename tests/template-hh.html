@@ -298,9 +298,12 @@ __ENGINE__
     for (var j = 0; j < res.perPerson.length; j += 1) {
       var p = res.perPerson[j];
       var lines = p.lines.map(function(l){ return '<tr><td>' + l.bill + '</td><td><span class="amt">' + ENGINE.formatMoney(l.share, c) + '</span></td></tr>'; }).join('');
-      cards += '<div class="card"><p class="lbl">' + p.name + '</p><p class="net">' + ENGINE.formatMoney(p.total, c) + '</p>'
+      // The absorber is the one person who has to send money, so their card leads with the figure
+      // they transfer and keeps the rounded share underneath as the explanation.
+      var covers = p.absorbs && res.totals.drift !== 0n;
+      cards += '<div class="card"><p class="lbl">' + p.name + '</p><p class="net">' + ENGINE.formatMoney(covers ? p.adjustedTotal : p.total, c) + '</p>'
         + '<p class="meta">' + ENGINE.formatDays(p.days) + ' of ' + res.days + '</p>'
-        + (p.absorbs && res.totals.drift !== 0n ? '<p class="dir">Total with the remainder covered: ' + ENGINE.formatMoney(p.adjustedTotal, c) + '</p>' : '')
+        + (covers ? '<p class="dir">Rounded share ' + ENGINE.formatMoney(p.total, c) + ', adjusted by the remainder this person covers.</p>' : '')
         + '<div class="scroll"><table class="ptable"><tbody>' + lines + '</tbody></table></div></div>';
     }
     byId('personCards').innerHTML = cards;

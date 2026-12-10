@@ -270,9 +270,13 @@ export function statementText(person, result, meta) {
     out.push('');
     for (const line of person.lines) out.push(`${line.bill}: ${formatMoney(line.share, currency)}`);
     out.push('');
-    out.push(`Total for ${person.name}: ${formatMoney(person.total, currency)}`);
-    if (person.absorbs && result.totals.drift !== 0n) {
-        out.push(`Total with the remainder ${person.name} covers: ${formatMoney(person.adjustedTotal, currency)}`);
+    // The person covering the remainder is the one who has to send money, so their statement leads
+    // with the figure they transfer and explains the rounded share underneath it.
+    const covers = person.absorbs && result.totals.drift !== 0n;
+    out.push(`Total for ${person.name}: ${formatMoney(covers ? person.adjustedTotal : person.total, currency)}`);
+    if (covers) {
+        const mag = result.totals.drift < 0n ? -result.totals.drift : result.totals.drift;
+        out.push(`Rounded share ${formatMoney(person.total, currency)}, adjusted by the ${mag.toString()} ${unitWord(mag, currency)} remainder ${person.name} covers.`);
     }
     if (result.totals.drift !== 0n && !result.absorber) out.push(unreconciledSentence(result.totals.drift, currency));
     out.push(`Bills for the month: ${formatMoney(result.totals.billed, currency)}`);

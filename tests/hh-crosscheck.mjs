@@ -184,7 +184,10 @@ const noAbsorber = computeHousehold(cBase);
 const withAbsorber = computeHousehold({ ...cBase, absorber: 'Bilal' });
 const p14 = [];
 p14.push(['default shows no adjusted figure', !statementText(noAbsorber.perPerson[1], noAbsorber, {}).includes('Total with the remainder')]);
-p14.push(['choosing a person shows their adjusted total', statementText(withAbsorber.perPerson[1], withAbsorber, {}).includes('Total with the remainder Bilal')]);
+p14.push(['choosing a person leads with the adjusted total they transfer',
+    statementText(withAbsorber.perPerson[1], withAbsorber, {}).includes('Total for Bilal: ' + formatMoney(withAbsorber.perPerson[1].adjustedTotal))]);
+p14.push(['and the rounded share is shown underneath it as the explanation',
+    /Rounded share ₹/.test(statementText(withAbsorber.perPerson[1], withAbsorber, {}))]);
 p14.push(['the household total lands on the bills', withAbsorber.totals.adjustedSum === withAbsorber.totals.billed]);
 p14.push(['the statement names the absorber', /Bilal/.test(driftSentence(withAbsorber.totals.drift, '₹', 'Bilal'))]);
 p14.push(['changing the absorber moves only the adjusted figure', (() => {
@@ -194,8 +197,9 @@ p14.push(['changing the absorber moves only the adjusted figure', (() => {
 })()]);
 p14.push(['a name outside the household is refused with no figure', computeHousehold({ ...cBase, absorber: 'Zoya' }).errors.includes(ERRORS.badAbsorber)]);
 p14.push(['the drift sentence changes with the choice', driftSentence(2n, '₹') !== driftSentence(2n, '₹', 'Asha')]);
-p14.push(['the absorber\'s rounded share is still shown beside the adjusted one', withAbsorber.perPerson[1].total !== withAbsorber.perPerson[1].adjustedTotal
-    && statementText(withAbsorber.perPerson[1], withAbsorber, {}).includes(formatMoney(withAbsorber.perPerson[1].total))]);
+p14.push(['both figures appear, so the reader can see the paisa move', withAbsorber.perPerson[1].total !== withAbsorber.perPerson[1].adjustedTotal
+    && statementText(withAbsorber.perPerson[1], withAbsorber, {}).includes(formatMoney(withAbsorber.perPerson[1].total))
+    && statementText(withAbsorber.perPerson[1], withAbsorber, {}).includes(formatMoney(withAbsorber.perPerson[1].adjustedTotal))]);
 check('P14 the absorber control does what it says', p14.every((x) => x[1]), `${p14.filter((x) => x[1]).length} of ${p14.length}: ${p14.filter((x) => !x[1]).map((x) => x[0]).join('; ') || 'all'}`);
 
 // ---------------------------------------------------------------- P15, the closed form is exact
@@ -211,6 +215,21 @@ for (const row of oracle) {
     }
 }
 check('P15 with an absorber named every bill closes exactly', p15 === 0, `${p15} of ${p15Bills} bills failed`);
+
+// ---------------------------------------------------------------- the sum line agrees with its parts
+let sumLine = 0, sumCases = 0;
+for (let i = 0; i < 200; i += 1) {
+    const got = computeHousehold(oracle[i].input);
+    if (got.errors.length) continue;
+    sumCases += 1;
+    const parts = got.perPerson.reduce((s, p) => s + p.total, 0n);
+    const text = householdText(got, {});
+    const line = `Sum of everyone's rounded shares: ${formatMoney(parts, got.currency)}`;
+    if (!text.includes(line)) sumLine += 1;
+    if (got.totals.drift !== 0n && parts === got.totals.billed) sumLine += 1;
+}
+check('the shares-sum line equals the sum of the person totals, and differs from the bills when the drift is not zero',
+    sumLine === 0, `${sumLine} of ${sumCases} households`);
 
 // ---------------------------------------------------------------- the drift sentence reads the constant
 const moved = DRIFT_WORDS.some('2', 'paise', 'less');
