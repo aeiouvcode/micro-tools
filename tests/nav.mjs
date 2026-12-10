@@ -142,6 +142,11 @@ for (const page of pages) {
   }
 }
 
+const rootFiles = readdirSync(root).filter((name) => name.endsWith('.html')).sort();
+const rootWithout = rootFiles.filter((name) => !readFileSync(join(root, name), 'utf8').includes(START));
+const expectedWithout = ['index.html'];
+const withoutMatches = rootWithout.length === expectedWithout.length && rootWithout.every((name) => expectedWithout.includes(name));
+
 if (check) {
   if (problems.length) {
     console.log(`nav: ${problems.length} page(s) do not carry the current block: ${problems.join(', ')}`);
@@ -150,8 +155,12 @@ if (check) {
     console.log('nav: page build (build.mjs, build-ff.mjs, build-lq.mjs), then re-run this check.');
     process.exit(1);
   }
-  console.log(`nav: all ${pages.length} tool pages carry the current footer and related links`);
+  if (!withoutMatches) {
+    console.log(`nav: the root html files without the footer are ${rootWithout.join(', ') || 'none'}, expected ${expectedWithout.join(', ')}`);
+    process.exit(1);
+  }
+  console.log(`nav: ${pages.length} of ${rootFiles.length} root html files carry the current footer and related links; ${expectedWithout.join(', ')} carries none, by design`);
 } else {
   console.log(`nav: wrote the block into ${written} of ${pages.length} pages (${pages.length - written} already current)`);
 }
-console.log(`nav: ${pages.length} pages, ${CATEGORIES.reduce((n, c) => n + c[1].length, 0)} categorised`);
+console.log(`nav: ${pages.length} of ${rootFiles.length} root html files carry the footer, ${CATEGORIES.reduce((n, c) => n + c[1].length, 0)} categorised`);

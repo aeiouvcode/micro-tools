@@ -196,3 +196,80 @@ figures a computed state left behind are gone after a flag is ticked: that check
 The shipped page measures raw 54,396 bytes and gzip -9 25,616 bytes. Both bars still hold, and the
 gzip bar now has 384 bytes of headroom rather than 479. The earlier figures are left above rather
 than replaced, so the record shows what was measured and what changed.
+
+### Why the date helpers stayed where they are, in full
+
+The plan above moved `dayNumber` and `monthLabel` into a new `dates.mjs` so that two pages would
+lift one module. They stayed in `payoff.mjs` instead, and the reasoning belongs on the record
+rather than only in a commit message.
+
+Moving them changes the bytes of `loan-payoff-quote-check.html`, because its build lifts those two
+functions verbatim into the page. That page's raw size, gzip size and page hash are already
+published as predictions in its own pre-registration, and it is already in a bundle handed over for
+publication. Editing a served artefact to improve the shape of the source would have made three
+published figures wrong for no gain to any reader. A page's identity is the more valuable record.
+
+What the split was for is one date arithmetic shared by two pages, with a guard that notices a
+fork. That property is tested directly instead: `tests/build-dm.mjs` slices the two functions out of
+`payoff.mjs` and refuses to write the deposit page unless the same text is present, byte for byte,
+in `loan-payoff-quote-check.html`; `tests/dm-crosscheck.mjs` then feeds a copy of `payoff.mjs` with
+one character changed through the same check and requires it to be rejected. A new module would
+have added a third file to keep in step and proved nothing the identity check does not already
+prove. `payoff.mjs` is already the single source both builds lift from, so the module split was
+tidying, not structure.
+
+The guard fires in both directions and is reported as P1's neighbour above: the unmutated text
+passes, the mutated copy is rejected.
+
+## Measured on the served bytes
+
+The relay applied the tree, the Pages build completed, and the live files were then read through a
+real browser at their public URLs and hashed in the page context with `crypto.subtle` over the
+response body, so these are the served bytes and not a copy of the local build:
+
+| File | Status | Bytes | sha256 |
+| --- | --- | --- | --- |
+| deposit-maturity-check.html | 200 | 54,396 | b7a3484f2b8f6dbef6c1557da995119c4e96386ebd491d06ae4a790a004de5be |
+| loan-payoff-quote-check.html | 200 | 55,230 | 9a3a3ae67bf4e46fb59d9345bd0546012749eaefa5c0717039b8076371746548 |
+| index.html | 200 | 12,883 | 30ed717516e3b2e4afe3aa8dc33f76241ca8e00f359f51b9cc0580cf77f29455 |
+| age-calculator.html | 200 | 9,203 | 89cfbe95a16efd0ed321ec6bb12083ab90a2a4d94973bce516412829dc113070 |
+
+All four match the committed files byte for byte. The new page carries the icon link, and
+`/micro-tools/favicon.ico` answers 200, `image/vnd.microsoft.icon`, 1,150 bytes, so no request goes
+to the origin root.
+
+### P7, corrected: the page is not one request
+
+P7 said "1 request, 0 other origins". The second half is right and the first half is wrong. The
+document is one request, and the browser also asks for the icon because the head links it, and gets
+it from the same directory. So the true statement is **two requests to the server and none to any
+other origin**, with the font inline as a data URI. The claim that was meant was "no external
+subresources", which the page does guarantee; "one request" was wrong by one same-origin favicon
+fetch. The prediction stands as written and this is reported as a MISS on the wording, with the
+measured figures beside it.
+
+How it was measured, and its limit: the browser's resource timing returned no entries for this
+page, so the count comes from the document's own structure (no `script src`, no `img`, one relative
+icon link, inline CSS, inline font) plus a favicon fetch issued from the page context. A harness
+that intercepts requests is the stronger instrument; the parent's measurement counted four requests
+including two data URIs, and this page has no image element at all, so its fourth request is not
+from this page.
+
+### The footer count, corrected
+
+"31 of 31 pages carry the footer" was the right numerator over the wrong denominator. There are 32
+root html files: 31 tool pages and `index.html`. All 31 tool pages carry the footer and
+`index.html` carries none, which is the arrangement it has always had. `tests/nav.mjs --check` now
+prints "31 of 32 root html files carry the current footer" and fails if any root file other than
+`index.html` loses the block, or if `index.html` gains one.
+
+### The tree that stalled the build
+
+The bundle carried a tracked symlink named `node_modules` pointing at an absolute path in a sandbox
+temp directory, swept in by `git add -A` in a clone where a browser harness had its packages
+linked. The Pages build stalled on it with a zero duration and the new page stayed 404 until the
+relay removed it in one commit, after which the same tree built in 38 seconds. In this clone
+`node_modules` is now ignored and untracked, and `tests/packet-check.mjs` refuses to let a bundle
+leave with a symlink, anything under `node_modules`, a build or cache artefact, or a tracked file
+that names this machine's tooling paths. Every harness was green throughout: none of them looks at
+the tree.
