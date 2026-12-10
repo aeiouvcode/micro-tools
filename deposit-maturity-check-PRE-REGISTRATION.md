@@ -135,3 +135,64 @@ was the payoff page's P3 miss. Each guard here states its firing value up front:
 
 (To be appended after the served-bytes measurement. Predictions are reported as PASS or MISS with
 the actual figure; a miss is not a bar that moves.)
+
+## Outcome
+
+Appended after the measurements. Nothing above this line was edited. Every figure below was
+measured on the committed page `deposit-maturity-check.html` or on the engine it carries, by the
+harnesses named beside it. Two predictions are partly measured and say so.
+
+| # | Result | The figure |
+| --- | --- | --- |
+| P1 | PASS | 0 paise difference from the Python Fraction oracle on all four outputs (maturity value, interest, tax, and the value with rounding only at maturity) across 5,000 random deposits. Not "within ₹1": zero. `tests/dm-crosscheck.mjs` |
+| P2 | PASS | The two rounding conventions differ by at most 8 paise, and 100.00% of the 5,000 cases stay within ₹50. Predicted at least 95%; the magnitude came in far below the bar |
+| P3 | PASS | The identity holds in 5,000 of 5,000 cases. The control fires at a ₹1.01 perturbation and does not fire at ₹1.00, both asserted |
+| P4 | PASS | 11 of 11 on the rendered page: 3 exact credits MATCH, 3 short credits read DIFFERS with the exact shortfall, and the 5 constructed refusals show CANNOT CHECK on every line with no rupee figure on any line. `tests/dm-page.mjs` |
+| P4b | PASS | 715 of 715 flagged cases refuse; 0 of 4,285 unflagged cases refuse, and no unflagged case leaves a line blank |
+| P5 | PASS | ₹1.00 reads MATCH and ₹1.01 reads DIFFERS ₹1.01, both measured on the rendered page, not in the engine |
+| P6 | PASS | 0 of the 12 advice terms in the page's visible text. The control sentence is flagged on 5 of them, so the scan can fire |
+| P7 | PARTLY MEASURED | Raw 54,062 bytes (bar 60,000) and gzip -9 25,521 bytes (bar 26,000), measured on the committed file. The request count and the other-origin count are claims about the served site and are not measurable until the relay applies this tree; the file carries no external reference except the schema.org context string in its JSON-LD, which is data, not a request |
+| P8 | PASS | 25 render-and-scroll checks at 320, 393, 430, 431 and 900 px (the verdict card, a line amount, the copy button and the statement each rendered with a non-zero box, and no sideways scroll at any width), plus 3 checks at 320 px with a nine-figure amount, which is not clipped |
+| P9 | PASS | 0 plain-thousands cells. Every rendered money cell uses Indian grouping |
+| P10 | PASS | 200 of 200 sampled statements carry the tool URL, all four line labels, the credited figure, the rechecked figure and a verdict, and none carries an advice term. The clipboard read-back on the page matched the statement byte for byte |
+| P11 | PASS | Identical output under TZ=UTC, TZ=Asia/Calcutta and TZ=America/Los_Angeles, and identical on the page after a reload |
+| P12 | PASS locally, served part pending | The generator reproduces the page byte for byte; the card is on the front door; the card count re-ran from 30 to 31 and `tests/index-cards.mjs` passes 31 of 31 with reachability; the new head carries the favicon link. The served-page check waits on the relay |
+| P13 | PASS | 0 of the 12 fetched results take the reader's credited amount and recompute it, across the three queries listed above, with their URLs in `/downloads/research/next-candidates-2026-12-10b.md`. The caveat stands: a tool rendered by JavaScript can be invisible to a fetch, so this is a measured absence in what was fetched, not a claim that no such tool exists anywhere |
+
+### The one deviation from the plan above
+
+The shared-engine section said `dayNumber` and `monthLabel` would move out of `payoff.mjs` into a
+new `dates.mjs`. They did not move: they stayed in `payoff.mjs`, which is already the module both
+pages' builds lift from, because moving them would have changed the bytes of
+`loan-payoff-quote-check.html`, whose size figures are already published. The guard is built as
+specified and is stronger for it: `tests/build-dm.mjs` refuses to write a page unless the lifted
+date text is byte-identical in both generated pages, and `tests/dm-crosscheck.mjs` feeds a mutated
+copy of `payoff.mjs` through the same check and requires it to be rejected. Both run green.
+
+### What the page says about rounding, and why
+
+The P2 measurement is a finding, not only a test result: on these terms the two conventions differ
+by paise, not rupees. So the page says so in its own words, in the section under the result:
+a bank that rounds only at maturity is not a shortfall, and the page will not describe it as one.
+The figure quoted there is the measured 8 paise, and it is stated as what was measured on 5,000
+deposits rather than as a general rule.
+
+### Still to be measured on the served bytes
+
+P7's request and origin counts, and the served-page half of P12. Both need the relay to apply this
+tree to `micro-tools` first. The page's own figures above are about the file, and are labelled as
+such.
+
+### Correction, in the same session and before this tree was published
+
+The P7 figures first written above (raw 54,062, gzip -9 25,521) were measured on a build that had a
+defect the harnesses did not catch and the screenshots did. In the refusal state the summary line
+under the lines still carried a rupee figure left over from the previous computed state, so the
+page said "no figure is offered on any line" and then printed two of them. Fixed by clearing every
+output line at the start of each render, and `tests/dm-page.mjs` now refuses to pass unless the
+figures a computed state left behind are gone after a flag is ticked: that check is
+"refusing after a computed state leaves no rupee figure in the card", and it fails on the old page.
+
+The shipped page measures raw 54,396 bytes and gzip -9 25,616 bytes. Both bars still hold, and the
+gzip bar now has 384 bytes of headroom rather than 479. The earlier figures are left above rather
+than replaced, so the record shows what was measured and what changed.

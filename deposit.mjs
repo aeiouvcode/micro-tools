@@ -44,23 +44,27 @@ export function verdictFor(diffPaise) {
 
 /**
  * The recheck. `refuse` is a list of reasons the maturity cannot be rebuilt (premature closure,
- * rate change, loan-backed, no tax rate given); any of them makes every money line CANNOT CHECK
- * with no number, because a wrong figure here would put a DIFFERS on a credit that is correct.
+ * rate change, loan-backed, no tax rate given, tax given as an amount rather than a rate); any of
+ * them makes every money line CANNOT CHECK with no number, because a wrong figure here would put a
+ * DIFFERS on a credit that is correct.
  */
 export function checkDeposit(input) {
-  const { principalPaise, rateMicro, quarters, tdsPct, creditedPaise, refuse = [] } = input;
+  const {
+    principalPaise, rateMicro, quarters, tdsPct, creditedPaise,
+    quotedInterestPaise = null, quotedTdsPaise = null, refuse = [],
+  } = input;
   const refuses = refuse.filter(Boolean);
   if (refuses.length > 0) {
     return {
       ok: true, refused: true, reasons: refuses,
       lines: [
-        { key: 'principal', label: 'Principal', quotedPaise: principalPaise, recomputedPaise: null, diffPaise: null, verdict: 'cannot-check', note: refuses[0] },
+        { key: 'principal', label: 'Principal', quotedPaise: null, recomputedPaise: null, diffPaise: null, verdict: 'cannot-check', note: refuses[0] },
         { key: 'interest', label: 'Interest to maturity', quotedPaise: null, recomputedPaise: null, diffPaise: null, verdict: 'cannot-check', note: 'Not rebuilt.' },
         { key: 'tds', label: 'Tax deducted at source', quotedPaise: null, recomputedPaise: null, diffPaise: null, verdict: 'cannot-check', note: 'Not rebuilt.' },
-        { key: 'maturity', label: 'Maturity value', quotedPaise: creditedPaise, recomputedPaise: null, diffPaise: null, verdict: 'cannot-check', note: 'No verdict: the terms cannot produce a figure.' },
+        { key: 'maturity', label: 'Maturity value', quotedPaise: null, recomputedPaise: null, diffPaise: null, verdict: 'cannot-check', note: 'No verdict: the terms cannot produce a figure.' },
       ],
-      total: { key: 'maturity', quotedPaise: creditedPaise, recomputedPaise: null, diffPaise: null, verdict: 'cannot-check' },
-      sumCheck: { componentSumPaise: null, quotedTotalPaise: creditedPaise, diffPaise: null, verdict: 'cannot-check' },
+      total: { key: 'maturity', label: 'Maturity value', quotedPaise: null, recomputedPaise: null, diffPaise: null, verdict: 'cannot-check' },
+      sumCheck: { componentSumPaise: null, quotedTotalPaise: null, diffPaise: null, verdict: 'cannot-check' },
       basis: { perQuarterPaise: null, atMaturityPaise: null },
     };
   }
@@ -78,8 +82,8 @@ export function checkDeposit(input) {
 
   const lines = [
     line('principal', 'Principal', principalPaise, principalPaise, 'The amount deposited.'),
-    line('interest', 'Interest to maturity', null, interest, `${quarters} quarters, interest rounded to the paise each quarter.`),
-    line('tds', 'Tax deducted at source', null, tax, `At the ${tdsPct}% you gave. The page does not model your tax position.`),
+    line('interest', 'Interest to maturity', quotedInterestPaise, interest, `${quarters} quarters, interest rounded to the paise each quarter.`),
+    line('tds', 'Tax deducted at source', quotedTdsPaise, tax, `At the ${tdsPct}% you gave. The page does not model your tax position.`),
     line('maturity', 'Maturity value', creditedPaise, maturity, 'Principal plus interest, less tax at source.'),
   ];
 
@@ -96,6 +100,51 @@ export function checkDeposit(input) {
     interestPaise: interest,
     tdsPaise: tax,
     maturityPaise: maturity,
-    format: (paise) => formatMoney(paise, '₹'),
   };
+}
+
+/** The figure a difference is measured in, unsigned, so a statement never prints a minus sign. */
+function amount(paise) {
+  const value = paise < 0n ? -paise : paise;
+  return formatMoney(value, '₹');
+}
+
+/**
+ * The statement the reader sends to the branch. Only what they typed and what the arithmetic
+ * derives: no advice, no entitlement, no figure that did not come from one of those two places.
+ */
+export function statementText(result, meta = {}) {
+  const out = [];
+  out.push('Deposit maturity check');
+  if (meta.terms) out.push(meta.terms);
+  if (meta.dates) out.push(meta.dates);
+  if (meta.tdsLabel) out.push('Tax at source: ' + meta.tdsLabel);
+  out.push('');
+  if (result.refused) {
+    for (const item of result.lines) out.push(`${item.label}: not checked`);
+    out.push('');
+    out.push('Why: ' + result.reasons.join(' '));
+  } else {
+    for (const item of result.lines) {
+      if (item.quotedPaise === null) {
+        out.push(`${item.label}: not shown on the receipt; the arithmetic gives ${formatMoney(item.recomputedPaise, '₹')}`);
+        continue;
+      }
+      const verdict = item.verdict === 'match' ? 'MATCH' : item.verdict === 'differs' ? 'DIFFERS ' + amount(item.diffPaise) : 'CANNOT CHECK';
+      out.push(`${item.label}: receipt ${formatMoney(item.quotedPaise, '₹')}, arithmetic ${formatMoney(item.recomputedPaise, '₹')}, ${verdict}`);
+    }
+    out.push('');
+    out.push(`Interest rounded each quarter gives ${formatMoney(result.basis.perQuarterPaise, '₹')}; rounded only at maturity it gives ${formatMoney(result.basis.atMaturityPaise, '₹')}. The difference between the two conventions is ${amount(result.basis.atMaturityPaise - result.basis.perQuarterPaise)} on these terms.`);
+    const total = result.total;
+    if (total.verdict === 'differs') {
+      out.push('');
+      out.push(`Question for the branch: the maturity value on the receipt is ${amount(total.diffPaise)} ${total.diffPaise > 0n ? 'above' : 'below'} what these terms give. Which rounding convention and which day count produced the credited figure?`);
+    } else if (total.verdict === 'match') {
+      out.push('');
+      out.push('The credited maturity value agrees with the arithmetic on these terms within one rupee.');
+    }
+  }
+  out.push('');
+  out.push(TOOL_URL);
+  return out.join('\n');
 }

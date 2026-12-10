@@ -73,7 +73,9 @@ const structure = await page.evaluate(() => ({
 }));
 check('the front door has a search box', structure.search, structure);
 check('five categories with jump links', structure.cats.length === 5 && structure.jumpLinks === 5, structure);
-check('all 30 cards are still on the front door', structure.cards === 30, structure);
+// Pinned deliberately: the front door's card count is a claim, so a page added or dropped
+// without this line changing fails here as well as in index-cards.mjs.
+check('all 31 cards are still on the front door', structure.cards === 31, structure);
 check('no sideways scroll at 390', structure.scroll.w <= structure.scroll.c + 1, structure.scroll);
 
 await page.screenshot({ path: '/downloads/index-nav-390.png' });
@@ -99,7 +101,7 @@ check('searching "json" leaves the three JSON tools', json.visible.length === 3 
 const none = await search('zzzz');
 check('a search with no match says no tool matches', none.visible.length === 0 && /No tool matches/.test(none.count), none);
 const cleared = await search('');
-check('clearing the search brings every card back', cleared.visible.length === 30 && cleared.visibleCategories === 5, cleared);
+check('clearing the search brings every card back', cleared.visible.length === 31 && cleared.visibleCategories === 5, cleared);
 
 // ---- a tool page ------------------------------------------------------------------------------
 await page.goto(`${origin}/age-calculator.html`, { waitUntil: 'load' });

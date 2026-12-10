@@ -5,7 +5,9 @@
 import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkDeposit, valuePerQuarter, valueAtMaturityOnly, tdsPaise, verdictFor } from '../deposit.mjs';
+import { readFileSync } from 'node:fs';
+import { checkDeposit, valuePerQuarter, valueAtMaturityOnly, tdsPaise, verdictFor, statementText, TOOL_URL } from '../deposit.mjs';
+import { assertDateIdentity } from './date-identity.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 let fails = 0;
@@ -90,6 +92,85 @@ const notRefused = checkDeposit({
 check('P4b an unflagged deposit computes every line', notRefused.refused === false && notRefused.lines.every((line) => line.recomputedPaise !== null), notRefused.lines);
 
 check('the tolerance boundary is one rupee', verdictFor(100n) === 'match' && verdictFor(101n) === 'differs', {});
+
+
+// ---- P4b: the refusal path across the whole set, in both directions -------------------------
+let flaggedRefused = 0;
+let flaggedTotal = 0;
+let unflaggedRefused = 0;
+let unflaggedTotal = 0;
+let unflaggedBlank = 0;
+oracle.cases.forEach((c, index) => {
+  const flagged = index % 7 === 0;
+  const refuse = flagged ? ['A constructed refusal reason.'] : [];
+  const result = checkDeposit({
+    principalPaise: BigInt(c.principalPaise), rateMicro: BigInt(c.rateMicro), quarters: c.quarters,
+    tdsPct: c.tdsPct, creditedPaise: BigInt(c.creditedPaise), refuse,
+  });
+  if (flagged) {
+    flaggedTotal += 1;
+    if (result.refused && result.lines.every((line) => line.verdict === 'cannot-check' && line.recomputedPaise === null)) flaggedRefused += 1;
+  } else {
+    unflaggedTotal += 1;
+    if (result.refused) unflaggedRefused += 1;
+    if (result.lines.some((line) => line.recomputedPaise === null)) unflaggedBlank += 1;
+  }
+});
+report('P4b flagged cases refused', `${flaggedRefused} of ${flaggedTotal}`);
+report('P4b unflagged cases refused', `${unflaggedRefused} of ${unflaggedTotal}`);
+check('P4b every flagged case refuses with no figure', flaggedRefused === flaggedTotal && flaggedTotal > 0, { flaggedRefused, flaggedTotal });
+check('P4b no unflagged case refuses, and none leaves a line blank', unflaggedRefused === 0 && unflaggedBlank === 0, { unflaggedRefused, unflaggedBlank });
+
+// ---- P10: the statement, on 200 sampled deposits -------------------------------------------
+const TERMS = ['entitled', 'illegal', 'you must', 'recover', 'section', '§', 'RBI', 'ombudsman', 'unlawful', 'guarantee', 'sue', 'complaint'];
+const scan = (text) => TERMS.filter((term) => new RegExp(`\\b${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(text));
+const money = (paise) => {
+  const value = paise < 0n ? -paise : paise;
+  const whole = (value / 100n).toString();
+  const paisePart = String(value % 100n).padStart(2, '0');
+  const last = whole.length > 3 ? whole.slice(-3) : whole;
+  const rest = whole.length > 3 ? whole.slice(0, -3) : '';
+  const groups = rest === '' ? [] : rest.replace(/\B(?=(\d{2})+(?!\d))/g, ',').split(',');
+  return '₹' + (groups.length ? groups.join(',') + ',' : '') + last + '.' + paisePart;
+};
+let statementOk = 0;
+const sample = oracle.cases.filter((c, index) => index % 25 === 0).slice(0, 200);
+for (const c of sample) {
+  const result = checkDeposit({
+    principalPaise: BigInt(c.principalPaise), rateMicro: BigInt(c.rateMicro), quarters: c.quarters,
+    tdsPct: c.tdsPct, creditedPaise: BigInt(c.creditedPaise),
+  });
+  const text = statementText(result, { terms: 'the terms', dates: '', tdsLabel: c.tdsPct + '% of the interest' });
+  const hasLabels = ['Principal', 'Interest to maturity', 'Tax deducted at source', 'Maturity value'].every((label) => text.includes(label));
+  const hasUrl = text.includes(TOOL_URL);
+  const hasCredited = text.includes(money(BigInt(c.creditedPaise)));
+  const hasRecomputed = text.includes(money(BigInt(c.expected.maturityPaise)));
+  const hasVerdict = /MATCH|DIFFERS|CANNOT CHECK/.test(text);
+  const clean = scan(text).length === 0;
+  if (hasLabels && hasUrl && hasCredited && hasRecomputed && hasVerdict && clean) statementOk += 1;
+}
+report('P10 statements complete and free of advice terms', `${statementOk} of ${sample.length}`);
+check('P10 every sampled statement carries the URL, the labels, both figures, a verdict, and no advice term', statementOk === sample.length && sample.length === 200, { statementOk, of: sample.length });
+
+// ---- P11: the same input under three timezones --------------------------------------------
+const TZ_SCRIPT = `
+import { checkDeposit, statementText } from '${join(here, '..', 'deposit.mjs')}';
+const r = checkDeposit({ principalPaise: 50000000n, rateMicro: 710n, quarters: 8, tdsPct: 10, creditedPaise: 56850800n, quotedInterestPaise: 7612000n, quotedTdsPaise: 761200n });
+process.stdout.write(statementText(r, { terms: 'terms', dates: '', tdsLabel: '10% of the interest' }));
+`;
+const outputs = ['UTC', 'Asia/Calcutta', 'America/Los_Angeles'].map((tz) => execFileSync(process.execPath, ['--input-type=module', '-e', TZ_SCRIPT], { env: { ...process.env, TZ: tz } }).toString());
+check('P11 identical output under TZ=UTC, Asia/Calcutta and America/Los_Angeles', outputs[0] === outputs[1] && outputs[1] === outputs[2] && outputs[0].length > 0, { lengths: outputs.map((o) => o.length) });
+
+// ---- the fork guard: a mutated date helper must be rejected -------------------------------
+const payoffSource = readFileSync(join(here, '..', 'payoff.mjs'), 'utf8');
+const page = readFileSync(join(here, '..', 'deposit-maturity-check.html'), 'utf8');
+let passed = false;
+try { assertDateIdentity(payoffSource, { 'deposit-maturity-check.html': page }); passed = true; } catch (error) { passed = false; }
+check('the date helpers in this page are the text in payoff.mjs', passed, {});
+const mutated = payoffSource.replace("return Number(m[3]) + ' ' + MONTH_NAMES", "return Number(m[3]) + ', ' + MONTH_NAMES");
+let rejected = false;
+try { assertDateIdentity(mutated, { 'deposit-maturity-check.html': page }); } catch (error) { rejected = true; }
+check('the fork guard fires on a mutated copy of the date helper', rejected && mutated !== payoffSource, { changed: mutated !== payoffSource });
 
 console.log(fails === 0 ? 'dm-crosscheck: all checks passed' : `dm-crosscheck: ${fails} check(s) failed`);
 process.exit(fails === 0 ? 0 : 1);

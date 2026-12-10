@@ -27,6 +27,7 @@ const RELATED = {
   'check-digit.html': ['unit-converter.html', 'json-schema-validator.html', 'password-generator.html'],
   'compound-interest.html': ['sip-calculator.html', 'xirr-cagr.html', 'swp-planner.html'],
   'cron-next-runs.html': ['working-days-custom.html', 'age-calculator.html', 'unit-converter.html'],
+  'deposit-maturity-check.html': ['loan-payoff-quote-check.html', 'compound-interest.html', 'emi-calculator.html'],
   'csv-money-reconciliation.html': ['in-hand-salary-manual.html', 'gst-calculator.html', 'full-and-final-settlement.html'],
   'emi-calculator.html': ['emi-prepayment.html', 'loan-effective-rate.html', 'loan-payoff-quote-check.html'],
   'emi-prepayment.html': ['emi-calculator.html', 'loan-effective-rate.html', 'loan-payoff-quote-check.html'],
@@ -55,7 +56,7 @@ const RELATED = {
 
 /** Category grouping for the front door, from the names rather than an invented taxonomy. */
 const CATEGORIES = [
-  ['Money and loans', ['compound-interest.html', 'emi-calculator.html', 'emi-prepayment.html', 'loan-effective-rate.html', 'loan-payoff-quote-check.html', 'sip-calculator.html', 'swp-planner.html', 'xirr-cagr.html']],
+  ['Money and loans', ['compound-interest.html', 'emi-calculator.html', 'emi-prepayment.html', 'loan-effective-rate.html', 'loan-payoff-quote-check.html', 'deposit-maturity-check.html', 'sip-calculator.html', 'swp-planner.html', 'xirr-cagr.html']],
   ['Pay, tax and settlements', ['in-hand-salary-manual.html', 'hra-exemption.html', 'india-income-tax-ay2026-27.html', 'gst-calculator.html', 'full-and-final-settlement.html', 'move-out-settlement.html', 'rent-proration.html', 'csv-money-reconciliation.html']],
   ['Text and code', ['json-formatter.html', 'json-pointer.html', 'json-schema-validator.html', 'base64-tool.html', 'myers-diff.html', 'word-counter.html']],
   ['Dates and time', ['age-calculator.html', 'working-days-custom.html', 'cron-next-runs.html']],
@@ -69,6 +70,7 @@ const TITLES = {
   'check-digit.html': 'Check digit calculator',
   'compound-interest.html': 'Compound Interest Calculator',
   'cron-next-runs.html': 'Cron next-run parser',
+  'deposit-maturity-check.html': 'Deposit maturity check',
   'csv-money-reconciliation.html': 'CSV money reconciliation',
   'emi-calculator.html': 'EMI Calculator',
   'emi-prepayment.html': 'EMI prepayment calculator',
