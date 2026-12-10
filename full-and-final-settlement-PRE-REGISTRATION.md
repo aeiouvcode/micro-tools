@@ -273,5 +273,8 @@ The gzip figures in this document are single-machine numbers and must not be rea
 identity. The same 57,240-byte page measured 25,897 bytes here and 25,906 with a header and
 25,866 without on a different machine, because gzip's header and deflate choices vary by
 implementation. Gzip is a pass against the P8 bar on the machine that measures it. The raw
-sha256 is the identity: `047f6ab65d087a9ce2ba18fc41b9b59fc7884e8116ad96fed882202fdefd4556` for
-the file as first published, and the hash of the current build once the favicon was added.
+sha256 is the identity, and it changes only when the page's bytes do. The build this document
+was measured against is
+`047f6ab65d087a9ce2ba18fc41b9b59fc7884e8116ad96fed882202fdefd4556`; a later build that adds
+nothing to the page's own content but a `<link rel="icon">` to its head supersedes that hash,
+and the new hash is reported in the repository's commit rather than predicted here.
