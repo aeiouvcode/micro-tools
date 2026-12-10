@@ -213,3 +213,56 @@ too.
 - A statement that needs the page to be understood, so forwarding it loses its meaning.
 - A line that looks computed and is actually an assumption: the guard presented as a rule,
   or the TDS derived when it should be typed.
+
+## Outcome, appended after measurement
+
+Measured on 10 Dec 2026, on the built page `full-and-final-settlement.html` (57,240 bytes raw,
+25,897 bytes gzip -9, sha256 `047f6ab65d087a9ce2ba18fc41b9b59fc7884e8116ad96fed882202fdefd4556`),
+node v22, Chrome via puppeteer-core, 20,000 generated settlements. Nothing above this line was
+edited; the two misses below stay as misses.
+
+| # | Predicted | Measured | Result |
+| --- | --- | --- | --- |
+| P1 | lines sum to net, 0 exceptions | 40,000/40,000 engine runs (module and page copy) | PASS |
+| P2 | differs in under 15% of cases, at most 2 minor units | 4,395 of 20,000 cases differ (21.98%), max 2 paisa | **MISS on the share**, magnitude as predicted |
+| P3 | 0 differences; mutant differs in at least 90% of the 20,000 cases and the check fails | 15,084 notice cases, 0 differences; mutant differed in 15,084 of 15,084 notice cases (100.0% of notice cases, 75.4% of all cases), verdict FAIL as required | 0-differences half PASS; **the 90% threshold MISSES as written** |
+| P4 | 0 mismatches against the oracle | 340,002/340,002 line-and-net comparisons matched | PASS |
+| P5 | binds in 0.5%-1.5% of random cases; label present where it binds and absent where it does not | 183 bindings per engine run (0.915%); constructed C1 binds with the label in the line and the statement, C2 and C3 do not bind and carry no label | PASS |
+| P6 | 0 violations | 40,000/40,000 runs within one month's gross | PASS |
+| P7 | every invalid path has its own message and clears the statement | 10 paths, each with its own message, the statement cleared, the field marked `aria-invalid` | PASS |
+| P8 | raw under 60 KB, gzip under 26 KB | first build 66,865 raw / 27,244 gzip: **both MISS**. After the build was changed to inline only the shared functions the page calls, 57,240 raw / 25,897 gzip | **MISS at first measurement**, PASS as shipped |
+| P9 | URL, every label, net and direction in 100% of sampled statements | present; the clipboard read-back was byte-identical to the statement on screen | PASS |
+| P10 | identical under three timezones | identical under UTC, Asia/Calcutta and America/Los_Angeles | PASS |
+| P11 | identical twice | identical | PASS |
+| P12 | 0 unnamed controls, headings in order, every contrast pair at least 4.5:1 | 0 unnamed; one h1, no level skipped; 12 pairs measured, lowest 5.54:1 | PASS |
+| P13 | 10 of 10 direction-and-width combinations | 10/10. Teeth check: hiding the Net row below 430px drops the harness to 4/10, so the assertion can fail | PASS |
+| P14 | build reproduces the served page byte for byte | three builds, same sha256 each time, including after a deliberate corruption and rebuild | PASS for build-to-file identity; the served-bytes comparison follows publication |
+| P15 | conditional lines only when ticked | 40,000/40,000 runs | PASS |
+
+### What the misses say
+
+P2's share was written before a line existed, from the rent page's 3.16%: this page has five
+computed lines (salary, leave, notice, bonus, gratuity) where the rent page had two fractional
+ones, so there are simply more chances to drift. The magnitude prediction held: never more than
+2 paisa, and the statement names the exact total beside the net.
+
+P3's 90% was unreachable by any mutant, and that is a fault in the prediction rather than in the
+check. The ceiling is the share of cases that carry a notice question at all (75.4% here,
+because 24.6% of the generated cases have no notice period and never call the function). A
+mutant that differed in every case it could reach therefore still lands at 75.4% of all cases.
+The control does its job: it goes red on the mutant and green on the shared function. Written
+again, the threshold would be stated over the cases where a difference is possible.
+
+### Instrument errors caught in this run, kept visible
+
+- The oracle's first version drew the TDS and the bonus twice: once for the typed string and once
+  for the expected figure. 83,764 comparisons "failed" against an oracle that was comparing an
+  amount with a different amount. The engine was right.
+- The oracle emitted the notice line only when a notice period applied, while the page emits it
+  always, as this pre-registration promised. 9,832 key mismatches, all of them the oracle's.
+- The page's row reader read `.length` of a null list and threw on every render; the page showed
+  nothing at all and the layout harness would have reported a blank page as fine if it had not
+  been asserting rendered geometry.
+- The error note for a blank basic said "Type an amount." instead of naming the field's need,
+  and a recovery row's error could not be attached to its input because the DOM ids and the
+  engine's field names had drifted apart.
