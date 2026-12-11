@@ -121,22 +121,34 @@ ${END}`;
 const STYLE = `<style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.82rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}</style>`;
 
 function apply(html, page) {
+  // A page with no closing head tag silently loses the style element: the footer still lands, so the
+  // page looks done and renders unstyled. That is how the recurring-deposit page shipped at 269c3376.
+  if (!html.includes('</head>')) throw new Error(`nav: ${page} has no </head>, so the style element cannot be injected and the footer would render unstyled`);
   let out = html.replace(new RegExp(`${START}[\\s\\S]*?${END}\n?`, 'g'), '');
   out = out.replace(/<style id="suite-nav-style">[\s\S]*?<\/style>\n?/g, '');
   const styleTag = STYLE;
   const nav = block(page);
+  // Prefer </main>; twelve live pages have no main element and take the </body> anchor instead. What is
+  // not allowed is an anchor that is absent: the injection then does nothing, and a page with a footer
+  // but no style (or no footer at all) reads as done. Both are asserted below rather than assumed.
   if (out.includes('</main>')) {
     out = out.replace('</main>', `${nav}\n</main>`);
-  } else {
+  } else if (out.includes('</body>')) {
     out = out.replace('</body>', `${nav}\n</body>`);
+  } else {
+    throw new Error(`nav: ${page} has neither </main> nor </body>, so the footer cannot be placed`);
   }
-  return out.replace('</head>', `${styleTag}\n</head>`);
+  out = out.replace('</head>', `${styleTag}\n</head>`);
+  if (!out.includes(START)) throw new Error(`nav: ${page} did not receive the footer block`);
+  if (!out.includes('<style id="suite-nav-style">')) throw new Error(`nav: ${page} did not receive the style element`);
+  return out;
 }
 
 const pages = Object.keys(TITLES).sort();
 const check = process.argv.includes('--check');
 let written = 0;
 const problems = [];
+const unstyled = [];
 
 for (const page of pages) {
   const path = join(root, page);
@@ -144,6 +156,7 @@ for (const page of pages) {
   const after = apply(before, page);
   if (check) {
     if (before !== after) problems.push(page);
+    else if (!before.includes('<style id="suite-nav-style">')) unstyled.push(page);
   } else if (before !== after) {
     writeFileSync(path, after);
     written += 1;
@@ -164,6 +177,10 @@ if (check) {
     console.log('nav: likely cause if this follows a build: a page regenerated from tests/template*.html drops the');
     console.log('nav: block, because the block is applied after the build. Run `node tests/nav.mjs` again after any');
     console.log('nav: page build (build.mjs, build-ff.mjs, build-lq.mjs), then re-run this check.');
+    process.exit(1);
+  }
+  if (unstyled.length) {
+    console.log(`nav: ${unstyled.length} page(s) carry the footer without the style element: ${unstyled.join(', ')}`);
     process.exit(1);
   }
   if (!withoutMatches) {

@@ -123,8 +123,21 @@ if (!out.includes('<link rel="icon" href="favicon.ico">')) throw new Error('buil
 if (process.argv.includes('--check')) {
   if (!existsSync(outPath)) throw new Error('build-lq: no page on disk to compare with');
   const disk = readFileSync(outPath, 'utf8');
-  if (disk !== out) throw new Error('build-lq: the page on disk is not what the generator produces');
-  console.log(`build-lq: page on disk matches the generator byte for byte (${Buffer.byteLength(out)} bytes)`);
+  // The suite navigation block and its style are written by tests/nav.mjs after the build, so they are
+  // not the generator's to reproduce. They are stripped for the comparison and required to be present:
+  // a page that lost its footer, or kept the footer and lost the style, fails here rather than passing.
+  const NAV_START = '<!-- suite-nav -->';
+  const NAV_END = '<!-- /suite-nav -->';
+  const STYLE_OPEN = '<style id="suite-nav-style">';
+  const hasNav = disk.includes(NAV_START) && disk.includes(NAV_END);
+  const hasStyle = disk.includes(STYLE_OPEN);
+  const stripped = disk
+    .replace(new RegExp(`${NAV_START}[\\s\\S]*?${NAV_END}\\n?`, 'g'), '')
+    .replace(/<style id="suite-nav-style">[\s\S]*?<\/style>\n?/g, '');
+  if (stripped !== out) throw new Error('build-lq: the page on disk is not what the generator produces');
+  if (!hasNav) throw new Error('build-lq: the page on disk has no suite navigation block: run node tests/nav.mjs');
+  if (!hasStyle) throw new Error('build-lq: the page on disk has no suite-nav-style element: run node tests/nav.mjs');
+  console.log(`build-lq: page on disk matches the generator byte for byte (${Buffer.byteLength(out)} bytes), with the nav block and its style present`);
 } else {
   writeFileSync(outPath, out);
   console.log(`build-lq: wrote ${outPath} (${Buffer.byteLength(out)} bytes, engine ${Buffer.byteLength(engine)} bytes)`);

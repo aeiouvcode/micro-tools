@@ -130,12 +130,14 @@ if (process.argv.includes('--check')) {
   const NAV_START = '<!-- suite-nav -->';
   const NAV_END = '<!-- /suite-nav -->';
   const hasNav = disk.includes(NAV_START) && disk.includes(NAV_END);
+  const hasStyle = disk.includes('<style id="suite-nav-style">');
   const stripped = disk
     .replace(new RegExp(`${NAV_START}[\\s\\S]*?${NAV_END}\\n?`, 'g'), '')
     .replace(/<style id="suite-nav-style">[\s\S]*?<\/style>\n?/g, '');
   if (stripped !== out) throw new Error('build-dm: the page on disk is not what the generator produces');
   if (!hasNav) throw new Error('build-dm: the page on disk has no suite navigation block: run node tests/nav.mjs');
-  console.log(`build-dm: page on disk matches the generator byte for byte (${Buffer.byteLength(out)} bytes), with the nav block present`);
+  if (!hasStyle) throw new Error('build-dm: the page on disk has no suite-nav-style element: run node tests/nav.mjs');
+  console.log(`build-dm: page on disk matches the generator byte for byte (${Buffer.byteLength(out)} bytes), with the nav block and its style present`);
 } else {
   writeFileSync(outPath, out);
   console.log(`build-dm: wrote ${outPath} (${Buffer.byteLength(out)} bytes, engine ${Buffer.byteLength(engine)} bytes)`);
