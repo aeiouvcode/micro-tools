@@ -149,7 +149,8 @@ footer{margin:34px 0 0;color:var(--muted);font-size:.88rem;border-top:1px solid 
     <div class="two">
       <div class="field">
         <label for="gratuityYears">Whole years of service</label>
-        <input type="text" id="gratuityYears" inputmode="numeric" autocomplete="off" value="0" aria-describedby="err-gratuityYears">
+        <input type="text" id="gratuityYears" inputmode="numeric" autocomplete="off" value="0" aria-describedby="hint-gratuityYears err-gratuityYears">
+        <p class="hint" id="hint-gratuityYears">Count a part of a year in excess of six months as a full year, which is section 4(2)'s own words (&ldquo;every completed year of service or part thereof in excess of six months&rdquo;): 7 years and 7 months is 8 here, and 7 years and 4 months is 7.</p>
         <p class="err" id="err-gratuityYears"></p>
       </div>
       <div class="field">

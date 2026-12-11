@@ -76,6 +76,16 @@ const PATHS = [
 ];
 
 await page.goto(`${origin}/full-and-final-settlement.html`, { waitUntil: 'load' });
+
+// ---- the gratuity input names the six-month rounding rule the section carries ------------------
+const gratuityHint = await page.$eval('#hint-gratuityYears', (el) => ({
+  text: el.textContent.trim(),
+  display: getComputedStyle(el).display,
+  width: Math.round(el.getBoundingClientRect().width),
+}));
+check('the gratuity input states that a part year over six months counts as a full year',
+  /six months/.test(gratuityHint.text) && /section 4\(2\)/.test(gratuityHint.text) && gratuityHint.display !== 'none' && gratuityHint.width > 0,
+  gratuityHint);
 const first = await state();
 check('nothing red before the reader types', first.errors.length === 0 && first.statement === '' && first.net === 'Nothing yet', first);
 
