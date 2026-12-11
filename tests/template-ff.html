@@ -115,7 +115,8 @@ footer{margin:34px 0 0;color:var(--muted);font-size:.88rem;border-top:1px solid 
     <div class="two">
       <div class="field">
         <label for="noticeRequired">Days the contract asks for</label>
-        <input type="text" id="noticeRequired" inputmode="numeric" autocomplete="off" value="30" aria-describedby="err-noticeRequired">
+        <input type="text" id="noticeRequired" inputmode="numeric" autocomplete="off" placeholder="as your contract says, e.g. 30" aria-describedby="hint-noticeRequired err-noticeRequired">
+        <p class="hint" id="hint-noticeRequired">Your contract or standing orders set this. Thirty days is common and not universal, so the field starts empty rather than assuming it.</p>
         <p class="err" id="err-noticeRequired"></p>
       </div>
       <div class="field">

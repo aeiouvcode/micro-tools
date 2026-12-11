@@ -7,7 +7,7 @@
 // compares them with rates.json. A page that hardcodes a statutory figure is allowed; a page whose
 // hardcoded figure disagrees with the recorded one is not, and neither is a rate in rates.json with
 // no effective date or no source.
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -118,6 +118,35 @@ const edli = /id="edliRate"[^>]*placeholder="([\d.]+)"/.exec(ps);
 const admin = /id="adminRate"[^>]*placeholder="([\d.]+)"/.exec(ps);
 check('the payslip page suggests the EDLI rate in rates.json', edli && Number(edli[1]) === Number(byId['pf.edli.rate'].value), { page: edli && edli[1], rates: byId['pf.edli.rate'].value });
 check('the payslip page suggests the administrative charge in rates.json', admin && Number(admin[1]) === Number(byId['pf.admin.rate'].value), { page: admin && admin[1], rates: byId['pf.admin.rate'].value });
+
+// ---- the audit is a gate, not a memory ---------------------------------------------------------
+// Every page that mentions a statutory or regulator-table concept has to appear in the scope file,
+// either computing on registered rates or saying why nothing on it comes from the law. A page added
+// later with a new statutory figure fails here until someone decides which it is.
+const scope = JSON.parse(readFileSync(join(here, 'statutory-scope.json'), 'utf8'));
+const pageFiles = readdirSync(root).filter((f) => f.endsWith('.html') && f !== 'index.html' && f !== 'fleet.html');
+const mentions = [];
+for (const file of pageFiles) {
+  const text = readFileSync(join(root, file), 'utf8').replace(/<style[\s\S]*?<\/style>/g, ' ');
+  const hit = scope.terms.some((term) => {
+    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const bounded = /^[A-Za-z0-9]+$/.test(term) ? `\\b${escaped}\\b` : escaped;
+    return new RegExp(bounded, 'i').test(text);
+  });
+  if (hit) mentions.push(file);
+}
+for (const file of mentions) {
+  const entry = scope.pages[file];
+  check(`the scope file accounts for ${file}`, Boolean(entry) && ((entry.covered_by || []).length > 0 || Boolean(entry.out_of_scope)), entry || 'missing from statutory-scope.json');
+  for (const id of (entry && entry.covered_by) || []) check(`  ${file} points at a rate that exists: ${id}`, Boolean(byId[id]), id);
+}
+for (const file of Object.keys(scope.pages)) check(`the scope file names a page that exists: ${file}`, pageFiles.includes(file), file);
+
+// A field that opens with a figure is making a claim. These three were claims about the world.
+for (const id of scope.defaults_are_claims.fields) {
+  const field = new RegExp(`<input[^>]*id="${id}"[^>]*>`).exec(readFileSync(join(root, 'in-hand-salary-manual.html'), 'utf8') + readFileSync(join(root, 'full-and-final-settlement.html'), 'utf8'));
+  if (field) check(`the ${id} field opens empty rather than with a figure it cannot source`, !/\bvalue="/.test(field[0]), field[0]);
+}
 
 // ---- the control: a deliberately wrong comparison must fail ------------------------------------
 const control = num(byId['gst.slab.standard'].value) + 1;

@@ -1,0 +1,48 @@
+{
+  "note": "Every page that mentions a statutory or regulator-table concept, and what it does about it. A page either computes on a rate that rates.json carries, or it says why nothing on it comes from the law. tests/rates-drift.mjs scans the pages for the concepts and fails if one of them is missing here, so the next audit does not have to re-derive the list and cannot quietly drop a page from it.",
+  "terms": ["depreciation", "stamp duty", "PPF", "EPF interest", "savings account", "repo rate", "TDS", "professional tax", "minimum wage", "standard deduction", "80C", "80D", "80CCD", "LTCG", "STCG", "capital gains", "surcharge", "cess", "gratuity ceiling", "statutory bonus", "leave encashment", "notice period", "overtime", "night shift", "provident fund"],
+  "pages": {
+    "deposit-maturity-check.html": {
+      "covered_by": ["tds.194a.rate", "tds.194a.noPan"],
+      "note": "The TDS rate is an option the reader picks, 0, 10 or 20, and the page refuses to judge without one. The interest rate is the reader's own figure from the receipt."
+    },
+    "recurring-deposit-maturity-check.html": {
+      "covered_by": ["tds.194a.rate", "tds.194a.noPan"],
+      "note": "Same shape as the fixed deposit page."
+    },
+    "payslip-deduction-check.html": {
+      "covered_by": ["pf.employee.rate", "pf.eps.rate", "pf.ceiling", "pf.eps.cap", "esi.employee.rate", "esi.employer.rate", "esi.ceiling", "pf.edli.rate", "pf.admin.rate"],
+      "note": "Every statutory rate on the page is registered. The fields start from placeholders rather than values, so the page suggests the rate without asserting it."
+    },
+    "in-hand-salary-manual.html": {
+      "covered_by": ["pf.employee.rate"],
+      "out_of_scope": "Professional tax and TDS are the reader's own payslip figures. Professional tax is a state slab, so both fields start empty with a note saying the figure varies by state rather than opening with a figure that is wrong for most of the country."
+    },
+    "india-income-tax-ay2026-27.html": {
+      "covered_by": ["tax.old.slabs", "tax.new.slabs", "tax.87a.new", "tax.87a.old", "tax.cess", "tax.surcharge.bands"],
+      "out_of_scope": "The standard deduction and capital gains are left to the reader and the copy says the page does not infer eligibility. Surcharge is registered but never applies, because the page blocks income at fifty lakh and above."
+    },
+    "full-and-final-settlement.html": {
+      "covered_by": ["gratuity.days", "gratuity.ceiling"],
+      "out_of_scope": "The notice period is a contract term, not a statutory one: thirty days is common and not universal, so that field starts empty with a hint. TDS is the reader's own figure."
+    },
+    "electricity-bill-check.html": {
+      "out_of_scope": "The page knows no state's tariff. Slabs, duty, the meter multiplier and the fixed charge all come from the reader's own bill, and the copy says the page states arithmetic while the board states the tariff."
+    },
+    "move-out-settlement.html": {
+      "out_of_scope": "The notice period comes from the reader's agreement, and the proration convention is one of three the page names explicitly in the UI and again in the statement it copies out."
+    },
+    "gst-calculator.html": {
+      "covered_by": ["gst.slab.merit", "gst.slab.standard", "gst.slab.demerit", "gst.slab.precious"],
+      "note": "The slabs are the registry's, the copy dates both Council decisions, and the abolished 12% and 28% are recorded as retired with the date they were superseded."
+    }
+  },
+  "defaults_are_claims": {
+    "note": "A field that opens with a non-zero figure is making a claim. These are the fields where the claim would be about the world rather than about the reader's own numbers, and each now starts empty.",
+    "fields": ["pt", "tds", "noticeRequired"]
+  },
+  "examples_not_claims": {
+    "note": "These pages open with non-zero figures, and every one of them is either the reader's own number in a calculator or a worked example the page is explicitly demonstrating. Listed so the next audit does not re-open them.",
+    "pages": ["bmi-calculator.html", "check-digit.html", "compound-interest.html", "cron-next-runs.html", "csv-money-reconciliation.html", "emi-calculator.html", "emi-prepayment.html", "gst-calculator.html", "hra-exemption.html", "in-hand-salary-manual.html", "india-income-tax-ay2026-27.html", "json-pointer.html", "loan-effective-rate.html", "password-generator.html", "percentage-calculator.html", "rent-proration.html", "sip-calculator.html", "swp-planner.html", "unit-converter.html", "working-days-custom.html", "xirr-cagr.html"]
+  }
+}
