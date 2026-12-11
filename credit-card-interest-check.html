@@ -591,9 +591,12 @@ function excludedCharges(rows) {
         : named.length + ' lines do not agree with the arithmetic.';
       note.textContent = 'Named: ' + named.map(function (v) { return v.kind === 'total' ? 'the statement total' : (when(v.date) + ' for ' + money(v.amount)); }).join('; ') + '. Each is outside both readings by more than \u20B91.';
     } else if (worst === 'cannot') {
+      // The headline names the line. "One line cannot be checked" tells the reader something is wrong
+      // and leaves them to hunt for which line, which is the difference between a check and a nag.
+      var nameOf = function (v) { return v.kind === 'total' ? 'the statement total' : (when(v.date) + ' for ' + money(v.amount)); };
       head.textContent = named.length === 1
-        ? 'One line cannot be checked from what is here.'
-        : named.length + ' lines cannot be checked from what is here.';
+        ? 'One line cannot be checked: ' + nameOf(named[0]) + '.'
+        : named.length + ' lines cannot be checked: ' + nameOf(named[0]) + ' and ' + (named.length - 1) + ' more.';
       note.textContent = 'Named: ' + named.map(function (v) { return v.kind === 'total' ? 'the statement total' : (when(v.date) + ' for ' + money(v.amount)); }).join('; ') + '. Either no figure was entered for it, or the statement\u2019s figure falls between the two day-count readings, in which case the divisor is the open question and not the arithmetic.';
     } else {
       head.textContent = 'Every line agrees within \u20B91.';

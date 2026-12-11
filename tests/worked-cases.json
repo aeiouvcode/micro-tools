@@ -1374,5 +1374,109 @@
    "verdictWord": "DIFFERS"
   },
   "note": "the same deposit with 100 rupees more credited than the rule gives. The page must not report MATCH: 100 rupees is 100 times its own 1-rupee tolerance. This pins the other direction, so a page that always says MATCH fails here and a page that always says DIFFERS fails above. First run came back UNVERIFIED with \"No rate of tax at source was named\": the page refuses to assume a TDS rate, which is the right behaviour and my input was incomplete, so the case now names nil TDS explicitly. The receipt interest is named as well, 15,114.20, computed the same way"
+ },
+ {
+  "tool": "credit-card-interest-check.html",
+  "independent": true,
+  "set": {
+   "apr": "36",
+   "statement": "2026-12-01",
+   "due": "2026-12-20",
+   "d1": "2026-11-01",
+   "a1": "10000",
+   "k1": "purchase",
+   "chargedTotal": "295.89"
+  },
+  "read": {
+   "headline": "headline",
+   "out": "out"
+  },
+  "match": {
+   "headline": "^One line cannot be checked: ",
+   "out": "295\\.89"
+  },
+  "note": "one purchase of 10,000 on 1 November 2026, statement on 1 December 2026, so the balance is held 30 days. At 36 per cent a year divided by 365 that is 10000 x 0.36 x 30 / 365 = 295.8904109..., rounded half-up to 295.89. Divided by 360 it is exactly 300.00. Both worked out before the page was run; the case names 295.89 as charged, so the 365 reading must match and the 360 reading must differ by 4.11. The statement figure for that line is not entered, so the page reports it as the one line it cannot check, and the headline must name that line rather than saying \"one line\"",
+  "clickId": "run"
+ },
+ {
+  "tool": "credit-card-interest-check.html",
+  "independent": true,
+  "set": {
+   "apr": "36",
+   "statement": "2026-12-01",
+   "due": "2026-12-20",
+   "d1": "2026-11-01",
+   "a1": "10000",
+   "k1": "purchase",
+   "chargedTotal": "300.00"
+  },
+  "read": {
+   "out": "out"
+  },
+  "match": {
+   "out": "300\\.00"
+  },
+  "note": "the same transactions with the issuer's 360-day convention charged instead: 300.00 exactly. The page shows both readings side by side rather than choosing one silently, so both figures must appear whichever is named as charged",
+  "clickId": "run"
+ },
+ {
+  "tool": "deposit-maturity-check.html",
+  "independent": true,
+  "set": {
+   "principal": "100000",
+   "rate": "7.1",
+   "termMonths": "24",
+   "credited": "113602.78",
+   "tdsMode": "absent"
+  },
+  "read": {
+   "verdictWord": "verdictWord",
+   "verdictNote": "verdictNote"
+  },
+  "match": {
+   "verdictWord": "^UNVERIFIED: tax at source is not stated",
+   "verdictNote": "10\\.00% of the interest"
+  },
+  "note": "the case the parent asked about: a receipt that states only the net credit. 1,00,000 at 7.1 per cent for 24 months gives interest of 15,114.20; a 10 per cent deduction is 1,511.42 and the credit is 1,13,602.78. The rate at source is declared absent rather than typed as nil, and the page must say which line blocks it and what tax the credit implies, instead of a bare UNVERIFIED"
+ },
+ {
+  "tool": "deposit-maturity-check.html",
+  "independent": true,
+  "set": {
+   "principal": "100000",
+   "rate": "7.1",
+   "termMonths": "24",
+   "credited": "115114.20",
+   "tdsMode": "0",
+   "qTds": "0"
+  },
+  "read": {
+   "verdictWord": "verdictWord"
+  },
+  "match": {
+   "verdictWord": "^MATCH on what the receipt states: interest to maturity not stated"
+  },
+  "note": "every line that is on the receipt agrees and the interest line is simply not stated. That is a pass with a caveat, not a failure to check, so the headline says MATCH and names what is missing in the same line"
+ },
+ {
+  "tool": "deposit-maturity-check.html",
+  "independent": true,
+  "set": {
+   "principal": "100000",
+   "rate": "7.1",
+   "termMonths": "24",
+   "credited": "115114.20",
+   "tdsMode": "0",
+   "qTds": "0",
+   "qInterest": "15114.20",
+   "check:fPremature": true
+  },
+  "read": {
+   "verdictWord": "verdictWord"
+  },
+  "match": {
+   "verdictWord": "^UNVERIFIED: The deposit was closed before maturity"
+  },
+  "note": "a term that is on the receipt but cannot be rebuilt: premature closure. The verdict must be unverified AND say which term, so the reader is not left hunting for the reason"
  }
 ]
