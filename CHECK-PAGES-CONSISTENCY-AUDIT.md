@@ -19,7 +19,7 @@ and says nothing fails, however right its arithmetic is.
 | credit-card-interest-check | yes | **was failing**, fixed 12 Dec: the stated total is now summed against its own lines, and the disagreement is the headline |
 | payslip-deduction-check | yes | passes: net pay printed 27,000 against gross 30,000 less 1,800 reads "DIFFERS … ₹1,200.00 above the ₹27,000.00 the payslip printed", and names Net pay |
 | electricity-bill-check | yes | passes the naming test: with a bill printed at 1,005.00 against lines of 1,228.50 it says "the lines come to ₹1,228.50, which is ₹223.50 above the ₹1,005.00 the bill printed", and says the gap is larger than the bill's rounding. One-rupee boundary measured: exact reads MATCH; one rupee out reads MATCH with the reason stated ("a difference inside one rupee is the bill's rounding to the rupee, not a difference in the charge"); five rupees out reads DIFFERS and says the gap is larger than the bill's rounding |
-| loan-payoff-quote-check | blocked | the probe inputs were rejected by the page's own validation ("Nothing to check yet"), so nothing is claimed about it. Its validation is refusing rather than guessing, which is right; the probe needs the page's own field set worked out first |
+| loan-payoff-quote-check | yes | passes, and it was my probe that was wrong twice, not the page: I typed the loan into a field named `lq` that is not the one the page requires. Driven properly: a quote at zero reads "3 lines differ from the arithmetic: Outstanding principal ₹3,34,862.52 less, Interest to the payoff date ₹3,348.63 less, Total demanded ₹3,38,211.15 less than the terms you typed give"; one rupee low reads MATCH with "every line agrees within one rupee"; and an absent quote reads "Nothing to check yet" rather than a contradiction. It also runs the lines-versus-stated-total check on the quote itself: "The quote's own lines add up to ₹3,38,210.15 against its stated total: they agree" |
 | recurring-deposit-maturity-check | yes | passes the naming test: with a credit far below the schedule it says "the credit is ₹1,57,198.62 below the stated convention", names the instalments, the interest and the credit, and marks the interest line DIFFERS with the amount. Refuses rather than guesses when the instalments paid do not match the term |
 | deposit-maturity-check | yes | passes: principal plus interest less tax is summed against the credit, and the sum line says so |
 | full-and-final-settlement | yes | **not a check page**: it takes no figure printed elsewhere, so there is nothing to contradict. Driven with 90,000 gross, 15 of 30 days, 12 leave days, it shows 45,000 + 36,000 + 0 = 81,000 and states that the lines add exactly to the net. The sum holds by construction because the net is the sum of the displayed lines |
@@ -33,6 +33,21 @@ figure from inputs and display it, and there is no second, printed figure for th
 disagree with. The defect fixed tonight - a stated total that contradicts the lines under it - needs a
 stated total, and a calculator does not have one. What a calculator owes instead is that its displayed
 lines add to its displayed total, and full-and-final and move-out both state that they do.
+
+## The six real check pages, final
+
+| Page | Verdict |
+| --- | --- |
+| credit-card-interest-check | defect found and fixed: the stated total is now summed against its own lines and the disagreement is the headline |
+| deposit-maturity-check | passes |
+| payslip-deduction-check | passes |
+| electricity-bill-check | passes, one-rupee boundary stated in words |
+| recurring-deposit-maturity-check | passes, refuses when the instalments do not match the term |
+| loan-payoff-quote-check | passes, including the lines-versus-total check on the quote itself |
+
+All six name both figures when they disagree, all six treat an absent figure as absent rather than as a
+contradiction, and all six state their one-rupee tolerance in words. No page failed the audit except the
+one already fixed.
 
 That leaves six real check pages, the ones that take figures off a document: credit-card (defect
 found and fixed), deposit-maturity (passes), payslip (passes), electricity (looks like a pass, probe
