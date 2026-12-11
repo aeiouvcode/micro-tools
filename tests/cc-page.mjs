@@ -142,6 +142,13 @@ const RUN = (fields) => `(() => {
       headSize: parseFloat(getComputedStyle(head).fontSize),
     },
     table: { overflow: linesEl.scrollWidth - linesWrap.clientWidth, cellsOver, whenWrapped },
+    renderedText: (document.body.innerText || '').replace(/\s+/g, ' '),
+    smallTargets: Array.from(document.querySelectorAll('a,button,input,select,textarea')).map((el) => {
+      const box = el.closest('label') || el;
+      const rect = box.getBoundingClientRect();
+      return { id: el.id || el.tagName.toLowerCase(), h: Math.round(rect.height), w: Math.round(rect.width) };
+    }).filter((x) => x.h > 0 && x.h < 44),
+    valuePlaceholders: Array.from(document.querySelectorAll('input[placeholder]')).map((el) => el.placeholder).filter((ph) => /^\d/.test(ph)),
     headline: head.textContent.trim(),
     headlineClass: head.className,
     note: note.textContent.trim(),
@@ -184,6 +191,12 @@ check('the figure names its reading and the other reading\u2019s figure', r.ok &
 check('the lines table does not scroll sideways at phone width', r.ok && r.value.table.overflow <= 1, r.ok ? r.value.table.overflow + 'px of overflow' : r.error);
 check('no cell in the lines table clips its own content', r.ok && r.value.table.cellsOver.length === 0, r.ok ? r.value.table.cellsOver : r.error);
 check('the date cell does not wrap onto two lines', r.ok && !r.value.table.whenWrapped, r.ok ? String(r.value.table.whenWrapped) : r.error);
+
+// 1d. Money, dates, tap targets and placeholders, measured on the rendered page.
+check('money is grouped the Indian way, not printed as 25000.00', r.ok && r.value.rows[0][1] === '25,000.00', r.ok ? r.value.rows[0][1] : r.error);
+check('dates read with a month name, not as 2025-11-08', r.ok && /8 Nov 2025/.test(r.value.renderedText) && !/\d{4}-\d{2}-\d{2}/.test(r.value.renderedText), r.ok ? r.value.renderedText.slice(0, 120) : r.error);
+check('every interactive element is at least 44px tall at phone width', r.ok && r.value.smallTargets.length === 0, r.ok ? r.value.smallTargets : r.error);
+check('no input carries a placeholder that looks like a value', r.ok && r.value.valuePlaceholders.length === 0, r.ok ? r.value.valuePlaceholders : r.error);
 
 // 1b. The rounding boundary, in the DOM. Case 41: exact total 469.135 paise-wise under ACT/360, so
 // the displayed total must be 469.14 (half-up) and the visible interest column must add to it through
@@ -241,7 +254,7 @@ await load();
 r = await evaluateSafe(RUN({ apr: 24, statement: '2026-12-31', chargedTotal: '900',
   rows: [{ date: '2026-12-01', amount: 10000, kind: 'purchase', charged: '900' }] }));
 check('a wrong figure produces a differs headline', r.ok && r.value.headlineClass.includes('differs'), r.ok ? r.value.headline : r.error);
-check('the headline names the line that differs', r.ok && /statement total|2026-12-01/.test(r.value.note), r.ok ? r.value.note : r.error);
+check('the headline names the line that differs', r.ok && /statement total|1 Dec 2026/.test(r.value.note), r.ok ? r.value.note : r.error);
 
 // 4. A figure between the two readings is cannot-check, not differs.
 await load();
@@ -259,7 +272,7 @@ r = await evaluateSafe(RUN({ apr: 24, statement: '2026-12-31',
 check('one differing line among several produces a differs headline',
   r.ok && r.value.headlineClass.includes('differs'), r.ok ? r.value.headline + ' | ' + r.value.headlineClass : r.error);
 check('the headline names the line that differs, not the one that agrees',
-  r.ok && /2026-12-15/.test(r.value.note) && !/2026-12-01/.test(r.value.note), r.ok ? r.value.note : r.error);
+  r.ok && /15 Dec 2026/.test(r.value.note) && !/1 Dec 2026/.test(r.value.note), r.ok ? r.value.note : r.error);
 
 // 4c. The interest-free period is a branch, not decoration: a purchase paid in full before the due
 //     date must cost nothing. Without this case, a model that charges from the transaction date

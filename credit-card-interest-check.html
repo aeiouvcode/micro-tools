@@ -48,7 +48,7 @@ button.small{min-height:44px;padding:8px 12px;font-size:16px}
 .note{color:var(--muted);font-size:14px;margin:8px 0 0}
 table{border-collapse:collapse;width:100%;font-size:16px;table-layout:fixed}
 #lines th,#lines td{box-sizing:border-box}
-#lines th:nth-child(1){width:23%}#lines th:nth-child(2){width:19%}#lines th:nth-child(3){width:19%}#lines th:nth-child(4){width:20%}#lines th:nth-child(5){width:19%}
+#lines th:nth-child(1){width:24%}#lines th:nth-child(2){width:21%}#lines th:nth-child(3){width:18%}#lines th:nth-child(4){width:18%}#lines th:nth-child(5){width:19%}
 .when{display:block;white-space:nowrap}
 .when.wrap{white-space:normal}
 .kind,.why{display:block;color:var(--muted);font-size:12px;line-height:1.3;margin-top:2px;font-weight:500}
@@ -59,12 +59,14 @@ th:first-child,td:first-child{text-align:left}
 .error{color:var(--bad);font-size:16px;margin:8px 0 0;min-height:24px}
 .hidden{display:none}
 footer{margin-top:34px;color:var(--muted);font-size:16px}
+footer a{display:inline-block;padding:13px 0;min-height:44px;box-sizing:border-box}
 details{margin:10px 0 0}
 summary{font-weight:650;min-height:44px;display:flex;align-items:center;cursor:pointer}
 details p,details li{color:var(--ink);font-size:16px}
 ul{padding-left:20px}
 @media(max-width:430px){.grid,.grid.three{grid-template-columns:1fr}.wrap{padding:20px 12px 52px}}
-@media(max-width:460px){table{font-size:14px}th,td{padding:8px 3px}#lines .verdict{font-size:12px;padding:2px 5px;letter-spacing:0}}</style>
+@media(max-width:460px){table{font-size:14px}th,td{padding:8px 3px}#lines .verdict{font-size:12px;padding:2px 5px;letter-spacing:0}}
+@media(max-width:420px){#lines{font-size:13px}}</style>
 <style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.82rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}</style>
 </head>
 <body>
@@ -77,8 +79,8 @@ ul{padding-left:20px}
 <div class="grid">
   <div>
     <label for="apr">Interest rate, % a year</label>
-    <input id="apr" type="number" inputmode="decimal" step="0.01" min="0" placeholder="42">
-    <p class="hint">As printed on the statement or the MITC.</p>
+    <input id="apr" type="number" inputmode="decimal" step="0.01" min="0">
+    <p class="hint">As printed on the statement or the MITC. On a typical card this is between about 36 and 48.</p>
   </div>
   <div>
     <label for="statement">Statement date</label>
@@ -370,7 +372,7 @@ function excludedCharges(rows) {
     d.innerHTML =
       '<div class="top">' +
         '<div class="cell"><label for="d' + i + '">Date</label><input id="d' + i + '" type="date"></div>' +
-        '<div class="cell"><label for="a' + i + '">Amount, &#8377;</label><input id="a' + i + '" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0"></div>' +
+        '<div class="cell"><label for="a' + i + '">Amount, &#8377;</label><input id="a' + i + '" type="number" inputmode="decimal" step="0.01" min="0"></div>' +
       '</div>' +
       '<div class="bottom">' +
         '<div class="cell"><label for="k' + i + '">Kind</label><select id="k' + i + '">' + kinds + '</select></div>' +
@@ -383,8 +385,27 @@ function excludedCharges(rows) {
   document.getElementById('add').addEventListener('click', addRow);
   addRow(); addRow();
 
-  function money(x) { return '\u20B9' + (Math.round(x * 100) / 100).toFixed(2); }
-  function amount(x) { return (Math.round(x * 100) / 100).toFixed(2); }
+  // Rupees in the Indian grouping the rest of the suite uses: the last three digits, then pairs.
+  function grouped(fixed) {
+    var parts = fixed.split('.');
+    var whole = parts[0], out = '';
+    if (whole.length > 3) {
+      out = ',' + whole.slice(-3);
+      whole = whole.slice(0, -3);
+      while (whole.length > 2) { out = ',' + whole.slice(-2) + out; whole = whole.slice(0, -2); }
+      whole = whole + out;
+    } else { whole = whole; }
+    return whole + '.' + parts[1];
+  }
+  function money(x) { return '\u20B9' + grouped((Math.round(x * 100) / 100).toFixed(2)); }
+  function amount(x) { return grouped((Math.round(x * 100) / 100).toFixed(2)); }
+  // A date the reader can read: the input stays ISO, the page prints 8 Nov 2025.
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function when(iso) {
+    var m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return iso;
+    return Number(m[3]) + ' ' + MONTHS[Number(m[2]) - 1] + ' ' + m[1];
+  }
 
   function readRows() {
     var out = [];
@@ -473,7 +494,7 @@ function excludedCharges(rows) {
       }
       verdicts.push({ verdict: verdict, label: label, date: r.date, amount: r.amount, kind: r.kind });
       var parts = label.split(': ');
-      tr.innerHTML = '<td><span class="when">' + r.date + '</span><small class="kind">' + KIND_NAME[r.kind] + '</small></td>' +
+      tr.innerHTML = '<td><span class="when">' + when(r.date) + '</span><small class="kind">' + KIND_NAME[r.kind] + '</small></td>' +
         '<td class="num">' + amount(r.amount) + '</td>' +
         '<td class="num">' + (r.kind === 'purchase' ? amount(computed) : '&ndash;') + '</td>' +
         '<td class="num">' + (r.charged === null ? '&ndash;' : amount(r.charged)) + '</td>' +
@@ -546,12 +567,12 @@ function excludedCharges(rows) {
       head.textContent = named.length === 1
         ? 'One line does not agree with the arithmetic.'
         : named.length + ' lines do not agree with the arithmetic.';
-      note.textContent = 'Named: ' + named.map(function (v) { return v.kind === 'total' ? 'the statement total' : (v.date + ' for ' + money(v.amount)); }).join('; ') + '. Each is outside both readings by more than \u20B91.';
+      note.textContent = 'Named: ' + named.map(function (v) { return v.kind === 'total' ? 'the statement total' : (when(v.date) + ' for ' + money(v.amount)); }).join('; ') + '. Each is outside both readings by more than \u20B91.';
     } else if (worst === 'cannot') {
       head.textContent = named.length === 1
         ? 'One line cannot be checked from what is here.'
         : named.length + ' lines cannot be checked from what is here.';
-      note.textContent = 'Named: ' + named.map(function (v) { return v.kind === 'total' ? 'the statement total' : (v.date + ' for ' + money(v.amount)); }).join('; ') + '. Either no figure was entered for it, or the statement\u2019s figure falls between the two day-count readings, in which case the divisor is the open question and not the arithmetic.';
+      note.textContent = 'Named: ' + named.map(function (v) { return v.kind === 'total' ? 'the statement total' : (when(v.date) + ' for ' + money(v.amount)); }).join('; ') + '. Either no figure was entered for it, or the statement\u2019s figure falls between the two day-count readings, in which case the divisor is the open question and not the arithmetic.';
     } else {
       head.textContent = 'Every line agrees within \u20B91.';
       note.textContent = 'Checked against ' + (chargedTotalRaw !== '' ? 'the figures you entered' : 'the arithmetic alone') + ' under both readings.';
