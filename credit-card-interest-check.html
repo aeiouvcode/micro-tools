@@ -37,11 +37,15 @@ button.small{min-height:44px;padding:8px 12px;font-size:16px}
 .v-cannot{background:#f8eeda;color:var(--warn)}
 .v-match{background:#e2f0e6;color:#1f5a33}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 16px}
-.headline{font-size:1.14rem;font-weight:700;line-height:1.4;margin:0 0 6px}
+.headline{font-size:.95rem;font-weight:700;line-height:1.45;margin:0 0 4px}
+.answer{margin:0 0 12px}
+.answer-label{font-size:14px;font-weight:600;color:var(--muted);margin:0 0 2px}
+.answer-figure{font-size:2rem;line-height:1.15;font-weight:700;margin:0;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.answer-sub{font-size:14px;color:var(--muted);margin:6px 0 0}
 .headline.differs{color:var(--bad)}
 .headline.cannot{color:var(--warn)}
 .headline.match{color:#1f5a33}
-.note{color:var(--muted);font-size:16px;margin:8px 0 0}
+.note{color:var(--muted);font-size:14px;margin:8px 0 0}
 table{border-collapse:collapse;width:100%;font-size:16px}
 th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
 th:first-child,td:first-child{text-align:left}
@@ -106,6 +110,9 @@ ul{padding-left:20px}
 
 <section id="out" class="hidden" aria-live="polite">
   <div class="card">
+    <p class="answer-label" id="answerLabel">Interest charged</p>
+    <p class="answer-figure" id="answerFigure">&ndash;</p>
+    <p class="answer-sub" id="answerSub"></p>
     <p class="headline" id="headline"></p>
     <p class="note" id="headlineNote"></p>
   </div>
@@ -509,6 +516,9 @@ function excludedCharges(rows) {
       return rank[v.verdict] > rank[acc] ? v.verdict : acc;
     }, 'match');
 
+    document.getElementById('answerLabel').textContent = 'Interest charged, ' + a.label;
+    document.getElementById('answerFigure').textContent = money(perA.total);
+    document.getElementById('answerSub').textContent = 'The other reading, ' + b.label + ', gives ' + money(perB.total) + '.';
     var head = document.getElementById('headline');
     var note = document.getElementById('headlineNote');
     head.className = 'headline ' + worst;
@@ -531,6 +541,8 @@ function excludedCharges(rows) {
       'APR \u00F7 365 per day and APR \u00F7 360 per day differ by ' + money(high - low) +
       ' on this cycle. A monthly rate divided by 30 is the same daily rate as APR \u00F7 360, so it is not a third answer.';
     outEl.classList.remove('hidden');
+    // the answer the reader came for is below two fieldsets of inputs, so bring it into view
+    if (outEl.scrollIntoView) outEl.scrollIntoView({ block: 'start', behavior: 'auto' });
   });
 })();
 </script>

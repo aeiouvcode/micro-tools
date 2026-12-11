@@ -119,7 +119,20 @@ const RUN = (fields) => `(() => {
     Array.from(tr.children).map((td) => td.textContent.trim()));
   const readings = Array.from(document.querySelectorAll('#readings tbody tr')).map((tr) =>
     Array.from(tr.children).map((td) => td.textContent.trim()));
+  const figEl = document.getElementById('answerFigure');
+  const figCs = getComputedStyle(figEl);
+  const figRect = figEl.getBoundingClientRect();
+  const headRect = head.getBoundingClientRect();
   return {
+    answer: {
+      text: figEl.textContent.trim(),
+      label: document.getElementById('answerLabel').textContent.trim(),
+      sub: document.getElementById('answerSub').textContent.trim(),
+      size: parseFloat(figCs.fontSize),
+      top: Math.round(figRect.top + window.scrollY),
+      headTop: Math.round(headRect.top + window.scrollY),
+      headSize: parseFloat(getComputedStyle(head).fontSize),
+    },
     headline: head.textContent.trim(),
     headlineClass: head.className,
     note: note.textContent.trim(),
@@ -144,6 +157,17 @@ check('Annex case: reading under APR/365 is 197.26',
   r.ok && r.value.readings.some((x) => x[1] === '\u20B9197.26'), r.ok ? JSON.stringify(r.value.readings) : r.error);
 check('Annex case: headline is a match', r.ok && r.value.headlineClass.includes('match'), r.ok ? r.value.headline + ' | ' + r.value.headlineClass : r.error);
 check('Annex case: the two readings are named, not three', r.ok && r.value.readings.length === 2, r.ok ? String(r.value.readings.length) : r.error);
+
+// 1a. The answer is the loudest thing on the page and it sits above the verdict. The review's
+// finding was that the caveat occupied the slot where the answer belongs; these three checks are
+// the ones that can contradict that finding rather than restate it.
+r = await evaluateSafe(RUN({ apr: 42, statement: '2025-12-08', chargedTotal: '300',
+  rows: [{ date: '2025-11-08', amount: 25000, kind: 'purchase', charged: '300' }] }));
+check('the figure is at least 28px', r.ok && r.value.answer.size >= 28, r.ok ? r.value.answer.size + 'px' : r.error);
+check('the figure is above the verdict sentence', r.ok && r.value.answer.top < r.value.answer.headTop, r.ok ? 'figure ' + r.value.answer.top + ' vs verdict ' + r.value.answer.headTop : r.error);
+check('the verdict is no longer the largest text', r.ok && r.value.answer.headSize < r.value.answer.size, r.ok ? 'verdict ' + r.value.answer.headSize + 'px vs figure ' + r.value.answer.size + 'px' : r.error);
+check('the figure is the displayed reading\u2019s total', r.ok && r.value.answer.text === r.value.readings[0][1], r.ok ? r.value.answer.text + ' vs ' + r.value.readings[0][1] : r.error);
+check('the figure names its reading and the other reading\u2019s figure', r.ok && /Interest charged, APR/.test(r.value.answer.label) && /\u20B9/.test(r.value.answer.sub), r.ok ? r.value.answer.label + ' | ' + r.value.answer.sub : r.error);
 
 // 1b. The rounding boundary, in the DOM. Case 41: exact total 469.135 paise-wise under ACT/360, so
 // the displayed total must be 469.14 (half-up) and the visible interest column must add to it through
