@@ -41,12 +41,21 @@ link label and in the micro-tools row. It was generated at 02:32 saying 34 tools
 derivation simply ran before the thing it derives from changed. A derived count is only true at the
 moment it is derived, so the deploy that moves the count is the deploy that re-runs the generator.
 
-The generator lives with the page, not here: /downloads/fleet-index/gen2.py with NOTES.md beside it and
-the durable copy of the page at /downloads/fleet-index/fleet.html. The page carries no script and makes no
+The generator lives at the root beside the page it writes: gen-fleet.py, with gen-fleet-NOTES.md next to
+it. It writes beside itself, so where the generator sits is where the page lands; that is why the two are
+both at the root rather than under tools/, and why moving either without the other breaks it silently. The page carries no script and makes no
 request: the count is baked at generation time in two places, the back link label ("35 tools") and the
 row's prose ("thirty-five calculators"), so there is no runtime fallback and regenerating is the only
 thing that keeps it true. If a later version ever fetches the count at runtime, it must print no number
 at all rather than a stale one when the fetch fails.
+
+## fleet.html is the only page here whose content depends on the deployment, not on the tree
+
+Every other page in this repository is a function of its own bytes. fleet.html is not: it reads the live
+site and prints the size of the catalogue it finds, so the same commit can produce a page that is right in
+the file and wrong on the site, and the count it carries is only as fresh as the last run of its
+generator. That is the whole reason the regeneration step above exists, and the reason a deploy that moves
+the count has to move the page with it.
 
 ## What every handover states
 
