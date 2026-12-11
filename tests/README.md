@@ -77,3 +77,21 @@ and that is the one path on the page that silently changes an answer.
 | --- | --- | --- |
 | `index-cards.mjs` | node, Chrome, `puppeteer-core` | Every card's RENDERED title, read from `textContent`, against a pinned table; no card renders a literal entity sequence; every href points at a file that exists; the hrefs are in alphabetical order; no page is missing from the front door without being named in the harness; no sideways scroll at 320, 393 and 900. Two cards once displayed the characters "&amp;" to every reader because their source carried a double escape, and a source-level assertion would have passed on it. One disclosure: the pinned table was read off the rendered page and reviewed against screenshots, so it locks the wording against accidental change but cannot catch a wrong wording that was already there. |
 | `csv-reconciliation.mjs` | node, Chrome, `puppeteer-core` | `csv-money-reconciliation.html`, which had no harness before it went on the front door: five inputs with the arithmetic written out beside each expectation, an error path, the widths, and the download control's actual CSV read out of the blob, with every ID including the matches and the signed difference the page displays. |
+
+# The phone-first gate, and the hash that does not move every morning
+
+| File | Needs | What it proves |
+| --- | --- | --- |
+| `phone-first.mjs` | node, Chrome | Every page, measured on the RENDERED page at 390x844 DPR 2 through the DevTools protocol: no label, legend or control text under 16px (the floor below which iOS zooms on focus); no form control whose tap box is under 44px, with the enclosing label measured as the target for a checkbox or radio; no text under its WCAG floor (4.5:1, or 3:1 for large text); no text colour token under 4.5:1 against the page background; no sideways scroll. Inline links inside a sentence are listed and exempt. Headless Chrome clamps `--window-size` to 500px, so the viewport has to be set through the protocol, which is why this does not use the command line. |
+| `hash-structural.mjs` | node, git | Two numbers kept apart: the sha256 of the page with the generated footer date normalised to a placeholder, and the date the page actually prints, checked against `git log` for that file. The footer date is generated from the last commit that touched the page, which is right to print and wrong to hash: a whole-page digest moved every day by design, and a verification that compares digests looked like a regression every morning. |
+
+**A check that has only ever passed is not evidence.** The first version of `phone-first.mjs`
+reported zero contrast findings on a page carrying a known 4.15:1 pair. The cause was a regex inside a
+template literal whose backslashes had been eaten on the way in, so every colour parsed as NaN and
+nothing was ever flagged. It looked like a clean run and it was an instrument that could not fail.
+
+It was found by pointing the harness at a page already known to be dirty. The controls now run in three
+directions and are part of the harness, not a story about it: a synthetic page with a 4.15 pair flags at
+4.15 twice (computed text and declared token); the pre-fix tree fails 35 of 37 pages; the fixed tree
+fails 0 of 37. If you change this file, re-run all three before you believe a clean result, and if you
+write a regex inside a template literal, check that it still matches something.

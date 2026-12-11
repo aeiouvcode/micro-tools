@@ -18,16 +18,16 @@ h1{font-size:1.6rem;line-height:1.25;margin:0 0 6px}
 .sub{color:var(--muted);margin:0 0 22px}
 h2{font-size:1.08rem;margin:28px 0 10px}
 h3{font-size:1rem;margin:18px 0 6px}
-label,.lbl{display:block;font-weight:600;font-size:.95rem;margin:0 0 6px}
+label,.lbl{display:block;font-weight:600;font-size:16px;margin:0 0 6px}
 input,select,textarea{font:inherit;color:inherit}
-input[type=text],input[type=date],select{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:17px}
+input[type=text],input[type=date],select,input[type=month]{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:17px}
 input:focus,select:focus,textarea:focus,button:focus{outline:2px solid var(--accent);outline-offset:2px}
 .row{display:grid;gap:14px;margin:0 0 14px}
 @media(min-width:560px){.two{grid-template-columns:1fr 1fr}}
 fieldset{border:1px solid var(--line);border-radius:12px;padding:10px 14px 12px;margin:0 0 14px;background:#fff}
-legend{font-weight:600;font-size:.95rem;padding:0 6px}
-.opt{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-weight:600;margin:0}
-.opt input{margin:4px 0 0;width:20px;height:20px;flex:0 0 auto}
+legend{font-weight:600;font-size:16px;padding:0 6px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-weight:600;margin:0;min-height:44px}
+.opt input{margin:4px 0 0;width:24px;height:24px;flex:0 0 auto}
 .opt small{display:block;color:var(--muted);font-weight:400;font-size:.88rem}
 .err{color:var(--warn);font-size:.9rem;margin:6px 0 0}
 .err:empty{display:none}
@@ -59,7 +59,7 @@ tfoot small{font-weight:400}
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:14px 18px;min-height:48px;cursor:pointer;width:100%}
 button.ghost{background:#fff;color:var(--accent);border:1px solid var(--accent)}
-textarea{width:100%;min-height:280px;padding:12px;border:1px solid var(--line);border-radius:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto;background:#fff}
+textarea{width:100%;min-height:280px;padding:12px;border:1px solid var(--line);border-radius:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:16px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto;background:#fff}
 .addrow{display:grid;grid-template-columns:1fr 108px 44px;gap:8px;margin:0 0 8px}
 .addrow input{min-height:44px}
 .addrow button{width:44px;min-height:44px;padding:0;background:#fff;color:var(--muted);border:1px solid var(--line);font-size:1.1rem}

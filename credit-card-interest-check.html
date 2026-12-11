@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Credit card interest check</title>
+<meta name="description" content="Recompute the interest on a credit card statement from the transaction dates, under both day-count readings, and see which lines disagree.">
+<style>
+:root{--bg:#f1f5f6;--ink:#16232b;--muted:#4b5f68;--accent:#0d5f7a;--line:#d3dee2;--card:#fff;--warn:#8a4b12;--bad:#8d2b2b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:26px 16px 60px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 22px}
+h2{font-size:1.08rem;margin:28px 0 10px}
+h3{font-size:1rem;margin:18px 0 6px}
+label,.lbl{display:block;font-weight:600;font-size:16px;margin:0 0 6px}
+input,select,textarea,button{font:inherit}
+input[type=text],input[type=number],input[type=date],select{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:16px}
+legend{font-weight:600;font-size:16px;padding:0 6px}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 16px;background:var(--card)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hint{color:var(--muted);font-size:16px;margin:6px 0 0}
+.tick{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600;margin:0}
+.tick input{width:24px;height:24px;flex:0 0 auto;accent-color:var(--accent)}
+button{min-height:48px;padding:12px 18px;border:0;border-radius:10px;background:var(--accent);color:#fff;font-weight:650;cursor:pointer}
+button.ghost{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+button.small{min-height:44px;padding:8px 12px;font-size:16px}
+.rowline{display:grid;grid-template-columns:1fr;gap:8px;border:1px solid var(--line);border-radius:10px;padding:10px;margin:0 0 10px;background:#fbfdfd}
+.rowline .cell{min-width:0}
+.rowline .top{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rowline .bottom{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
+.rowhead{font-size:16px;color:var(--muted);font-weight:600}
+.verdict{display:inline-block;border-radius:8px;padding:2px 8px;font-size:16px;font-weight:700;letter-spacing:.01em}
+.v-differs{background:#f7e4e2;color:var(--bad)}
+.v-cannot{background:#f8eeda;color:var(--warn)}
+.v-match{background:#e2f0e6;color:#1f5a33}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 16px}
+.headline{font-size:1.14rem;font-weight:700;line-height:1.4;margin:0 0 6px}
+.headline.differs{color:var(--bad)}
+.headline.cannot{color:var(--warn)}
+.headline.match{color:#1f5a33}
+.note{color:var(--muted);font-size:16px;margin:8px 0 0}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+.scroll{overflow-x:auto}
+.error{color:var(--bad);font-size:16px;margin:8px 0 0;min-height:24px}
+.hidden{display:none}
+footer{margin-top:34px;color:var(--muted);font-size:16px}
+details{margin:10px 0 0}
+summary{font-weight:650;min-height:44px;display:flex;align-items:center;cursor:pointer}
+details p,details li{color:var(--ink);font-size:16px}
+ul{padding-left:20px}
+@media(max-width:430px){.grid,.grid.three{grid-template-columns:1fr}.wrap{padding:20px 12px 52px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Credit card interest check</h1>
+<p class="sub">Recompute what the statement charged, from the transaction dates, under both day-count readings. Nothing leaves this page.</p>
+
+<fieldset>
+<legend>The statement</legend>
+<div class="grid">
+  <div>
+    <label for="apr">Interest rate, % a year</label>
+    <input id="apr" type="number" inputmode="decimal" step="0.01" min="0" placeholder="42">
+    <p class="hint">As printed on the statement or the MITC.</p>
+  </div>
+  <div>
+    <label for="statement">Statement date</label>
+    <input id="statement" type="date">
+  </div>
+</div>
+<div class="grid" style="margin-top:12px">
+  <div>
+    <label for="due">Payment due date</label>
+    <input id="due" type="date">
+    <p class="hint">Used only when the previous bill was cleared.</p>
+  </div>
+  <div>
+    <label for="chargedTotal">Interest the statement charged, &#8377;</label>
+    <input id="chargedTotal" type="number" inputmode="decimal" step="0.01" min="0" placeholder="optional">
+    <p class="hint">Leave blank to check the arithmetic without comparing it.</p>
+  </div>
+</div>
+<label class="tick" for="cleared" style="margin-top:12px">
+  <input id="cleared" type="checkbox">
+  <span>The previous bill was paid in full, so this cycle had an interest-free period</span>
+</label>
+</fieldset>
+
+<fieldset>
+<legend>What moved on the card</legend>
+<p class="hint" style="margin:0 0 12px">One line per transaction. A fee, tax or charge goes in as a charge: RBI forbids charging interest on those, so this page never does.</p>
+<div id="rows"></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
+  <button type="button" class="ghost" id="add">Add a line</button>
+  <button type="button" id="run">Check the interest</button>
+</div>
+<p class="error" id="err" role="status" aria-live="polite"></p>
+</fieldset>
+
+<section id="out" class="hidden" aria-live="polite">
+  <div class="card">
+    <p class="headline" id="headline"></p>
+    <p class="note" id="headlineNote"></p>
+  </div>
+  <h2>The lines</h2>
+  <div class="scroll"><table id="lines"><thead><tr><th>Date</th><th>Amount</th><th>Kind</th><th>Interest</th><th>Statement</th><th>Verdict</th></tr></thead><tbody></tbody></table></div>
+  <h2>The two readings</h2>
+  <div class="scroll"><table id="readings"><thead><tr><th>Reading</th><th>Interest</th><th>Daily rate</th></tr></thead><tbody></tbody></table></div>
+  <p class="note" id="readingNote"></p>
+</section>
+
+<h2>What this page cannot know</h2>
+<div class="card">
+<ul>
+  <li><strong>The day-count divisor.</strong> RBI states the annualised rate and requires the method to be disclosed, but does not fix whether a card issuer divides by 365 or 360. Both are shown; the issuer's own terms decide which applies.</li>
+  <li><strong>The allocation order of a part payment.</strong> RBI says the outstanding is adjusted for payments "as and when credited" but not which purchase a part payment settles first. That changes which line carries the interest, not the total: on a flat rate the total is the same under every order, which is why the per-line column and the total are checked separately here.</li>
+  <li><strong>Promotional and EMI-converted balances</strong> carry their own rates and are out of scope.</li>
+  <li><strong>GST on the interest</strong> is additional and is not part of this arithmetic; the figures here are before tax.</li>
+  <li><strong>Cash advances</strong> have no interest-free period at all and usually a fee; enter them as purchases dated the day of the withdrawal and read the fee off the statement.</li>
+  <li><strong>Fees, taxes and charges</strong> are excluded from the interest base, as the Master Direction requires, so this page will disagree with a statement that capitalised them - and that disagreement is the finding, not a bug.</li>
+</ul>
+</div>
+
+<details>
+<summary>Where the rule comes from</summary>
+<p>RBI, Master Direction - Credit Card and Debit Card - Issuance and Conduct Directions, 2022, para 9(b): the annualised rate and its method must be disclosed, the manner in which the outstanding was arrived at must be shown on every statement, the interest-free period is suspended if any balance of the previous bill is outstanding, and unpaid charges, levies and taxes shall not be capitalised.</p>
+<p>RBI's FAQ on that Direction, Query 6: where the total amount due is not cleared by the due date, interest may be levied from the date of each transaction on the outstanding adjusted for payments and refunds as they are credited, and not on the total amount due.</p>
+<p>RBI's Annex to the Direction gives a worked example: &#8377;10,000 outstanding at 2% a month, not cleared by the due date, is &#8377;200 of interest. This page reproduces that figure, and the harness in the repository fails if it stops reproducing it.</p>
+</details>
+
+<footer>Runs entirely on your device. No account, no upload, no tracking.</footer>
+</div>
+
+<script>
+// Credit card interest, from RBI's rule rather than from a bank's brochure.
+//
+// The rule (Master Direction 2022 para 9(b), and the RBI FAQ on it, Query 6): if the total amount due
+// is not cleared by the payment due date, interest runs from the date of each transaction, on the
+// outstanding adjusted for payments and refunds as they are credited - not on the total amount due.
+// Unpaid fees, levies and taxes are excluded from that base and are never capitalised (para 9(b)(ii)).
+//
+// What this module refuses to invent:
+//   - the day-count divisor. Issuers differ between APR/365, APR/360 and a monthly rate scaled by
+//     days/30. All three are computed and named; the caller decides which to show.
+//   - the allocation order of a part payment. RBI says only "as and when credited". Three orders are
+//     computed, and where they disagree the caller is told the spread rather than given one number.
+//
+// Rows: { date: 'YYYY-MM-DD', amount: number, kind: 'purchase' | 'payment' | 'refund' | 'charge' }
+// A 'charge' row is interest-bearing only if the issuer capitalises it, which RBI forbids: it is
+// excluded from the base and reported separately.
+
+const DAY = 86400000;
+const ms = (s) => Date.parse(s + 'T00:00:00Z');
+const days = (a, b) => Math.round((ms(b) - ms(a)) / DAY);
+
+const CONVENTIONS = {
+  daily365: { label: 'APR ÷ 365 per day', daily: (apr) => apr / 100 / 365 },
+  daily360: { label: 'APR ÷ 360 per day', daily: (apr) => apr / 100 / 360 },
+  monthly30: { label: 'monthly rate ÷ 30 per day', daily: (apr) => apr / 1200 / 30 },
+};
+
+const ALLOCATIONS = {
+  oldest: 'each payment settles the oldest purchase first',
+  largest: 'each payment settles the largest outstanding purchase first',
+  prorata: 'each payment reduces every outstanding purchase in proportion',
+};
+
+const round2 = (x) => Math.round((x + Number.EPSILON) * 100) / 100;
+
+/**
+ * Compute interest per purchase for one convention and one allocation order.
+ * Returns { lines, total, baseDays, days } where each line is
+ * { date, amount, remaining, interest } and total is the sum of the line interests.
+ */
+function computeInterest({ apr, statementDate, rows, convention = 'daily365', allocation = 'oldest',
+                                 priorCleared = false, dueDate = null }) {
+  if (!(apr > 0)) throw new Error('apr must be greater than zero');
+  const purchases = rows
+    .filter((r) => r.kind === 'purchase' && r.amount > 0)
+    .map((r, i) => ({ ...r, i }))
+    .sort((a, b) => ms(a.date) - ms(b.date) || a.i - b.i);
+  if (purchases.length === 0) {
+    return { lines: [], total: 0, baseDays: 0, days: 0, convention, allocation };
+  }
+  const credits = rows
+    .filter((r) => (r.kind === 'payment' || r.kind === 'refund') && r.amount > 0)
+    .sort((a, b) => ms(a.date) - ms(b.date));
+
+  const start = purchases[0].date;
+  const span = days(start, statementDate);
+  if (span < 0) throw new Error('statement date is before the first transaction');
+  // Interest is charged for each day the balance was held, ending the day before the statement date.
+  // If the previous bill was cleared in full, the interest-free period applies: nothing is charged
+  // before the payment due date, which is the rule in para 9(b)(iii) rather than a nicety.
+  const chargeFrom = priorCleared ? (dueDate || start) : start;
+  const rate = CONVENTIONS[convention].daily(apr);
+
+  const remaining = purchases.map((p) => 0);      // per purchase, as it stands at the start of each day
+  const interest = purchases.map(() => 0);
+  const seen = purchases.map(() => false);
+  let creditIdx = 0;
+  let baseDays = 0;
+
+  let creditPool = 0;   // a payment larger than the outstanding is a credit the next purchase consumes
+  for (let d = 0; d < span; d += 1) {
+    const today = new Date(ms(start) + d * DAY).toISOString().slice(0, 10);
+    // credits dated today or earlier are applied first, per "as and when credited"
+    while (creditIdx < credits.length && ms(credits[creditIdx].date) <= ms(today)) {
+      let left = credits[creditIdx].amount;
+      const order = remaining
+        .map((amt, k) => ({ k, amt }))
+        .filter((x) => x.amt > 0);
+      if (allocation === 'largest') order.sort((a, b) => b.amt - a.amt || a.k - b.k);
+      else order.sort((a, b) => a.k - b.k);
+      let pool = order.reduce((s, x) => s + x.amt, 0);
+      for (const { k, amt } of order) {
+        if (left <= 0) break;
+        const take = allocation === 'prorata'
+          ? Math.min(amt, (left * amt) / pool)
+          : Math.min(amt, left);
+        remaining[k] -= take;
+        left -= take;
+        pool -= amt;
+      }
+      if (left > 0.005) creditPool += left;
+      creditIdx += 1;
+    }
+    // purchases made on or before today are outstanding from today, net of any credit standing
+    purchases.forEach((p, k) => {
+      if (seen[k] || ms(p.date) > ms(today)) return;
+      const offset = Math.min(p.amount, creditPool);
+      creditPool -= offset;
+      remaining[k] += p.amount - offset;
+      seen[k] = true;
+    });
+    if (ms(today) < ms(chargeFrom)) continue;
+    for (let k = 0; k < purchases.length; k += 1) {
+      if (remaining[k] <= 0) continue;
+      interest[k] += remaining[k] * rate;
+      baseDays += remaining[k];
+    }
+  }
+
+  // The total is summed from the unrounded accumulators and rounded once: rounding each line first
+  // and adding them puts a paisa of drift between two allocation orders that agree exactly.
+  const total = round2(interest.reduce((s, x) => s + x, 0));
+  const lines = purchases.map((p, k) => ({
+    date: p.date,
+    amount: p.amount,
+    remaining: round2(remaining[k]),
+    interest: round2(interest[k]),
+  }));
+  return { lines, total, baseDays: round2(baseDays), days: span, convention, allocation };
+}
+
+/**
+ * Every convention against every allocation order, so the caller can show what is settled and what
+ * is not. `spread` is the widest disagreement between allocation orders for the same convention:
+ * a non-zero spread means the answer depends on something the bank has not published.
+ */
+function survey({ apr, statementDate, rows, priorCleared = false, dueDate = null }) {
+  const out = [];
+  for (const convention of Object.keys(CONVENTIONS)) {
+    const per = Object.keys(ALLOCATIONS).map((allocation) => ({
+      allocation,
+      ...computeInterest({ apr, statementDate, rows, convention, allocation, priorCleared, dueDate }),
+    }));
+    const totals = per.map((p) => p.total);
+    out.push({
+      convention,
+      label: CONVENTIONS[convention].label,
+      per,
+      total: per[0].total,
+      daily: CONVENTIONS[convention].daily(apr),
+      low: Math.min(...totals),
+      high: Math.max(...totals),
+      spread: round2(Math.max(...totals) - Math.min(...totals)),
+    });
+  }
+  return out;
+}
+
+/** Charges entered by the reader, which RBI forbids capitalising: reported, never charged. */
+function excludedCharges(rows) {
+  return round2(rows.filter((r) => r.kind === 'charge').reduce((s, r) => s + (r.amount || 0), 0));
+}
+
+(function () {
+  var rowsEl = document.getElementById('rows');
+  var errEl = document.getElementById('err');
+  var outEl = document.getElementById('out');
+  var KINDS = [['purchase', 'Purchase'], ['payment', 'Payment'], ['refund', 'Refund'], ['charge', 'Fee, tax or charge']];
+  var n = 0;
+
+  function rowTemplate(i) {
+    var kinds = KINDS.map(function (k) { return '<option value="' + k[0] + '">' + k[1] + '</option>'; }).join('');
+    var d = document.createElement('div');
+    d.className = 'rowline';
+    d.innerHTML =
+      '<div class="top">' +
+        '<div class="cell"><label for="d' + i + '">Date</label><input id="d' + i + '" type="date"></div>' +
+        '<div class="cell"><label for="a' + i + '">Amount, &#8377;</label><input id="a' + i + '" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0"></div>' +
+      '</div>' +
+      '<div class="bottom">' +
+        '<div class="cell"><label for="k' + i + '">Kind</label><select id="k' + i + '">' + kinds + '</select></div>' +
+        '<div class="cell"><label for="c' + i + '">Interest the statement shows for it</label><input id="c' + i + '" type="number" inputmode="decimal" step="0.01" min="0" placeholder="optional"></div>' +
+      '</div>';
+    return d;
+  }
+
+  function addRow() { n += 1; rowsEl.appendChild(rowTemplate(n)); }
+  document.getElementById('add').addEventListener('click', addRow);
+  addRow(); addRow();
+
+  function money(x) { return '\u20B9' + (Math.round(x * 100) / 100).toFixed(2); }
+
+  function readRows() {
+    var out = [];
+    Array.prototype.slice.call(rowsEl.children).forEach(function (r) {
+      var date = r.querySelector('input[type=date]').value;
+      var amount = parseFloat(r.querySelector('input[type=number]').value);
+      var kind = r.querySelector('select').value;
+      var chargedRaw = r.querySelectorAll('input[type=number]')[1].value;
+      if (!date && !r.querySelector('input[type=number]').value) return;
+      out.push({ date: date, amount: amount, kind: kind, charged: chargedRaw === '' ? null : parseFloat(chargedRaw) });
+    });
+    return out;
+  }
+
+  function fail(msg) {
+    errEl.textContent = msg;
+    outEl.classList.add('hidden');
+  }
+
+  document.getElementById('run').addEventListener('click', function () {
+    errEl.textContent = '';
+    var apr = parseFloat(document.getElementById('apr').value);
+    var statement = document.getElementById('statement').value;
+    var due = document.getElementById('due').value;
+    var cleared = document.getElementById('cleared').checked;
+    var chargedTotalRaw = document.getElementById('chargedTotal').value;
+    var rows = readRows();
+
+    if (!(apr > 0)) return fail('Enter the interest rate as a percentage a year, greater than zero.');
+    if (!statement) return fail('Enter the statement date.');
+    if (cleared && !due) return fail('Enter the payment due date, because the previous bill was cleared and the interest-free period depends on it.');
+    var purchases = rows.filter(function (r) { return r.kind === 'purchase'; });
+    if (purchases.length === 0) return fail('Add at least one purchase: interest runs from the purchase date, so there has to be one.');
+    for (var i = 0; i < rows.length; i += 1) {
+      if (!rows[i].date) return fail('Every line needs a date.');
+      if (!(rows[i].amount > 0)) return fail('Every line needs an amount greater than zero.');
+      if (rows[i].date > statement) return fail('A line is dated after the statement date: ' + rows[i].date + '.');
+    }
+    if (cleared && due && due > statement) return fail('The payment due date is after the statement date.');
+
+    var opts = { apr: apr, statementDate: statement, rows: rows, priorCleared: cleared, dueDate: due || null };
+    var readings;
+    try { readings = survey(opts); } catch (e) { return fail('That combination cannot be computed: ' + e.message); }
+
+    var a = readings[0], b = readings[1];
+    var low = Math.min(a.total, b.total), high = Math.max(a.total, b.total);
+
+    // per-line figures under BOTH readings: a line that agrees with either one is a match, and a line
+    // whose statement figure falls between them is the divisor's doing rather than the arithmetic's
+    var perA = computeInterest(Object.assign({}, opts, { convention: a.convention, allocation: 'oldest' }));
+    var perB = computeInterest(Object.assign({}, opts, { convention: b.convention, allocation: 'oldest' }));
+    var per = perA;
+
+    var verdicts = [];
+    var tbody = document.querySelector('#lines tbody');
+    tbody.innerHTML = '';
+    rows.forEach(function (r) {
+      var tr = document.createElement('tr');
+      var lineA = null, lineB = null;
+      if (r.kind === 'purchase') {
+        var iA = perA.lines.findIndex(function (l) { return l.date === r.date && l.amount === r.amount; });
+        var iB = perB.lines.findIndex(function (l) { return l.date === r.date && l.amount === r.amount; });
+        lineA = iA >= 0 ? perA.lines[iA] : null;
+        lineB = iB >= 0 ? perB.lines[iB] : null;
+      }
+      var computed = r.kind === 'purchase' ? (lineA ? lineA.interest : 0) : 0;
+      var lineLow = lineA && lineB ? Math.min(lineA.interest, lineB.interest) : computed;
+      var lineHigh = lineA && lineB ? Math.max(lineA.interest, lineB.interest) : computed;
+      var verdict, label;
+      if (r.kind === 'charge') {
+        if (r.charged === null) { verdict = 'cannot'; label = 'CANNOT CHECK: no figure entered'; }
+        else if (r.charged <= 0.01) { verdict = 'match'; label = 'MATCH: not charged'; }
+        else { verdict = 'differs'; label = 'DIFFERS: a charge was charged interest'; }
+      } else if (r.kind !== 'purchase') {
+        verdict = 'match'; label = 'MATCH: credits are not charged';
+      } else if (r.charged === null) {
+        // nothing was charged and nothing was due: a match, not a line nobody can check
+        if (lineHigh <= 0.01) { verdict = 'match'; label = 'MATCH: nothing to charge'; }
+        else { verdict = 'cannot'; label = 'CANNOT CHECK: no figure entered'; }
+      } else if (Math.abs(lineLow - r.charged) <= 1 || Math.abs(lineHigh - r.charged) <= 1) {
+        verdict = 'match'; label = 'MATCH';
+      } else if (r.charged > lineLow - 1 && r.charged < lineHigh + 1) {
+        verdict = 'cannot'; label = 'CANNOT CHECK: inside the two readings';
+      } else {
+        verdict = 'differs'; label = 'DIFFERS';
+      }
+      verdicts.push({ verdict: verdict, label: label, date: r.date, amount: r.amount, kind: r.kind });
+      tr.innerHTML = '<td>' + r.date + '</td><td>' + money(r.amount) + '</td><td>' + r.kind + '</td><td>' +
+        (r.kind === 'purchase' ? money(computed) : '&ndash;') + '</td><td>' +
+        (r.charged === null ? '&ndash;' : money(r.charged)) + '</td><td><span class="verdict v-' + verdict + '">' + label + '</span></td>';
+      tbody.appendChild(tr);
+    });
+
+    // the statement's own total is a line in the same list, never a summary standing above it
+    if (chargedTotalRaw !== '') {
+      var chargedTotal = parseFloat(chargedTotalRaw);
+      if (!(chargedTotal >= 0)) return fail('The interest the statement charged must be zero or more.');
+      var v, lab;
+      if (Math.abs(a.total - chargedTotal) <= 1 || Math.abs(b.total - chargedTotal) <= 1) { v = 'match'; lab = 'MATCH'; }
+      else if (chargedTotal > low - 1 && chargedTotal < high + 1) { v = 'cannot'; lab = 'cannot check: inside the two readings'; }
+      else { v = 'differs'; lab = 'DIFFERS'; }
+      verdicts.push({ verdict: v, label: lab, kind: 'total' });
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td>the statement total</td><td>&ndash;</td><td>total</td><td>' + money(low === high ? low : low) + ' to ' + money(high) + '</td><td>' + money(chargedTotal) + '</td><td><span class="verdict v-' + v + '">' + lab + '</span></td>';
+      tbody.appendChild(tr);
+    }
+
+    var rbody = document.querySelector('#readings tbody');
+    rbody.innerHTML = '';
+    // two readings, not three: a monthly rate divided by 30 is the same daily rate as APR / 360
+    readings.filter(function (s) { return s.convention !== 'monthly30'; }).forEach(function (s) {
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td>' + s.label + '</td><td>' + money(s.total) + '</td><td>' + s.daily.toFixed(8) + '</td>';
+      rbody.appendChild(tr);
+    });
+
+    var worst = verdicts.reduce(function (acc, v) {
+      var rank = { differs: 3, cannot: 2, match: 1 };
+      return rank[v.verdict] > rank[acc] ? v.verdict : acc;
+    }, 'match');
+
+    var head = document.getElementById('headline');
+    var note = document.getElementById('headlineNote');
+    head.className = 'headline ' + worst;
+    var named = verdicts.filter(function (v) { return v.verdict === worst; });
+    if (worst === 'differs') {
+      head.textContent = named.length === 1
+        ? 'One line does not agree with the arithmetic.'
+        : named.length + ' lines do not agree with the arithmetic.';
+      note.textContent = 'Named: ' + named.map(function (v) { return v.kind === 'total' ? 'the statement total' : (v.date + ' for ' + money(v.amount)); }).join('; ') + '. Each is outside both readings by more than \u20B91.';
+    } else if (worst === 'cannot') {
+      head.textContent = named.length === 1
+        ? 'One line cannot be checked from what is here.'
+        : named.length + ' lines cannot be checked from what is here.';
+      note.textContent = 'Named: ' + named.map(function (v) { return v.kind === 'total' ? 'the statement total' : (v.date + ' for ' + money(v.amount)); }).join('; ') + '. Either no figure was entered for it, or the statement\u2019s figure falls between the two day-count readings, in which case the divisor is the open question and not the arithmetic.';
+    } else {
+      head.textContent = 'Every line agrees within \u20B91.';
+      note.textContent = 'Checked against ' + (chargedTotalRaw !== '' ? 'the figures you entered' : 'the arithmetic alone') + ' under both readings.';
+    }
+    document.getElementById('readingNote').textContent =
+      'APR \u00F7 365 per day and APR \u00F7 360 per day differ by ' + money(high - low) +
+      ' on this cycle. A monthly rate divided by 30 is the same daily rate as APR \u00F7 360, so it is not a third answer.';
+    outEl.classList.remove('hidden');
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+// Phone-first gate: measure every page at 390x844 DPR 2, the way the reader's phone shows it.
+//
+// Run:  node tests/phone-first.mjs            measure every page in the repository
+//       node tests/phone-first.mjs --check    exit non-zero if any page fails
+//       node tests/phone-first.mjs page.html  measure one page
+//
+// Three things are measured on the rendered page, never on the source text:
+//   1. form text below 16px: a label, legend or control the reader has to read or type into.
+//      16px is also the floor below which iOS zooms the viewport on focus.
+//   2. a form control whose tap box is under 44px. A checkbox or radio inside a label is tapped
+//      through the label, so the label's box is the target that is measured.
+//   3. text under its WCAG floor: 4.5:1, or 3:1 for large text (24px, or 18.66px bold). Colour
+//      tokens that carry text are measured against the page background too, which is how a muted
+//      token that is only ever used on a white card still fails on the page.
+//
+// Inline links inside a sentence are listed but not counted: WCAG exempts them from the target rule.
+// Headless Chrome clamps --window-size to 500px, so the viewport is set through the DevTools protocol.
+import { spawn } from 'node:child_process';
+import { mkdtempSync, rmSync, readdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const CHROME = process.env.CHROME_PATH || '/usr/bin/google-chrome';
+const here = dirname(fileURLToPath(import.meta.url));
+const root = join(here, '..');
+
+const MEASURE = `(() => {
+  const lab = (el) => el.tagName.toLowerCase() + (el.type ? '[' + el.type + ']' : '')
+    + (el.id ? '#' + el.id : '')
+    + (typeof el.className === 'string' && el.className.trim()
+        ? '.' + el.className.trim().split(/\\s+/).slice(0,2).join('.') : '');
+  const shown = (el) => {
+    const cs = getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  };
+  const out = { fonts: [], targets: [], links: [], low: [], overflow: 0 };
+  document.querySelectorAll('label,legend,input,select,textarea,button').forEach((el) => {
+    if (!shown(el)) return;
+    const fs = parseFloat(getComputedStyle(el).fontSize);
+    const t = (el.textContent || '').trim();
+    const boxy = el.tagName === 'INPUT' && /^(checkbox|radio|range|submit|button|file|color)$/i.test(el.type || '');
+    if (fs < 16 && !boxy && (t || ['INPUT','SELECT','TEXTAREA','BUTTON'].includes(el.tagName))) {
+      out.fonts.push([lab(el), fs, t.slice(0, 22)]);
+    }
+  });
+  document.querySelectorAll('input,select,textarea,button').forEach((el) => {
+    if (!shown(el)) return;
+    const r = el.getBoundingClientRect();
+    const w = Math.round(r.width*10)/10, h = Math.round(r.height*10)/10;
+    const holder = el.closest('label');
+    const hr = holder ? holder.getBoundingClientRect() : null;
+    const eff = hr ? Math.min(Math.round(hr.width*10)/10, Math.round(hr.height*10)/10) : Math.min(w, h);
+    if (eff < 44) out.targets.push([lab(el), w, h, hr ? Math.round(hr.height*10)/10 : null]);
+  });
+  document.querySelectorAll('a[href]').forEach((el) => {
+    if (!shown(el)) return;
+    const r = el.getBoundingClientRect();
+    if (Math.min(r.width, r.height) < 44) out.links.push(lab(el));
+  });
+  const rgba = (s) => { const m = s && s.match(/rgba?\\(([^)]+)\\)/); if (!m) return null;
+    const p = m[1].split(',').map(Number); return { rgb: p.slice(0,3), a: p.length > 3 ? p[3] : 1 }; };
+  const hex = (s) => { const m = s && s.trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i); if (!m) return null;
+    let h = m[1]; if (h.length === 3) h = h.split('').map((c) => c + c).join('');
+    return [0,2,4].map((i) => parseInt(h.slice(i, i+2), 16)); };
+  const bgOf = (el) => { let n = el; while (n && n.nodeType === 1) {
+      const c = rgba(getComputedStyle(n).backgroundColor); if (c && c.a > 0.95) return c.rgb; n = n.parentElement; }
+    return [255,255,255]; };
+  const lum = (rgb) => { const f = (c) => { c /= 255; return c <= 0.03928 ? c/12.92 : Math.pow((c+0.055)/1.055, 2.4); };
+    return 0.2126*f(rgb[0]) + 0.7152*f(rgb[1]) + 0.0722*f(rgb[2]); };
+  const ratio = (x, y) => { const la = lum(x), lb = lum(y), hi = Math.max(la, lb), lo = Math.min(la, lb);
+    return (hi + 0.05) / (lo + 0.05); };
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+  let n;
+  while ((n = w.nextNode())) {
+    const txt = (n.textContent || '').trim();
+    if (!txt) continue;
+    const el = n.parentElement;
+    if (!el || !shown(el)) continue;
+    const fg = rgba(getComputedStyle(el).color);
+    if (!fg) continue;
+    const cs = getComputedStyle(el);
+    const size = parseFloat(cs.fontSize), weight = parseInt(cs.fontWeight, 10) || 400;
+    const floor = (size >= 24 || (size >= 18.66 && weight >= 700)) ? 3.0 : 4.5;
+    const r = ratio(fg.rgb, bgOf(el));
+    if (r < floor) out.low.push(['text', Math.round(r*100)/100, lab(el), txt.slice(0, 24)]);
+  }
+  const rootStyle = getComputedStyle(document.documentElement);
+  const bodyBg = bgOf(document.body);
+  for (let i = 0; i < rootStyle.length; i++) {
+    const prop = rootStyle[i];
+    if (!prop.startsWith('--')) continue;
+    if (/bg|background|line|border|surface|card|shade|fill|shadow|soft|raised/i.test(prop)) continue;
+    const v = rootStyle.getPropertyValue(prop).trim();
+    const c = hex(v);
+    if (!c) continue;
+    const r = ratio(c, bodyBg);
+    if (r < 4.5) out.low.push(['token', Math.round(r*100)/100, prop, v]);
+  }
+  out.overflow = Math.max(0, document.documentElement.scrollWidth - innerWidth);
+  return JSON.stringify(out);
+})()`;
+
+function launch() {
+  const dir = mkdtempSync(join(tmpdir(), 'phone-first-'));
+  const child = spawn(CHROME, ['--headless=new', '--no-sandbox', '--disable-gpu',
+    '--hide-scrollbars', '--remote-debugging-port=0', '--user-data-dir=' + dir,
+    '--no-first-run', '--no-default-browser-check', 'about:blank'],
+    { stdio: ['ignore', 'pipe', 'pipe'] });
+  const ws = new Promise((res, rej) => {
+    let buf = '';
+    const t = setTimeout(() => rej(new Error('phone-first: Chrome did not open a devtools endpoint')), 20000);
+    child.stderr.on('data', (d) => {
+      buf += d.toString();
+      const m = buf.match(/DevTools listening on (ws:\/\/\S+)/);
+      if (m) { clearTimeout(t); res(m[1]); }
+    });
+  });
+  return { child, dir, ws };
+}
+
+class CDP {
+  constructor(wsUrl) {
+    this.ws = new WebSocket(wsUrl);
+    this.id = 0; this.waiting = new Map(); this.events = [];
+    this.ready = new Promise((res, rej) => { this.ws.onopen = res; this.ws.onerror = () => rej(new Error('phone-first: websocket refused')); });
+    this.ws.onmessage = (ev) => {
+      const m = JSON.parse(ev.data);
+      if (m.id && this.waiting.has(m.id)) {
+        const { res, rej } = this.waiting.get(m.id);
+        this.waiting.delete(m.id);
+        m.error ? rej(new Error(JSON.stringify(m.error))) : res(m.result);
+      } else if (m.method) this.events.push(m);
+    };
+  }
+  send(method, params = {}, sessionId) {
+    const id = ++this.id;
+    const body = { id, method, params };
+    if (sessionId) body.sessionId = sessionId;
+    return new Promise((res, rej) => { this.waiting.set(id, { res, rej }); this.ws.send(JSON.stringify(body)); });
+  }
+  async waitEvent(method, sessionId, ms = 20000) {
+    const started = Date.now();
+    while (Date.now() - started < ms) {
+      const i = this.events.findIndex((e) => e.method === method && (!sessionId || e.sessionId === sessionId));
+      if (i !== -1) return this.events.splice(i, 1)[0];
+      await new Promise((r) => setTimeout(r, 30));
+    }
+    return null;
+  }
+}
+
+const args = process.argv.slice(2);
+const check = args.includes('--check');
+const named = args.filter((a) => !a.startsWith('--'));
+const pages = named.length ? named
+  : readdirSync(root).filter((f) => f.endsWith('.html')).sort().map((f) => join(root, f));
+
+const { child, dir: profile, ws } = launch();
+const cdp = new CDP(await ws);
+await cdp.ready;
+const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank' });
+const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
+await cdp.send('Page.enable', {}, sessionId);
+await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true }, sessionId);
+
+let failed = 0;
+for (const p of pages) {
+  cdp.events.length = 0;
+  await cdp.send('Page.navigate', { url: 'file://' + resolve(p) }, sessionId);
+  await cdp.waitEvent('Page.loadEventFired', sessionId);
+  await new Promise((r) => setTimeout(r, 120));
+  const { result } = await cdp.send('Runtime.evaluate', { expression: MEASURE, returnByValue: true }, sessionId);
+  const o = JSON.parse(result.value);
+  const name = p.split('/').pop();
+  const bad = o.fonts.length + o.targets.length + o.low.length + (o.overflow > 0 ? 1 : 0);
+  if (bad === 0) {
+    console.log(`${name.padEnd(42)} ok  (inline links under 44px: ${o.links.length}, exempt)`);
+    continue;
+  }
+  failed++;
+  console.log(`${name.padEnd(42)} FAIL  text<16: ${o.fonts.length}  target<44: ${o.targets.length}  contrast: ${o.low.length}  overflow: ${o.overflow}`);
+  const seen = new Set();
+  for (const [el, fs, t] of o.fonts) {
+    const k = el + fs;
+    if (seen.has(k)) continue;
+    seen.add(k);
+    console.log(`      text ${fs}px  ${el.padEnd(30)} ${JSON.stringify(t)}`);
+  }
+  for (const [el, w, h, lh] of o.targets.slice(0, 8)) {
+    console.log(`      box ${w}x${h}  ${el.padEnd(30)} label-height=${lh}`);
+  }
+  for (const [kind, r, el, txt] of o.low.slice(0, 8)) {
+    console.log(`      contrast ${r}  ${kind} ${el.padEnd(26)} ${JSON.stringify(txt)}`);
+  }
+}
+child.kill('SIGKILL');
+rmSync(profile, { recursive: true, force: true });
+
+console.log(`\nphone-first: ${failed} of ${pages.length} pages fail`);
+if (check && failed) process.exit(1);
