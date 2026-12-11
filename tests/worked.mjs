@@ -12,6 +12,11 @@
 //   read  label to element id; a field reads .value, anything else reads textContent.
 //   expect label to number or string. Numbers compare at the precision the page displays, so a
 //          figure shown to the paisa must match to the paisa and a whole rupee to the rupee.
+//
+// --selftest runs every case a second time with one expected number deliberately wrong, and
+// requires that run to FAIL. A comparator with the wrong element id, a stale value, or a tolerance
+// wide enough to swallow anything would pass the first run and the mutated one alike; the selftest
+// is what tells those apart from a comparator that works.
 import { createServer } from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -23,6 +28,7 @@ const ROOT = join(here, '..');
 const CHROME = process.env.CHROME_BIN || '/usr/bin/google-chrome';
 const cases = JSON.parse(readFileSync(join(here, 'worked-cases.json'), 'utf8'));
 const only = process.argv.includes('--tool') ? process.argv[process.argv.indexOf('--tool') + 1] : null;
+const selftest = process.argv.includes('--selftest');
 
 const server = createServer((request, response) => {
   const name = String(request.url || '/').split('?')[0].replace(/^\//, '');
@@ -41,8 +47,7 @@ const origin = `http://127.0.0.1:${server.address().port}`;
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new', args: ['--no-sandbox', '--disable-gpu'] });
 const results = [];
 
-for (const c of cases) {
-  if (only && c.tool !== only) continue;
+const runCase = async (c) => {
   const page = await browser.newPage();
   await page.setViewport({ width: 412, height: 915, deviceScaleFactor: 2, isMobile: true });
   await page.goto(origin + '/' + c.tool, { waitUntil: 'load', timeout: 60000 });
@@ -104,8 +109,36 @@ for (const c of cases) {
   for (const needle of c.textContains || []) {
     if (!got._text.includes(needle)) problems.push(`page text lacks "${needle}"`);
   }
-  results.push({ tool: c.tool, note: c.note, pass: problems.length === 0, problems });
   await page.close();
+  return { problems, got };
+};
+
+for (const c of cases) {
+  if (only && c.tool !== only) continue;
+  const { problems, got } = await runCase(c);
+  results.push({ tool: c.tool, note: c.note, pass: problems.length === 0, problems, got });
+}
+
+// The oracle selftest: one expected number made deliberately impossible, per case.
+const blind = [];
+if (selftest) {
+  for (const c of cases) {
+    if (only && c.tool !== only) continue;
+    const labels = Object.keys(c.expect || {}).filter((k) => typeof c.expect[k] === 'number');
+    if (!labels.length) continue;
+    const label = labels[0];
+    const want = c.expect[label];
+    // One unit at the precision the page actually displays, taken from the real run: a whole-rupee
+    // page is mutated by a rupee, a paisa page by a paisa. A mutation finer than the display would
+    // pass on any comparator and prove nothing.
+    const shown = String((results.find((r) => r.tool === c.tool && r.got) || {}).got?.[label] ?? '');
+    const decimals = ((shown.replace(/[^0-9.\-]/g, '').split('.')[1]) || '').length;
+    const step = decimals === 0 ? 1 : 10 ** -decimals;
+    const impossible = Number((want + step).toFixed(decimals));
+    const mutated = { ...c, expect: { ...c.expect, [label]: impossible } };
+    const { problems } = await runCase(mutated);
+    if (problems.length === 0) blind.push(`${c.tool}: ${label} still passed with ${impossible} instead of ${want} at ${decimals} decimals`);
+  }
 }
 
 await browser.close();
@@ -113,4 +146,8 @@ server.close();
 for (const r of results) console.log(`${r.pass ? 'PASS' : 'FAIL'}  ${r.tool}${r.pass ? '' : '\n        ' + r.problems.join('\n        ')}`);
 const passed = results.filter((r) => r.pass).length;
 console.log(`\nworked examples: ${passed} of ${results.length} pass over ${new Set(results.map((r) => r.tool)).size} pages`);
-process.exit(passed === results.length ? 0 : 1);
+if (selftest) {
+  for (const b of blind) console.log(`ORACLE BLIND  ${b}`);
+  console.log(blind.length === 0 ? `oracle selftest: ${results.length} of ${results.length} cases reject an impossible value` : `oracle selftest: ${blind.length} case(s) accept an impossible value`);
+}
+process.exit(passed === results.length && blind.length === 0 ? 0 : 1);
