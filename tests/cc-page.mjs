@@ -156,8 +156,14 @@ check('midpoint: the APR/360 reading shows the half-up paisa, 469.14 not 469.13'
   mid.ok && mid.value.readings.some((x) => x[1] === '\u20B9469.14'),
   mid.ok ? JSON.stringify(mid.value.readings) : mid.error);
 const roundRow = mid.ok ? mid.value.rows.find((row) => row[2] === 'rounding') : null;
-check('midpoint: a rounding row is rendered because the lines fall a paisa short',
-  !!roundRow && /0\.01/.test(roundRow[3]), roundRow || (mid.ok ? mid.value.rows : mid.error));
+// The row belongs to the DISPLAYED reading only. Case 41's displayed (ACT/365) lines reconcile
+// exactly, so the correct state is no row at all, and the ACT/360 difference belongs in the readings
+// table where its total is on screen.
+check('midpoint: no rounding row, because the displayed reading reconciles exactly',
+  mid.ok && !roundRow, mid.ok ? mid.value.rows.map((row) => row[2]) : mid.error);
+check('midpoint: the ACT/360 difference is shown beside the ACT/360 total in the readings table',
+  mid.ok && mid.value.readings.some((x) => /360/.test(x[0]) && /0\.01/.test(x[3] || '')),
+  mid.ok ? mid.value.readings : mid.error);
 const num = (t) => parseFloat(String(t).replace(/[^0-9.-]/g, ''));
 if (mid.ok) {
   const lineSum = mid.value.rows.filter((row) => row[2] === 'purchase').reduce((a, row) => a + num(row[3]), 0);

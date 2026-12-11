@@ -112,7 +112,7 @@ ul{padding-left:20px}
   <h2>The lines</h2>
   <div class="scroll"><table id="lines"><thead><tr><th>Date</th><th>Amount</th><th>Kind</th><th>Interest</th><th>Statement</th><th>Verdict</th></tr></thead><tbody></tbody></table></div>
   <h2>The two readings</h2>
-  <div class="scroll"><table id="readings"><thead><tr><th>Reading</th><th>Interest</th><th>Daily rate</th></tr></thead><tbody></tbody></table></div>
+  <div class="scroll"><table id="readings"><thead><tr><th>Reading</th><th>Interest</th><th>Daily rate</th><th>Line rounding</th></tr></thead><tbody></tbody></table></div>
   <p class="note" id="readingNote"></p>
 </section>
 
@@ -466,10 +466,11 @@ function excludedCharges(rows) {
     // exact value; the lines are rounded one by one, so they can fall a paisa short or long. Rather
     // than adjust a purchase line - which would make one number wrong to make the column look right -
     // the difference gets its own row, and it is absent entirely when there is nothing to reconcile.
-    var adjA = perA.adjustmentPaise || 0, adjB = perB.adjustmentPaise || 0;
-    if (adjA !== 0 || adjB !== 0) {
-      var adjLow = Math.min(adjA, adjB) / 100, adjHigh = Math.max(adjA, adjB) / 100;
-      var adjText = adjLow === adjHigh ? money(adjLow) : money(adjLow) + ' to ' + money(adjHigh);
+    // Only the DISPLAYED reading's lines are on screen, so only its difference belongs in this row.
+    // A row reconciling the other reading's column would justify a figure the reader cannot see.
+    var adjA = perA.adjustmentPaise || 0;
+    if (adjA !== 0) {
+      var adjText = money(adjA / 100);
       var adjRow = document.createElement('tr');
       adjRow.id = 'rounding-row';
       adjRow.innerHTML = '<td>&ndash;</td><td>&ndash;</td><td>rounding</td><td>' + adjText + '</td><td>&ndash;</td>' +
@@ -496,7 +497,10 @@ function excludedCharges(rows) {
     // two readings, not three: a monthly rate divided by 30 is the same daily rate as APR / 360
     readings.filter(function (s) { return s.convention !== 'monthly30'; }).forEach(function (s) {
       var tr = document.createElement('tr');
-      tr.innerHTML = '<td>' + s.label + '</td><td>' + money(s.total) + '</td><td>' + s.daily.toFixed(8) + '</td>';
+      var perThis = s.convention === perA.convention ? perA : perB;
+      var adj = perThis.adjustmentPaise || 0;
+      var adjCell = adj === 0 ? '&ndash;' : money(adj / 100) + ' rounding on the lines';
+      tr.innerHTML = '<td>' + s.label + '</td><td>' + money(s.total) + '</td><td>' + s.daily.toFixed(8) + '</td><td>' + adjCell + '</td>';
       rbody.appendChild(tr);
     });
 
