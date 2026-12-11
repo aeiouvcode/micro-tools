@@ -9,6 +9,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"GST Calculator","description":"Free GST calculator for India: add GST to a price or extract it from a GST-inclusive amount. All real slabs (0.25%, 3%, 5%, 12%, 18%, 28%) with CGST/SGST or IGST breakup.","url":"https://aeiouvcode.github.io/micro-tools/gst-calculator.html","applicationCategory":"FinanceApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":"en"}</script>
 <meta name="theme-color" content="#faf7f2">
 <style>
+  .tie{font-size:15px;color:#5f5342;margin:18px 0 4px}
   *{box-sizing:border-box;margin:0;padding:0}
   html{-webkit-text-size-adjust:100%}
   body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#faf7f2;color:#2a241d;line-height:1.55;min-height:100vh}
@@ -71,17 +72,28 @@ footer{color:#6e6558}
     <h2>CGST, SGST and IGST</h2>
     <p>Within a state, GST splits equally into CGST and SGST. Across states, the full amount is IGST. The total tax is the same - only who collects it changes. Slabs shown are the real notified rates, including 0.25% and 3% (precious metals and stones).</p>
   </div>
+  <p class="tie">Amounts are rounded half-up on the exact value, to the nearest paisa: an exact half paisa goes up. The tax is computed in whole paise, not in floating point, so a base of 58.00 on the 0.25% slab shows 0.15 and not 0.14.</p>
   <footer>Runs entirely on your device &middot; No uploads &middot; No tracking</footer>
 </div>
 <script>
 var SLABS=[0.25,3,5,12,18,28];
+// Money rounds on exact integers, never on a float. A float product nudged by an epsilon is not
+// half-up at the midpoint: at a base of 58.00 on the 0.25% slab the exact tax is 0.145, which is
+// 14.5 paise, and Math.round on the float product showed 0.14 because the float sat a hair below.
+// So: paise in, integer division out, half-up by construction - the tie rule this page declares.
+function halfUpDiv(n,d){ // n, d BigInt, n >= 0, d > 0: floor(n/d + 1/2) in integers
+  return (2n*n+d)/(2n*d);
+}
+function toPaise(rupees){ return BigInt(Math.round(rupees*100)); }
 function gstAdd(base,rate){
-  var tax=Math.round(base*rate/100*100)/100;
-  return {base:base,tax:tax,gross:Math.round((base+tax)*100)/100};
+  var baseP=toPaise(base), rateH=BigInt(Math.round(rate*100)); // rate in hundredths of a percent
+  var taxP=halfUpDiv(baseP*rateH,10000n);
+  return {base:Number(baseP)/100,tax:Number(taxP)/100,gross:Number(baseP+taxP)/100};
 }
 function gstRemove(gross,rate){
-  var base=Math.round(gross/(1+rate/100)*100)/100;
-  return {base:base,tax:Math.round((gross-base)*100)/100,gross:gross};
+  var grossP=toPaise(gross), rateH=BigInt(Math.round(rate*100));
+  var baseP=halfUpDiv(grossP*10000n,10000n+rateH);
+  return {base:Number(baseP)/100,tax:Number(grossP-baseP)/100,gross:Number(grossP)/100};
 }
 function inr(n){
   if(typeof n!=="number"||isNaN(n))return "-";
@@ -115,8 +127,10 @@ if(typeof document!=="undefined"&&document.getElementById){
     document.getElementById("tax").textContent=inr(r.tax);
     document.getElementById("total").textContent=inr(r.gross);
     if(ttype==="cgst"){
-      document.getElementById("s1").textContent=inr(Math.round(r.tax/2*100)/100);
-      document.getElementById("s2").textContent=inr(Math.round((r.tax-Math.round(r.tax/2*100)/100)*100)/100);
+      // The two halves must add to the tax exactly: one paisa goes to SGST when the tax is odd.
+      var taxP=BigInt(Math.round(r.tax*100)), halfP=taxP/2n;
+      document.getElementById("s1").textContent=inr(Number(halfP)/100);
+      document.getElementById("s2").textContent=inr(Number(taxP-halfP)/100);
       document.getElementById("s1l").textContent="CGST "+(rate/2)+"%";
       document.getElementById("s2l").textContent="SGST "+(rate/2)+"%";
     }else{
