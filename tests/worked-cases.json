@@ -717,5 +717,117 @@
   ],
   "click": true,
   "note": "gratuity accrued on 25 years at 15/26 of basic 200,000 is 28,84,615.38, above the 20 lakh section 4(3) ceiling, so the excess comes off on its own line: salary 200,000 x 20/30 = 1,33,333.33 plus 28,84,615.38 less 8,84,615.38 = 21,33,333.33, with the ceiling line named on the page"
+ },
+ {
+  "tool": "in-hand-salary-manual.html",
+  "set": {
+   "ctc": "1800000",
+   "employer": "100000",
+   "variable": "200000",
+   "employeePf": "21600",
+   "pt": "2400",
+   "tds": "120000",
+   "other": "0"
+  },
+  "read": {
+   "cashGross": "cashGross",
+   "cashNet": "cashNet",
+   "monthly": "monthly",
+   "variableOut": "variableOut"
+  },
+  "expect": {
+   "cashGross": 1700000,
+   "cashNet": 1556000,
+   "monthly": 113000,
+   "variableOut": 200000
+  },
+  "click": true,
+  "note": "CTC 18,00,000 less employer-only costs 1,00,000 is cash gross 17,00,000; less PF 21,600, professional tax 2,400 and TDS 1,20,000 is cash net 15,56,000. The monthly figure is the regular take-home, so the 2,00,000 of variable pay comes out of it: (15,56,000 - 2,00,000)/12 = 1,13,000. My first expectation divided the whole cash net by twelve and was wrong; the page's reading matches its own copy"
+ },
+ {
+  "tool": "swp-planner.html",
+  "set": {
+   "initial": "1000000",
+   "withdrawal": "10000",
+   "rate": "0",
+   "step": "0",
+   "years": "1"
+  },
+  "read": {
+   "balance": "balance",
+   "total": "total",
+   "months": "months"
+  },
+  "expect": {
+   "balance": 880000,
+   "total": 120000,
+   "months": 12
+  },
+  "click": true,
+  "note": "a zero return takes compounding out of the question: 10,00,000 less twelve withdrawals of 10,000 is 8,80,000 left, 1,20,000 taken, twelve months, so any error here is the loop or the withdrawal count and nothing else"
+ },
+ {
+  "tool": "recurring-deposit-maturity-check.html",
+  "set": {
+   "amount": "10000",
+   "rate": "7.00",
+   "instalments": "3",
+   "paid": "3",
+   "tdsMode": "0",
+   "credited": "30350"
+  },
+  "read": {
+   "word": "verdictWord"
+  },
+  "expect": {
+   "word": "MATCH: the credited value matches the arithmetic"
+  },
+  "textContains": [
+   "\u20b9350.00"
+  ],
+  "click": true,
+  "note": "three instalments of 10,000 at 7% over three months earn 350 under the page's stated convention, completed quarters compounded and stub months on simple interest, so a passbook crediting 30,350 is a MATCH. The convention itself is checked by the in-repo crosscheck, which builds its own oracle; this case checks that the figure reaching the verdict is the one the page prints"
+ },
+ {
+  "tool": "recurring-deposit-maturity-check.html",
+  "set": {
+   "amount": "10000",
+   "rate": "7.00",
+   "instalments": "3",
+   "paid": "3",
+   "tdsMode": "0",
+   "credited": "30000"
+  },
+  "read": {
+   "word": "verdictWord"
+  },
+  "expect": {
+   "word": "DIFFERS: the credited value matches neither convention"
+  },
+  "textContains": [
+   "\u20b9350.00 below the stated convention"
+  ],
+  "click": true,
+  "note": "a credit of exactly the instalments with no interest must read DIFFERS with the shortfall stated, not silently MATCH because the instalment total agrees"
+ },
+ {
+  "tool": "recurring-deposit-maturity-check.html",
+  "set": {
+   "amount": "10000",
+   "rate": "7.00",
+   "instalments": "3",
+   "paid": "3",
+   "tdsMode": "0",
+   "credited": "30350",
+   "check:fPremature": true
+  },
+  "read": {
+   "word": "verdictWord"
+  },
+  "expect": {
+   "word": "UNVERIFIED: this deposit cannot be checked from these terms"
+  },
+  "click": true,
+  "note": "a deposit closed before its term cannot be rebuilt from these terms, so the third state must appear by name and no figure may stand behind it"
  }
 ]
