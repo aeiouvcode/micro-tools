@@ -1520,10 +1520,80 @@
    "headlineNote": "headlineNote"
   },
   "match": {
-   "headline": "^UNVERIFIED: .*1 Nov 2026",
-   "headlineNote": "divisor"
+   "headline": "^DIFFERS: the statement total of .295\\.89 does not equal its own lines, which add to .298\\.00",
+   "headlineNote": "2\\.11 above the APR"
   },
   "clickId": "run",
-  "note": "the statement charges 298.00 on the line, which sits between the 365 reading (295.89) and the 360 reading (300.00). That is not an absence: the statement carries a figure and the page cannot tell which divisor produced it, so the verdict is unverified, the headline names the line, and the note says the divisor is the open question. Predicted before the code was written"
+  "note": "the statement charges 298.00 on its one line and states 295.89 as its total, so the total does not equal its own lines. That contradiction is the finding: the headline says so, and the note adds that the line is 2.11 above the APR/365 reading the total settles on. Written expecting UNVERIFIED before the total was made to settle the divisor; the total settles it, so the correct verdict is DIFFERS and the case was corrected rather than the page"
+ },
+ {
+  "tool": "payslip-deduction-check.html",
+  "independent": true,
+  "set": {
+   "month": "2026-11",
+   "gross": "30000",
+   "base": "15000",
+   "pfRate": "12",
+   "empPfRate": "12",
+   "pfCeiling": "15000",
+   "pfRounding": "nearest",
+   "epsRate": "8.33",
+   "epsCap": "1250",
+   "edliRate": "0.5",
+   "adminRate": "0.5",
+   "esiWages": "0",
+   "esiCeiling": "21000",
+   "esiRate": "0.75",
+   "esiRounding": "up",
+   "printedEmpPf": "1800",
+   "printedEsi": "0",
+   "printedTotal": "1800",
+   "printedNet": "28200",
+   "printedPf": "1800"
+  },
+  "read": {
+   "verdict": "verdict",
+   "verdictLine": "verdictLine"
+  },
+  "match": {
+   "verdict": "MATCH",
+   "verdictLine": "4 of 4 agree"
+  },
+  "note": "gross 30,000, PF base 15,000 at the 15,000 ceiling. Your share 12 per cent is 1,800.00; the employer's 12 per cent is another 1,800.00, of which EPS is 8.33 per cent of 15,000 = 1,249.50, rounded to the nearest rupee 1,250.00 and inside the 1,250 cap; EDLI 0.5 per cent is 75.00 and admin 0.5 per cent is 75.00. ESI does not apply at 30,000 gross, so nothing is deducted for it. Net pay is 30,000 less 1,800 = 28,200.00. Every figure computed from the rates before the page was run, and the payslip printed exactly those, so the verdict must be MATCH"
+ },
+ {
+  "tool": "payslip-deduction-check.html",
+  "independent": true,
+  "set": {
+   "month": "2026-11",
+   "gross": "30000",
+   "base": "15000",
+   "pfRate": "12",
+   "empPfRate": "12",
+   "pfCeiling": "15000",
+   "pfRounding": "nearest",
+   "epsRate": "8.33",
+   "epsCap": "1250",
+   "edliRate": "0.5",
+   "adminRate": "0.5",
+   "esiWages": "0",
+   "esiCeiling": "21000",
+   "esiRate": "0.75",
+   "esiRounding": "up",
+   "printedEmpPf": "1800",
+   "printedEsi": "0",
+   "printedTotal": "1800",
+   "printedNet": "28200",
+   "printedPf": "1750"
+  },
+  "read": {
+   "verdict": "verdict",
+   "verdictLine": "verdictLine"
+  },
+  "match": {
+   "verdict": "DIFFERS",
+   "verdictLine": "PF, your share"
+  },
+  "note": "the same month with 1,750.00 printed as the employee's PF instead of 1,800.00. Fifty rupees is far outside any rounding rule, so the verdict must be DIFFERS and must name PF, your share as the figure that does not agree. Pins the other direction: a page that always says MATCH fails here"
  }
 ]

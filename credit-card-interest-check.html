@@ -471,6 +471,18 @@ function excludedCharges(rows) {
     var perB = computeInterest(Object.assign({}, opts, { convention: b.convention, allocation: 'oldest' }));
     var per = perA;
 
+    // The statement's own total, when it is stated, settles which day-count the issuer used. A line
+    // whose figure sits between the two readings is then no longer an open question: it is measured
+    // against the reading the total picked, and a disagreement is a finding about the statement.
+    var chargedTotalValue = chargedTotalRaw === '' ? null : parseFloat(chargedTotalRaw);
+    if (chargedTotalValue !== null && !(chargedTotalValue >= 0)) return fail('The interest the statement charged must be zero or more.');
+    var settled = null;
+    if (chargedTotalValue !== null && !isNaN(chargedTotalValue)) {
+      var gapA = Math.abs(a.total - chargedTotalValue), gapB = Math.abs(b.total - chargedTotalValue);
+      if (gapA <= 1 && gapA <= gapB) settled = 'a';
+      else if (gapB <= 1) settled = 'b';
+    }
+
     var verdicts = [];
     var tbody = document.querySelector('#lines tbody');
     tbody.innerHTML = '';
@@ -486,6 +498,10 @@ function excludedCharges(rows) {
       var computed = r.kind === 'purchase' ? (lineA ? lineA.interest : 0) : 0;
       var lineLow = lineA && lineB ? Math.min(lineA.interest, lineB.interest) : computed;
       var lineHigh = lineA && lineB ? Math.max(lineA.interest, lineB.interest) : computed;
+      if (settled) {
+        var settledLine = settled === 'a' ? lineA : lineB;
+        if (settledLine) { lineLow = settledLine.interest; lineHigh = settledLine.interest; computed = settledLine.interest; }
+      }
       var verdict, label;
       if (r.kind === 'charge') {
         if (r.charged === null) { verdict = 'absent'; label = 'NOT STATED'; }
@@ -504,7 +520,7 @@ function excludedCharges(rows) {
       } else {
         verdict = 'differs'; label = 'DIFFERS';
       }
-      verdicts.push({ verdict: verdict, label: label, date: r.date, amount: r.amount, kind: r.kind });
+      verdicts.push({ verdict: verdict, label: label, date: r.date, amount: r.amount, kind: r.kind, charged: r.charged, computed: computed });
       var parts = label.split(': ');
       tr.innerHTML = '<td><span class="when">' + when(r.date) + '</span><small class="kind">' + KIND_NAME[r.kind] + '</small></td>' +
         '<td class="num">' + amount(r.amount) + '</td>' +
@@ -538,6 +554,16 @@ function excludedCharges(rows) {
       adjBand.className = 'vband v-match';
       adjBand.innerHTML = '<td colspan="4"><span class="verdict v-match">MATCH</span><small class="why">the lines above add to the total</small></td>';
       tbody.appendChild(adjBand);
+    }
+
+    // The statement's total is an input, so it can contradict the lines it is supposed to total. That
+    // disagreement is a finding about the statement, and it outranks every other verdict on the page.
+    var anyAbsent = verdicts.some(function (v) { return v.verdict === 'absent'; });
+    if (chargedTotalValue !== null && !anyAbsent) {
+      var lineSum = rows.reduce(function (acc, r) { return acc + (r.kind === 'purchase' || r.kind === 'charge' ? (r.charged || 0) : 0); }, 0);
+      if (Math.abs(lineSum - chargedTotalValue) > 1) {
+        verdicts.push({ verdict: 'differs', kind: 'sum', sum: lineSum, total: chargedTotalValue });
+      }
     }
 
     // the statement's own total is a line in the same list, never a summary standing above it
@@ -587,12 +613,26 @@ function excludedCharges(rows) {
     var note = document.getElementById('headlineNote');
     head.className = 'headline ' + worst;
     var named = verdicts.filter(function (v) { return v.verdict === worst; });
-    var nameOf = function (v) { return v.kind === 'total' ? 'the statement total' : (when(v.date) + ' for ' + money(v.amount)); };
+    var nameOf = function (v) {
+      if (v.kind === 'sum') return 'the statement total of ' + money(v.total) + ' against its own lines, which add to ' + money(v.sum);
+      return v.kind === 'total' ? 'the statement total' : (when(v.date) + ' for ' + money(v.amount));
+    };
     if (worst === 'differs') {
-      head.textContent = named.length === 1
-        ? 'DIFFERS: ' + nameOf(named[0]) + ' is outside both readings by more than \u20B91.'
-        : 'DIFFERS: ' + named.length + ' lines are outside both readings by more than \u20B91, starting with ' + nameOf(named[0]) + '.';
-      note.textContent = 'Named: ' + named.map(function (v) { return v.kind === 'total' ? 'the statement total' : (when(v.date) + ' for ' + money(v.amount)); }).join('; ') + '. Each is outside both readings by more than \u20B91.';
+      var sumFinding = named.filter(function (v) { return v.kind === 'sum'; })[0];
+      var lineNamed = named.filter(function (v) { return v.kind !== 'sum'; });
+      var against = settled ? ('the ' + (settled === 'a' ? a.label : b.label) + ' reading, which the statement total settles on,') : 'both readings,';
+      head.textContent = sumFinding
+        ? 'DIFFERS: the statement total of ' + money(sumFinding.total) + ' does not equal its own lines, which add to ' + money(sumFinding.sum) + '.'
+        : lineNamed.length === 1
+          ? 'DIFFERS: ' + nameOf(lineNamed[0]) + ' is outside ' + against + ' by more than \u20B91.'
+          : 'DIFFERS: ' + lineNamed.length + ' lines are outside ' + against + ' by more than \u20B91, starting with ' + nameOf(lineNamed[0]) + '.';
+      note.textContent = 'Named: ' + named.map(function (v) { return nameOf(v); }).join('; ') + '.'
+        + (sumFinding ? ' A statement whose total does not add up to its own lines is a finding in itself, and there are two causes: a line was transcribed wrong, or the issuer\u2019s total does not equal its own parts. Ask which figure the issuer stands behind.' : ' Each is outside the reading by more than \u20B91.')
+        + (sumFinding && lineNamed.length && lineNamed[0].charged != null
+            ? ' The line itself is ' + money(Math.abs(lineNamed[0].charged - lineNamed[0].computed)) + ' '
+              + (lineNamed[0].charged > lineNamed[0].computed ? 'above' : 'below')
+              + ' the ' + (settled === 'a' ? a.label : b.label) + ' reading, which the statement total settles on.'
+            : '');
     } else if (worst === 'cannot') {
       // The headline names the line. "One line cannot be checked" tells the reader something is wrong
       // and leaves them to hunt for which line, which is the difference between a check and a nag.
