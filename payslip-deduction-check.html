@@ -728,7 +728,10 @@ function statementText(result, meta) {
     var rows = '';
     res.lines.forEach(function(l){
       var basis = l.other ? 'entered from the payslip' : res.describeLine(l);
-      var printed = l.printed == null ? '' : '<small class="' + (l.printed === l.amount ? 'status-match' : 'status-differs') + '">Payslip printed ' + money(l.printed, c) + '</small>';
+      // The copy promises the direction, so the printed figure says which side it is on rather than
+      // leaving the reader to compare two numbers.
+      var side = l.printed == null || l.printed === l.amount ? '' : (l.printed > l.amount ? ', higher' : ', lower');
+      var printed = l.printed == null ? '' : '<small class="' + (l.printed === l.amount ? 'status-match' : 'status-differs') + '">Payslip printed ' + money(l.printed, c) + side + '</small>';
       var note = l.note ? '<small>' + l.note + '</small>' : '';
       var which = l.kind === 'employer' ? 'employer' : 'your pay';
       rows += '<tr><td>' + l.label + ' <small>' + basis + ' · ' + which + '</small>' + note + printed + '</td><td>' + money(l.amount, c) + '</td></tr>';

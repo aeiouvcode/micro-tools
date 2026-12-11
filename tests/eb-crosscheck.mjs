@@ -76,6 +76,13 @@ check('P2 control: one rupee is inside the rounding band, two rupees is a differ
     && twoRupees.verdict === VERDICTS.differs && twoRupees.difference === -200n,
     `${clean.total} / ${oneRupee.difference} / ${twoRupees.difference} with ${twoRupees.verdict}`);
 
+// The band's edge itself, not just a point inside it: one rupee is inside by the stated rule, and a
+// hundred and one paise is not. Without this, moving the tolerance by a paisa passes unnoticed.
+const onePaisaOver = checkBill({ ...base, others: [{ name: 'Fuel surcharge', amount: '46.01' }] });
+check('P2b a difference of 101 paise is outside the band, so it reads DIFFERS',
+    onePaisaOver.difference === -101n && onePaisaOver.verdict === VERDICTS.differs,
+    `${onePaisaOver.difference} with ${onePaisaOver.verdict}`);
+
 // ---------------------------------------------------------------- the verdicts, engine level
 const roundingCase = checkBill({ ...base, printed: '2,366.20' });
 const cannotCase = checkBill({ ...base, slabs: [{ upTo: '100', rate: '' }, { rate: '7' }] });

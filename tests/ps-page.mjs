@@ -143,6 +143,17 @@ check('P5 the statement carries the month, employer, basis, both totals, the ver
 // P13: every computed line prints the base and the rate it was computed from, beside its amount.
 const basisRows = s.rows.split('\n').filter((l) => /of ₹/.test(l));
 const capState = (await fill({ ...base, pfCeiling: '', printedPf: '2500' }), await state());
+// ---- P14 a printed figure that differs says which side it is on --------------------------------
+// The copy promises the direction, so the row states it rather than leaving two numbers to compare.
+{
+  await fill({ ...base, printedPf: '1900' });
+  const high = await state();
+  check('P14 a printed PF above the computed one says higher', /Payslip printed \u20b91,900\.00, higher/.test(high.rows), high.rows.split('\n').filter((l) => /Payslip printed/.test(l)).slice(0, 2));
+  await fill({ ...base, printedPf: '1700' });
+  const low = await state();
+  check('P14 a printed PF below the computed one says lower', /Payslip printed \u20b91,700\.00, lower/.test(low.rows), low.rows.split('\n').filter((l) => /Payslip printed/.test(l)).slice(0, 2));
+}
+
 check('P13 every computed line prints its base and rate beside its amount, and the statement prints every entered rate',
     basisRows.length >= 6 && /12\.00% of ₹30,000\.00 limited to the ₹15,000\.00 ceiling/.test(s.rows)
     && /0\.75% of ₹20,000\.00, rounded up to the next rupee/.test(s.rows)

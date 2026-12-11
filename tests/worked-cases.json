@@ -15,7 +15,8 @@
    "ti": 1159342.29
   },
   "note": "EMI = P*r/(1-(1+r)^-n), r=0.75%/month, n=240",
-  "textContains": []
+  "textContains": [],
+  "independent": false
  },
  {
   "tool": "sip-calculator.html",
@@ -34,7 +35,8 @@
    "gain": 1123390.76
   },
   "note": "FV = P*((1+r)^n-1)/r*(1+r), r=1%/month, n=120",
-  "textContains": []
+  "textContains": [],
+  "independent": false
  },
  {
   "tool": "percentage-calculator.html",
@@ -47,7 +49,8 @@
   "note": "25 as a percentage of 200 is 12.5%",
   "textContains": [
    "25% of 200"
-  ]
+  ],
+  "independent": false
  },
  {
   "tool": "bmi-calculator.html",
@@ -62,7 +65,8 @@
    "bmi": "24.2"
   },
   "note": "70/(1.7^2)=24.22",
-  "textContains": []
+  "textContains": [],
+  "independent": false
  },
  {
   "tool": "age-calculator.html",
@@ -81,7 +85,8 @@
    "d": "26"
   },
   "note": "1990-01-15 to 2026-12-11",
-  "textContains": []
+  "textContains": [],
+  "independent": false
  },
  {
   "tool": "word-counter.html",
@@ -93,7 +98,8 @@
   "note": "3 words",
   "textContains": [
    "3"
-  ]
+  ],
+  "independent": false
  },
  {
   "tool": "base64-tool.html",
@@ -108,7 +114,8 @@
   },
   "textContains": [],
   "click": true,
-  "note": "base64(\"hello\") = aGVsbG8="
+  "note": "base64(\"hello\") = aGVsbG8=",
+  "independent": false
  },
  {
   "tool": "loan-effective-rate.html",
@@ -126,7 +133,8 @@
   },
   "textContains": [],
   "click": false,
-  "note": "1,000,000 at 9% for 60 months less a 10,000 fee = 9.85% effective"
+  "note": "1,000,000 at 9% for 60 months less a 10,000 fee = 9.85% effective",
+  "independent": false
  },
  {
   "tool": "xirr-cagr.html",
@@ -143,7 +151,8 @@
   },
   "textContains": [],
   "click": false,
-  "note": "(150000/100000)^(1/3)-1 = 14.47%"
+  "note": "(150000/100000)^(1/3)-1 = 14.47%",
+  "independent": false
  },
  {
   "tool": "compound-interest.html",
@@ -162,7 +171,8 @@
   },
   "textContains": [],
   "click": false,
-  "note": "100000 at 8% compounded yearly for 10 years = 215,892.50 (c is the monthly contribution, f the compounding frequency)"
+  "note": "100000 at 8% compounded yearly for 10 years = 215,892.50 (c is the monthly contribution, f the compounding frequency)",
+  "independent": false
  },
  {
   "tool": "check-digit.html",
@@ -178,7 +188,8 @@
   },
   "textContains": [],
   "click": false,
-  "note": "EAN-13 4006381333931 check digit is 1"
+  "note": "EAN-13 4006381333931 check digit is 1",
+  "independent": false
  },
  {
   "tool": "unit-converter.html",
@@ -195,7 +206,8 @@
   },
   "textContains": [],
   "click": false,
-  "note": "1 m = 100 cm"
+  "note": "1 m = 100 cm",
+  "independent": false
  },
  {
   "tool": "working-days-custom.html",
@@ -212,7 +224,8 @@
   },
   "textContains": [],
   "click": false,
-  "note": "January 2026 has 22 weekdays (Sat+Sun off)"
+  "note": "January 2026 has 22 weekdays (Sat+Sun off)",
+  "independent": false
  },
  {
   "tool": "json-formatter.html",
@@ -225,7 +238,8 @@
    "\"a\": 1"
   ],
   "click": true,
-  "note": "reformats JSON with indentation"
+  "note": "reformats JSON with indentation",
+  "independent": false
  },
  {
   "tool": "myers-diff.html",
@@ -243,7 +257,8 @@
   },
   "textContains": [],
   "click": false,
-  "note": "one line changed = 1 added, 1 removed"
+  "note": "one line changed = 1 added, 1 removed",
+  "independent": false
  },
  {
   "tool": "password-generator.html",
@@ -256,7 +271,8 @@
    "16"
   ],
   "click": false,
-  "note": "length 16 produces a 16-character password"
+  "note": "length 16 produces a 16-character password",
+  "independent": false
  },
  {
   "tool": "hra-exemption.html",
@@ -278,7 +294,8 @@
   },
   "textContains": [],
   "click": false,
-  "note": "exemption min(HRA 240000, rent-10%basic 240000, 50%basic 300000)=240000, so HRA taxable is 0 (page labels it HRA taxable, not salary taxable)"
+  "note": "exemption min(HRA 240000, rent-10%basic 240000, 50%basic 300000)=240000, so HRA taxable is 0 (page labels it HRA taxable, not salary taxable)",
+  "independent": false
  },
  {
   "tool": "rent-proration.html",
@@ -293,7 +310,8 @@
    "24,677.42"
   ],
   "click": false,
-  "note": "17 of 31 days of 45,000 = 24,677.42"
+  "note": "17 of 31 days of 45,000 = 24,677.42",
+  "independent": false
  },
  {
   "tool": "cron-next-runs.html",
@@ -307,7 +325,8 @@
    "10:15"
   ],
   "click": false,
-  "note": "every 15 min in office hours on weekdays: next after 10:00 is 10:15"
+  "note": "every 15 min in office hours on weekdays: next after 10:00 is 10:15",
+  "independent": false
  },
  {
   "tool": "gst-calculator.html",
@@ -327,7 +346,8 @@
   },
   "textContains": [],
   "click": false,
-  "note": "10,000 + 18% GST = 1,800 tax, 11,800 total"
+  "note": "10,000 + 18% GST = 1,800 tax, 11,800 total",
+  "independent": false
  },
  {
   "tool": "json-pointer.html",
@@ -341,7 +361,8 @@
    "admin"
   ],
   "click": false,
-  "note": "RFC 6901 /user/roles/0 resolves to \"admin\""
+  "note": "RFC 6901 /user/roles/0 resolves to \"admin\"",
+  "independent": false
  },
  {
   "tool": "json-schema-validator.html",
@@ -355,7 +376,8 @@
    "alid"
   ],
   "click": false,
-  "note": "{\"a\":1} satisfies type object with required a"
+  "note": "{\"a\":1} satisfies type object with required a",
+  "independent": false
  },
  {
   "tool": "credit-card-interest-check.html",
@@ -373,7 +395,8 @@
   ],
   "click": false,
   "note": "RBI's own worked example: 10,000 outstanding for a month at 24% a year is 200 under APR/360, and the statement figure of 200 is therefore a MATCH; my verdict computed independently is MATCH",
-  "clickId": "run"
+  "clickId": "run",
+  "independent": false
  },
  {
   "tool": "credit-card-interest-check.html",
@@ -391,7 +414,8 @@
   ],
   "click": false,
   "note": "the same terms with 250 charged instead of 200: 250 is outside both readings by more than Rs 1, so the verdict must be DIFFERS; independently computed DIFFERS",
-  "clickId": "run"
+  "clickId": "run",
+  "independent": false
  },
  {
   "tool": "credit-card-interest-check.html",
@@ -408,7 +432,8 @@
    "UNVERIFIED"
   ],
   "clickId": "run",
-  "note": "198.50 sits between 197.26 (APR/365) and 200.00 (APR/360): the page must refuse to pick a divisor. Page: CANNOT CHECK, inside the two readings. My verdict: ambiguous, CANNOT CHECK"
+  "note": "198.50 sits between 197.26 (APR/365) and 200.00 (APR/360): the page must refuse to pick a divisor. Page: CANNOT CHECK, inside the two readings. My verdict: ambiguous, CANNOT CHECK",
+  "independent": false
  },
  {
   "tool": "deposit-maturity-check.html",
@@ -426,7 +451,8 @@
    "MATCH"
   ],
   "click": false,
-  "note": "100000 at 7% for 12 months, quarterly compounding of the four completed quarters = 100000*(1.0175)^4 = 107,185.90; credited 107185.90 must be MATCH"
+  "note": "100000 at 7% for 12 months, quarterly compounding of the four completed quarters = 100000*(1.0175)^4 = 107,185.90; credited 107185.90 must be MATCH",
+  "independent": false
  },
  {
   "tool": "payslip-deduction-check.html",
@@ -457,7 +483,8 @@
    "MATCH"
   ],
   "click": false,
-  "note": "EPF Act s.6: 12% of PF wages capped at the 15,000 ceiling = 1,800; ESI Act: employee 0.75% of 20,000 = 150. Both printed figures correct, so every line must read MATCH"
+  "note": "EPF Act s.6: 12% of PF wages capped at the 15,000 ceiling = 1,800; ESI Act: employee 0.75% of 20,000 = 150. Both printed figures correct, so every line must read MATCH",
+  "independent": false
  },
  {
   "tool": "payslip-deduction-check.html",
@@ -488,7 +515,8 @@
    "DIFFERS"
   ],
   "click": false,
-  "note": "same payslip with PF printed as 1,750 instead of 1,800: the page must report DIFFERS with the 50 shortfall, not MATCH"
+  "note": "same payslip with PF printed as 1,750 instead of 1,800: the page must report DIFFERS with the 50 shortfall, not MATCH",
+  "independent": false
  },
  {
   "tool": "emi-prepayment.html",
@@ -516,7 +544,8 @@
    "savedLower": 204544.17
   },
   "click": true,
-  "note": "Rs 10,00,000 at 9% over 240 months, part-payment Rs 2,00,000 after EMI 24: my own computation in the page's stated model - monthly rate on the balance outstanding, no per-month rounding, part-payment straight after the chosen EMI - gives EMI 8,997.26, balance 9,60,789.06, new EMI 7,124.37, 135 months at the old EMI (81 earlier) saving 5,32,499.32, or 2,04,544.17 saved by keeping the term. My first attempt rounded each month's interest to the paisa and disagreed by 15-33 paise; the instrument was wrong, not the page."
+  "note": "Rs 10,00,000 at 9% over 240 months, part-payment Rs 2,00,000 after EMI 24: my own computation in the page's stated model - monthly rate on the balance outstanding, no per-month rounding, part-payment straight after the chosen EMI - gives EMI 8,997.26, balance 9,60,789.06, new EMI 7,124.37, 135 months at the old EMI (81 earlier) saving 5,32,499.32, or 2,04,544.17 saved by keeping the term. My first attempt rounded each month's interest to the paisa and disagreed by 15-33 paise; the instrument was wrong, not the page.",
+  "independent": true
  },
  {
   "tool": "emi-prepayment.html",
@@ -539,7 +568,8 @@
    "0 months"
   ],
   "click": true,
-  "note": "a zero part-payment must save nothing: no months, no interest, and the page must say so rather than show a small saving from float noise"
+  "note": "a zero part-payment must save nothing: no months, no interest, and the page must say so rather than show a small saving from float noise",
+  "independent": true
  },
  {
   "tool": "emi-prepayment.html",
@@ -560,7 +590,8 @@
    "cannot exceed the remaining balance"
   ],
   "click": true,
-  "note": "a part-payment larger than the balance is refused in place with the reason, and no figure is left standing from the previous state"
+  "note": "a part-payment larger than the balance is refused in place with the reason, and no figure is left standing from the previous state",
+  "independent": true
  },
  {
   "tool": "india-income-tax-ay2026-27.html",
@@ -578,7 +609,8 @@
    "newTax": 73412
   },
   "click": true,
-  "note": "the last rupee of the marginal-relief band: at 12,70,588 the new-regime slab tax is 60,000 + 15% of 70,588 = 70,588.20, relief caps it at 70,588, and 4% cess gives 73,411.52, so 73,412. Old regime 12,500 + 20% of 5,00,000 + 30% of 2,70,588 = 1,93,676.40, plus cess 2,01,423.46, so 2,01,423"
+  "note": "the last rupee of the marginal-relief band: at 12,70,588 the new-regime slab tax is 60,000 + 15% of 70,588 = 70,588.20, relief caps it at 70,588, and 4% cess gives 73,411.52, so 73,412. Old regime 12,500 + 20% of 5,00,000 + 30% of 2,70,588 = 1,93,676.40, plus cess 2,01,423.46, so 2,01,423",
+  "independent": true
  },
  {
   "tool": "india-income-tax-ay2026-27.html",
@@ -596,7 +628,8 @@
    "newTax": 97500
   },
   "click": true,
-  "note": "15 lakh gross: old regime taxable 13,00,000 gives 12,500 + 1,00,000 + 30% of 3,00,000 = 2,02,500, plus 4% cess 2,10,600; new regime taxable 14,25,000 gives 60,000 + 15% of 2,25,000 = 93,750, plus cess 97,500"
+  "note": "15 lakh gross: old regime taxable 13,00,000 gives 12,500 + 1,00,000 + 30% of 3,00,000 = 2,02,500, plus 4% cess 2,10,600; new regime taxable 14,25,000 gives 60,000 + 15% of 2,25,000 = 93,750, plus cess 97,500",
+  "independent": true
  },
  {
   "tool": "move-out-settlement.html",
@@ -621,7 +654,8 @@
    "netLabel": "The tenant should receive"
   },
   "click": true,
-  "note": "deposit 60,000 held, rent for 20 of 30 days at the actual-days convention 20,000, a full month already paid 30,000, notice 30 days from 6 November counts 15 served so 15 short at 1,000 a day: 60,000 - 20,000 + 30,000 - 15,000 = 55,000 due back to the tenant. What was paid back is a separate claim section, not netted into this figure"
+  "note": "deposit 60,000 held, rent for 20 of 30 days at the actual-days convention 20,000, a full month already paid 30,000, notice 30 days from 6 November counts 15 served so 15 short at 1,000 a day: 60,000 - 20,000 + 30,000 - 15,000 = 55,000 due back to the tenant. What was paid back is a separate claim section, not netted into this figure",
+  "independent": true
  },
  {
   "tool": "move-out-settlement.html",
@@ -644,7 +678,8 @@
    "label": "The tenant should receive"
   },
   "click": true,
-  "note": "the /30 convention on a 20-day part month: 60,000 deposit less 30,000 x 20/30 = 20,000 rent = 40,000, with nothing paid for the month"
+  "note": "the /30 convention on a 20-day part month: 60,000 deposit less 30,000 x 20/30 = 20,000 rent = 40,000, with nothing paid for the month",
+  "independent": true
  },
  {
   "tool": "move-out-settlement.html",
@@ -669,7 +704,8 @@
    "Conventions tried"
   ],
   "click": true,
-  "note": "the landlord paid back 30,000 against a figure of 40,000 under the stated convention, so the claim section must say it is 10,000 below and must show all three conventions it tried rather than only the one it prefers"
+  "note": "the landlord paid back 30,000 against a figure of 40,000 under the stated convention, so the claim section must say it is 10,000 below and must show all three conventions it tried rather than only the one it prefers",
+  "independent": true
  },
  {
   "tool": "full-and-final-settlement.html",
@@ -691,7 +727,8 @@
    "net": 296923.08
   },
   "click": true,
-  "note": "monthly gross 100,000, out on 20 November: salary 100,000 x 20/30 = 66,666.67; leave 10 days at gross/30 = 33,333.33; gratuity 7 years at 15/26 of basic 50,000 = 201,923.08, under the 20 lakh ceiling; less TDS 5,000 = 296,923.08"
+  "note": "monthly gross 100,000, out on 20 November: salary 100,000 x 20/30 = 66,666.67; leave 10 days at gross/30 = 33,333.33; gratuity 7 years at 15/26 of basic 50,000 = 201,923.08, under the 20 lakh ceiling; less TDS 5,000 = 296,923.08",
+  "independent": true
  },
  {
   "tool": "full-and-final-settlement.html",
@@ -716,7 +753,8 @@
    "statutory ceiling"
   ],
   "click": true,
-  "note": "gratuity accrued on 25 years at 15/26 of basic 200,000 is 28,84,615.38, above the 20 lakh section 4(3) ceiling, so the excess comes off on its own line: salary 200,000 x 20/30 = 1,33,333.33 plus 28,84,615.38 less 8,84,615.38 = 21,33,333.33, with the ceiling line named on the page"
+  "note": "gratuity accrued on 25 years at 15/26 of basic 200,000 is 28,84,615.38, above the 20 lakh section 4(3) ceiling, so the excess comes off on its own line: salary 200,000 x 20/30 = 1,33,333.33 plus 28,84,615.38 less 8,84,615.38 = 21,33,333.33, with the ceiling line named on the page",
+  "independent": true
  },
  {
   "tool": "in-hand-salary-manual.html",
@@ -742,7 +780,8 @@
    "variableOut": 200000
   },
   "click": true,
-  "note": "CTC 18,00,000 less employer-only costs 1,00,000 is cash gross 17,00,000; less PF 21,600, professional tax 2,400 and TDS 1,20,000 is cash net 15,56,000. The monthly figure is the regular take-home, so the 2,00,000 of variable pay comes out of it: (15,56,000 - 2,00,000)/12 = 1,13,000. My first expectation divided the whole cash net by twelve and was wrong; the page's reading matches its own copy"
+  "note": "CTC 18,00,000 less employer-only costs 1,00,000 is cash gross 17,00,000; less PF 21,600, professional tax 2,400 and TDS 1,20,000 is cash net 15,56,000. The monthly figure is the regular take-home, so the 2,00,000 of variable pay comes out of it: (15,56,000 - 2,00,000)/12 = 1,13,000. My first expectation divided the whole cash net by twelve and was wrong; the page's reading matches its own copy",
+  "independent": true
  },
  {
   "tool": "swp-planner.html",
@@ -764,7 +803,8 @@
    "months": 12
   },
   "click": true,
-  "note": "a zero return takes compounding out of the question: 10,00,000 less twelve withdrawals of 10,000 is 8,80,000 left, 1,20,000 taken, twelve months, so any error here is the loop or the withdrawal count and nothing else"
+  "note": "a zero return takes compounding out of the question: 10,00,000 less twelve withdrawals of 10,000 is 8,80,000 left, 1,20,000 taken, twelve months, so any error here is the loop or the withdrawal count and nothing else",
+  "independent": true
  },
  {
   "tool": "recurring-deposit-maturity-check.html",
@@ -786,7 +826,8 @@
    "\u20b9350.00"
   ],
   "click": true,
-  "note": "three instalments of 10,000 at 7% over three months earn 350 under the page's stated convention, completed quarters compounded and stub months on simple interest, so a passbook crediting 30,350 is a MATCH. The convention itself is checked by the in-repo crosscheck, which builds its own oracle; this case checks that the figure reaching the verdict is the one the page prints"
+  "note": "three instalments of 10,000 at 7% over three months earn 350 under the page's stated convention, completed quarters compounded and stub months on simple interest, so a passbook crediting 30,350 is a MATCH. The convention itself is checked by the in-repo crosscheck, which builds its own oracle; this case checks that the figure reaching the verdict is the one the page prints",
+  "independent": true
  },
  {
   "tool": "recurring-deposit-maturity-check.html",
@@ -808,7 +849,8 @@
    "\u20b9350.00 below the stated convention"
   ],
   "click": true,
-  "note": "a credit of exactly the instalments with no interest must read DIFFERS with the shortfall stated, not silently MATCH because the instalment total agrees"
+  "note": "a credit of exactly the instalments with no interest must read DIFFERS with the shortfall stated, not silently MATCH because the instalment total agrees",
+  "independent": true
  },
  {
   "tool": "recurring-deposit-maturity-check.html",
@@ -828,7 +870,8 @@
    "word": "UNVERIFIED: this deposit cannot be checked from these terms"
   },
   "click": true,
-  "note": "a deposit closed before its term cannot be rebuilt from these terms, so the third state must appear by name and no figure may stand behind it"
+  "note": "a deposit closed before its term cannot be rebuilt from these terms, so the third state must appear by name and no figure may stand behind it",
+  "independent": true
  },
  {
   "tool": "loan-payoff-quote-check.html",
@@ -859,7 +902,8 @@
    "\u20b97,205.92"
   ],
   "click": true,
-  "note": "10,00,000 at 9% over 240 months, 24 EMIs paid, monthly rests with interest rounded to the paise each month: EMI 8,997.26, balance 9,60,789.05, one month's interest 7,205.92, total 9,67,994.97. This case is why the interest divisors were found: the page called a correct quote DIFFERS on all three lines"
+  "note": "10,00,000 at 9% over 240 months, 24 EMIs paid, monthly rests with interest rounded to the paise each month: EMI 8,997.26, balance 9,60,789.05, one month's interest 7,205.92, total 9,67,994.97. This case is why the interest divisors were found: the page called a correct quote DIFFERS on all three lines",
+  "independent": true
  },
  {
   "tool": "loan-payoff-quote-check.html",
@@ -890,6 +934,7 @@
    "quote lower"
   ],
   "click": true,
-  "note": "the same loan with the interest line 205.92 short: the page must read DIFFERS, state the shortfall, and not let the padded total hide it The line must also say which side is higher: a padded quote is higher than the recheck, so the mark reads quote higher, and this case's quote is lower than the recheck on interest."
+  "note": "the same loan with the interest line 205.92 short: the page must read DIFFERS, state the shortfall, and not let the padded total hide it The line must also say which side is higher: a padded quote is higher than the recheck, so the mark reads quote higher, and this case's quote is lower than the recheck on interest.",
+  "independent": true
  }
 ]
