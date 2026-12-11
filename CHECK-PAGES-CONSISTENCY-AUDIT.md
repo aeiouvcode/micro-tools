@@ -18,9 +18,9 @@ and says nothing fails, however right its arithmetic is.
 | --- | --- | --- |
 | credit-card-interest-check | yes | **was failing**, fixed 12 Dec: the stated total is now summed against its own lines, and the disagreement is the headline |
 | payslip-deduction-check | yes | passes: net pay printed 27,000 against gross 30,000 less 1,800 reads "DIFFERS … ₹1,200.00 above the ₹27,000.00 the payslip printed", and names Net pay |
-| electricity-bill-check | static read only | appears to pass: the page states "The lines add to …, the amount the bill printed" |
-| loan-payoff-quote-check | not yet measured | has a component-sum check in the source; needs the probe |
-| recurring-deposit-maturity-check | not yet measured | has a component-sum check in the source; needs the probe |
+| electricity-bill-check | yes | passes the naming test: with a bill printed at 1,005.00 against lines of 1,228.50 it says "the lines come to ₹1,228.50, which is ₹223.50 above the ₹1,005.00 the bill printed", and says the gap is larger than the bill's rounding. The exact-₹1 boundary is not yet measured because the probe inputs did not reproduce a matched base |
+| loan-payoff-quote-check | blocked | the probe inputs were rejected by the page's own validation ("Nothing to check yet"), so nothing is claimed about it. Its validation is refusing rather than guessing, which is right; the probe needs the page's own field set worked out first |
+| recurring-deposit-maturity-check | yes | passes the naming test: with a credit far below the schedule it says "the credit is ₹1,57,198.62 below the stated convention", names the instalments, the interest and the credit, and marks the interest line DIFFERS with the amount. Refuses rather than guesses when the instalments paid do not match the term |
 | deposit-maturity-check | yes | passes: principal plus interest less tax is summed against the credit, and the sum line says so |
 | full-and-final-settlement | yes | **not a check page**: it takes no figure printed elsewhere, so there is nothing to contradict. Driven with 90,000 gross, 15 of 30 days, 12 leave days, it shows 45,000 + 36,000 + 0 = 81,000 and states that the lines add exactly to the net. The sum holds by construction because the net is the sum of the displayed lines |
 | move-out-settlement | yes | **not a check page** for the same reason. Its own note says the exact total is kept beside the net and the difference named when there is one, which is the internal-sum property, not a printed-statement comparison |
