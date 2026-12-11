@@ -36,10 +36,22 @@ const check = process.argv.includes('--check');
 if (check) {
   if (!existsSync(outPath)) throw new Error('build-cc: the page does not exist yet');
   const onDisk = readFileSync(outPath, 'utf8');
-  if (onDisk !== page) {
-    throw new Error(`build-cc: the page on disk is not what this build produces (${Buffer.byteLength(onDisk)} on disk, ${Buffer.byteLength(page)} built)`);
+  // The suite navigation block is written by tests/nav.mjs after the build, so it is not the
+  // generator's to reproduce. It is stripped for the comparison and required to be present: a
+  // page that lost its footer fails here rather than passing quietly.
+  const NAV_START = '<!-- suite-nav -->';
+  const NAV_END = '<!-- /suite-nav -->';
+  const hasNav = onDisk.includes(NAV_START) && onDisk.includes(NAV_END);
+  const hasStyle = onDisk.includes('<style id="suite-nav-style">');
+  const stripped = onDisk
+    .replace(new RegExp(`${NAV_START}[\\s\\S]*?${NAV_END}\\n?`, 'g'), '')
+    .replace(/<style id="suite-nav-style">[\s\S]*?<\/style>\n?/g, '');
+  if (stripped !== page) {
+    throw new Error(`build-cc: the page on disk is not what this build produces (${Buffer.byteLength(stripped)} stripped, ${Buffer.byteLength(page)} built)`);
   }
-  console.log(`build-cc: page on disk matches the generator byte for byte (${Buffer.byteLength(page)} bytes)`);
+  if (!hasNav) throw new Error('build-cc: the page on disk has no suite navigation block: run node tests/nav.mjs');
+  if (!hasStyle) throw new Error('build-cc: the page on disk has no suite-nav-style element: run node tests/nav.mjs');
+  console.log(`build-cc: page on disk matches the generator byte for byte (${Buffer.byteLength(page)} bytes), with the nav block and its style present`);
 } else {
   writeFileSync(outPath, page);
   console.log(`build-cc: wrote ${outPath} (${Buffer.byteLength(page)} bytes)`);
