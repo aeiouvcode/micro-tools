@@ -361,14 +361,23 @@ footer{margin:34px 0 0;color:var(--muted);font-size:.88rem;border-top:1px solid 
       lastEmiDateLabel: monthName(byId('lastEmi').value),
     });
 
-    var worst = result.total.verdict;
+    // Worst line, not the total: a padded charge can still land on a matching total.
+    var order = { differs: 0, 'cannot-check': 1, match: 2 };
+    var worst = result.lines.concat([result.total]).reduce(function (acc, item) {
+      return order[item.verdict] < order[acc] ? item.verdict : acc;
+    }, 'match');
+    var differing = result.lines.concat([result.total]).filter(function (item) { return item.verdict === 'differs'; });
     var word = byId('verdictWord');
     word.textContent = worst === 'match' ? 'The quote matches the recheck' : worst === 'differs' ? 'The quote differs from the recheck' : 'Part of this quote cannot be checked';
     word.className = 'verdict ' + worst;
     var note = byId('verdictNote');
     if (worst === 'differs') {
       var d = result.total.diffPaise;
-      note.textContent = 'Total: the quote asks for ' + formatMoney(d < 0n ? -d : d, '₹') + ' ' + (d > 0n ? 'more' : 'less') + ' than the arithmetic gives on the terms you typed.';
+      var named = differing.map(function (item) {
+        var x = item.diffPaise;
+        return item.label + ' ' + formatMoney(x < 0n ? -x : x, '₹') + (x > 0n ? ' more' : ' less');
+      }).join(', ');
+      note.textContent = (differing.length === 1 ? 'One line differs from the arithmetic: ' : differing.length + ' lines differ from the arithmetic: ') + named + ' than the terms you typed give.';
     } else if (worst === 'match') {
       note.textContent = 'Every line agrees within one rupee. Nothing to question here, though the basis you picked still matters: try the other one.';
     } else {
