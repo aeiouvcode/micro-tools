@@ -277,8 +277,18 @@ for (const [name, fields, pattern] of [
   check(`refused: ${name}`, out.ok && pattern.test(out.value.error) && out.value.hidden, out.ok ? out.value.error : out.error);
 }
 
+// Cleanup must never decide the verdict. Chrome keeps writing into its profile directory after the
+// kill, so rmSync can throw ENOTEMPTY a moment later - and because this line ran before the summary
+// was printed, that race threw away a complete result set and exited non-zero. To a caller that only
+// reads the exit code, a crashed harness is indistinguishable from a page that failed a check, which
+// is how a mutant can look caught when nothing was measured.
 child.kill('SIGKILL');
-rmSync(dir, { recursive: true, force: true });
+let cleaned = false;
+for (let attempt = 0; attempt < 8 && !cleaned; attempt++) {
+  try { rmSync(dir, { recursive: true, force: true }); cleaned = true; }
+  catch { await new Promise((r) => setTimeout(r, 150)); }
+}
+if (!cleaned) console.log('note: the temporary Chrome profile could not be removed; the verdict above does not depend on it');
 
 let bad = 0;
 for (const c of cases) {

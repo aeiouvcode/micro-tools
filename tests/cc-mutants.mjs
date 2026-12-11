@@ -40,8 +40,56 @@ const MUTANTS = [
     '      } else if (Math.abs(lineLow - r.charged) <= 1 || Math.abs(lineHigh - r.charged) <= 1) {', '      } else if (true) {'],
 ];
 
+// Three outcomes, not two. A mutant is CAUGHT when the harness runs and fails at least one check,
+// MISSED when the harness runs and passes everything, and UNASSESSED when the harness never reached
+// a verdict - a crashed Chrome, a missing file, a timeout. Before this split, any non-zero exit was
+// read as "caught", so a harness that died on the way in counted as a passing gate; and the count
+// line did arithmetic that could not report the real total either.
+function classify(stdout, stderr, code) {
+  const m = String(stdout || '').match(/cc-page: (\d+) of (\d+) checks pass/);
+  if (m) {
+    const passed = Number(m[1]), total = Number(m[2]);
+    return { kind: passed < total ? 'failed' : 'passed', failed: total - passed, total, code };
+  }
+  const why = String(stderr || stdout || '').split('\n').filter(Boolean).slice(0, 2).join(' / ') || 'no output';
+  return { kind: 'unassessed', code, why: why.slice(0, 200) };
+}
+
+function runHarness(pageFile) {
+  try {
+    const stdout = execFileSync(process.execPath, [join(here, 'cc-page.mjs'), pageFile],
+      { stdio: 'pipe', timeout: 180000, encoding: 'utf8' });
+    const v = classify(stdout, '', 0);
+    return v;
+  } catch (e) {
+    const v = classify(e.stdout, e.stderr, e.status === undefined ? 'signal ' + e.signal : e.status);
+    if (v.kind === 'failed') {
+      const first = String(e.stdout || '').split('\n').filter((l) => l.startsWith('FAIL')).slice(0, 1).join('');
+      return { ...v, firstFail: first.replace(/^FAIL\s+/, '') };
+    }
+    return v;
+  }
+}
+
+// The classifier is itself checked, with the three cases that mattered: a run that failed checks, a
+// run that passed everything, and a run that died before any verdict. If it cannot tell them apart,
+// the gate above is not measuring anything.
+const classCases = [
+  ['a run that failed a check is a failure', classify('FAIL  something\n\ncc-page: 29 of 30 checks pass on x.html', '', 1).kind, 'failed'],
+  ['a run that passed everything is a pass', classify('\ncc-page: 30 of 30 checks pass on x.html', '', 0).kind, 'passed'],
+  ['a run that died is unassessed, not a catch', classify('', 'Error: ENOTEMPTY: directory not empty', 1).kind, 'unassessed'],
+];
+let classBad = 0;
+for (const [name, got, want] of classCases) {
+  const ok = got === want;
+  if (!ok) classBad += 1;
+  console.log(`${ok ? 'ok   ' : 'FAIL '} ${name} (got ${got})`);
+}
+
 const dir = mkdtempSync(join(tmpdir(), 'cc-mutants-'));
-let bad = 0;
+let bad = classBad;
+let good = 0;
+let total = 0;
 try {
   for (const [name, from, to] of MUTANTS) {
     if (!page.includes(from)) {
@@ -51,26 +99,20 @@ try {
     }
     const p = join(dir, 'mutant.html');
     writeFileSync(p, page.replace(from, to));
-    let caught = false;
-    try {
-      execFileSync(process.execPath, [join(here, 'cc-page.mjs'), p], { stdio: 'pipe' });
-    } catch {
-      caught = true;
-    }
-    if (!caught) bad += 1;
-    console.log(`${caught ? 'caught' : 'MISSED'}  ${name}`);
+    const verdict = runHarness(p);
+    if (verdict.kind === 'failed') { good += 1; console.log(`caught  ${name}`); }
+    else if (verdict.kind === 'passed') { bad += 1; console.log(`MISSED  ${name}  (the harness passed a page carrying this defect)`); }
+    else { bad += 1; console.log(`FAIL    ${name}\n        the harness did not run to a verdict (exit ${verdict.code}): ${verdict.why}`); }
+    total += 1;
   }
-  let clean = true;
-  try {
-    execFileSync(process.execPath, [join(here, 'cc-page.mjs'), pagePath], { stdio: 'pipe' });
-  } catch {
-    clean = false;
-    bad += 1;
-  }
-  console.log(`${clean ? 'pass  ' : 'FAIL  '} the real page passes the same harness`);
+  const real = runHarness(pagePath);
+  if (real.kind === 'passed') { good += 1; console.log('pass    the real page passes the same harness'); }
+  else if (real.kind === 'failed') { bad += 1; console.log(`FAIL    the real page passes the same harness\n        ${real.failed} of its ${real.total} checks failed: ${real.firstFail}`); }
+  else { bad += 1; console.log(`FAIL    the real page passes the same harness\n        the harness did not run to a verdict (exit ${real.code}): ${real.why}`); }
+  total += 1;
 } finally {
   rmSync(dir, { recursive: true, force: true });
 }
 
-console.log(`\ncc-mutants: ${MUTANTS.length - bad + (bad ? 0 : 1)} of ${MUTANTS.length + 1} checks as intended`);
-process.exit(bad ? 1 : 0);
+console.log(`\ncc-mutants: ${good} of ${total} checks as intended` + (bad ? `, ${bad} did not run` : ''));
+process.exit(bad || good !== total ? 1 : 0);
