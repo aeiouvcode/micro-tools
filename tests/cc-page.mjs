@@ -119,6 +119,14 @@ const RUN = (fields) => `(() => {
     Array.from(tr.children).map((td) => td.textContent.trim()));
   const readings = Array.from(document.querySelectorAll('#readings tbody tr')).map((tr) =>
     Array.from(tr.children).map((td) => td.textContent.trim()));
+  const linesEl = document.getElementById('lines');
+  const linesWrap = linesEl.parentElement;
+  const cellsOver = Array.from(linesEl.querySelectorAll('th,td'))
+    .filter((cell) => cell.scrollWidth > cell.clientWidth + 1)
+    .map((cell) => cell.textContent.trim().slice(0, 20));
+  const whenEl = linesEl.querySelector('.when');
+  const whenLine = whenEl ? parseFloat(getComputedStyle(whenEl).lineHeight) || 20 : 20;
+  const whenWrapped = whenEl ? whenEl.getBoundingClientRect().height > whenLine * 1.6 : false;
   const figEl = document.getElementById('answerFigure');
   const figCs = getComputedStyle(figEl);
   const figRect = figEl.getBoundingClientRect();
@@ -133,6 +141,7 @@ const RUN = (fields) => `(() => {
       headTop: Math.round(headRect.top + window.scrollY),
       headSize: parseFloat(getComputedStyle(head).fontSize),
     },
+    table: { overflow: linesEl.scrollWidth - linesWrap.clientWidth, cellsOver, whenWrapped },
     headline: head.textContent.trim(),
     headlineClass: head.className,
     note: note.textContent.trim(),
@@ -169,6 +178,13 @@ check('the verdict is no longer the largest text', r.ok && r.value.answer.headSi
 check('the figure is the displayed reading\u2019s total', r.ok && r.value.answer.text === r.value.readings[0][1], r.ok ? r.value.answer.text + ' vs ' + r.value.readings[0][1] : r.error);
 check('the figure names its reading and the other reading\u2019s figure', r.ok && /Interest charged, APR/.test(r.value.answer.label) && /\u20B9/.test(r.value.answer.sub), r.ok ? r.value.answer.label + ' | ' + r.value.answer.sub : r.error);
 
+// 1c. The lines table at phone width. The review measured it 538px wide inside a 388px box, with the
+// header clipped mid-word and a date wrapped onto two lines. These are the checks that can say so
+// again, measured on the rendered box rather than on the CSS.
+check('the lines table does not scroll sideways at phone width', r.ok && r.value.table.overflow <= 1, r.ok ? r.value.table.overflow + 'px of overflow' : r.error);
+check('no cell in the lines table clips its own content', r.ok && r.value.table.cellsOver.length === 0, r.ok ? r.value.table.cellsOver : r.error);
+check('the date cell does not wrap onto two lines', r.ok && !r.value.table.whenWrapped, r.ok ? String(r.value.table.whenWrapped) : r.error);
+
 // 1b. The rounding boundary, in the DOM. Case 41: exact total 469.135 paise-wise under ACT/360, so
 // the displayed total must be 469.14 (half-up) and the visible interest column must add to it through
 // a rounding row. A page that showed 469.13 here passed every function test it had.
@@ -179,19 +195,19 @@ const mid = await evaluateSafe(RUN({ apr: 30, statement: '2026-02-18', chargedTo
 check('midpoint: the APR/360 reading shows the half-up paisa, 469.14 not 469.13',
   mid.ok && mid.value.readings.some((x) => x[1] === '\u20B9469.14'),
   mid.ok ? JSON.stringify(mid.value.readings) : mid.error);
-const roundRow = mid.ok ? mid.value.rows.find((row) => row[2] === 'rounding') : null;
+const roundRow = mid.ok ? mid.value.rows.find((row) => row[0].includes('rounding')) : null;
 // The row belongs to the DISPLAYED reading only. Case 41's displayed (ACT/365) lines reconcile
 // exactly, so the correct state is no row at all, and the ACT/360 difference belongs in the readings
 // table where its total is on screen.
 check('midpoint: no rounding row, because the displayed reading reconciles exactly',
-  mid.ok && !roundRow, mid.ok ? mid.value.rows.map((row) => row[2]) : mid.error);
+  mid.ok && !roundRow, mid.ok ? mid.value.rows.map((row) => row[0]) : mid.error);
 check('midpoint: the ACT/360 difference is shown beside the ACT/360 total in the readings table',
   mid.ok && mid.value.readings.some((x) => /360/.test(x[0]) && /0\.01/.test(x[3] || '')),
   mid.ok ? mid.value.readings : mid.error);
 const num = (t) => parseFloat(String(t).replace(/[^0-9.-]/g, ''));
 if (mid.ok) {
-  const lineSum = mid.value.rows.filter((row) => row[2] === 'purchase').reduce((a, row) => a + num(row[3]), 0);
-  const adj = num(roundRow ? roundRow[3] : '0');
+  const lineSum = mid.value.rows.filter((row) => row[0].includes('Purchase')).reduce((a, row) => a + num(row[2]), 0);
+  const adj = num(roundRow ? roundRow[2] : '0');
   const shown = mid.value.readings.map((x) => num(x[1])).sort((a, b) => a - b);
   check('midpoint: the visible interest column plus the rounding row equals the lower reading',
     Math.abs(lineSum + adj - shown[0]) < 0.005, { lineSum, adj, shown });
@@ -210,7 +226,7 @@ const asPurchase = await evaluateSafe(RUN({ apr: 42, statement: '2026-12-31', ch
   rows: [{ date: '2026-11-05', amount: 10000, kind: 'purchase', charged: '676.60' },
          { date: '2026-11-05', amount: 500, kind: 'purchase', charged: '0' }] }));
 check('charge row is excluded and shown as not charged',
-  withCharge.ok && withCharge.value.rows.some((x) => x[2] === 'charge' && x[5].includes('not charged')), withCharge.ok ? JSON.stringify(withCharge.value.rows) : withCharge.error);
+  withCharge.ok && withCharge.value.rows.some((x) => x[0].includes('Fee, tax or charge') && x[4].includes('not charged')), withCharge.ok ? JSON.stringify(withCharge.value.rows) : withCharge.error);
 // The exclusion is proven by the cycle total, not by one line: the purchase line's own interest does
 // not move when a second purchase is added, because a flat rate does not make lines interact.
 const totalOf = (res) => parseFloat(res.value.readings[0][1].replace(/[^0-9.]/g, ''));  // APR / 365, the first row
