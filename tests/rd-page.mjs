@@ -109,7 +109,7 @@ for (const short of [10000n, 49411n, 250000n]) {
   await reset({ credited: rupees(maturity - short) });
   result = await read();
   const total = result.lines.find((line) => line.key === 'maturity');
-  check(`P4 a credit short by ${formatMoney(short, '₹')}: DIFFERS by exactly that`, total && total.verdict === 'DIFFERS ' + formatMoney(short, '₹'), total);
+  check(`P4 a credit short by ${formatMoney(short, '₹')}: DIFFERS by exactly that`, total && total.verdict === 'DIFFERS ' + formatMoney(short, '₹') + ', credit lower', total);
 }
 check('P4 a short credit: the headline leads with DIFFERS', /^DIFFERS: /.test(result.word) && result.wordClass.includes('differs'), result.word);
 
@@ -118,7 +118,7 @@ const atOne = (await read()).lines.find((line) => line.key === 'maturity');
 await reset({ credited: rupees(maturity - 101n) });
 const atOneOhOne = (await read()).lines.find((line) => line.key === 'maturity');
 check('P5 a ₹1.00 difference reads MATCH', atOne && atOne.verdict === 'MATCH', atOne);
-check('P5 a ₹1.01 difference reads DIFFERS', atOneOhOne && atOneOhOne.verdict === 'DIFFERS ₹1.01', atOneOhOne);
+check('P5 a ₹1.01 difference reads DIFFERS', atOneOhOne && atOneOhOne.verdict === 'DIFFERS ₹1.01, credit lower', atOneOhOne);
 
 const refusals = [
   ['premature closure', { fPremature: true }],

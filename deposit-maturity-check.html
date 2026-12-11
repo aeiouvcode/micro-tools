@@ -554,7 +554,10 @@ function statementText(result, meta = {}) {
       amt.textContent = item.quotedPaise === null ? (item.recomputedPaise === null ? 'not checked' : 'not on the receipt') : formatMoney(item.quotedPaise, '₹');
       var em = document.createElement('em');
       em.className = item.verdict;
-      em.textContent = item.verdict === 'match' ? 'MATCH' : item.verdict === 'differs' ? 'DIFFERS ' + formatMoney(item.diffPaise < 0n ? -item.diffPaise : item.diffPaise, '₹') : 'UNVERIFIED';
+      // The amount alone leaves the reader guessing the sign, so the line says which side is higher.
+      em.textContent = item.verdict === 'match' ? 'MATCH' : item.verdict === 'differs'
+        ? 'DIFFERS ' + formatMoney(item.diffPaise < 0n ? -item.diffPaise : item.diffPaise, '₹') + (item.diffPaise > 0n ? ', credit higher' : ', credit lower')
+        : 'UNVERIFIED';
       amt.appendChild(em);
       li.appendChild(what);
       li.appendChild(amt);

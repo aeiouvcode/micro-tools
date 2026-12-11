@@ -140,7 +140,7 @@ for (const short of shortfalls) {
   await reset({ credited: rupees(maturity - short) });
   result = await readResult();
   const total = result.lines.find((line) => line.key === 'maturity');
-  const wanted = 'DIFFERS ' + formatMoney(short, '₹');
+  const wanted = 'DIFFERS ' + formatMoney(short, '₹') + ', credit lower';
   check(`P4 a credit short by ${formatMoney(short, '₹')}: DIFFERS by exactly that`, total && total.verdict === wanted, { got: total && total.verdict, wanted });
 }
 check('P4 a short credit: the headline leads with DIFFERS and is painted as the warning state', /^DIFFERS: /.test(result.word) && result.wordClass.includes('differs'), result.word);
@@ -151,7 +151,7 @@ const atOne = (await readResult()).lines.find((line) => line.key === 'maturity')
 await reset({ credited: rupees(maturity - 101n) });
 const atOneOhOne = (await readResult()).lines.find((line) => line.key === 'maturity');
 check('P5 a ₹1.00 difference reads MATCH', atOne && atOne.verdict === 'MATCH', atOne);
-check('P5 a ₹1.01 difference reads DIFFERS', atOneOhOne && atOneOhOne.verdict === 'DIFFERS ₹1.01', atOneOhOne);
+check('P5 a ₹1.01 difference reads DIFFERS', atOneOhOne && atOneOhOne.verdict === 'DIFFERS ₹1.01, credit lower', atOneOhOne);
 
 // ---- P4: five refused cases, no figure and no verdict on any line ---------------------------
 const refusals = [

@@ -622,7 +622,10 @@ function rdStatementText(result, meta = {}) {
       em.className = item.verdict;
       // The amount paid in is arithmetic on what the reader typed, not a figure from the passbook,
       // so it carries no verdict word: there is nothing there to match it against.
-      em.textContent = item.key === 'deposited' ? '' : item.verdict === 'match' ? 'MATCH' : item.verdict === 'differs' ? 'DIFFERS ' + formatMoney(item.diffPaise < 0n ? -item.diffPaise : item.diffPaise, '\u20b9') : 'UNVERIFIED';
+      // Same as the deposit page: the amount alone leaves the sign to the reader.
+      em.textContent = item.key === 'deposited' ? '' : item.verdict === 'match' ? 'MATCH' : item.verdict === 'differs'
+        ? 'DIFFERS ' + formatMoney(item.diffPaise < 0n ? -item.diffPaise : item.diffPaise, '\u20b9') + (item.diffPaise > 0n ? ', credit higher' : ', credit lower')
+        : 'UNVERIFIED';
       // A bank that paid simple interest is using another convention, not making an error, so its
       // lines are marked in the neutral colour and the maturity line says which convention it is.
       if (result.convention === 'simple') {
