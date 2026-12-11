@@ -11,6 +11,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { applyRates } from './rates.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
@@ -97,7 +98,7 @@ for (const item of lifted) {
   if (count !== 1) throw new Error(`build-ff: ${item.name} is defined ${count} times, expected exactly 1`);
 }
 
-const out = template.replace('__FONT_B64__', () => font).replace('__ENGINE__', () => engine);
+const out = applyRates(template.replace('__FONT_B64__', () => font).replace('__ENGINE__', () => engine));
 if (out.includes('__FONT_B64__') || out.includes('__ENGINE__')) throw new Error('build-ff: placeholder left in the output');
 const scripts = (out.match(/<script>/g) || []).length;
 if (scripts !== 2) throw new Error('build-ff: script tag count is wrong: ' + scripts);

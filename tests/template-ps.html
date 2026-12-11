@@ -85,11 +85,11 @@ footer a{color:var(--accent)}
 <h2>PF</h2>
 <div class="row two">
   <div><label for="pfRate">Your PF rate, percent</label>
-    <input id="pfRate" type="text" inputmode="decimal" autocomplete="off" placeholder="12">
+    <input id="pfRate" type="text" inputmode="decimal" autocomplete="off" placeholder="{{rate:pf.employee.rate}}">
     <p class="err" id="err-pfRate" role="alert"></p>
   </div>
   <div><label for="pfCeiling">PF wage ceiling, if the payslip applies one</label>
-    <input id="pfCeiling" type="text" inputmode="decimal" autocomplete="off" placeholder="15,000">
+    <input id="pfCeiling" type="text" inputmode="decimal" autocomplete="off" placeholder="{{rate:pf.ceiling}}">
     <p class="err" id="err-pfCeiling" role="alert"></p>
   </div>
 </div>
@@ -104,11 +104,11 @@ footer a{color:var(--accent)}
 <h2>EPS, the pension share taken out of the employer's contribution</h2>
 <div class="row two">
   <div><label for="epsRate">EPS rate, percent</label>
-    <input id="epsRate" type="text" inputmode="decimal" autocomplete="off" placeholder="8.33">
+    <input id="epsRate" type="text" inputmode="decimal" autocomplete="off" placeholder="{{rate:pf.eps.rate}}">
     <p class="err" id="err-epsRate" role="alert"></p>
   </div>
   <div><label for="epsCap">EPS cap on the amount, if one applies</label>
-    <input id="epsCap" type="text" inputmode="decimal" autocomplete="off" placeholder="1,250">
+    <input id="epsCap" type="text" inputmode="decimal" autocomplete="off" placeholder="{{rate:pf.eps.cap}}">
     <p class="err" id="err-epsCap" role="alert"></p>
   </div>
 </div>
@@ -121,13 +121,13 @@ footer a{color:var(--accent)}
     <p class="err" id="err-esiWages" role="alert"></p>
   </div>
   <div><label for="esiCeiling">ESI wage ceiling, if the payslip applies one</label>
-    <input id="esiCeiling" type="text" inputmode="decimal" autocomplete="off" placeholder="21,000">
+    <input id="esiCeiling" type="text" inputmode="decimal" autocomplete="off" placeholder="{{rate:esi.ceiling}}">
     <p class="err" id="err-esiCeiling" role="alert"></p>
   </div>
 </div>
 <div class="row two">
   <div><label for="esiRate">Your ESI rate, percent</label>
-    <input id="esiRate" type="text" inputmode="decimal" autocomplete="off" placeholder="0.75">
+    <input id="esiRate" type="text" inputmode="decimal" autocomplete="off" placeholder="{{rate:esi.employee.rate}}">
     <p class="err" id="err-esiRate" role="alert"></p>
   </div>
   <div><label for="esiRounding">How the payslip rounds the ESI figure</label>

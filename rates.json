@@ -1,0 +1,497 @@
+{
+  "note": "Every statutory rate a money tool in this suite computes on. A page may only carry a rate listed here, and the footer's rate line is generated from this file at build time (tests/nav.mjs) so no page hand-writes a date. Provenance 'primary' means the value was read from the statute, the notification, or the authority's own document; 'secondary' means a reproduction, and it is recorded as such rather than as a pass.",
+  "stale_after_days": 30,
+  "rates": [
+    {
+      "id": "pf.employee.rate",
+      "label": "PF employee rate",
+      "value": 12,
+      "display": "12",
+      "unit": "percent of basic + DA",
+      "pages": [
+        "payslip-deduction-check.html",
+        "in-hand-salary-manual.html"
+      ],
+      "source": "https://www.epfo.gov.in/wp-content/themes/epfo-child/assets/pdfs/ContributionRate.pdf",
+      "source_title": "EPFO, Present rates of contribution under EPF, EPS and EDLI",
+      "source_date": "2018-06-01",
+      "verified": "2026-12-11",
+      "provenance": "primary",
+      "check": {
+        "kind": "unfingerprintable",
+        "why": "the EPFO PDF answers a scripted fetch with 403; read it through a browser or web_fetch"
+      },
+      "headline": "PF 12 percent of basic + DA"
+    },
+    {
+      "id": "pf.eps.rate",
+      "label": "EPS rate",
+      "value": 8.33,
+      "display": "8.33",
+      "unit": "percent of PF wages, out of the employer share",
+      "pages": [
+        "payslip-deduction-check.html"
+      ],
+      "page_value": "8.33",
+      "source": "https://www.epfo.gov.in/wp-content/themes/epfo-child/assets/pdfs/ContributionRate.pdf",
+      "source_title": "EPFO, Present rates of contribution under EPF, EPS and EDLI",
+      "source_date": "2018-06-01",
+      "verified": "2026-12-11",
+      "provenance": "primary",
+      "check": {
+        "kind": "unfingerprintable",
+        "why": "the EPFO PDF answers a scripted fetch with 403"
+      }
+    },
+    {
+      "id": "pf.ceiling",
+      "label": "PF wage ceiling",
+      "value": 25000,
+      "display": "25,000",
+      "unit": "rupees a month",
+      "headline": "PF wage ceiling ₹25,000 a month",
+      "pages": [
+        "payslip-deduction-check.html"
+      ],
+      "page_value": "25,000",
+      "source": "https://www.labour.gov.in/static/uploads/2026/09/2b0f1dbbd3769fc388416186ec145328.pdf",
+      "source_title": "S.O. 5109(E), Ministry of Labour and Employment, 17 September 2026",
+      "source_date": "2026-09-17",
+      "verified": "2026-12-11",
+      "provenance": "primary",
+      "check": {
+        "kind": "sha256",
+        "sha256": "970c2ea088c808a2427f630ba344ab8cfc7a26a10ba9babee2f150b0451c70df",
+        "bytes": 446210
+      },
+      "retired": [
+        {
+          "display": "15,000",
+          "value": 15000,
+          "source": "S.O. 2702(E), 29 May 2026",
+          "superseded": "2026-09-17"
+        }
+      ],
+      "note": "The notification reads 'twenty five thousand (Rs 25,000) per month as the wage ceiling for the purposes of Chapter III', effective on publication. There are reports that Rs 15,000 under the 1952 Act and Rs 25,000 under Chapter III are both nominally in force with no reconciling instrument seen; the operative notification for a payroll calculator is S.O. 5109(E). The conflict is recorded here and not resolved."
+    },
+    {
+      "id": "pf.eps.cap",
+      "label": "EPS cap",
+      "value": 2083,
+      "display": "2,083",
+      "unit": "rupees a month",
+      "headline": "EPS cap ₹2,083 a month",
+      "pages": [
+        "payslip-deduction-check.html"
+      ],
+      "page_value": "2,083",
+      "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2313829&lang=2&reg=3",
+      "source_title": "PIB release, 23 September 2026, on the EPS maximum moving to Rs 2,083",
+      "source_date": "2026-09-23",
+      "verified": "2026-12-11",
+      "provenance": "primary",
+      "check": {
+        "kind": "unfingerprintable",
+        "why": "the PIB release page carries per-request markup, so a byte hash is not a stable identity; the sentence \"2,083 per month\" was read through web_fetch on 11 December 2026"
+      },
+      "retired": [
+        {
+          "display": "1,250",
+          "value": 1250,
+          "source": "8.33 percent of the Rs 15,000 ceiling",
+          "superseded": "2026-09-17"
+        }
+      ],
+      "note": "8.33 percent of the Rs 25,000 ceiling, rounded to the rupee as the EPFO sheet rounds it."
+    },
+    {
+      "id": "esi.employee.rate",
+      "label": "ESI employee rate",
+      "value": 0.75,
+      "display": "0.75",
+      "unit": "percent of ESI wages",
+      "pages": [
+        "payslip-deduction-check.html"
+      ],
+      "page_value": "0.75",
+      "source": "https://esic.gov.in/contribution",
+      "source_title": "ESIC, contribution rates (0.75 percent employee, 3.25 percent employer, w.e.f. 01.07.2019)",
+      "source_date": "2019-07-01",
+      "verified": "2026-12-11",
+      "provenance": "primary",
+      "check": {
+        "kind": "unfingerprintable",
+        "why": "esic.gov.in timed out to a scripted fetch on 11 December 2026; read it through web_fetch"
+      }
+    },
+    {
+      "id": "esi.employer.rate",
+      "label": "ESI employer rate",
+      "value": 3.25,
+      "display": "3.25",
+      "unit": "percent of ESI wages",
+      "pages": [],
+      "source": "https://esic.gov.in/contribution",
+      "source_title": "ESIC, contribution rates",
+      "source_date": "2019-07-01",
+      "verified": "2026-12-11",
+      "provenance": "primary",
+      "check": {
+        "kind": "unfingerprintable",
+        "why": "esic.gov.in timed out to a scripted fetch"
+      }
+    },
+    {
+      "id": "esi.ceiling",
+      "label": "ESI wage ceiling",
+      "value": 21000,
+      "display": "21,000",
+      "unit": "rupees a month",
+      "pages": [
+        "payslip-deduction-check.html"
+      ],
+      "page_value": "21,000",
+      "source": "https://esic.gov.in/attachments/publicationfile/Standard_Note_on_ESI_Scheme_as_on_01_01_2026_1791271940.pdf",
+      "source_title": "ESIC, Standard Note on the ESI Scheme as on 01.01.2026",
+      "source_date": "2026-01-01",
+      "verified": "2026-12-11",
+      "provenance": "primary",
+      "check": {
+        "kind": "unfingerprintable",
+        "why": "esic.gov.in timed out to a scripted fetch"
+      }
+    },
+    {
+      "id": "esi.disability.ceiling",
+      "label": "ESI ceiling for an employee with disability",
+      "value": 25000,
+      "display": "25,000",
+      "unit": "rupees a month",
+      "pages": [],
+      "source": "https://esic.gov.in/attachments/publicationfile/Standard_Note_on_ESI_Scheme_as_on_01_01_2026_1791271940.pdf",
+      "source_title": "ESIC, Standard Note on the ESI Scheme as on 01.01.2026",
+      "source_date": "2026-01-01",
+      "verified": "2026-12-11",
+      "provenance": "primary",
+      "check": {
+        "kind": "unfingerprintable",
+        "why": "esic.gov.in timed out to a scripted fetch"
+      }
+    },
+    {
+      "id": "gratuity.days",
+      "label": "gratuity days a year",
+      "value": 15,
+      "display": "15",
+      "unit": "days' wages for each completed year",
+      "headline": "gratuity 15 days a year on a 26-day month",
+      "pages": [
+        "full-and-final-settlement.html"
+      ],
+      "page_value": "15/26",
+      "source": "https://www.labour.gov.in/static/uploads/2025/06/23e3be0e31de495acd1698ed85007ec1.pdf",
+      "source_title": "Payment of Gratuity Act, 1972, section 4(2) and its Explanation",
+      "source_date": "1972-08-21",
+      "verified": "2026-12-11",
+      "provenance": "primary",
+      "check": {
+        "kind": "sha256",
+        "sha256": "1c39f70ef567db0bb2bc69b4366fb9d7ad5efc257397c0af4da745251930c839",
+        "bytes": 243158
+      }
+    },
+    {
+      "id": "gratuity.ceiling",
+      "label": "gratuity ceiling",
+      "value": 2000000,
+      "display": "20,00,000",
+      "unit": "rupees, the most that is payable to one employee",
+      "headline": "gratuity ceiling ₹20,00,000",
+      "pages": [
+        "full-and-final-settlement.html"
+      ],
+      "page_value": "20,00,000",
+      "source": "https://labour.tn.gov.in/pdf/archives/Govt-increases-maximum-gratuity-limit.pdf",
+      "source_title": "S.O. 1420(E), Ministry of Labour and Employment, 29 March 2018, under section 4(3) of the Payment of Gratuity Act, 1972",
+      "source_date": "2018-03-29",
+      "verified": "2026-12-11",
+      "provenance": "primary",
+      "check": {
+        "kind": "sha256",
+        "sha256": "2fd3b93d085ed73247a812379cda7f56b01300817b220ccbce1d64ad3fdba366",
+        "bytes": 20135
+      },
+      "note": "Section 4(3) as it now stands reads 'shall not exceed such amount as may be notified by the Central Government from time to time' (substituted by Act 12 of 2018 for a fixed ten lakh). S.O. 1420(E) is the notification that sets the amount at twenty lakh rupees. The cap is on what is payable, not on what accrues.",
+      "page_must_contain": [
+        "2000000n * 100n"
+      ]
+    },
+    {
+      "id": "hra.metro.rate",
+      "label": "HRA metro share of salary",
+      "value": 50,
+      "display": "50",
+      "unit": "percent, the metro limb of the least-of-three",
+      "pages": [
+        "hra-exemption.html"
+      ],
+      "page_value": "50",
+      "source": "https://www.incometaxindia.gov.in/w/schedule_10_13a",
+      "source_title": "Income Tax Department, Schedule 10(13A) with Rule 2A",
+      "source_date": "2026-12-11",
+      "verified": "2026-12-11",
+      "provenance": "primary",
+      "check": {
+        "kind": "unfingerprintable",
+        "why": "incometaxindia.gov.in answers a scripted fetch with 403; read it through web_fetch"
+      },
+      "headline": "HRA least of three: 50 percent of salary in a metro, 40 percent elsewhere, rent less 10 percent of salary"
+    },
+    {
+      "id": "hra.nonmetro.rate",
+      "label": "HRA non-metro share of salary",
+      "value": 40,
+      "display": "40",
+      "unit": "percent, the non-metro limb",
+      "pages": [
+        "hra-exemption.html"
+      ],
+      "page_value": "40",
+      "source": "https://www.incometaxindia.gov.in/w/schedule_10_13a",
+      "source_title": "Income Tax Department, Schedule 10(13A) with Rule 2A",
+      "source_date": "2026-12-11",
+      "verified": "2026-12-11",
+      "provenance": "primary",
+      "check": {
+        "kind": "unfingerprintable",
+        "why": "incometaxindia.gov.in answers a scripted fetch with 403"
+      }
+    },
+    {
+      "id": "hra.salary.rate",
+      "label": "HRA rent-over-salary deduction",
+      "value": 10,
+      "display": "10",
+      "unit": "percent of salary, subtracted from rent",
+      "pages": [
+        "hra-exemption.html"
+      ],
+      "page_value": "10",
+      "source": "https://www.incometaxindia.gov.in/w/schedule_10_13a",
+      "source_title": "Income Tax Department, Schedule 10(13A) with Rule 2A",
+      "source_date": "2026-12-11",
+      "verified": "2026-12-11",
+      "provenance": "primary",
+      "check": {
+        "kind": "unfingerprintable",
+        "why": "incometaxindia.gov.in answers a scripted fetch with 403"
+      }
+    },
+    {
+      "id": "tax.old.slabs",
+      "label": "old-regime slabs",
+      "value": [
+        [
+          250000,
+          0
+        ],
+        [
+          500000,
+          0.05
+        ],
+        [
+          1000000,
+          0.2
+        ],
+        [
+          null,
+          0.3
+        ]
+      ],
+      "display": "2.5/5/10 lakh at 5/20/30 percent",
+      "headline": "old-regime slabs 2.5/5/10 lakh at 5/20/30 percent",
+      "pages": [
+        "india-income-tax-ay2026-27.html"
+      ],
+      "page_must_contain": [
+        "[[250000,0],[500000,.05],[1000000,.2],[Infinity,.3]]"
+      ],
+      "source": "https://www.incometaxindia.gov.in/documents/20117/42998/First-Schedule_2025-12-26_04-03-58_874aa5_en.pdf/f0b18744-f2cc-b01c-db03-4f5b6e75dc68?t=1774075410307&version=1.0",
+      "source_title": "Income Tax Department, First Schedule (Finance Act 2025), Part I Paragraph A(I), resident individual under sixty",
+      "source_date": "2025-12-26",
+      "verified": "2026-12-11",
+      "provenance": "primary",
+      "check": {
+        "kind": "unfingerprintable",
+        "why": "incometaxindia.gov.in answers a scripted fetch with 403; the page reads through web_fetch"
+      }
+    },
+    {
+      "id": "tax.new.slabs",
+      "label": "new-regime slabs, section 115BAC",
+      "value": [
+        [
+          400000,
+          0
+        ],
+        [
+          800000,
+          0.05
+        ],
+        [
+          1200000,
+          0.1
+        ],
+        [
+          1600000,
+          0.15
+        ],
+        [
+          2000000,
+          0.2
+        ],
+        [
+          2400000,
+          0.25
+        ],
+        [
+          null,
+          0.3
+        ]
+      ],
+      "display": "4/8/12/16/20/24 lakh at 5/10/15/20/25/30 percent",
+      "headline": "new-regime slabs 4/8/12/16/20/24 lakh",
+      "pages": [
+        "india-income-tax-ay2026-27.html"
+      ],
+      "page_must_contain": [
+        "[[400000,0],[800000,.05],[1200000,.10],[1600000,.15],[2000000,.20],[2400000,.25],[Infinity,.3]]"
+      ],
+      "source": "https://taxguru.in/income-tax/income-tax-rates-ay-2026-27-ay-2027-28.html",
+      "source_title": "Taxguru, income tax rates AY 2026-27, section 115BAC table (secondary: the Department's own table renders by script and the Finance Act text could not be reached through a route without a script on 11 December 2026)",
+      "source_date": "2025-10-17",
+      "verified": "2026-12-11",
+      "provenance": "secondary",
+      "check": {
+        "kind": "unfingerprintable",
+        "why": "the primary source was not reachable; this entry is secondary and is not a pass"
+      },
+      "short": "the new-regime slabs"
+    },
+    {
+      "id": "tax.87a.new",
+      "label": "section 87A rebate, new regime",
+      "value": {
+        "limit": 1200000,
+        "cap": 60000
+      },
+      "display": "60,000 up to 12,00,000",
+      "headline": "87A rebate 60,000 up to 12,00,000",
+      "pages": [
+        "india-income-tax-ay2026-27.html"
+      ],
+      "page_must_contain": [
+        "income<=1200000",
+        "Math.min(raw,60000)"
+      ],
+      "source": "https://sschandak.com/insights/section-87a-rebate-ay-2026-27-12-lakh-limit-stcg-rules/",
+      "source_title": "secondary reproduction of the section 87A rebate for AY 2026-27 (60,000 up to 12,00,000); the primary was not reached",
+      "source_date": "2026-12-11",
+      "verified": "2026-12-11",
+      "provenance": "secondary",
+      "check": {
+        "kind": "unfingerprintable",
+        "why": "a practitioner note, undated, read 11 December 2026; the Department's own table and the Finance Act text were not reachable through a route without a script"
+      },
+      "short": "the 87A rebate for the new regime"
+    },
+    {
+      "id": "tax.87a.old",
+      "label": "section 87A rebate, old regime",
+      "value": {
+        "limit": 500000,
+        "cap": 12500
+      },
+      "display": "12,500 up to 5,00,000",
+      "pages": [
+        "india-income-tax-ay2026-27.html"
+      ],
+      "page_must_contain": [
+        "income<=500000",
+        "Math.min(raw,12500)"
+      ],
+      "source": "https://sschandak.com/insights/section-87a-rebate-ay-2026-27-12-lakh-limit-stcg-rules/",
+      "source_title": "secondary reproduction of the section 87A rebate for AY 2026-27 (12,500 up to 5,00,000); the primary was not reached",
+      "source_date": "2026-12-11",
+      "verified": "2026-12-11",
+      "provenance": "secondary",
+      "check": {
+        "kind": "unfingerprintable",
+        "why": "a practitioner note, undated, read 11 December 2026; the Department's own table and the Finance Act text were not reachable through a route without a script"
+      },
+      "short": "the 87A rebate for the old regime"
+    },
+    {
+      "id": "tax.cess",
+      "label": "health and education cess",
+      "value": 4,
+      "display": "4",
+      "unit": "percent of tax plus surcharge",
+      "headline": "cess 4 percent",
+      "pages": [
+        "india-income-tax-ay2026-27.html"
+      ],
+      "page_must_contain": [
+        "cess=tax*.04"
+      ],
+      "source": "https://sschandak.com/insights/section-87a-rebate-ay-2026-27-12-lakh-limit-stcg-rules/",
+      "source_title": "secondary reproduction of the AY 2026-27 rates including the 4 percent cess; the primary was not reached",
+      "source_date": "2026-12-11",
+      "verified": "2026-12-11",
+      "provenance": "secondary",
+      "check": {
+        "kind": "unfingerprintable",
+        "why": "a practitioner note, undated, read 11 December 2026; the Department's own table and the Finance Act text were not reachable through a route without a script"
+      },
+      "short": "the cess"
+    },
+    {
+      "id": "tax.surcharge.bands",
+      "label": "surcharge bands on income-tax for an individual",
+      "value": [
+        [
+          5000000,
+          0
+        ],
+        [
+          10000000,
+          0.1
+        ],
+        [
+          20000000,
+          0.15
+        ],
+        [
+          50000000,
+          0.25
+        ],
+        [
+          null,
+          0.37
+        ]
+      ],
+      "display": "10/15/25/37 percent above 50 lakh / 1 crore / 2 crore / 5 crore",
+      "pages": [],
+      "source": "https://www.incometaxindia.gov.in/documents/20117/42998/First-Schedule_2025-12-26_04-03-58_874aa5_en.pdf/f0b18744-f2cc-b01c-db03-4f5b6e75dc68?t=1774075410307&version=1.0",
+      "source_title": "Income Tax Department, First Schedule, Part I Paragraph A, surcharge and its marginal-relief provisos",
+      "source_date": "2025-12-26",
+      "verified": "2026-12-11",
+      "provenance": "primary",
+      "note": "Not carried by any page yet: the tax page blocks 50 lakh and above, which is the gap the surcharge leg closes. The First Schedule also caps surcharge on dividend and 111A/112/112A income at fifteen percent and gives marginal relief at each threshold.",
+      "check": {
+        "kind": "unfingerprintable",
+        "why": "incometaxindia.gov.in answers a scripted fetch with 403"
+      }
+    }
+  ]
+}

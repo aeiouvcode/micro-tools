@@ -5,6 +5,7 @@
 <footer class="suite">
 <p class="suite-next">Next: <a href="in-hand-salary-manual.html">In-hand salary calculator</a> · <a href="india-income-tax-ay2026-27.html">Income tax: AY 2026-27</a> · <a href="rent-proration.html">Rent proration calculator</a></p>
 <p class="suite-line"><a href="./">Free calculators and tools</a> · 35 tools · Updated 10 December 2026</p>
+<p class="suite-rates">Rates checked 11 December 2026: HRA least of three: 50 percent of salary in a metro, 40 percent elsewhere, rent less 10 percent of salary.</p>
 </footer>
 <!-- /suite-nav -->
 </main><script>function hraExemption(basic,da,commission,hra,rent,metro){var v=[basic,da,commission,hra,rent];if(v.some(x=>!Number.isFinite(x)||x<0||x>1e12))throw Error('Enter non-negative annual amounts.');var salary=basic+da+commission;if(salary<=0)throw Error('Enter a salary above zero.');var a=hra,b=salary*(metro?.5:.4),c=Math.max(0,rent-.1*salary),exempt=rent>0?Math.min(a,b,c):0;return {a:a,b:b,c:c,exempt:exempt,taxable:hra-exempt}}

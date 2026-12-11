@@ -73,9 +73,17 @@ def build(case):
     if case["bonusApplies"]:
         lines.append(("bonus", Fraction(case["bonus_minor"] * case["bonusMonths"], 12), 1, False))
 
-    # 5. Gratuity.
+    # 5. Gratuity. Section 4(2) gives 15/26 of basic + DA for each completed year; section 4(3) then
+    # caps what is payable, not what accrues, so above the ceiling the excess is a second, negative
+    # line and the statement carries both numbers. The cap is S.O. 1420(E) of 29 March 2018: twenty
+    # lakh rupees, held in rates.json as gratuity.ceiling.
     if case["gratuityApplies"]:
-        lines.append(("gratuity", Fraction(case["basic_minor"] * 15 * case["gratuityYears"], 26), 1, False))
+        accrued = Fraction(case["basic_minor"] * 15 * case["gratuityYears"], 26)
+        lines.append(("gratuity", accrued, 1, False))
+        accrued_rounded = round_half_away(accrued)
+        ceiling = 2000000 * 100
+        if accrued_rounded > ceiling:
+            lines.append(("gratuity-ceiling", Fraction(accrued_rounded - ceiling), -1, False))
 
     if case["tds_minor"] > 0:
         lines.append(("tds", Fraction(case["tds_minor"]), -1, False))

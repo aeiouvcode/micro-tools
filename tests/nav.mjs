@@ -11,6 +11,7 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { applyRates, stampLine } from './rates.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
@@ -132,10 +133,16 @@ const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').repla
 function block(page) {
   const related = (RELATED[page] || []).filter((href) => TITLES[href]);
   const links = related.map((href) => `<a href="${href}">${escape(TITLES[href])}</a>`).join(' · ');
+  // The rate line is generated from rates.json, never typed onto a page. The date a rate was last
+  // checked against its source is the one thing a reader cannot verify for themselves and the one
+  // thing a person forgets to update, so it is a build output like the footer date. A page that
+  // carries no registered rate gets no line.
+  const rates = stampLine(page);
+  const rateLine = rates ? `\n<p class="suite-rates">${escape(rates)}</p>` : '';
   return `${START}
 <footer class="suite">
 <p class="suite-next">Next: ${links}</p>
-<p class="suite-line"><a href="./">${escape(SUITE)}</a> · ${Object.keys(TITLES).length} tools · Updated ${updatedDate(page)}</p>
+<p class="suite-line"><a href="./">${escape(SUITE)}</a> · ${Object.keys(TITLES).length} tools · Updated ${updatedDate(page)}</p>${rateLine}
 </footer>
 ${END}`;
 }
@@ -161,6 +168,10 @@ function apply(html, page) {
     throw new Error(`nav: ${page} has neither </main> nor </body>, so the footer cannot be placed`);
   }
   out = out.replace('</head>', `${styleTag}\n</head>`);
+  // {{rate:id}} is the only way a rate reaches a page. Substituting here means the value and the
+  // footer's checked date come from the same file, and a token with no entry throws instead of
+  // shipping a placeholder.
+  out = applyRates(out);
   if (!out.includes(START)) throw new Error(`nav: ${page} did not receive the footer block`);
   if (!out.includes('<style id="suite-nav-style">')) throw new Error(`nav: ${page} did not receive the style element`);
   return out;

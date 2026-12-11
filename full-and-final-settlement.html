@@ -220,7 +220,7 @@ footer{margin:34px 0 0;color:var(--muted);font-size:.88rem;border-top:1px solid 
 </details>
 <details>
 <summary>Bonus and gratuity</summary>
-<p>Both are behind a tick because both depend on a policy this tool does not know. The bonus line prorates an annual bonus by whole months served. The gratuity line uses the 15/26 formula the Payment of Gratuity Act, 1972 sets out in section 4(2): fifteen days' wages for each completed year, a month counted as twenty-six working days. That is where the arithmetic comes from; whether you qualify is a question for the Act and your employer, and this tool does not answer it.</p>
+<p>Both are behind a tick because both depend on a policy this tool does not know. The bonus line prorates an annual bonus by whole months served. The gratuity line uses the 15/26 formula the Payment of Gratuity Act, 1972 sets out in section 4(2): fifteen days' wages for each completed year, a month counted as twenty-six working days. That is where the arithmetic comes from; whether you qualify is a question for the Act and your employer, and this tool does not answer it. What the Act caps is what is payable, not what accrues: section 4(3) limits the amount to &#8377;20,00,000, the figure notified under that sub-section, so above the ceiling the statement shows the accrued figure and the payable figure as two lines and names which is which.</p>
 </details>
 <details>
 <summary>TDS and recoveries</summary>
@@ -236,6 +236,7 @@ footer{margin:34px 0 0;color:var(--muted);font-size:.88rem;border-top:1px solid 
 <footer class="suite">
 <p class="suite-next">Next: <a href="move-out-settlement.html">Move-out settlement statement</a> · <a href="in-hand-salary-manual.html">In-hand salary calculator</a> · <a href="rent-proration.html">Rent proration calculator</a></p>
 <p class="suite-line"><a href="./">Free calculators and tools</a> · 35 tools · Updated 10 December 2026</p>
+<p class="suite-rates">Rates checked 11 December 2026: gratuity 15 days a year on a 26-day month and gratuity ceiling ₹20,00,000.</p>
 </footer>
 <!-- /suite-nav -->
 </main>
@@ -357,6 +358,7 @@ function noticeCharge(method, rentMinor, requiredDays, noticeDate, lastDate) {
     return { served, short, required: requiredDays, numerator, denominator, capped };
 }
 
+const GRATUITY_CEILING_MINOR = 2000000n * 100n;
 const FF_URL = 'https://aeiouvcode.github.io/micro-tools/full-and-final-settlement.html';
 const FF_BASES = ['actual', 'thirty'];
 const FF_BASIS_INFO = {
@@ -477,15 +479,31 @@ function ffSettlement(input) {
         const years = ffWhole(input.gratuityYears, 'gratuityYears', 0, 60, 'Type whole years of service, 0 to 60.');
         if (!years.ok) return years;
         gratuity = { years: years.value, basicDa: basicMinor };
+        const accruedNumerator = basicMinor * 15n * BigInt(years.value);
+        const accruedMinor = roundFraction(accruedNumerator, 26n);
         push({
             key: 'gratuity',
-            label: `Gratuity, ${years.value} year${years.value === 1 ? '' : 's'}`,
+            label: `Gratuity accrued, ${years.value} year${years.value === 1 ? '' : 's'}`,
             detail: '15/26 of basic + DA for each year',
-            numerator: basicMinor * 15n * BigInt(years.value),
+            numerator: accruedNumerator,
             denominator: 26n,
             sign: 1n,
             kind: 'computed',
         });
+        const ceilingMinor = GRATUITY_CEILING_MINOR;
+        gratuity.accruedMinor = accruedMinor;
+        gratuity.ceilingMinor = ceilingMinor;
+        if (accruedMinor > ceilingMinor) {
+            push({
+                key: 'gratuity-ceiling',
+                label: 'Less gratuity above the statutory ceiling',
+                detail: `section 4(3) caps what is payable at ${formatMoney(ceilingMinor, currency)}; the excess accrues but is not payable`,
+                numerator: accruedMinor - ceilingMinor,
+                denominator: 1n,
+                sign: -1n,
+                kind: 'computed',
+            });
+        }
     }
     const tds = ffMoney(input.tds, 'tds', 'TDS');
     if (!tds.ok) return tds;

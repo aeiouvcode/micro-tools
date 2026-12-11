@@ -23,6 +23,12 @@ import {
     formatDate,
 } from './settlement.mjs';
 
+// Section 4(3) of the Payment of Gratuity Act, 1972 caps what is payable to one employee. The
+// amount is not in the Act: the sub-section says "such amount as may be notified", and S.O. 1420(E)
+// of 29 March 2018 notified twenty lakh rupees. The value lives in rates.json as gratuity.ceiling,
+// and tests/rates-check.mjs fails if this constant stops appearing on the page.
+const GRATUITY_CEILING_MINOR = 2000000n * 100n;
+
 export const FF_URL = 'https://aeiouvcode.github.io/micro-tools/full-and-final-settlement.html';
 
 export const FF_BASES = ['actual', 'thirty'];
@@ -181,15 +187,35 @@ export function ffSettlement(input) {
         const years = ffWhole(input.gratuityYears, 'gratuityYears', 0, 60, 'Type whole years of service, 0 to 60.');
         if (!years.ok) return years;
         gratuity = { years: years.value, basicDa: basicMinor };
+        const accruedNumerator = basicMinor * 15n * BigInt(years.value);
+        const accruedMinor = roundFraction(accruedNumerator, 26n);
         push({
             key: 'gratuity',
-            label: `Gratuity, ${years.value} year${years.value === 1 ? '' : 's'}`,
+            label: `Gratuity accrued, ${years.value} year${years.value === 1 ? '' : 's'}`,
             detail: '15/26 of basic + DA for each year',
-            numerator: basicMinor * 15n * BigInt(years.value),
+            numerator: accruedNumerator,
             denominator: 26n,
             sign: 1n,
             kind: 'computed',
         });
+        // Section 4(3) caps what is payable, not what accrues, so above the ceiling the two are
+        // different numbers and the reader needs both. A truncated line would look like the tool had
+        // decided the reader's length of service; an uncapped one would state an amount the statute
+        // does not allow. The excess therefore comes off on its own named line.
+        const ceilingMinor = GRATUITY_CEILING_MINOR;
+        gratuity.accruedMinor = accruedMinor;
+        gratuity.ceilingMinor = ceilingMinor;
+        if (accruedMinor > ceilingMinor) {
+            push({
+                key: 'gratuity-ceiling',
+                label: 'Less gratuity above the statutory ceiling',
+                detail: `section 4(3) caps what is payable at ${formatMoney(ceilingMinor, currency)}; the excess accrues but is not payable`,
+                numerator: accruedMinor - ceilingMinor,
+                denominator: 1n,
+                sign: -1n,
+                kind: 'computed',
+            });
+        }
     }
 
     // Typed lines. TDS is never derived: it needs regime, declarations and slabs, and the

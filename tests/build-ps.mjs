@@ -10,6 +10,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { applyRates } from './rates.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
@@ -46,7 +47,7 @@ const engine = readFileSync(enginePath, 'utf8')
 
 if (/export /.test(engine)) throw new Error('build-ps: an export survived');
 
-const out = template.replace('__FONT_B64__', () => font).replace('__ENGINE__', () => engine);
+const out = applyRates(template.replace('__FONT_B64__', () => font).replace('__ENGINE__', () => engine));
 if (out.includes('__FONT_B64__') || out.includes('__ENGINE__')) throw new Error('build-ps: placeholder left in the output');
 for (const marker of ['<!-- suite-nav -->', '<!-- /suite-nav -->', 'class="suite-next"', 'class="suite-line"']) {
   if (!out.includes(marker)) throw new Error('build-ps: the suite footer is missing ' + marker + ', so this page would ship without it');

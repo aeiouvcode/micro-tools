@@ -10,6 +10,7 @@ footer{color:#5a5464;opacity:1}
 <footer class="suite">
 <p class="suite-next">Next: <a href="hra-exemption.html">HRA exemption calculator</a> · <a href="full-and-final-settlement.html">Full and final settlement statement</a> · <a href="india-income-tax-ay2026-27.html">Income tax: AY 2026-27</a></p>
 <p class="suite-line"><a href="./">Free calculators and tools</a> · 35 tools · Updated 10 December 2026</p>
+<p class="suite-rates">Rates checked 11 December 2026: PF 12 percent of basic + DA.</p>
 </footer>
 <!-- /suite-nav -->
 </main><script>function salaryBridge(ctc,employer,variable,employeePf,pt,tds,other){var v=[ctc,employer,variable,employeePf,pt,tds,other];if(v.some(x=>!Number.isFinite(x)||x<0||x>1e12)||ctc===0)throw Error('Enter positive CTC and non-negative annual components.');var cashGross=ctc-employer,regular=cashGross-variable,deductions=employeePf+pt+tds+other;if(cashGross<0||regular<0||deductions>regular)throw Error('Employer costs, variable pay or deductions exceed available regular cash salary. Check the CTC split.');return {cashGross:cashGross,cashNet:cashGross-deductions,monthly:(regular-deductions)/12,variableOut:variable}}
