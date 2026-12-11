@@ -1,0 +1,674 @@
+[
+ {
+  "tool": "emi-calculator.html",
+  "set": {
+   "p": "1000000",
+   "r": "9",
+   "y": "20"
+  },
+  "read": {
+   "emi": "emi",
+   "ti": "ti"
+  },
+  "expect": {
+   "emi": 8997.26,
+   "ti": 1159342.29
+  },
+  "note": "EMI = P*r/(1-(1+r)^-n), r=0.75%/month, n=240",
+  "textContains": []
+ },
+ {
+  "tool": "sip-calculator.html",
+  "set": {
+   "p": "10000",
+   "r": "12",
+   "y": "10"
+  },
+  "read": {
+   "fv": "fv",
+   "inv": "inv",
+   "gain": "gain"
+  },
+  "expect": {
+   "fv": 2323390.76,
+   "gain": 1123390.76
+  },
+  "note": "FV = P*((1+r)^n-1)/r*(1+r), r=1%/month, n=120",
+  "textContains": []
+ },
+ {
+  "tool": "percentage-calculator.html",
+  "set": {
+   "a": "25",
+   "b": "200"
+  },
+  "read": {},
+  "expect": {},
+  "note": "25 as a percentage of 200 is 12.5%",
+  "textContains": [
+   "25% of 200"
+  ]
+ },
+ {
+  "tool": "bmi-calculator.html",
+  "set": {
+   "kg": "70",
+   "cm": "170"
+  },
+  "read": {
+   "bmi": "bmi"
+  },
+  "expect": {
+   "bmi": "24.2"
+  },
+  "note": "70/(1.7^2)=24.22",
+  "textContains": []
+ },
+ {
+  "tool": "age-calculator.html",
+  "set": {
+   "dob": "1990-01-15",
+   "asof": "2026-12-11"
+  },
+  "read": {
+   "y": "y",
+   "m": "m",
+   "d": "d"
+  },
+  "expect": {
+   "y": "36",
+   "m": "10",
+   "d": "26"
+  },
+  "note": "1990-01-15 to 2026-12-11",
+  "textContains": []
+ },
+ {
+  "tool": "word-counter.html",
+  "set": {
+   "t": "one two three"
+  },
+  "read": {},
+  "expect": {},
+  "note": "3 words",
+  "textContains": [
+   "3"
+  ]
+ },
+ {
+  "tool": "base64-tool.html",
+  "set": {
+   "inp": "hello"
+  },
+  "read": {
+   "out": "out"
+  },
+  "expect": {
+   "out": "aGVsbG8="
+  },
+  "textContains": [],
+  "click": true,
+  "note": "base64(\"hello\") = aGVsbG8="
+ },
+ {
+  "tool": "loan-effective-rate.html",
+  "set": {
+   "principal": "1000000",
+   "rate": "9",
+   "months": "60",
+   "fee": "10000"
+  },
+  "read": {
+   "effective": "effective"
+  },
+  "expect": {
+   "effective": "9.85%"
+  },
+  "textContains": [],
+  "click": false,
+  "note": "1,000,000 at 9% for 60 months less a 10,000 fee = 9.85% effective"
+ },
+ {
+  "tool": "xirr-cagr.html",
+  "set": {
+   "start": "100000",
+   "end": "150000",
+   "years": "3"
+  },
+  "read": {
+   "cagr": "cagr"
+  },
+  "expect": {
+   "cagr": "14.47%"
+  },
+  "textContains": [],
+  "click": false,
+  "note": "(150000/100000)^(1/3)-1 = 14.47%"
+ },
+ {
+  "tool": "compound-interest.html",
+  "set": {
+   "p": "100000",
+   "r": "8",
+   "y": "10",
+   "f": "1",
+   "c": "0"
+  },
+  "read": {
+   "fv": "fv"
+  },
+  "expect": {
+   "fv": 215892.5
+  },
+  "textContains": [],
+  "click": false,
+  "note": "100000 at 8% compounded yearly for 10 years = 215,892.50 (c is the monthly contribution, f the compounding frequency)"
+ },
+ {
+  "tool": "check-digit.html",
+  "set": {
+   "kind": "gtin13",
+   "digits": "400638133393"
+  },
+  "read": {
+   "check": "check"
+  },
+  "expect": {
+   "check": "1"
+  },
+  "textContains": [],
+  "click": false,
+  "note": "EAN-13 4006381333931 check digit is 1"
+ },
+ {
+  "tool": "unit-converter.html",
+  "set": {
+   "val": "1",
+   "from": "m",
+   "to": "cm"
+  },
+  "read": {
+   "out": "out"
+  },
+  "expect": {
+   "out": 100
+  },
+  "textContains": [],
+  "click": false,
+  "note": "1 m = 100 cm"
+ },
+ {
+  "tool": "working-days-custom.html",
+  "set": {
+   "start": "2026-01-01",
+   "end": "2026-01-31",
+   "weekend": "0,6"
+  },
+  "read": {
+   "working": "working"
+  },
+  "expect": {
+   "working": 22
+  },
+  "textContains": [],
+  "click": false,
+  "note": "January 2026 has 22 weekdays (Sat+Sun off)"
+ },
+ {
+  "tool": "json-formatter.html",
+  "set": {
+   "t": "{\"a\":1,\"b\":[2,3]}"
+  },
+  "read": {},
+  "expect": {},
+  "textContains": [
+   "\"a\": 1"
+  ],
+  "click": true,
+  "note": "reformats JSON with indentation"
+ },
+ {
+  "tool": "myers-diff.html",
+  "set": {
+   "before": "alpha\nbeta",
+   "after": "alpha\ngamma"
+  },
+  "read": {
+   "adds": "adds",
+   "removes": "removes"
+  },
+  "expect": {
+   "adds": 1,
+   "removes": 1
+  },
+  "textContains": [],
+  "click": false,
+  "note": "one line changed = 1 added, 1 removed"
+ },
+ {
+  "tool": "password-generator.html",
+  "set": {
+   "len": "16"
+  },
+  "read": {},
+  "expect": {},
+  "textContains": [
+   "16"
+  ],
+  "click": false,
+  "note": "length 16 produces a 16-character password"
+ },
+ {
+  "tool": "hra-exemption.html",
+  "set": {
+   "basic": "600000",
+   "da": "0",
+   "commission": "0",
+   "hra": "240000",
+   "rent": "300000",
+   "city": "metro"
+  },
+  "read": {
+   "exempt": "exempt",
+   "taxable": "taxable"
+  },
+  "expect": {
+   "exempt": 240000,
+   "taxable": 0
+  },
+  "textContains": [],
+  "click": false,
+  "note": "exemption min(HRA 240000, rent-10%basic 240000, 50%basic 300000)=240000, so HRA taxable is 0 (page labels it HRA taxable, not salary taxable)"
+ },
+ {
+  "tool": "rent-proration.html",
+  "set": {
+   "rent": "45000",
+   "start": "2026-03-15",
+   "end": "2026-03-31"
+  },
+  "read": {},
+  "expect": {},
+  "textContains": [
+   "24,677.42"
+  ],
+  "click": false,
+  "note": "17 of 31 days of 45,000 = 24,677.42"
+ },
+ {
+  "tool": "cron-next-runs.html",
+  "set": {
+   "expr": "*/15 9-17 * * 1-5",
+   "start": "2026-12-11T10:00"
+  },
+  "read": {},
+  "expect": {},
+  "textContains": [
+   "10:15"
+  ],
+  "click": false,
+  "note": "every 15 min in office hours on weekdays: next after 10:00 is 10:15"
+ },
+ {
+  "tool": "gst-calculator.html",
+  "set": {
+   "amt": "10000"
+  },
+  "clickText": "18%",
+  "read": {
+   "base": "base",
+   "tax": "tax",
+   "total": "total"
+  },
+  "expect": {
+   "base": 10000,
+   "tax": 1800,
+   "total": 11800
+  },
+  "textContains": [],
+  "click": false,
+  "note": "10,000 + 18% GST = 1,800 tax, 11,800 total"
+ },
+ {
+  "tool": "json-pointer.html",
+  "set": {
+   "json": "{\"user\":{\"roles\":[\"admin\",\"editor\"]}}",
+   "pointer": "/user/roles/0"
+  },
+  "read": {},
+  "expect": {},
+  "textContains": [
+   "admin"
+  ],
+  "click": false,
+  "note": "RFC 6901 /user/roles/0 resolves to \"admin\""
+ },
+ {
+  "tool": "json-schema-validator.html",
+  "set": {
+   "schema": "{\"type\":\"object\",\"required\":[\"a\"]}",
+   "data": "{\"a\":1}"
+  },
+  "read": {},
+  "expect": {},
+  "textContains": [
+   "alid"
+  ],
+  "click": false,
+  "note": "{\"a\":1} satisfies type object with required a"
+ },
+ {
+  "tool": "credit-card-interest-check.html",
+  "set": {
+   "apr": "24",
+   "statement": "2026-12-31",
+   "d1": "2026-12-01",
+   "a1": "10000",
+   "c1": "200"
+  },
+  "read": {},
+  "expect": {},
+  "textContains": [
+   "MATCH"
+  ],
+  "click": false,
+  "note": "RBI's own worked example: 10,000 outstanding for a month at 24% a year is 200 under APR/360, and the statement figure of 200 is therefore a MATCH; my verdict computed independently is MATCH",
+  "clickId": "run"
+ },
+ {
+  "tool": "credit-card-interest-check.html",
+  "set": {
+   "apr": "24",
+   "statement": "2026-12-31",
+   "d1": "2026-12-01",
+   "a1": "10000",
+   "c1": "250"
+  },
+  "read": {},
+  "expect": {},
+  "textContains": [
+   "DIFFERS"
+  ],
+  "click": false,
+  "note": "the same terms with 250 charged instead of 200: 250 is outside both readings by more than Rs 1, so the verdict must be DIFFERS; independently computed DIFFERS",
+  "clickId": "run"
+ },
+ {
+  "tool": "credit-card-interest-check.html",
+  "set": {
+   "apr": "24",
+   "statement": "2026-12-31",
+   "d1": "2026-12-01",
+   "a1": "10000",
+   "c1": "198.50"
+  },
+  "read": {},
+  "expect": {},
+  "textContains": [
+   "UNVERIFIED"
+  ],
+  "clickId": "run",
+  "note": "198.50 sits between 197.26 (APR/365) and 200.00 (APR/360): the page must refuse to pick a divisor. Page: CANNOT CHECK, inside the two readings. My verdict: ambiguous, CANNOT CHECK"
+ },
+ {
+  "tool": "deposit-maturity-check.html",
+  "set": {
+   "principal": "100000",
+   "rate": "7",
+   "termMonths": "12",
+   "depositDate": "2026-01-01",
+   "tdsMode": "0",
+   "credited": "107185.90"
+  },
+  "read": {},
+  "expect": {},
+  "textContains": [
+   "MATCH"
+  ],
+  "click": false,
+  "note": "100000 at 7% for 12 months, quarterly compounding of the four completed quarters = 100000*(1.0175)^4 = 107,185.90; credited 107185.90 must be MATCH"
+ },
+ {
+  "tool": "payslip-deduction-check.html",
+  "set": {
+   "month": "2026-12",
+   "employer": "Acme",
+   "gross": "20000",
+   "base": "20000",
+   "pfRate": "12",
+   "pfCeiling": "15000",
+   "pfRounding": "nearest",
+   "epsRate": "8.33",
+   "epsCap": "1250",
+   "esiWages": "20000",
+   "esiCeiling": "21000",
+   "esiRate": "0.75",
+   "esiRounding": "up",
+   "empPfRate": "12",
+   "edliRate": "0.5",
+   "adminRate": "0.5",
+   "empEsiRate": "3.25",
+   "printedPf": "1800",
+   "printedEsi": "150"
+  },
+  "read": {},
+  "expect": {},
+  "textContains": [
+   "MATCH"
+  ],
+  "click": false,
+  "note": "EPF Act s.6: 12% of PF wages capped at the 15,000 ceiling = 1,800; ESI Act: employee 0.75% of 20,000 = 150. Both printed figures correct, so every line must read MATCH"
+ },
+ {
+  "tool": "payslip-deduction-check.html",
+  "set": {
+   "month": "2026-12",
+   "employer": "Acme",
+   "gross": "20000",
+   "base": "20000",
+   "pfRate": "12",
+   "pfCeiling": "15000",
+   "pfRounding": "nearest",
+   "epsRate": "8.33",
+   "epsCap": "1250",
+   "esiWages": "20000",
+   "esiCeiling": "21000",
+   "esiRate": "0.75",
+   "esiRounding": "up",
+   "empPfRate": "12",
+   "edliRate": "0.5",
+   "adminRate": "0.5",
+   "empEsiRate": "3.25",
+   "printedPf": "1750",
+   "printedEsi": "150"
+  },
+  "read": {},
+  "expect": {},
+  "textContains": [
+   "DIFFERS"
+  ],
+  "click": false,
+  "note": "same payslip with PF printed as 1,750 instead of 1,800: the page must report DIFFERS with the 50 shortfall, not MATCH"
+ },
+ {
+  "tool": "emi-prepayment.html",
+  "set": {
+   "principal": "1000000",
+   "rate": "9",
+   "term": "240",
+   "month": "24",
+   "prepay": "200000"
+  },
+  "read": {
+   "emi": "emi",
+   "balance": "balance",
+   "newEmi": "newEmi",
+   "monthsSaved": "monthsSaved",
+   "savedKeep": "savedKeep",
+   "savedLower": "savedLower"
+  },
+  "expect": {
+   "emi": 8997.26,
+   "balance": 960789.06,
+   "newEmi": 7124.37,
+   "monthsSaved": 81,
+   "savedKeep": 532499.32,
+   "savedLower": 204544.17
+  },
+  "click": true,
+  "note": "Rs 10,00,000 at 9% over 240 months, part-payment Rs 2,00,000 after EMI 24: my own computation in the page's stated model - monthly rate on the balance outstanding, no per-month rounding, part-payment straight after the chosen EMI - gives EMI 8,997.26, balance 9,60,789.06, new EMI 7,124.37, 135 months at the old EMI (81 earlier) saving 5,32,499.32, or 2,04,544.17 saved by keeping the term. My first attempt rounded each month's interest to the paisa and disagreed by 15-33 paise; the instrument was wrong, not the page."
+ },
+ {
+  "tool": "emi-prepayment.html",
+  "set": {
+   "principal": "1000000",
+   "rate": "9",
+   "term": "240",
+   "month": "24",
+   "prepay": "0"
+  },
+  "read": {
+   "monthsSaved": "monthsSaved",
+   "savedKeep": "savedKeep"
+  },
+  "expect": {
+   "monthsSaved": 0,
+   "savedKeep": 0
+  },
+  "textContains": [
+   "0 months"
+  ],
+  "click": true,
+  "note": "a zero part-payment must save nothing: no months, no interest, and the page must say so rather than show a small saving from float noise"
+ },
+ {
+  "tool": "emi-prepayment.html",
+  "set": {
+   "principal": "1000000",
+   "rate": "9",
+   "term": "240",
+   "month": "24",
+   "prepay": "2000000"
+  },
+  "read": {
+   "emi": "emi"
+  },
+  "expect": {
+   "emi": "-"
+  },
+  "textContains": [
+   "cannot exceed the remaining balance"
+  ],
+  "click": true,
+  "note": "a part-payment larger than the balance is refused in place with the reason, and no figure is left standing from the previous state"
+ },
+ {
+  "tool": "india-income-tax-ay2026-27.html",
+  "set": {
+   "gross": "1270588",
+   "oldDed": "0",
+   "newDed": "0"
+  },
+  "read": {
+   "oldTax": "oldTax",
+   "newTax": "newTax"
+  },
+  "expect": {
+   "oldTax": 201423,
+   "newTax": 73412
+  },
+  "click": true,
+  "note": "the last rupee of the marginal-relief band: at 12,70,588 the new-regime slab tax is 60,000 + 15% of 70,588 = 70,588.20, relief caps it at 70,588, and 4% cess gives 73,411.52, so 73,412. Old regime 12,500 + 20% of 5,00,000 + 30% of 2,70,588 = 1,93,676.40, plus cess 2,01,423.46, so 2,01,423"
+ },
+ {
+  "tool": "india-income-tax-ay2026-27.html",
+  "set": {
+   "gross": "1500000",
+   "oldDed": "200000",
+   "newDed": "75000"
+  },
+  "read": {
+   "oldTax": "oldTax",
+   "newTax": "newTax"
+  },
+  "expect": {
+   "oldTax": 210600,
+   "newTax": 97500
+  },
+  "click": true,
+  "note": "15 lakh gross: old regime taxable 13,00,000 gives 12,500 + 1,00,000 + 30% of 3,00,000 = 2,02,500, plus 4% cess 2,10,600; new regime taxable 14,25,000 gives 60,000 + 15% of 2,25,000 = 93,750, plus cess 97,500"
+ },
+ {
+  "tool": "move-out-settlement.html",
+  "set": {
+   "rent": "30000",
+   "lastDay": "2026-11-20",
+   "returnedOn": "2026-11-25",
+   "rentPaid": "30000",
+   "deposit": "60000",
+   "returned": "60000",
+   "radio:method=actual": true,
+   "check:hasNotice": true,
+   "noticeRequired": "30",
+   "noticeGiven": "2026-11-06"
+  },
+  "read": {
+   "net": "net",
+   "netLabel": "netLabel"
+  },
+  "expect": {
+   "net": 55000,
+   "netLabel": "The tenant should receive"
+  },
+  "click": true,
+  "note": "deposit 60,000 held, rent for 20 of 30 days at the actual-days convention 20,000, a full month already paid 30,000, notice 30 days from 6 November counts 15 served so 15 short at 1,000 a day: 60,000 - 20,000 + 30,000 - 15,000 = 55,000 due back to the tenant. What was paid back is a separate claim section, not netted into this figure"
+ },
+ {
+  "tool": "move-out-settlement.html",
+  "set": {
+   "rent": "30000",
+   "lastDay": "2026-11-20",
+   "returnedOn": "2026-11-25",
+   "rentPaid": "0",
+   "deposit": "60000",
+   "returned": "30000",
+   "radio:method=thirty": true,
+   "check:hasNotice": false
+  },
+  "read": {
+   "net": "net",
+   "label": "netLabel"
+  },
+  "expect": {
+   "net": 40000,
+   "label": "The tenant should receive"
+  },
+  "click": true,
+  "note": "the /30 convention on a 20-day part month: 60,000 deposit less 30,000 x 20/30 = 20,000 rent = 40,000, with nothing paid for the month"
+ },
+ {
+  "tool": "move-out-settlement.html",
+  "set": {
+   "rent": "30000",
+   "lastDay": "2026-11-20",
+   "returnedOn": "2026-11-25",
+   "rentPaid": "0",
+   "deposit": "60000",
+   "returned": "30000",
+   "radio:method=thirty": true,
+   "check:hasClaim": true
+  },
+  "read": {
+   "claimNet": "claimNet"
+  },
+  "expect": {
+   "claimNet": 30000
+  },
+  "textContains": [
+   "below the figure the stated convention gives",
+   "Conventions tried"
+  ],
+  "click": true,
+  "note": "the landlord paid back 30,000 against a figure of 40,000 under the stated convention, so the claim section must say it is 10,000 below and must show all three conventions it tried rather than only the one it prefers"
+ }
+]
