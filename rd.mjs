@@ -66,7 +66,7 @@ export function conventionFor(creditedPaise, statedMaturityPaise, simpleMaturity
 
 /**
  * The recheck. `refuse` is a list of reasons the maturity cannot be rebuilt; any of them makes every
- * money line CANNOT CHECK with no number, because a wrong figure would put a difference on a credit
+ * money line UNVERIFIED with no number, because a wrong figure would put a difference on a credit
  * that is correct.
  */
 export function checkRecurringDeposit(input) {
@@ -154,7 +154,7 @@ export function rdStatementText(result, meta = {}) {
         out.push(`${item.label}: not shown on the passbook; the arithmetic gives ${formatMoney(item.recomputedPaise, '₹')}`);
         continue;
       }
-      const verdict = item.verdict === 'match' ? 'MATCH' : item.verdict === 'differs' ? 'DIFFERS ' + amount(item.diffPaise) : 'CANNOT CHECK';
+      const verdict = item.verdict === 'match' ? 'MATCH' : item.verdict === 'differs' ? 'DIFFERS ' + amount(item.diffPaise) : 'UNVERIFIED';
       out.push(`${item.label}: passbook ${formatMoney(item.quotedPaise, '₹')}, arithmetic ${formatMoney(item.recomputedPaise, '₹')}, ${verdict}`);
     }
     out.push('');

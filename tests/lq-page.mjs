@@ -97,7 +97,7 @@ let v = await verdicts();
 const exactAllMatch = ['outstanding', 'interest', 'charges', 'gst', 'total'].every((k) => v.lines[k] && v.lines[k].word === 'MATCH');
 check('P4 exact quote: every line reads MATCH', exactAllMatch, v.lines);
 check('P4 exact quote: no DIFFERS anywhere in the lines', !Object.values(v.lines).some((l) => l.word.startsWith('DIFFERS')), v.lines);
-check('P4 exact quote: the card says it matches', /matches the recheck/i.test(v.word), v.word);
+check('P4 exact quote: the card leads with MATCH and says it matches', /^MATCH: /.test(v.word) && /matches the recheck/i.test(v.word), v.word);
 
 // Case 2: a padded charges line, with the total built from the padded figures.
 const paddedCharges = 2500n;
@@ -107,24 +107,25 @@ v = await verdicts();
 check('P4 padded charges: the charges line reads DIFFERS by the padding',
   v.lines.charges && v.lines.charges.word === 'DIFFERS ' + formatMoney(paddedCharges - 1000n, '₹'), v.lines.charges);
 check('P4 padded charges: the outstanding line still reads MATCH', v.lines.outstanding && v.lines.outstanding.word === 'MATCH', v.lines.outstanding);
+check('P4 padded charges: the headline leads with DIFFERS', /^DIFFERS: /.test(v.word), v.word);
 check('P4 padded charges: the quote\'s own lines still add up', /they agree/i.test(v.sumcheck), v.sumcheck);
 check('P4 padded charges: the statement carries the question to ask', /Questions the differences raise/.test(v.statement) && /foreclosure charge|Charges/i.test(v.statement), {});
 
 // Case 3: a loan with a part-payment, so the schedule cannot be rebuilt.
 await fill({ ...baseForm, hadChange: true, qOutstanding: rupees(balance), qInterest: rupees(interest), qCharges: '0.00', qGst: '0.00', qTotal: rupees(balance + interest) });
 v = await verdicts();
-check('P4 part-payment: the outstanding line reads CANNOT CHECK and no verdict',
-  v.lines.outstanding && v.lines.outstanding.word === 'CANNOT CHECK', v.lines.outstanding);
-check('P4 part-payment: the interest line reads CANNOT CHECK', v.lines.interest && v.lines.interest.word === 'CANNOT CHECK', v.lines.interest);
-check('P4 part-payment: the total reads CANNOT CHECK rather than a number', v.lines.total && v.lines.total.word === 'CANNOT CHECK', v.lines.total);
+check('P4 part-payment: the outstanding line reads UNVERIFIED and no verdict',
+  v.lines.outstanding && v.lines.outstanding.word === 'UNVERIFIED', v.lines.outstanding);
+check('P4 part-payment: the interest line reads UNVERIFIED', v.lines.interest && v.lines.interest.word === 'UNVERIFIED', v.lines.interest);
+check('P4 part-payment: the total reads UNVERIFIED rather than a number', v.lines.total && v.lines.total.word === 'UNVERIFIED', v.lines.total);
 check('P4 part-payment: the quote\'s own line sum still runs', /add up to/i.test(v.sumcheck), v.sumcheck);
-check('P4 part-payment: the card says part of the quote cannot be checked', /cannot be checked/i.test(v.word), v.word);
+check('P4 part-payment: the card leads with UNVERIFIED and says part of the quote cannot be checked', /^UNVERIFIED: /.test(v.word) && /cannot be checked/i.test(v.word), v.word);
 
 // Case 4: a month-basis request over more than 31 days cannot price the part month.
 await fill({ ...baseForm, basis: 'monthly', payoffDate: '2027-01-20', qOutstanding: rupees(balance), qInterest: rupees(monthly), qCharges: '0.00', qGst: '0.00', qTotal: rupees(balance + monthly) });
 v = await verdicts();
-check('P4 monthly basis over a long part month: the interest line reads CANNOT CHECK',
-  v.lines.interest && v.lines.interest.word === 'CANNOT CHECK', v.lines.interest);
+check('P4 monthly basis over a long part month: the interest line reads UNVERIFIED',
+  v.lines.interest && v.lines.interest.word === 'UNVERIFIED', v.lines.interest);
 
 // ---- P5: the tolerance boundary, measured on the page ---------------------------------------
 await fill({ ...baseForm, qOutstanding: rupees(balance + 100n), qInterest: rupees(interest), qCharges: '0.00', qGst: '0.00', qTotal: rupees(balance + 100n + interest) });

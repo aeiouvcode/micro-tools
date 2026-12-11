@@ -24,7 +24,7 @@ export const UNITS = {
 export const VERDICTS = {
     match: 'MATCH',
     differs: 'DIFFERS',
-    cannot: 'CANNOT CHECK',
+    cannot: 'UNVERIFIED',
 };
 
 // Every verdict sentence names the figure it is talking about before it compares it. "The lines come to

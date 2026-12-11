@@ -134,7 +134,7 @@ for (const c of sample) {
     && text.includes(TOOL_URL)
     && text.includes(money(BigInt(c.creditedPaise)))
     && text.includes(money(BigInt(c.expected.maturityPaise)))
-    && /MATCH|DIFFERS|CANNOT CHECK/.test(text)
+    && /MATCH|DIFFERS|UNVERIFIED/.test(text)
     && scan(text).length === 0
     && text.includes('A difference means your bank used a different one');
   if (ok) statementOk += 1;

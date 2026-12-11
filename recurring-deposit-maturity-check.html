@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="nav" content="Money and loans">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Recurring deposit maturity check: does the bank's figure add up?</title>
-<meta name="description" content="Type the instalments and terms on a recurring deposit passbook and the amount the bank credited at maturity. Each line comes back marked MATCH, DIFFERS by a stated amount, or CANNOT CHECK, with a statement you can send to the branch.">
+<meta name="description" content="Type the instalments and terms on a recurring deposit passbook and the amount the bank credited at maturity. Each line comes back marked MATCH, DIFFERS by a stated amount, or UNVERIFIED, with a statement you can send to the branch.">
 <link rel="canonical" href="https://aeiouvcode.github.io/micro-tools/recurring-deposit-maturity-check.html"><link rel="icon" href="favicon.ico">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Recurring deposit maturity check","description":"Recheck a recurring deposit's maturity value against the instalments and terms on the passbook and the amount the bank credited, line by line, and get a statement with the question a difference raises.","url":"https://aeiouvcode.github.io/micro-tools/recurring-deposit-maturity-check.html","applicationCategory":"FinanceApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":"en"}</script>
 <style>
@@ -37,9 +37,9 @@ legend{font-weight:600;font-size:16px;padding:0 6px}
 .hidden{display:none}
 .card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:18px;margin:16px 0;min-width:0}
 .verdict{font-size:1.85rem;font-weight:700;line-height:1.15;margin:0 0 4px;word-break:break-word}
-.verdict.match{color:var(--ok)}
-.verdict.differs{color:var(--warn)}
-.verdict.cannot-check{color:var(--muted)}
+.verdict.match{color:#1f5a33}
+.verdict.differs{color:#8d2b2b}
+.verdict.cannot-check{color:#8a4b12}
 .verdict-note{margin:0;color:var(--ink)}
 ul.lines{list-style:none;margin:16px 0 0;padding:0}
 ul.lines li{display:flex;gap:12px;align-items:baseline;justify-content:space-between;padding:11px 0;border-top:1px solid var(--line)}
@@ -220,7 +220,7 @@ table.sched th{font-size:.8rem;color:var(--muted);font-weight:600}
   <p>Every instalment in a recurring deposit earns for a different length of time: the first one earns for the whole term and the last one for a single month. This page computes each instalment separately under one stated rule, adds them up, takes off the tax you name, and puts the result beside the figure the bank credited.</p>
   <p>The stated rule: each instalment earns from the day it is deposited until maturity, compounded quarterly at the rate you type with the interest rounded to the paise at every completed quarter, and the months after the last completed quarter earn simple interest on that balance. The table under the result shows what the rule does to each instalment.</p>
   <p>Banks do not all use that rule. Some pay simple interest throughout, and the page shows that figure beside the stated one. Where the credit matches the second and not the first, the page says which convention the credit is consistent with rather than calling it a difference in your favour or against you. Neither convention is presented as the correct one.</p>
-  <p>It does not assume a rate of tax at source. If you do not name one, every line reads CANNOT CHECK with no figure, because a wrong assumption there would put a difference on a credit that is correct. It does not model your tax position or your total interest for the year.</p>
+  <p>It does not assume a rate of tax at source. If you do not name one, every line reads UNVERIFIED with no figure, because a wrong assumption there would put a difference on a credit that is correct. It does not model your tax position or your total interest for the year.</p>
   <p>It does not know whether anything is due to you, and it does not say so.</p>
 </section>
 
@@ -420,7 +420,7 @@ function rdStatementText(result, meta = {}) {
         out.push(`${item.label}: not shown on the passbook; the arithmetic gives ${formatMoney(item.recomputedPaise, '₹')}`);
         continue;
       }
-      const verdict = item.verdict === 'match' ? 'MATCH' : item.verdict === 'differs' ? 'DIFFERS ' + amount(item.diffPaise) : 'CANNOT CHECK';
+      const verdict = item.verdict === 'match' ? 'MATCH' : item.verdict === 'differs' ? 'DIFFERS ' + amount(item.diffPaise) : 'UNVERIFIED';
       out.push(`${item.label}: passbook ${formatMoney(item.quotedPaise, '₹')}, arithmetic ${formatMoney(item.recomputedPaise, '₹')}, ${verdict}`);
     }
     out.push('');
@@ -622,7 +622,7 @@ function rdStatementText(result, meta = {}) {
       em.className = item.verdict;
       // The amount paid in is arithmetic on what the reader typed, not a figure from the passbook,
       // so it carries no verdict word: there is nothing there to match it against.
-      em.textContent = item.key === 'deposited' ? '' : item.verdict === 'match' ? 'MATCH' : item.verdict === 'differs' ? 'DIFFERS ' + formatMoney(item.diffPaise < 0n ? -item.diffPaise : item.diffPaise, '\u20b9') : 'CANNOT CHECK';
+      em.textContent = item.key === 'deposited' ? '' : item.verdict === 'match' ? 'MATCH' : item.verdict === 'differs' ? 'DIFFERS ' + formatMoney(item.diffPaise < 0n ? -item.diffPaise : item.diffPaise, '\u20b9') : 'UNVERIFIED';
       // A bank that paid simple interest is using another convention, not making an error, so its
       // lines are marked in the neutral colour and the maturity line says which convention it is.
       if (result.convention === 'simple') {
@@ -640,7 +640,7 @@ function rdStatementText(result, meta = {}) {
     var why = byId('why');
 
     if (result.refused) {
-      word.textContent = 'This deposit cannot be checked from these terms';
+      word.textContent = 'UNVERIFIED: this deposit cannot be checked from these terms';
       word.className = 'verdict cannot-check';
       note.textContent = 'No figure is offered on any line, because a rebuilt value here would be a guess and a guess would put a difference on a credit that may be right.';
       reasons.forEach(function (reason) {
@@ -662,19 +662,19 @@ function rdStatementText(result, meta = {}) {
         }).join(', ');
       };
       if (result.convention === 'stated' && differingLines.length > 0) {
-        word.textContent = 'A line on this passbook differs from the arithmetic';
+        word.textContent = 'DIFFERS: a line on this passbook differs from the arithmetic';
         word.className = 'verdict differs';
         note.textContent = 'The credit itself agrees within one rupee. The line' + (differingLines.length === 1 ? ' that does not: ' : 's that do not: ') + nameLines() + ' than the arithmetic.';
       } else if (result.convention === 'stated') {
-        word.textContent = 'The credited value matches the arithmetic';
+        word.textContent = 'MATCH: the credited value matches the arithmetic';
         word.className = 'verdict match';
         note.textContent = 'The credit agrees with these terms within one rupee.';
       } else if (result.convention === 'simple') {
-        word.textContent = 'The credit matches the other convention';
+        word.textContent = 'MATCH: the credit matches the other convention';
         word.className = 'verdict cannot-check';
         note.textContent = 'Your bank paid simple interest throughout, which is a different convention, not a different answer. The lines above are marked against the convention this page states.';
       } else {
-        word.textContent = 'The credited value does not match either convention';
+        word.textContent = 'DIFFERS: the credited value matches neither convention';
         word.className = 'verdict differs';
         var d = result.total.diffPaise;
         note.textContent = 'The credit is ' + formatMoney(d < 0n ? -d : d, '\u20b9') + ' ' + (d > 0n ? 'above' : 'below') + ' the stated convention, and it does not match the simple-interest figure either.';

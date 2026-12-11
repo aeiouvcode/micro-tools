@@ -101,7 +101,7 @@ const compared = result.lines.filter((line) => line.key !== 'deposited');
 const depositedLine = result.lines.find((line) => line.key === 'deposited');
 check('P4 an exact credit: the three lines with a passbook figure MATCH', compared.length === 3 && compared.every((line) => line.verdict === 'MATCH'), compared.map((l) => l.verdict));
 check('the amount paid in is shown with no verdict word, because there is nothing to match it against', depositedLine && depositedLine.verdict === '' && depositedLine.text.indexOf('\u20b9') !== -1, depositedLine);
-check('P4 an exact credit: the headline says it matches', /matches the arithmetic/.test(result.word) && result.wordClass.includes('match'), result.word);
+check('P4 an exact credit: the headline leads with MATCH', /^MATCH: /.test(result.word) && /matches the arithmetic/.test(result.word) && result.wordClass.includes('match'), result.word);
 check('the schedule shows one row per instalment', result.sched === TERM, { rows: result.sched });
 check('the schedule amounts use Indian grouping', result.schedCells.every((cell) => /^₹[\d,]+\.\d{2}$/.test(cell)), result.schedCells);
 
@@ -111,6 +111,7 @@ for (const short of [10000n, 49411n, 250000n]) {
   const total = result.lines.find((line) => line.key === 'maturity');
   check(`P4 a credit short by ${formatMoney(short, '₹')}: DIFFERS by exactly that`, total && total.verdict === 'DIFFERS ' + formatMoney(short, '₹'), total);
 }
+check('P4 a short credit: the headline leads with DIFFERS', /^DIFFERS: /.test(result.word) && result.wordClass.includes('differs'), result.word);
 
 await reset({ credited: rupees(maturity - 100n) });
 const atOne = (await read()).lines.find((line) => line.key === 'maturity');
@@ -133,13 +134,13 @@ for (const [label, extra] of refusals) {
   result = await read();
   const comparedRefused = result.lines.filter((line) => line.key !== 'deposited');
   const depositedRefused = result.lines.find((line) => line.key === 'deposited');
-  check(`P4 ${label}: every compared line CANNOT CHECK`, comparedRefused.length === 3 && comparedRefused.every((line) => line.verdict === 'CANNOT CHECK') && depositedRefused.verdict === '', result.lines.map((l) => l.verdict));
+  check(`P4 ${label}: every compared line UNVERIFIED`, comparedRefused.length === 3 && comparedRefused.every((line) => line.verdict === 'UNVERIFIED') && depositedRefused.verdict === '', result.lines.map((l) => l.verdict));
   check(`P4 ${label}: no figure anywhere in the card`, !result.card.includes('₹'), result.card.slice(0, 120));
   check(`P4 ${label}: a reason is shown`, result.why.length >= 1, result.why);
 }
 await reset({ paid: String(TERM - 2) });
 result = await read();
-check('P4 instalments paid not matching the term: every compared line CANNOT CHECK with no figure', result.lines.filter((line) => line.key !== 'deposited').every((line) => line.verdict === 'CANNOT CHECK') && !result.card.includes('₹'), result.why);
+check('P4 instalments paid not matching the term: every compared line UNVERIFIED with no figure', result.lines.filter((line) => line.key !== 'deposited').every((line) => line.verdict === 'UNVERIFIED') && !result.card.includes('₹'), result.why);
 
 await reset();
 result = await read();
@@ -147,7 +148,7 @@ check('P4b with nothing flagged every line carries a figure', result.lines.every
 
 await reset({ credited: rupees(simpleMaturity), qInterest: rupees(totals.simpleInterestPaise), qTds: rupees(simpleTax) });
 result = await read();
-check('a credit matching the simple convention is not painted as a warning', /matches the other convention/.test(result.word) && !result.wordClass.includes('differs'), { word: result.word, cls: result.wordClass });
+check('a credit matching the simple convention is not painted as a warning', /^MATCH: /.test(result.word) && /matches the other convention/.test(result.word) && !result.wordClass.includes('differs'), { word: result.word, cls: result.wordClass });
 check('the page names it as a convention, not a different answer', /different convention, not a different answer/.test(result.note), result.note);
 const simpleMarks = await page.evaluate(() => ({
   classes: Array.from(document.querySelectorAll('#lines .amt em')).map((el) => el.className),

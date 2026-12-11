@@ -145,7 +145,7 @@ for (const c of sample) {
   const hasUrl = text.includes(TOOL_URL);
   const hasCredited = text.includes(money(BigInt(c.creditedPaise)));
   const hasRecomputed = text.includes(money(BigInt(c.expected.maturityPaise)));
-  const hasVerdict = /MATCH|DIFFERS|CANNOT CHECK/.test(text);
+  const hasVerdict = /MATCH|DIFFERS|UNVERIFIED/.test(text);
   const clean = scan(text).length === 0;
   if (hasLabels && hasUrl && hasCredited && hasRecomputed && hasVerdict && clean) statementOk += 1;
 }

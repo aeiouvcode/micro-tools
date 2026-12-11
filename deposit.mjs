@@ -45,7 +45,7 @@ export function verdictFor(diffPaise) {
 /**
  * The recheck. `refuse` is a list of reasons the maturity cannot be rebuilt (premature closure,
  * rate change, loan-backed, no tax rate given, tax given as an amount rather than a rate); any of
- * them makes every money line CANNOT CHECK with no number, because a wrong figure here would put a
+ * them makes every money line UNVERIFIED with no number, because a wrong figure here would put a
  * DIFFERS on a credit that is correct.
  */
 export function checkDeposit(input) {
@@ -130,7 +130,7 @@ export function statementText(result, meta = {}) {
         out.push(`${item.label}: not shown on the receipt; the arithmetic gives ${formatMoney(item.recomputedPaise, '₹')}`);
         continue;
       }
-      const verdict = item.verdict === 'match' ? 'MATCH' : item.verdict === 'differs' ? 'DIFFERS ' + amount(item.diffPaise) : 'CANNOT CHECK';
+      const verdict = item.verdict === 'match' ? 'MATCH' : item.verdict === 'differs' ? 'DIFFERS ' + amount(item.diffPaise) : 'UNVERIFIED';
       out.push(`${item.label}: receipt ${formatMoney(item.quotedPaise, '₹')}, arithmetic ${formatMoney(item.recomputedPaise, '₹')}, ${verdict}`);
     }
     out.push('');

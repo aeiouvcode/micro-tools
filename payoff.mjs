@@ -84,7 +84,7 @@ export function verdictFor(diffPaise) {
   return (diffPaise < 0n ? -diffPaise : diffPaise) <= TOLERANCE_PAISE ? 'match' : 'differs';
 }
 
-const VERDICT_WORD = { match: 'MATCH', differs: 'DIFFERS', 'cannot-check': 'CANNOT CHECK' };
+const VERDICT_WORD = { match: 'MATCH', differs: 'DIFFERS', 'cannot-check': 'UNVERIFIED' };
 
 function line(key, label, quotedPaise, recomputedPaise, note) {
   const diffPaise = quotedPaise === null || recomputedPaise === null ? null : quotedPaise - recomputedPaise;

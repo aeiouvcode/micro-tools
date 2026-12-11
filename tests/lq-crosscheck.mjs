@@ -217,7 +217,7 @@ check('the same inputs produce the same statement twice', twice[0].statements.te
 // ---- the statement carries the tool URL and the verdicts ------------------------------------
 const st = twice[0].statements.text;
 check('the statement names the tool URL', st.includes('https://aeiouvcode.github.io/micro-tools/loan-payoff-quote-check.html'), {});
-check('the statement carries a verdict for every line', twice[0].lines.every((l) => ['MATCH', 'DIFFERS', 'CANNOT CHECK'].some((w) => st.includes(w))), {});
+check('the statement carries a verdict for every line', twice[0].lines.every((l) => ['MATCH', 'DIFFERS', 'UNVERIFIED'].some((w) => st.includes(w))), {});
 
 console.log(fails === 0 ? 'lq-crosscheck: all checks passed' : `lq-crosscheck: ${fails} check(s) failed`);
 process.exit(fails === 0 ? 0 : 1);

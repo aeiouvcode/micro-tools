@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="nav" content="Money and loans">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deposit maturity check: does the bank's maturity figure add up?</title>
-<meta name="description" content="Type the terms on a fixed deposit receipt and the amount the bank credited. Each line comes back marked MATCH, DIFFERS by a stated amount, or CANNOT CHECK, with a statement you can send to the branch.">
+<meta name="description" content="Type the terms on a fixed deposit receipt and the amount the bank credited. Each line comes back marked MATCH, DIFFERS by a stated amount, or UNVERIFIED, with a statement you can send to the branch.">
 <link rel="canonical" href="https://aeiouvcode.github.io/micro-tools/deposit-maturity-check.html"><link rel="icon" href="favicon.ico">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Deposit maturity check","description":"Recheck a fixed deposit's maturity value against the terms on the receipt and the amount the bank credited, line by line, and get a statement with the questions a difference raises.","url":"https://aeiouvcode.github.io/micro-tools/deposit-maturity-check.html","applicationCategory":"FinanceApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":"en"}</script>
 <style>
@@ -37,9 +37,9 @@ legend{font-weight:600;font-size:16px;padding:0 6px}
 .hidden{display:none}
 .card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:18px;margin:16px 0;min-width:0}
 .verdict{font-size:1.85rem;font-weight:700;line-height:1.15;margin:0 0 4px;word-break:break-word}
-.verdict.match{color:var(--ok)}
-.verdict.differs{color:var(--warn)}
-.verdict.cannot-check{color:var(--muted)}
+.verdict.match{color:#1f5a33}
+.verdict.differs{color:#8d2b2b}
+.verdict.cannot-check{color:#8a4b12}
 .verdict-note{margin:0;color:var(--ink)}
 ul.lines{list-style:none;margin:16px 0 0;padding:0}
 ul.lines li{display:flex;gap:12px;align-items:baseline;justify-content:space-between;padding:11px 0;border-top:1px solid var(--line)}
@@ -198,9 +198,9 @@ footer{margin:34px 0 0;color:var(--muted);font-size:.88rem;border-top:1px solid 
 <section class="about">
   <h2>What this page does, and what it will not do</h2>
   <p>It rebuilds the maturity value from the terms you type: the balance grows each quarter by a quarter of the annual rate, the interest is rounded to the paise at every quarter, and the tax you name is taken off the interest. Then it puts each line beside the figure the bank used.</p>
-  <p>A line is <b>MATCH</b> when the two agree within one rupee, <b>DIFFERS</b> when they do not, with the amount and which side is higher, and <b>CANNOT CHECK</b> when the terms you typed cannot produce a figure at all.</p>
+  <p>A line is <b>MATCH</b> when the two agree within one rupee, <b>DIFFERS</b> when they do not, with the amount and which side is higher, and <b>UNVERIFIED</b> when the terms you typed cannot produce a figure at all.</p>
   <p>Banks round differently. This page shows the maturity value with the interest rounded every quarter and the value with it rounded only at the end. On 5,000 random deposits the two conventions differed by at most 8 paise, so a bank that rounds only at maturity is not a shortfall and this page will not describe it as one. Neither convention is presented as the correct one; the page tells you which one the credited figure is consistent with.</p>
-  <p>It does not assume a rate of tax at source. If you do not name one, every line reads CANNOT CHECK with no figure, because a wrong assumption there would put a difference on a credit that is correct. It does not model your tax position, your PAN status or your total interest for the year.</p>
+  <p>It does not assume a rate of tax at source. If you do not name one, every line reads UNVERIFIED with no figure, because a wrong assumption there would put a difference on a credit that is correct. It does not model your tax position, your PAN status or your total interest for the year.</p>
   <p>It does not know whether a figure is owed to you, and it does not say so. It says the arithmetic on these terms gives a different number and hands you the question to ask.</p>
   <p>Recurring deposits are not covered. Every instalment in an RD earns for a different length of time and banks do not agree on the convention for part quarters, so this page would have to invent one and then call the bank wrong with it.</p>
 </section>
@@ -368,7 +368,7 @@ function statementText(result, meta = {}) {
         out.push(`${item.label}: not shown on the receipt; the arithmetic gives ${formatMoney(item.recomputedPaise, '₹')}`);
         continue;
       }
-      const verdict = item.verdict === 'match' ? 'MATCH' : item.verdict === 'differs' ? 'DIFFERS ' + amount(item.diffPaise) : 'CANNOT CHECK';
+      const verdict = item.verdict === 'match' ? 'MATCH' : item.verdict === 'differs' ? 'DIFFERS ' + amount(item.diffPaise) : 'UNVERIFIED';
       out.push(`${item.label}: receipt ${formatMoney(item.quotedPaise, '₹')}, arithmetic ${formatMoney(item.recomputedPaise, '₹')}, ${verdict}`);
     }
     out.push('');
@@ -554,7 +554,7 @@ function statementText(result, meta = {}) {
       amt.textContent = item.quotedPaise === null ? (item.recomputedPaise === null ? 'not checked' : 'not on the receipt') : formatMoney(item.quotedPaise, '₹');
       var em = document.createElement('em');
       em.className = item.verdict;
-      em.textContent = item.verdict === 'match' ? 'MATCH' : item.verdict === 'differs' ? 'DIFFERS ' + formatMoney(item.diffPaise < 0n ? -item.diffPaise : item.diffPaise, '₹') : 'CANNOT CHECK';
+      em.textContent = item.verdict === 'match' ? 'MATCH' : item.verdict === 'differs' ? 'DIFFERS ' + formatMoney(item.diffPaise < 0n ? -item.diffPaise : item.diffPaise, '₹') : 'UNVERIFIED';
       amt.appendChild(em);
       li.appendChild(what);
       li.appendChild(amt);
@@ -571,7 +571,7 @@ function statementText(result, meta = {}) {
     basisNote.textContent = '';
 
     if (result.refused) {
-      word.textContent = 'This deposit cannot be checked from these terms';
+      word.textContent = 'UNVERIFIED: this deposit cannot be checked from these terms';
       word.className = 'verdict cannot-check';
       note.textContent = 'No figure is offered on any line, because a rebuilt value here would be a guess and a guess would put a difference on a credit that may be right.';
       reasons.forEach(function (reason) {
@@ -588,7 +588,7 @@ function statementText(result, meta = {}) {
       var worst = all.reduce(function (acc, item) { return order[item.verdict] < order[acc] ? item.verdict : acc; }, 'match');
       var differingLines = all.filter(function (item) { return item.verdict === 'differs'; });
       var otherLines = differingLines.filter(function (item) { return item.key !== 'maturity'; });
-      word.textContent = worst === 'match' ? 'The credited value matches the arithmetic' : worst === 'differs' ? (result.total.verdict === 'differs' ? 'The credited value differs from the arithmetic' : 'A line on this receipt differs from the arithmetic') : 'The credited value cannot be checked';
+      word.textContent = worst === 'match' ? 'MATCH: the credited value matches the arithmetic' : worst === 'differs' ? (result.total.verdict === 'differs' ? 'DIFFERS: the credited value differs from the arithmetic' : 'DIFFERS: a line on this receipt differs from the arithmetic') : 'UNVERIFIED: the credited value cannot be checked';
       word.className = 'verdict ' + worst;
       if (worst === 'differs') {
         var d = result.total.diffPaise;

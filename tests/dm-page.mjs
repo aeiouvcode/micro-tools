@@ -132,7 +132,7 @@ check('on load: copy is disabled', onLoad.copyDisabled === true, onLoad.copyDisa
 await reset();
 let result = await readResult();
 check('P4 an exact credit: every line MATCH', result.lines.length === 4 && result.lines.every((line) => line.verdict === 'MATCH'), result.lines.map((l) => l.verdict));
-check('P4 an exact credit: the headline says it matches', /matches the arithmetic/.test(result.word) && result.wordClass.includes('match'), result.word);
+check('P4 an exact credit: the headline leads with MATCH', /^MATCH: /.test(result.word) && /matches the arithmetic/.test(result.word) && result.wordClass.includes('match'), result.word);
 
 // ---- P4: three short credits DIFFER by exactly the shortfall --------------------------------
 const shortfalls = [100n * 100n, 49411n, 250000n];
@@ -143,6 +143,7 @@ for (const short of shortfalls) {
   const wanted = 'DIFFERS ' + formatMoney(short, '₹');
   check(`P4 a credit short by ${formatMoney(short, '₹')}: DIFFERS by exactly that`, total && total.verdict === wanted, { got: total && total.verdict, wanted });
 }
+check('P4 a short credit: the headline leads with DIFFERS and is painted as the warning state', /^DIFFERS: /.test(result.word) && result.wordClass.includes('differs'), result.word);
 
 // ---- P5: the tolerance boundary, both sides, on the rendered page ---------------------------
 await reset({ credited: rupees(maturity - 100n) });
@@ -163,11 +164,11 @@ const refusals = [
 for (const [label, extra] of refusals) {
   await reset(extra);
   result = await readResult();
-  const allCannotCheck = result.lines.length === 4 && result.lines.every((line) => line.verdict === 'CANNOT CHECK');
+  const allCannotCheck = result.lines.length === 4 && result.lines.every((line) => line.verdict === 'UNVERIFIED');
   const noFigure = result.lines.every((line) => !line.text.includes('₹'));
-  check(`P4 ${label}: every line CANNOT CHECK`, allCannotCheck, result.lines.map((l) => l.verdict));
+  check(`P4 ${label}: every line UNVERIFIED`, allCannotCheck, result.lines.map((l) => l.verdict));
   check(`P4 ${label}: no figure on any line`, noFigure, result.lines.map((l) => l.text));
-  check(`P4 ${label}: the headline refuses rather than judges`, /cannot be checked/.test(result.word) && result.wordClass.includes('cannot-check'), result.word);
+  check(`P4 ${label}: the headline leads with UNVERIFIED and refuses rather than judges`, /^UNVERIFIED: /.test(result.word) && /cannot be checked/.test(result.word) && result.wordClass.includes('cannot-check'), result.word);
   check(`P4 ${label}: a reason is shown`, result.why.length >= 1, result.why);
 }
 

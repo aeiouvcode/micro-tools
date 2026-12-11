@@ -4,9 +4,9 @@
 <meta charset="utf-8"><meta name="nav" content="Everyday">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Electricity bill check: slabs, fixed charges and duty against the printed total</title>
-<meta name="description" content="Recheck an electricity bill line by line: telescope the slabs you type, add fixed and other charges, apply the duty on the base your bill states, and see MATCH, DIFFERS by a stated amount, or CANNOT CHECK, with a statement you can send.">
+<meta name="description" content="Recheck an electricity bill line by line: telescope the slabs you type, add fixed and other charges, apply the duty on the base your bill states, and see MATCH, DIFFERS by a stated amount, or UNVERIFIED, with a statement you can send.">
 <link rel="canonical" href="https://aeiouvcode.github.io/micro-tools/electricity-bill-check.html"><link rel="icon" href="favicon.ico">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Electricity bill check","description":"Recheck an electricity bill line by line: telescope the slabs you type, add fixed and other charges, apply the duty on the base the bill states, and see MATCH, DIFFERS by a stated amount, or CANNOT CHECK.","url":"https://aeiouvcode.github.io/micro-tools/electricity-bill-check.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":"en"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Electricity bill check","description":"Recheck an electricity bill line by line: telescope the slabs you type, add fixed and other charges, apply the duty on the base the bill states, and see MATCH, DIFFERS by a stated amount, or UNVERIFIED.","url":"https://aeiouvcode.github.io/micro-tools/electricity-bill-check.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":"en"}</script>
 <style>
 @font-face{font-family:"Aime";src:url("data:font/woff2;base64,__FONT_B64__") format("woff2");font-weight:400;font-display:swap}
 :root{--bg:#eef1f5;--card:#fff;--ink:#1b2430;--muted:#5a6673;--line:#d3dae3;--accent:#2f5d8a;--warn:#8f3a2c}
@@ -76,8 +76,9 @@ footer a{color:var(--accent)}
  .ebtable td:nth-child(2),.ebtable th:nth-child(2){display:table-cell}
 }
 .verdict{display:inline-block;font-weight:700;letter-spacing:.04em;font-size:.95rem;padding:6px 12px;border:1px solid var(--accent);border-radius:999px;color:var(--accent);margin:0 0 10px}
-.verdict[data-kind=differs]{border-style:dashed}
-.verdict[data-kind=cannot]{border-color:var(--line);color:var(--muted)}
+.verdict[data-kind=match]{color:#1f5a33;border-color:#1f5a33;background:#e2f0e6}
+.verdict[data-kind=differs]{color:#8d2b2b;border-color:#8d2b2b;background:#f7e4e2}
+.verdict[data-kind=cannot]{color:#8a4b12;border-color:#8a4b12;background:#f8eeda}
 </style></head>
 <body><main>
 <h1>Electricity bill check</h1>
@@ -273,7 +274,7 @@ __ENGINE__
     }
 
     var c = res.currency;
-    var kind = res.verdict === 'DIFFERS' ? 'differs' : (res.verdict === 'CANNOT CHECK' ? 'cannot' : 'match');
+    var kind = res.verdict === 'DIFFERS' ? 'differs' : (res.verdict === 'UNVERIFIED' ? 'cannot' : 'match');
     byId('verdict').textContent = res.verdict;
     byId('verdict').setAttribute('data-kind', kind);
     byId('verdictLine').textContent = res.verdictText;

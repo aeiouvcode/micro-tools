@@ -84,7 +84,7 @@ const belowCase = checkBill({ ...base, printed: '2,500' });
 check('the rounding case is called MATCH and says rounding in words',
     roundingCase.verdict === VERDICTS.match && roundingCase.rounding && /rounding/i.test(roundingCase.verdictText),
     `${roundingCase.verdict} | ${roundingCase.verdictText.slice(0, 60)}`);
-check('a missing rate is CANNOT CHECK with the reason, not a figure',
+check('a missing rate is UNVERIFIED with the reason, not a figure',
     cannotCase.errors.length > 0 && !('total' in cannotCase), cannotCase.errors);
 check('a difference above and below both read DIFFERS with the direction',
     aboveCase.verdict === VERDICTS.differs && /above/.test(aboveCase.verdictText)

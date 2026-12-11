@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="nav" content="Money and loans">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Loan payoff quote check: does the lender's foreclosure figure add up?</title>
-<meta name="description" content="Type the payoff figure your lender sent and the loan's own terms. Every line is marked MATCH, DIFFERS by a stated amount, or CANNOT CHECK, and you get a statement you can send back with the questions the differences raise.">
+<meta name="description" content="Type the payoff figure your lender sent and the loan's own terms. Every line is marked MATCH, DIFFERS by a stated amount, or UNVERIFIED, and you get a statement you can send back with the questions the differences raise.">
 <link rel="canonical" href="https://aeiouvcode.github.io/micro-tools/loan-payoff-quote-check.html"><link rel="icon" href="favicon.ico">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Loan payoff quote check","description":"Recheck a lender's payoff or foreclosure figure line by line against the loan's own terms, and get a statement with the questions the differences raise.","url":"https://aeiouvcode.github.io/micro-tools/loan-payoff-quote-check.html","applicationCategory":"FinanceApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":"en"}</script>
 <style>
@@ -36,9 +36,9 @@ legend{font-weight:600;font-size:16px;padding:0 6px}
 .hint{color:var(--muted);font-size:.9rem;margin:6px 0 0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0;min-width:0}
 .verdict{font-size:1.9rem;font-weight:700;line-height:1.15;margin:0 0 4px;word-break:break-word}
-.verdict.match{color:var(--ok)}
-.verdict.differs{color:var(--warn)}
-.verdict.cannot-check{color:var(--muted)}
+.verdict.match{color:#1f5a33}
+.verdict.differs{color:#8d2b2b}
+.verdict.cannot-check{color:#8a4b12}
 .verdict-note{margin:0;color:var(--ink)}
 ul.lines{list-style:none;margin:16px 0 0;padding:0}
 ul.lines li{display:flex;gap:12px;align-items:baseline;justify-content:space-between;padding:11px 0;border-top:1px solid var(--line)}
@@ -221,9 +221,9 @@ footer{margin:34px 0 0;color:var(--muted);font-size:.88rem;border-top:1px solid 
 
 <section class="about">
   <h2>What this page does, and what it will not do</h2>
-  <p>It rebuilds the loan from the terms you type, on monthly rests with the EMI and each month's interest rounded to the paise, and compares the result with each line of the quote. A line is <b>MATCH</b> when the two agree within one rupee, <b>DIFFERS</b> when they do not (with the amount and which side is higher), and <b>CANNOT CHECK</b> when the terms you typed cannot produce a figure at all.</p>
+  <p>It rebuilds the loan from the terms you type, on monthly rests with the EMI and each month's interest rounded to the paise, and compares the result with each line of the quote. A line is <b>MATCH</b> when the two agree within one rupee, <b>DIFFERS</b> when they do not (with the amount and which side is higher), and <b>UNVERIFIED</b> when the terms you typed cannot produce a figure at all.</p>
   <p>Interest to the payoff date is shown on two bases because lenders use both: one month's interest on the balance, or a daily rate at 365 for the days since the last EMI. The page compares the quote with the basis you pick and shows the other figure, so you can see which one the quote is consistent with.</p>
-  <p>It does not know whether a charge is permissible, refundable or negotiable, and it does not say. It never says a figure is wrong: it says the arithmetic on the terms you typed gives a different number, and hands you the question to ask. If the loan had a part-payment, a rate reset or an EMI change, the balance and the interest cannot be rebuilt from these terms, and those lines say CANNOT CHECK instead of guessing.</p>
+  <p>It does not know whether a charge is permissible, refundable or negotiable, and it does not say. It never says a figure is wrong: it says the arithmetic on the terms you typed gives a different number, and hands you the question to ask. If the loan had a part-payment, a rate reset or an EMI change, the balance and the interest cannot be rebuilt from these terms, and those lines say UNVERIFIED instead of guessing.</p>
   <p>The quote's own lines are added up against its own total as well, which needs nothing but the quote. That check still runs when the schedule cannot be rebuilt.</p>
 </section>
 
@@ -368,7 +368,7 @@ footer{margin:34px 0 0;color:var(--muted);font-size:.88rem;border-top:1px solid 
     }, 'match');
     var differing = result.lines.concat([result.total]).filter(function (item) { return item.verdict === 'differs'; });
     var word = byId('verdictWord');
-    word.textContent = worst === 'match' ? 'The quote matches the recheck' : worst === 'differs' ? 'The quote differs from the recheck' : 'Part of this quote cannot be checked';
+    word.textContent = worst === 'match' ? 'MATCH: the quote matches the recheck' : worst === 'differs' ? 'DIFFERS: the quote differs from the recheck' : 'UNVERIFIED: part of this quote cannot be checked';
     word.className = 'verdict ' + worst;
     var note = byId('verdictNote');
     if (worst === 'differs') {
@@ -404,7 +404,7 @@ footer{margin:34px 0 0;color:var(--muted);font-size:.88rem;border-top:1px solid 
       amt.textContent = item.quotedPaise === null ? 'not given' : formatMoney(item.quotedPaise, '₹');
       var em = document.createElement('em');
       em.className = item.verdict;
-      em.textContent = item.verdict === 'match' ? 'MATCH' : item.verdict === 'differs' ? 'DIFFERS ' + formatMoney(item.diffPaise < 0n ? -item.diffPaise : item.diffPaise, '₹') : 'CANNOT CHECK';
+      em.textContent = item.verdict === 'match' ? 'MATCH' : item.verdict === 'differs' ? 'DIFFERS ' + formatMoney(item.diffPaise < 0n ? -item.diffPaise : item.diffPaise, '₹') : 'UNVERIFIED';
       amt.appendChild(em);
       li.appendChild(what);
       li.appendChild(amt);
