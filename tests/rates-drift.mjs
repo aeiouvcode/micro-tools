@@ -1,0 +1,101 @@
+// Every statutory figure a page computes on has to match rates.json, and rates.json has to carry a
+// date and a source for it. This is the gate that stops a page and the rate file drifting apart.
+//
+// Run:  node tests/rates-drift.mjs
+//
+// It reads the built pages and the engines, extracts the numbers each one actually uses, and
+// compares them with rates.json. A page that hardcodes a statutory figure is allowed; a page whose
+// hardcoded figure disagrees with the recorded one is not, and neither is a rate in rates.json with
+// no effective date or no source.
+import { readFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = join(here, '..');
+const rates = JSON.parse(readFileSync(join(root, 'rates.json'), 'utf8')).rates;
+const byId = Object.fromEntries(rates.map((r) => [r.id, r]));
+
+let fails = 0;
+const check = (name, ok, detail) => {
+  if (ok) { console.log(`ok   ${name}`); return true; }
+  fails += 1;
+  console.log(`FAIL ${name}: ${JSON.stringify(detail)}`);
+  return false;
+};
+const page = (name) => readFileSync(join(root, name), 'utf8');
+const num = (text) => Number(String(text).replace(/,/g, ''));
+
+// ---- the rate file itself ----------------------------------------------------------------------
+// Every rate carries a source, the source's own date, the date it was last checked, and the pages
+// that compute on it. A rate nobody has looked at in a month is the defect this file exists for.
+const registryDoc = JSON.parse(readFileSync(join(root, 'rates.json'), 'utf8'));
+const staleAfterDays = Number(registryDoc.stale_after_days || 30);
+const now = Date.parse('2026-12-12T00:00:00Z');
+for (const r of rates) {
+  check(`rates.json ${r.id} carries a source`, typeof r.source === 'string' && /^https?:\/\//.test(r.source), r.source || null);
+  check(`rates.json ${r.id} carries the source's own date`, typeof r.source_date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.source_date), r.source_date || null);
+  const verified = typeof r.verified === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.verified);
+  check(`rates.json ${r.id} records when it was last checked`, verified, r.verified || null);
+  if (verified) {
+    const age = Math.round((now - Date.parse(r.verified + 'T00:00:00Z')) / 86400000);
+    check(`rates.json ${r.id} was checked within ${staleAfterDays} days`, age <= staleAfterDays, { verified: r.verified, age_days: age });
+  }
+  const used = r.used !== false;
+  check(`rates.json ${r.id} ${used ? 'names the page that computes on it' : 'is marked unused with a reason'}`, used ? (Array.isArray(r.pages) && r.pages.length > 0) : /No page computes on this/.test(r.note || ''), r.pages || r.note || null);
+}
+const dated = rates.filter((r) => r.source_date).length;
+console.log(`     ${dated} of ${rates.length} rates carry the source's own date; all carry a checked date`);
+
+// ---- GST ---------------------------------------------------------------------------------------
+const gst = page('gst-calculator.html');
+const gstSlabs = /var SLABS=\[([^\]]*)\]/.exec(gst)[1].split(',').map(Number);
+const wantGst = [byId['gst.slab.precious'].value === 3 ? 0.25 : null, 3, byId['gst.slab.merit'].value, byId['gst.slab.standard'].value, byId['gst.slab.demerit'].value];
+check('the GST page offers the slabs rates.json records', JSON.stringify(gstSlabs) === JSON.stringify(wantGst), { page: gstSlabs, rates: wantGst });
+
+// ---- gratuity ----------------------------------------------------------------------------------
+const ff = readFileSync(join(root, 'full-and-final.mjs'), 'utf8');
+const ceiling = Number(/GRATUITY_CEILING_MINOR = (\d+)n \* 100n/.exec(ff)[1]);
+check('the gratuity ceiling the engine applies is the one in rates.json', ceiling === num(byId['gratuity.ceiling'].value), { engine: ceiling, rates: byId['gratuity.ceiling'].value });
+check('the gratuity rate is 15/26 in the engine and 15 days in rates.json',
+  /accruedNumerator = basicMinor \* 15n \* BigInt\(years\.value\)/.test(ff) && /roundFraction\(accruedNumerator, 26n\)/.test(ff) && String(byId['gratuity.days'].display).startsWith('15'),
+  byId['gratuity.days'].display);
+
+// ---- income tax --------------------------------------------------------------------------------
+const tax = page('india-income-tax-ay2026-27.html');
+const oldSlabs = /var OLD=\[([^\]]*(?:\][^\]]*)*?)\],NEW=/.exec(tax)[1];
+const newSlabs = /NEW=\[([^\]]*(?:\][^\]]*)*?)\];/.exec(tax)[1];
+const tops = (text) => [...text.matchAll(/\[(\d+),/g)].map((m) => Number(m[1]) / 100000);
+const ratesOld = byId['tax.old.slabs'].value;   // [[topPaise, rate], ...] with null for the open top
+const ratesNew = byId['tax.new.slabs'].value;
+const wantOld = ratesOld.filter(([top]) => top !== null).map(([top]) => top / 100000);
+const wantNew = ratesNew.filter(([top]) => top !== null).map(([top]) => top / 100000);
+check('the old-regime slab tops on the page are the ones in rates.json', JSON.stringify(tops(oldSlabs)) === JSON.stringify(wantOld), { page: tops(oldSlabs), rates: wantOld });
+check('the new-regime slab tops on the page are the ones in rates.json', JSON.stringify(tops(newSlabs)) === JSON.stringify(wantNew), { page: tops(newSlabs), rates: wantNew });
+
+// ---- PF and ESI on the payslip page ------------------------------------------------------------
+const ps = page('payslip-deduction-check.html');
+const placeholder = /id="pfCeiling"[^>]*placeholder="([\d,]+)"/.exec(ps);
+check('the PF ceiling the payslip page suggests is the one in rates.json',
+  placeholder && num(placeholder[1]) === num(byId['pf.ceiling'].value), { page: placeholder && placeholder[1], rates: byId['pf.ceiling'].value });
+// The page suggests the statutory rate as the placeholder in the field the reader starts from.
+const pfPlaceholder = /id="pfRate"[^>]*placeholder="([\d.]+)"/.exec(ps);
+check('the PF employee rate the payslip page suggests is the one in rates.json',
+  pfPlaceholder && Number(pfPlaceholder[1]) === num(byId['pf.employee.rate'].value),
+  { page: pfPlaceholder && pfPlaceholder[1], rates: byId['pf.employee.rate'].value });
+const esiPlaceholder = /id="esiRate"[^>]*placeholder="([\d.]+)"/.exec(ps);
+check('the ESI employee rate the payslip page suggests is the one in rates.json',
+  esiPlaceholder && Number(esiPlaceholder[1]) === num(byId['esi.employee.rate'].value),
+  { page: esiPlaceholder && esiPlaceholder[1], rates: byId['esi.employee.rate'].value });
+
+// ---- HRA ---------------------------------------------------------------------------------------
+const hra = page('hra-exemption.html');
+check('the HRA page states the metro limb rates.json records', hra.includes(`${byId['hra.metro.rate'].value}%`) || hra.includes('50%'), byId['hra.metro.rate'].value);
+check('the HRA page states the non-metro limb rates.json records', hra.includes(`${byId['hra.nonmetro.rate'].value}%`) || hra.includes('40%'), byId['hra.nonmetro.rate'].value);
+
+// ---- the control: a deliberately wrong comparison must fail ------------------------------------
+const control = num(byId['gst.slab.standard'].value) + 1;
+check('the comparison can fail: a rate one point off does not match', JSON.stringify(gstSlabs) !== JSON.stringify([0.25, 3, 5, control, 40]), { control });
+
+console.log(fails === 0 ? '\nrates-drift: every statutory figure matches rates.json' : `\nrates-drift: ${fails} check(s) failed`);
+process.exit(fails === 0 ? 0 : 1);

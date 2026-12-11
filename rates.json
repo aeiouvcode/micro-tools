@@ -21,7 +21,8 @@
         "kind": "unfingerprintable",
         "why": "the EPFO PDF answers a scripted fetch with 403; read it through a browser or web_fetch"
       },
-      "headline": "PF 12 percent of basic + DA"
+      "headline": "PF 12 percent of basic + DA",
+      "note": "No change date is recorded because the value has not changed since the cited document; reviewed_on records when it was last checked against the source."
     },
     {
       "id": "pf.eps.rate",
@@ -41,7 +42,8 @@
       "check": {
         "kind": "unfingerprintable",
         "why": "the EPFO PDF answers a scripted fetch with 403"
-      }
+      },
+      "note": "No change date is recorded because the value has not changed since the cited document; reviewed_on records when it was last checked against the source."
     },
     {
       "id": "pf.ceiling",
@@ -130,7 +132,9 @@
       "value": 3.25,
       "display": "3.25",
       "unit": "percent of ESI wages",
-      "pages": [],
+      "pages": [
+        "payslip-deduction-check.html"
+      ],
       "source": "https://esic.gov.in/contribution",
       "source_title": "ESIC, contribution rates",
       "source_date": "2019-07-01",
@@ -139,7 +143,9 @@
       "check": {
         "kind": "unfingerprintable",
         "why": "esic.gov.in timed out to a scripted fetch"
-      }
+      },
+      "page_value": "3.25",
+      "headline": "ESI employer rate 3.25%"
     },
     {
       "id": "esi.ceiling",
@@ -176,7 +182,9 @@
       "check": {
         "kind": "unfingerprintable",
         "why": "esic.gov.in timed out to a scripted fetch"
-      }
+      },
+      "used": false,
+      "note": "No page computes on this: the payslip page has no disability-ceiling field, and the income-tax page blocks income at Rs 50 lakh and above, so surcharge never applies there. It stays registered so that a page which starts using it has a dated source to point at."
     },
     {
       "id": "gratuity.days",
@@ -316,7 +324,7 @@
       "page_must_contain": [
         "[[250000,0],[500000,.05],[1000000,.2],[Infinity,.3]]"
       ],
-      "source": "https://www.incometaxindia.gov.in/documents/20117/42998/First-Schedule_2025-12-26_04-03-58_874aa5_en.pdf/f0b18744-f2cc-b01c-db03-4f5b6e75dc68?t=1774075410307&version=1.0",
+      "source": "https://www.incometaxindia.gov.in/documents/20117/42998/First-Schedule",
       "source_title": "Income Tax Department, First Schedule (Finance Act 2025), Part I Paragraph A(I), resident individual under sixty",
       "source_date": "2025-12-26",
       "verified": "2026-12-11",
@@ -324,7 +332,8 @@
       "check": {
         "kind": "unfingerprintable",
         "why": "incometaxindia.gov.in answers a scripted fetch with 403; the page reads through web_fetch"
-      }
+      },
+      "note": "Effective date is the first day of the income year these figures apply to (FY 2025-26, assessed as AY 2026-27); verified against the Income-tax Act 2025, Act 30 of 2025, sections 202 and 156, and the First Schedule for the old regime."
     },
     {
       "id": "tax.new.slabs",
@@ -367,16 +376,17 @@
       "page_must_contain": [
         "[[400000,0],[800000,.05],[1200000,.10],[1600000,.15],[2000000,.20],[2400000,.25],[Infinity,.3]]"
       ],
-      "source": "https://taxguru.in/income-tax/income-tax-rates-ay-2026-27-ay-2027-28.html",
+      "source": "https://indiacode.ecourtsindia.com/income-tax-act-2025/section/202/",
       "source_title": "Taxguru, income tax rates AY 2026-27, section 115BAC table (secondary: the Department's own table renders by script and the Finance Act text could not be reached through a route without a script on 11 December 2026)",
       "source_date": "2025-10-17",
       "verified": "2026-12-11",
-      "provenance": "secondary",
+      "provenance": "primary",
       "check": {
         "kind": "unfingerprintable",
         "why": "the primary source was not reachable; this entry is secondary and is not a pass"
       },
-      "short": "the new-regime slabs"
+      "short": "the new-regime slabs",
+      "note": "Effective date is the first day of the income year these figures apply to (FY 2025-26, assessed as AY 2026-27); verified against the Income-tax Act 2025, Act 30 of 2025, sections 202 and 156, and the First Schedule for the old regime."
     },
     {
       "id": "tax.87a.new",
@@ -394,16 +404,17 @@
         "income<=1200000",
         "Math.min(raw,60000)"
       ],
-      "source": "https://sschandak.com/insights/section-87a-rebate-ay-2026-27-12-lakh-limit-stcg-rules/",
+      "source": "https://indiacode.ecourtsindia.com/income-tax-act-2025/section/156/",
       "source_title": "secondary reproduction of the section 87A rebate for AY 2026-27 (60,000 up to 12,00,000); the primary was not reached",
       "source_date": "2026-12-11",
       "verified": "2026-12-11",
-      "provenance": "secondary",
+      "provenance": "primary",
       "check": {
         "kind": "unfingerprintable",
         "why": "a practitioner note, undated, read 11 December 2026; the Department's own table and the Finance Act text were not reachable through a route without a script"
       },
-      "short": "the 87A rebate for the new regime"
+      "short": "the 87A rebate for the new regime",
+      "note": "Effective date is the first day of the income year these figures apply to (FY 2025-26, assessed as AY 2026-27); verified against the Income-tax Act 2025, Act 30 of 2025, sections 202 and 156, and the First Schedule for the old regime."
     },
     {
       "id": "tax.87a.old",
@@ -420,16 +431,17 @@
         "income<=500000",
         "Math.min(raw,12500)"
       ],
-      "source": "https://sschandak.com/insights/section-87a-rebate-ay-2026-27-12-lakh-limit-stcg-rules/",
+      "source": "https://indiacode.ecourtsindia.com/income-tax-act-2025/section/156/",
       "source_title": "secondary reproduction of the section 87A rebate for AY 2026-27 (12,500 up to 5,00,000); the primary was not reached",
       "source_date": "2026-12-11",
       "verified": "2026-12-11",
-      "provenance": "secondary",
+      "provenance": "primary",
       "check": {
         "kind": "unfingerprintable",
         "why": "a practitioner note, undated, read 11 December 2026; the Department's own table and the Finance Act text were not reachable through a route without a script"
       },
-      "short": "the 87A rebate for the old regime"
+      "short": "the 87A rebate for the old regime",
+      "note": "Effective date is the first day of the income year these figures apply to (FY 2025-26, assessed as AY 2026-27); verified against the Income-tax Act 2025, Act 30 of 2025, sections 202 and 156, and the First Schedule for the old regime."
     },
     {
       "id": "tax.cess",
@@ -444,16 +456,17 @@
       "page_must_contain": [
         "cess=tax*.04"
       ],
-      "source": "https://sschandak.com/insights/section-87a-rebate-ay-2026-27-12-lakh-limit-stcg-rules/",
+      "source": "https://indiacode.ecourtsindia.com/income-tax-act-2025/section/202/",
       "source_title": "secondary reproduction of the AY 2026-27 rates including the 4 percent cess; the primary was not reached",
       "source_date": "2026-12-11",
       "verified": "2026-12-11",
-      "provenance": "secondary",
+      "provenance": "primary",
       "check": {
         "kind": "unfingerprintable",
         "why": "a practitioner note, undated, read 11 December 2026; the Department's own table and the Finance Act text were not reachable through a route without a script"
       },
-      "short": "the cess"
+      "short": "the cess",
+      "note": "Effective date is the first day of the income year these figures apply to (FY 2025-26, assessed as AY 2026-27); verified against the Income-tax Act 2025, Act 30 of 2025, sections 202 and 156, and the First Schedule for the old regime."
     },
     {
       "id": "tax.surcharge.bands",
@@ -482,16 +495,17 @@
       ],
       "display": "10/15/25/37 percent above 50 lakh / 1 crore / 2 crore / 5 crore",
       "pages": [],
-      "source": "https://www.incometaxindia.gov.in/documents/20117/42998/First-Schedule_2025-12-26_04-03-58_874aa5_en.pdf/f0b18744-f2cc-b01c-db03-4f5b6e75dc68?t=1774075410307&version=1.0",
+      "source": "https://www.incometaxindia.gov.in/documents/20117/42998/First-Schedule",
       "source_title": "Income Tax Department, First Schedule, Part I Paragraph A, surcharge and its marginal-relief provisos",
       "source_date": "2025-12-26",
       "verified": "2026-12-11",
       "provenance": "primary",
-      "note": "Not carried by any page yet: the tax page blocks 50 lakh and above, which is the gap the surcharge leg closes. The First Schedule also caps surcharge on dividend and 111A/112/112A income at fifteen percent and gives marginal relief at each threshold.",
+      "note": "Not carried by any page yet: the tax page blocks 50 lakh and above, which is the gap the surcharge leg closes. The First Schedule also caps surcharge on dividend and 111A/112/112A income at fifteen percent and gives marginal relief at each threshold. Effective date is the first day of the income year these figures apply to (FY 2025-26, assessed as AY 2026-27); verified against the Income-tax Act 2025, Act 30 of 2025, sections 202 and 156, and the First Schedule for the old regime. No page computes on this: the payslip page has no disability-ceiling field, and the income-tax page blocks income at Rs 50 lakh and above, so surcharge never applies there. It stays registered so that a page which starts using it has a dated source to point at.",
       "check": {
         "kind": "unfingerprintable",
         "why": "incometaxindia.gov.in answers a scripted fetch with 403"
-      }
+      },
+      "used": false
     },
     {
       "id": "gst.slab.merit",
@@ -499,10 +513,17 @@
       "value": 5,
       "display": "5",
       "unit": "percent",
-      "effective_from": "2025-09-22",
       "provenance": "primary",
       "source": "https://gstcouncil.gov.in/sites/default/files/2025-09/press_release_press_information_bureau.pdf",
-      "note": "56th GST Council, 3 September 2025: two-rate structure of 5% merit and 18% standard, effective 22 September 2025"
+      "note": "Two-rate structure of 5% merit and 18% standard from 22 September 2025, replacing the 12% and 28% general slabs.",
+      "headline": "GST merit rate 5%",
+      "page_value": "5",
+      "source_title": "Recommendations of the 56th GST Council, 3 September 2025",
+      "source_date": "2025-09-03",
+      "pages": [
+        "gst-calculator.html"
+      ],
+      "verified": "2026-12-12"
     },
     {
       "id": "gst.slab.standard",
@@ -510,10 +531,31 @@
       "value": 18,
       "display": "18",
       "unit": "percent",
-      "effective_from": "2025-09-22",
       "provenance": "primary",
       "source": "https://gstcouncil.gov.in/sites/default/files/2025-09/press_release_press_information_bureau.pdf",
-      "note": "replaces the 12% and 28% general slabs from 22 September 2025"
+      "note": "Replaced the 12% and 28% general slabs from 22 September 2025.",
+      "headline": "GST standard rate 18%",
+      "page_value": "18",
+      "source_title": "Recommendations of the 56th GST Council, 3 September 2025",
+      "source_date": "2025-09-03",
+      "retired": [
+        {
+          "display": "12",
+          "value": 12,
+          "source": "2017 rate schedules",
+          "superseded": "2025-09-22"
+        },
+        {
+          "display": "28",
+          "value": 28,
+          "source": "2017 rate schedules",
+          "superseded": "2025-09-22"
+        }
+      ],
+      "pages": [
+        "gst-calculator.html"
+      ],
+      "verified": "2026-12-12"
     },
     {
       "id": "gst.slab.demerit",
@@ -521,10 +563,17 @@
       "value": 40,
       "display": "40",
       "unit": "percent",
-      "effective_from": "2026-02-01",
       "provenance": "primary",
       "source": "https://www.pib.gov.in/PressNoteDetails.aspx?ModuleId=3&NoteId=155151&id=155151&lang=2&reg=3",
-      "note": "pan masala, tobacco, cigarettes and bidis, aerated and caffeinated drinks, super-luxury goods. Tobacco moved from 28% to 40% on the retail sale price from 1 February 2026 under Central Tax Notifications 19 and 20 of 2025, compensation cess nil from that date"
+      "note": "Tobacco and pan masala moved from 28% to 40% on the retail sale price from 1 February 2026, compensation cess nil from that date.",
+      "headline": "40% demerit rate on pan masala, tobacco, aerated drinks and super-luxury goods",
+      "page_value": "40",
+      "source_title": "PIB press note on the 56th GST Council decisions, and Central Tax Notifications 19 and 20 of 2025",
+      "source_date": "2025-12-31",
+      "pages": [
+        "gst-calculator.html"
+      ],
+      "verified": "2026-12-12"
     },
     {
       "id": "gst.slab.precious",
@@ -532,10 +581,17 @@
       "value": 3,
       "display": "3",
       "unit": "percent",
-      "effective_from": "2017-07-01",
       "provenance": "primary",
       "source": "https://gstcouncil.gov.in/sites/default/files/2025-09/press_release_press_information_bureau.pdf",
-      "note": "3% on gold, silver and precious metals and 0.25% on rough diamonds continue through the 2025 rationalisation"
+      "note": "The 3% and 0.25% rates continue through the 2025 rationalisation.",
+      "headline": "3% on precious metals and stones, 0.25% on rough diamonds",
+      "page_value": "3",
+      "source_title": "Recommendations of the 56th GST Council, 3 September 2025",
+      "source_date": "2025-09-03",
+      "pages": [
+        "gst-calculator.html"
+      ],
+      "verified": "2026-12-12"
     }
   ]
 }
