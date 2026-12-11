@@ -630,13 +630,24 @@ function excludedCharges(rows) {
         : lineNamed.length === 1
           ? 'DIFFERS: ' + nameOf(lineNamed[0]) + ' is outside ' + against + ' by more than \u20B91.'
           : 'DIFFERS: ' + lineNamed.length + ' lines are outside ' + against + ' by more than \u20B91, starting with ' + nameOf(lineNamed[0]) + '.';
-      note.textContent = 'Named: ' + named.map(function (v) { return nameOf(v); }).join('; ') + '.'
-        + (sumFinding ? ' A statement whose total does not add up to its own lines is a finding in itself, and there are two causes: a line was transcribed wrong, or the issuer\u2019s total does not equal its own parts. Ask which figure the issuer stands behind.' : ' Each is outside the reading by more than \u20B91.')
-        + (sumFinding && lineNamed.length && lineNamed[0].charged != null
-            ? ' The line itself is ' + money(Math.abs(lineNamed[0].charged - lineNamed[0].computed)) + ' '
-              + (lineNamed[0].charged > lineNamed[0].computed ? 'above' : 'below')
-              + ' the ' + (settled === 'a' ? a.label : b.label) + ' reading, which the statement total settles on.'
-            : '');
+      // One plain sentence per finding, each figure named once. A semicolon chain built from a list
+      // reads as a machine assembling field names, and this is the most prominent paragraph on the page.
+      if (sumFinding) {
+        var offBy = lineNamed.length && lineNamed[0].charged != null
+          ? ' The line itself is ' + money(Math.abs(lineNamed[0].charged - lineNamed[0].computed)) + ' '
+            + (lineNamed[0].charged > lineNamed[0].computed ? 'above' : 'below') + ' the '
+            + (settled === 'a' ? a.label : b.label) + ' reading, which the statement total settles on.'
+          : '';
+        note.textContent = 'That is ' + money(Math.abs(sumFinding.total - sumFinding.sum)) + ' apart.'
+          + ' Either a line was transcribed wrong, or the issuer\u2019s total does not equal its own parts: ask which figure it stands behind.' + offBy;
+      } else if (lineNamed.length === 1) {
+        note.textContent = 'The line for ' + when(lineNamed[0].date) + ' says ' + money(lineNamed[0].charged)
+          + ' and the arithmetic under the ' + (settled === 'a' ? a.label : b.label) + ' reading gives ' + money(lineNamed[0].computed)
+          + ', a difference of ' + money(Math.abs(lineNamed[0].charged - lineNamed[0].computed)) + '.';
+      } else {
+        note.textContent = lineNamed.length + ' lines disagree with the arithmetic: '
+          + lineNamed.map(function (v) { return when(v.date) + ' says ' + money(v.charged) + ' against ' + money(v.computed); }).join(', ') + '.';
+      }
     } else if (worst === 'cannot') {
       // The headline names the line. "One line cannot be checked" tells the reader something is wrong
       // and leaves them to hunt for which line, which is the difference between a check and a nag.
@@ -645,7 +656,10 @@ function excludedCharges(rows) {
         : 'UNVERIFIED: ' + named.length + ' lines fall between the two day-count readings, starting with ' + nameOf(named[0]) + '.';
       // A line with no figure entered is NOT STATED and never reaches this branch, so the only
       // reason left is a figure that sits between the two readings: the divisor is the open question.
-      note.textContent = 'Named: ' + named.map(function (v) { return v.kind === 'total' ? 'the statement total' : (when(v.date) + ' for ' + money(v.amount)); }).join('; ') + '. The figure sits between the two day-count readings, so the divisor the issuer used is the open question, not the arithmetic.';
+      note.textContent = (named.length === 1
+        ? 'The line for ' + when(named[0].date) + ' says ' + money(named[0].charged) + ', which sits between the two day-count readings'
+        : named.length + ' lines sit between the two day-count readings')
+        + '. With no statement total to settle it, the divisor the issuer used is the open question, not the arithmetic.';
     } else if (worst === 'absent') {
       var missing = verdicts.filter(function (v) { return v.verdict === 'absent'; });
       head.textContent = 'MATCH on what the statement states: '
