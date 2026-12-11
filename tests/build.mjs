@@ -62,5 +62,20 @@ for (const fn of ['function settlement(', 'function statementText(', 'function f
   if (!out.includes(fn)) throw new Error('build: engine incomplete, missing ' + fn);
 }
 
-writeFileSync(outPath, out);
-console.log(`build: wrote ${outPath} (${Buffer.byteLength(out)} bytes)`);
+if (process.argv.includes('--check')) {
+  if (!existsSync(outPath)) throw new Error('build: no page on disk to compare with');
+  const disk = readFileSync(outPath, 'utf8');
+  // The suite footer and its style are written by tests/nav.mjs, and this page's template carries a
+  // copy of the block too, so both sides are stripped before the comparison. The disk page is then
+  // required to carry the current block and the style: a rebuild that reverted the footer fails here.
+  const strip = (html) => html
+    .replace(new RegExp(`<!-- suite-nav -->[\\s\\S]*?<!-- /suite-nav -->\\n?`, 'g'), '')
+    .replace(/<style id="suite-nav-style">[\s\S]*?<\/style>\n?/g, '');
+  if (strip(disk) !== strip(out)) throw new Error('build: the page on disk is not what the generator produces');
+  if (!disk.includes('<!-- suite-nav -->') || !disk.includes('<!-- /suite-nav -->')) throw new Error('build: the page on disk has no suite navigation block: run node tests/nav.mjs');
+  if (!disk.includes('<style id="suite-nav-style">')) throw new Error('build: the page on disk has no suite-nav-style element: run node tests/nav.mjs');
+  console.log(`build: page on disk matches the generator byte for byte (${Buffer.byteLength(out)} bytes), with the nav block and its style present`);
+} else {
+  writeFileSync(outPath, out);
+  console.log(`build: wrote ${outPath} (${Buffer.byteLength(out)} bytes)`);
+}
