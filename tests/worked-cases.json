@@ -829,5 +829,66 @@
   },
   "click": true,
   "note": "a deposit closed before its term cannot be rebuilt from these terms, so the third state must appear by name and no figure may stand behind it"
+ },
+ {
+  "tool": "loan-payoff-quote-check.html",
+  "set": {
+   "principal": "1000000",
+   "rate": "9",
+   "term": "240",
+   "emisPaid": "24",
+   "lastEmi": "2026-10-05",
+   "payoffDate": "2026-11-05",
+   "basis": "monthly",
+   "check:hadChange": false,
+   "qCharges": "0",
+   "gstPct": "18",
+   "qGst": "0",
+   "qOutstanding": "960789.05",
+   "qInterest": "7205.92",
+   "qTotal": "967994.97"
+  },
+  "read": {
+   "word": "verdictWord"
+  },
+  "expect": {
+   "word": "MATCH: the quote matches the recheck"
+  },
+  "textContains": [
+   "\u20b99,60,789.05",
+   "\u20b97,205.92"
+  ],
+  "click": true,
+  "note": "10,00,000 at 9% over 240 months, 24 EMIs paid, monthly rests with interest rounded to the paise each month: EMI 8,997.26, balance 9,60,789.05, one month's interest 7,205.92, total 9,67,994.97. This case is why the interest divisors were found: the page called a correct quote DIFFERS on all three lines"
+ },
+ {
+  "tool": "loan-payoff-quote-check.html",
+  "set": {
+   "principal": "1000000",
+   "rate": "9",
+   "term": "240",
+   "emisPaid": "24",
+   "lastEmi": "2026-10-05",
+   "payoffDate": "2026-11-05",
+   "basis": "monthly",
+   "check:hadChange": false,
+   "qCharges": "0",
+   "gstPct": "18",
+   "qGst": "0",
+   "qOutstanding": "960789.05",
+   "qInterest": "7000",
+   "qTotal": "967789.05"
+  },
+  "read": {
+   "word": "verdictWord"
+  },
+  "expect": {
+   "word": "DIFFERS: the quote differs from the recheck"
+  },
+  "textContains": [
+   "\u20b9205.92"
+  ],
+  "click": true,
+  "note": "the same loan with the interest line 205.92 short: the page must read DIFFERS, state the shortfall, and not let the padded total hide it"
  }
 ]

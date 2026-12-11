@@ -53,12 +53,12 @@ export function emiPaise(principalPaise, rateMicro, termMonths) {
 
 /** One month's interest on the balance, monthly rests, rounded to the paise. */
 export function monthlyInterestPaise(balancePaise, rateMicro) {
-  return roundFraction(balancePaise * rateMicro, 12000000n);
+  return roundFraction(balancePaise * rateMicro, 120000n);
 }
 
 /** Interest for a number of days at 365 a year, rounded to the paise. */
 export function dailyInterestPaise(balancePaise, rateMicro, days) {
-  return roundFraction(balancePaise * rateMicro * BigInt(days), 365000000n);
+  return roundFraction(balancePaise * rateMicro * BigInt(days), 3650000n);
 }
 
 /**

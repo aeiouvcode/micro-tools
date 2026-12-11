@@ -40,7 +40,7 @@ def emi_paise_exact(principal_paise: int, rate_micro: int, term_months: int) -> 
 def schedule(principal_paise: int, rate_micro: int, emis_paid: int, emi: int):
     balance = principal_paise
     for _ in range(emis_paid):
-        interest = round_half_up(balance * rate_micro, 12000000)
+        interest = round_half_up(balance * rate_micro, 120000)
         balance -= emi - interest
     return balance
 
@@ -60,8 +60,8 @@ def main() -> None:
 
         emi_exact = emi_paise_exact(principal_paise, rate_micro, term)
         balance = schedule(principal_paise, rate_micro, emis_paid, emi_exact)
-        monthly = None if days > 31 else round_half_up(balance * rate_micro, 12000000)
-        daily = round_half_up(balance * rate_micro * days, 365000000)
+        monthly = None if days > 31 else round_half_up(balance * rate_micro, 120000)
+        daily = round_half_up(balance * rate_micro * days, 3650000)
         chosen = monthly if basis == 'monthly' else daily
 
         charges_exact = sum(charge_lines)

@@ -65,6 +65,18 @@ report('P1 largest balance difference from the oracle', `${worstBalance} paise`)
 check('P1 balance matches the oracle in every case (no difference above one rupee)', balanceMiss === 0, { misses: balanceMiss });
 check('P1 accrued interest matches the oracle on both bases in every case', interestMiss === 0, { misses: interestMiss });
 
+// ---- P1b: two figures computed by hand, outside the repo, on the rate scale emiPaise pins -----
+// 9,60,789.05 at 9.00% a year. Monthly rests: 96,078,905 x 900 / 120,000 = 720,591.79 paise, so
+// 720,592. Daily, 31 days at 365 a year: 96,078,905 x 900 x 31 / 3,650,000 = 734,411.40, so 734,411.
+// These two numbers exist because the engine and its Python oracle once shared a divisor that was a
+// hundred times too large, and a crosscheck whose oracle carries the same typo agrees with the bug.
+// Nothing in this repo computes them; they are here as arithmetic.
+const HAND_MONTHLY = 720592n;
+const HAND_DAILY_31 = 734411n;
+check('P1b one month at 9% on 9,60,789.05 is 7,205.92 by hand', monthlyInterestPaise(96078905n, 900n) === HAND_MONTHLY, monthlyInterestPaise(96078905n, 900n).toString());
+check('P1b 31 days at 9% on the same balance is 7,344.11 by hand', dailyInterestPaise(96078905n, 900n, 31) === HAND_DAILY_31, dailyInterestPaise(96078905n, 900n, 31).toString());
+check('P1b the monthly figure is a month of the annual rate, not a hundredth of it', monthlyInterestPaise(100000000n, 900n) === 750000n, monthlyInterestPaise(100000000n, 900n).toString());
+
 // ---- P2: how far a sub-paise EMI convention moves the balance --------------------------------
 // The page rounds the EMI to the paise. This runs the same schedule with the EMI held at its
 // exact fractional value in milli-paise, which is the friendliest possible other convention, and
@@ -73,7 +85,7 @@ function balanceWithFractionalEmi(principalPaise, rateMicro, emisPaid, emiFloatP
   let balanceMilli = principalPaise * 1000n;
   const emiMilli = BigInt(Math.round(emiFloatPaise * 1000));
   for (let m = 0; m < emisPaid; m += 1) {
-    const interestPaise = roundFraction(balanceMilli * rateMicro, 12000000n * 1000n);
+    const interestPaise = roundFraction(balanceMilli * rateMicro, 120000n * 1000n); // same scale as monthlyInterestPaise: milli-paise over a month
     balanceMilli -= emiMilli - interestPaise * 1000n;
   }
   return roundFraction(balanceMilli, 1000n);
