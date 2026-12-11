@@ -131,6 +131,34 @@ const staleException = KNOWN_UNLISTED.filter((name) => carded.has(name) || !root
 check('the unlisted list still describes the repository', staleException.length === 0, staleException);
 if (uncarded.length) console.log(`note: in the repository, not on the front door: ${uncarded.join(', ')} - needs the owner's decision`);
 
+// The phone layout, where every description was clipped to one line mid-phrase. The review measured
+// "with upfro..." and "with yearly to..." on the front door of the money tools; these three checks
+// are the ones that can say it again.
+await page.setViewport({ width: 412, height: 915 });
+await page.goto(PAGE, { waitUntil: 'load' });
+const bodyText = await page.evaluate(() => [...document.querySelectorAll('.card')].map((card) => {
+  const span = card.querySelector('span');
+  const cs = getComputedStyle(span);
+  const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.4;
+  const text = span.textContent.trim().replace(/\s+/g, ' ');
+  const lines = Math.max(1, Math.round(span.clientHeight / lh));
+  return {
+    href: card.getAttribute('href'),
+    font: parseFloat(cs.fontSize),
+    chars: text.length,
+    lines,
+    charsPerLine: Math.round(text.length / lines),
+    clipped: span.scrollHeight > span.clientHeight + 1,
+    clamp: cs.webkitLineClamp,
+  };
+}));
+const tooSmall = bodyText.filter((c) => c.font < 14);
+check('no card description is set below 14px at 412', tooSmall.length === 0, tooSmall.map((c) => [c.href, c.font]));
+const clippedCards = bodyText.filter((c) => c.clipped);
+check('no card description is clipped at 412', clippedCards.length === 0, clippedCards.map((c) => [c.href, c.chars, c.lines]));
+const denseCards = bodyText.filter((c) => c.charsPerLine > 70);
+check('no card description line exceeds 70 characters at 412', denseCards.length === 0, denseCards.map((c) => [c.href, c.charsPerLine]));
+
 for (const width of [320, 393, 900]) {
   await page.setViewport({ width, height: 900 });
   await page.goto(PAGE, { waitUntil: 'load' });
