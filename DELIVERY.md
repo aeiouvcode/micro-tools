@@ -2,6 +2,14 @@
 
 Rules that came from a mistake, kept here so they outlive the unit that made them.
 
+## Cut from origin/main after a fetch, and name the commit it lands on
+
+A base is only usable if the commit exists on the remote. Cut from a fetch of origin/main taken
+immediately before the bundle, and check that the base you are naming is reachable from it
+(`git merge-base --is-ancestor <base> origin/main`). Naming a base that exists only in this clone is the
+same mistake in a quieter form: the receiver cannot fast-forward onto a commit it has never seen, so the
+work gets replayed under a new id and the base in the description is stale on arrival.
+
 ## Name the base commit, not a moving ref
 
 Write "base 6c6b40c", never "fast-forward from origin/main". A branch is a moving ref: between cutting
