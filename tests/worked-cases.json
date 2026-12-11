@@ -886,9 +886,10 @@
    "word": "DIFFERS: the quote differs from the recheck"
   },
   "textContains": [
-   "\u20b9205.92"
+   "\u20b9205.92",
+   "quote lower"
   ],
   "click": true,
-  "note": "the same loan with the interest line 205.92 short: the page must read DIFFERS, state the shortfall, and not let the padded total hide it"
+  "note": "the same loan with the interest line 205.92 short: the page must read DIFFERS, state the shortfall, and not let the padded total hide it The line must also say which side is higher: a padded quote is higher than the recheck, so the mark reads quote higher, and this case's quote is lower than the recheck on interest."
  }
 ]

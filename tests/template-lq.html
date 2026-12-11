@@ -404,7 +404,11 @@ footer{margin:34px 0 0;color:var(--muted);font-size:.88rem;border-top:1px solid 
       amt.textContent = item.quotedPaise === null ? 'not given' : formatMoney(item.quotedPaise, '₹');
       var em = document.createElement('em');
       em.className = item.verdict;
-      em.textContent = item.verdict === 'match' ? 'MATCH' : item.verdict === 'differs' ? 'DIFFERS ' + formatMoney(item.diffPaise < 0n ? -item.diffPaise : item.diffPaise, '₹') : 'UNVERIFIED';
+      // A difference without a direction is a magnitude a reader has to guess the sign of, on the one
+      // page whose job is to say which side is higher. The direction rides on the line itself.
+      em.textContent = item.verdict === 'match' ? 'MATCH' : item.verdict === 'differs'
+        ? 'DIFFERS ' + formatMoney(item.diffPaise < 0n ? -item.diffPaise : item.diffPaise, '₹') + (item.diffPaise > 0n ? ', quote higher' : ', quote lower')
+        : 'UNVERIFIED';
       amt.appendChild(em);
       li.appendChild(what);
       li.appendChild(amt);

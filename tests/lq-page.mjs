@@ -105,9 +105,10 @@ const paddedGst = (paddedCharges * 18n) / 100n;
 await fill({ ...baseForm, charge1Label: 'foreclosure charge', charge1: rupees(1000n), qOutstanding: rupees(balance), qInterest: rupees(interest), qCharges: rupees(paddedCharges), qGst: rupees(paddedGst), qTotal: rupees(balance + interest + paddedCharges + paddedGst) });
 v = await verdicts();
 check('P4 padded charges: the charges line reads DIFFERS by the padding',
-  v.lines.charges && v.lines.charges.word === 'DIFFERS ' + formatMoney(paddedCharges - 1000n, '₹'), v.lines.charges);
+  v.lines.charges && v.lines.charges.word === 'DIFFERS ' + formatMoney(paddedCharges - 1000n, '₹') + ', quote higher', v.lines.charges);
 check('P4 padded charges: the outstanding line still reads MATCH', v.lines.outstanding && v.lines.outstanding.word === 'MATCH', v.lines.outstanding);
 check('P4 padded charges: the headline leads with DIFFERS', /^DIFFERS: /.test(v.word), v.word);
+check('P4 padded charges: the line itself says which side is higher', /^DIFFERS \u20b9[\d,]+\.\d\d, quote higher$/.test(v.lines.charges.word), v.lines.charges.word);
 check('P4 padded charges: the quote\'s own lines still add up', /they agree/i.test(v.sumcheck), v.sumcheck);
 check('P4 padded charges: the statement carries the question to ask', /Questions the differences raise/.test(v.statement) && /foreclosure charge|Charges/i.test(v.statement), {});
 
@@ -135,7 +136,7 @@ await fill({ ...baseForm, qOutstanding: rupees(balance + 101n), qInterest: rupee
 v = await verdicts();
 const atOneRupeeOne = v.lines.outstanding ? v.lines.outstanding.word : 'missing';
 check('P5 Rs1.00 difference reads MATCH', atOneRupee === 'MATCH', { atOneRupee });
-check('P5 Rs1.01 difference reads DIFFERS by Rs1.01', atOneRupeeOne === 'DIFFERS ₹1.01', { atOneRupeeOne });
+check('P5 Rs1.01 difference reads DIFFERS by Rs1.01 with the direction stated', atOneRupeeOne === 'DIFFERS ₹1.01, quote higher', { atOneRupeeOne });
 
 // ---- P9: Indian digit grouping on the rendered amounts --------------------------------------
 const bigTotal = '3000000.00';
