@@ -1,8 +1,14 @@
 # Internal-consistency audit of the check pages
 
-Started 12 December 2026. One question per page, the shape the critic set: **does the page's own
-arithmetic agree with the figures printed on it, and when it does not, does the page say so in one
-sentence naming both numbers?**
+Started 12 December 2026.
+
+**A check answers the question it was written for and no other, so the way to find out whether a page
+is right is to hand it a statement that is wrong and see whether it says so. Static reading finds
+candidates; only a contradicting input finds defects.**
+
+One question per page, the shape the critic set: **does the page's own arithmetic agree with the
+figures printed on it, and when it does not, does the page say so in one sentence naming both
+numbers?**
 
 Method: drive the page with a statement whose parts deliberately contradict its printed total, and
 read what the page says. A page passes only if it names both figures. A page that silently shows both
@@ -16,13 +22,26 @@ and says nothing fails, however right its arithmetic is.
 | loan-payoff-quote-check | not yet measured | has a component-sum check in the source; needs the probe |
 | recurring-deposit-maturity-check | not yet measured | has a component-sum check in the source; needs the probe |
 | deposit-maturity-check | yes | passes: principal plus interest less tax is summed against the credit, and the sum line says so |
-| full-and-final-settlement | not yet measured | no component-sum comparison found in the source: candidate for the defect |
-| move-out-settlement | not yet measured | no component-sum comparison found in the source: candidate for the defect |
-| emi-prepayment | not yet measured | no component-sum comparison found in the source: candidate for the defect |
+| full-and-final-settlement | yes | **not a check page**: it takes no figure printed elsewhere, so there is nothing to contradict. Driven with 90,000 gross, 15 of 30 days, 12 leave days, it shows 45,000 + 36,000 + 0 = 81,000 and states that the lines add exactly to the net. The sum holds by construction because the net is the sum of the displayed lines |
+| move-out-settlement | yes | **not a check page** for the same reason. Its own note says the exact total is kept beside the net and the difference named when there is one, which is the internal-sum property, not a printed-statement comparison |
+| emi-prepayment | static read only | **not a check page**: a calculator, no figure printed elsewhere to contradict |
 
-The three candidates at the bottom are where the same defect is most likely, because they total
-printed components without comparing the total against the parts. They are measured before they are
-called defects: a static read is a lead, not a finding.
+## What the audit found about its own premise
+
+Three of the nine pages were candidates for the wrong reason. They are calculators: they compute a
+figure from inputs and display it, and there is no second, printed figure for their arithmetic to
+disagree with. The defect fixed tonight - a stated total that contradicts the lines under it - needs a
+stated total, and a calculator does not have one. What a calculator owes instead is that its displayed
+lines add to its displayed total, and full-and-final and move-out both state that they do.
+
+That leaves six real check pages, the ones that take figures off a document: credit-card (defect
+found and fixed), deposit-maturity (passes), payslip (passes), electricity (looks like a pass, probe
+still owed), loan-payoff and recurring-deposit (sum checks in the source, probes still owed).
+
+The next probe for the three owed pages, per the critic: a statement whose parts contradict its printed
+total by an amount that is obviously not rounding, a second where the discrepancy is exactly one
+rupee, because that boundary is where a tolerance is wrong in one direction or the other, and a third
+where a line carries no figure at all, which must read as absent rather than as a contradiction.
 
 ## Why this matters more than another page
 
