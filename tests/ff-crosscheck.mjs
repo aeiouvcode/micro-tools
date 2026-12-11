@@ -9,16 +9,22 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { ffSettlement, ffStatementText } from '../full-and-final.mjs';
 import { noticeCharge } from '../settlement.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const casePath = process.argv[2] || join(process.env.TMPDIR || '/tmp', 'ff-cases.json');
 const pagePath = join(here, '..', 'full-and-final-settlement.html');
-for (const path of [casePath, pagePath]) {
-  if (!existsSync(path)) throw new Error(`ff-crosscheck: missing ${path}. Run python3 tests/ff-oracle.py first.`);
+// The oracle is a separate program, so this gate runs it rather than asking the reader to. A gate
+// that reports success when only its first half has run is worse than no gate, because it is trusted.
+const oracleRun = spawnSync('python3', [join(here, 'ff-oracle.py'), casePath], { encoding: 'utf8' });
+if (oracleRun.status !== 0) {
+  console.error(`${oracleRun.stdout || ''}${oracleRun.stderr || ''}`);
+  throw new Error('ff-crosscheck: the oracle failed, so this gate fails');
 }
+if (!existsSync(casePath)) throw new Error(`ff-crosscheck: the oracle wrote no cases to ${casePath}`);
+if (!existsSync(pagePath)) throw new Error(`ff-crosscheck: missing ${pagePath}`);
 
 const cases = JSON.parse(readFileSync(casePath, 'utf8'));
 const html = readFileSync(pagePath, 'utf8');

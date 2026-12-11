@@ -4,6 +4,11 @@
 //
 // Run:  node tests/ps-crosscheck.mjs
 import { writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
 import { checkPayslip } from '../payslip.mjs';
 
 let seed = 20261210;
@@ -115,3 +120,15 @@ for (let i = 0; i < 5000; i += 1) {
 
 writeFileSync('/tmp/ps-cases.json', JSON.stringify({ cases, results }, null, 0));
 console.log(`ps-crosscheck: ran ${cases.length} payslips through the engine and wrote /tmp/ps-cases.json (seed 20261210)`);
+
+// The oracle is stage two, and stage one on its own reports success whatever the engine did. So it
+// runs here, and this script fails when the oracle disagrees. There is no way to invoke half of it
+// and get a pass.
+const oracle = spawnSync('python3', [join(here, 'ps-oracle.py'), '/tmp/ps-cases.json'], { encoding: 'utf8' });
+const oracleText = `${oracle.stdout || ''}${oracle.stderr || ''}`.trim();
+console.log(oracleText.split('\n').slice(-3).join('\n'));
+if (oracle.status !== 0 || !/0 mismatches/.test(oracleText)) {
+  console.error('ps-crosscheck: the oracle disagrees with the engine, so this gate fails');
+  process.exit(1);
+}
+console.log('ps-crosscheck: the oracle agrees with the engine on every case');
