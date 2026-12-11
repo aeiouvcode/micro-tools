@@ -8,6 +8,7 @@
 // because a second request per page is the one budget this lane protects; the pages stay
 // self-contained and the component still lives in one place.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -15,7 +16,28 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
 
 const SUITE = 'Free calculators and tools';
-const UPDATED = '10 December 2026';
+
+// The date in the footer is generated, per page, from the last commit that touched that page: it says
+// what the reader is being told (when this page last changed), it is stable between commits so
+// --check keeps meaning something, and it needs nobody to remember to bump it. A build-date stamp was
+// the alternative and it is worse: every rebuild would move every page's bytes, and --check would go
+// red every morning until someone rebuilt, which teaches people to ignore a red check.
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const dateCache = new Map();
+function updatedDate(page) {
+  if (dateCache.has(page)) return dateCache.get(page);
+  let raw;
+  try {
+    raw = execFileSync('git', ['log', '-1', '--date=short', '--format=%ad', '--', page], { cwd: root, encoding: 'utf8' }).trim();
+  } catch (error) {
+    throw new Error(`nav: could not read git history for ${page}: ${error.message}`);
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) throw new Error(`nav: no commit date for ${page}, so the footer date cannot be generated; a fallback here would put one global date on every page`);
+  const [year, month, day] = raw.split('-').map(Number);
+  const text = `${day} ${MONTHS[month - 1]} ${year}`;
+  dateCache.set(page, text);
+  return text;
+}
 const START = '<!-- suite-nav -->';
 const END = '<!-- /suite-nav -->';
 
@@ -113,7 +135,7 @@ function block(page) {
   return `${START}
 <footer class="suite">
 <p class="suite-next">Next: ${links}</p>
-<p class="suite-line"><a href="./">${escape(SUITE)}</a> · ${Object.keys(TITLES).length} tools · Updated ${UPDATED}</p>
+<p class="suite-line"><a href="./">${escape(SUITE)}</a> · ${Object.keys(TITLES).length} tools · Updated ${updatedDate(page)}</p>
 </footer>
 ${END}`;
 }
