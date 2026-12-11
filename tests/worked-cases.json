@@ -325,7 +325,7 @@
    "10:15"
   ],
   "click": false,
-  "note": "every 15 min in office hours on weekdays: next after 10:00 is 10:15",
+  "note": "every 15 minutes through office hours on weekdays; the run after 10:00 is 10:15. 11 December 2026 is a Friday, so the schedule is live",
   "independent": false
  },
  {
@@ -355,13 +355,17 @@
    "json": "{\"user\":{\"roles\":[\"admin\",\"editor\"]}}",
    "pointer": "/user/roles/0"
   },
-  "read": {},
-  "expect": {},
+  "read": {
+   "result": "result"
+  },
+  "expect": {
+   "result": "\"admin\""
+  },
   "textContains": [
    "admin"
   ],
   "click": false,
-  "note": "RFC 6901 /user/roles/0 resolves to \"admin\"",
+  "note": "RFC 6901: the pointer /user/roles/0 walks the object to the roles array and takes index 0. Predicted before running that the page would show admin; it shows \"admin\", the value serialized as JSON. That is the page's convention and the better one, since it distinguishes the string from the bare word, so the case records the miss against the prediction and the expectation against the convention",
   "independent": false
  },
  {
@@ -1183,5 +1187,86 @@
    "exempt": 140000
   },
   "note": "least of three by hand with the metro limb: HRA received 3,00,000; 50% of basic 3,00,000; rent 2,00,000 less 60,000 = 1,40,000. The rent limb decides at 1,40,000"
+ },
+ {
+  "tool": "json-formatter.html",
+  "independent": true,
+  "set": {
+   "t": "{\"b\":1,\"a\":[true,null]}"
+  },
+  "read": {
+   "t": "t"
+  },
+  "expect": {
+   "t": "{\n  \"b\": 1,\n  \"a\": [\n    true,\n    null\n  ]\n}"
+  },
+  "click": true,
+  "note": "the expected text is written here as a literal, from the JSON grammar and two-space indentation, before the page was run: keys keep their order, one value per line, arrays indented one level with each element on its own line. The output lands back in the input textarea (id t): fmt, min and val are the buttons"
+ },
+ {
+  "tool": "cron-next-runs.html",
+  "independent": true,
+  "set": {
+   "expr": "0 9 * * 1",
+   "start": "2026-12-12T00:00"
+  },
+  "read": {
+   "runs": "runs"
+  },
+  "match": {
+   "runs": "Dec\\s+14,?\\s+2026[^\\n]*9:00\\s*AM"
+  },
+  "click": true,
+  "note": "0 9 * * 1 is 09:00 every Monday. 12 December 2026 is a Saturday, so the first run is Monday 14 December 2026 at 09:00, then the 21st and the 28th, worked out from the calendar before the page was run. The page renders each run in the browser locale, so the expectation is stated as that rendering of the same instant: the first line must name 14 December 2026 and 9:00 AM"
+ },
+ {
+  "tool": "myers-diff.html",
+  "independent": true,
+  "set": {
+   "before": "a\nb\nc",
+   "after": "a\nc\nd"
+  },
+  "read": {
+   "adds": "adds",
+   "removes": "removes"
+  },
+  "expect": {
+   "removes": 1,
+   "adds": 1
+  },
+  "click": true,
+  "note": "the shortest edit script from a,b,c to a,c,d removes one line (b) and adds one (d); counts derived from the two sequences before the page was run"
+ },
+ {
+  "tool": "json-schema-validator.html",
+  "independent": true,
+  "set": {
+   "schema": "{\"type\":\"object\",\"required\":[\"name\"],\"properties\":{\"name\":{\"type\":\"string\"}}}",
+   "data": "{\"name\":7}"
+  },
+  "read": {
+   "status": "status",
+   "errors": "errors"
+  },
+  "match": {
+   "status": "^Invalid \\(1 error",
+   "errors": "name"
+  },
+  "note": "the schema requires a name that is a string; the document supplies a number. A validator must reject it, report exactly one error, and name the failing member. Predicted before the page was run, from the schema keywords alone: required is satisfied, type is not"
+ },
+ {
+  "tool": "json-schema-validator.html",
+  "independent": true,
+  "set": {
+   "schema": "{\"type\":\"object\",\"required\":[\"name\"],\"properties\":{\"name\":{\"type\":\"string\"}}}",
+   "data": "{\"name\":\"Ada\"}"
+  },
+  "read": {
+   "status": "status"
+  },
+  "expect": {
+   "status": "Valid"
+  },
+  "note": "the same schema and a document that satisfies it: a name, and a string. The verdict must be valid and carry no errors. Predicted before the page was run. Together with the case above this pins both directions, so a validator that always says valid or always says invalid fails one of them"
  }
 ]

@@ -31,6 +31,30 @@ const cases = JSON.parse(readFileSync(join(here, 'worked-cases.json'), 'utf8'));
 const only = process.argv.includes('--tool') ? process.argv[process.argv.indexOf('--tool') + 1] : null;
 const selftest = process.argv.includes('--selftest');
 
+// A case whose expectation is not attached to a read compares undefined with a value and reports a
+// mismatch nobody can act on. So the case file is checked before any page is opened: every expect
+// and match label must be read, and an empty case list is a failure, not a pass.
+function validateCases(list) {
+  const faults = [];
+  if (!Array.isArray(list) || list.length === 0) faults.push('the case file holds no cases');
+  (list || []).forEach((c, index) => {
+    const read = Object.keys(c.read || {});
+    for (const label of Object.keys(c.expect || {})) {
+      if (!read.includes(label)) faults.push(`case ${index} (${c.tool}) expects ${label} but never reads it`);
+    }
+    for (const label of Object.keys(c.match || {})) {
+      if (!read.includes(label)) faults.push(`case ${index} (${c.tool}) matches ${label} but never reads it`);
+    }
+    if (!c.tool || !existsSync(join(ROOT, c.tool))) faults.push(`case ${index} names no page that exists: ${c.tool}`);
+  });
+  if (faults.length) {
+    console.error('case file is not usable:');
+    for (const fault of faults) console.error(`  ${fault}`);
+    process.exit(2);
+  }
+}
+validateCases(cases);
+
 const server = createServer((request, response) => {
   const name = String(request.url || '/').split('?')[0].replace(/^\//, '');
   const file = join(ROOT, name);
