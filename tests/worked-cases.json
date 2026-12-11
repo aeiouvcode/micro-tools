@@ -1333,5 +1333,46 @@
    "complete": "9780306406157"
   },
   "note": "GTIN-13 weights alternate 1 and 3 from the left: 9+21+8+0+3+0+6+12+0+18+1+15 = 93, so the check digit is (10 - 93 mod 10) mod 10 = 7 and the complete code is 9780306406157, which is the published ISBN of a well-known book. Computed before the page was run"
+ },
+ {
+  "tool": "deposit-maturity-check.html",
+  "independent": true,
+  "set": {
+   "principal": "100000",
+   "rate": "7.1",
+   "termMonths": "24",
+   "credited": "115114.20",
+   "tdsMode": "0",
+   "qInterest": "15114.20",
+   "qTds": "0"
+  },
+  "read": {
+   "verdictWord": "verdictWord",
+   "result": "result"
+  },
+  "match": {
+   "verdictWord": "MATCH",
+   "result": "1,?15,?114\\.20"
+  },
+  "note": "1,00,000 at 7.1 per cent a year, compounded quarterly, 24 months is 8 completed quarters: each quarter multiplies the balance by 1 + 7.1/400 and rounds to the paise, giving 1,15,114.20 at maturity, interest 15,114.20. Computed quarter by quarter in exact fractions before the page was run. The credited figure is the one a bank statement would show, so the verdict must be MATCH. First run came back UNVERIFIED with \"No rate of tax at source was named\": the page refuses to assume a TDS rate, which is the right behaviour and my input was incomplete, so the case now names nil TDS explicitly. The receipt interest is named as well, 15,114.20, computed the same way. The tax deducted is named as nil too, because the page treats a line it cannot verify as unverified overall rather than matched"
+ },
+ {
+  "tool": "deposit-maturity-check.html",
+  "independent": true,
+  "set": {
+   "principal": "100000",
+   "rate": "7.1",
+   "termMonths": "24",
+   "credited": "115214.20",
+   "tdsMode": "0",
+   "qInterest": "15114.20"
+  },
+  "read": {
+   "verdictWord": "verdictWord"
+  },
+  "match": {
+   "verdictWord": "DIFFERS"
+  },
+  "note": "the same deposit with 100 rupees more credited than the rule gives. The page must not report MATCH: 100 rupees is 100 times its own 1-rupee tolerance. This pins the other direction, so a page that always says MATCH fails here and a page that always says DIFFERS fails above. First run came back UNVERIFIED with \"No rate of tax at source was named\": the page refuses to assume a TDS rate, which is the right behaviour and my input was incomplete, so the case now names nil TDS explicitly. The receipt interest is named as well, 15,114.20, computed the same way"
  }
 ]

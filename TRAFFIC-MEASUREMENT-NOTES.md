@@ -31,6 +31,14 @@ not a substitute.
 
 This comes first because the analytics answer depends on it.
 
+### The options, one line each
+
+- **a. Keep `aeiouvcode.github.io`.** No spend. The site can never be proxied, so server-side analytics is impossible and every counter below is a script that breaks the zero-external-requests property.
+- **b. Buy a domain and move the fleet to it. ← recommended** One registration a year, about ten minutes of DNS and one `CNAME` file. Unlocks proxying, and with it a counter that adds nothing to any page.
+- **c. Buy the domain now, move the pages later.** Same spend as b, no risk to the live site today, but it only pays off when the move happens.
+
+### Why
+
 ### a. Keep `aeiouvcode.github.io` (status quo)
 - **Cost:** nothing, today.
 - **What it forecloses:** a `github.io` hostname is GitHub's DNS. He cannot point it at Cloudflare or
@@ -68,6 +76,16 @@ worth, and without it the analytics decision below is permanently the worse vers
 ---
 
 ## 2. Do we put a traffic counter on the pages, and which one?
+
+### The options, one line each
+
+- **a. Nothing.** No spend, no script, no data. The lane stays unmeasurable.
+- **b. GoatCounter, hosted, free. ← recommended if 1 is a** No cookies, no personal data, one ~3.5 KB script, free, removable by deleting one line. Loses about a third of pageviews to ad-blockers by its own estimate.
+- **c. Cloudflare Web Analytics. ← recommended if 1 is b** Free, cookieless. As a script on Pages it is a beacon like the others; once the domain is proxied it becomes edge analytics with **no script on any page**.
+- **d. Plausible.** Best dashboard, no cookies, but $9 a month from the first pageview.
+- **e. Self-host GoatCounter.** Full control, a few dollars a month, and a backend to keep alive, which contradicts the architecture.
+
+### Why
 
 ### a. No. Leave the fleet with no measurement
 - **What it collects:** nothing. **Account:** none. **Cookies:** none. **Script:** none.
@@ -134,6 +152,19 @@ worth, and without it the analytics decision below is permanently the worse vers
   fleet is built on. It is the only option that keeps every byte in his own hands.
 
 ---
+
+## What already exists, with the switch off
+
+The mechanism is built and does nothing: `analytics.mjs` plus `analytics.json` (`enabled: false`), which
+injects the vendor's own snippet before `</body>` for whichever branch he picks. `tests/analytics-flag.mjs`
+proves the part that matters while the answer is outstanding: **with the flag off, every one of the 38
+pages it writes is byte-identical to the page in the tree**, so the live site cannot drift. It also
+proves the two snippets are each added exactly once, that a counter with no site code or token is
+refused rather than shipped broken, and that no page in the tree carries a counter today. Run
+`node analytics.mjs --check` and it fails if the flag and the tree ever disagree.
+
+When he answers, it is one field in that file, not a rebuild of the idea. No account, site code or
+token exists anywhere in the repo, and none is needed until he says yes.
 
 ## What changes in the repo if he says yes
 
