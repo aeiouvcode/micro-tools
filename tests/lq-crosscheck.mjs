@@ -77,6 +77,24 @@ check('P1b one month at 9% on 9,60,789.05 is 7,205.92 by hand', monthlyInterestP
 check('P1b 31 days at 9% on the same balance is 7,344.11 by hand', dailyInterestPaise(96078905n, 900n, 31) === HAND_DAILY_31, dailyInterestPaise(96078905n, 900n, 31).toString());
 check('P1b the monthly figure is a month of the annual rate, not a hundredth of it', monthlyInterestPaise(100000000n, 900n) === 750000n, monthlyInterestPaise(100000000n, 900n).toString());
 
+// ---- P1c: three whole cases computed outside this repo, in exact decimal, round half up -------
+// Supplied by the critic and reproduced here independently before being trusted: monthly rests,
+// interest rounded to the paise each month, EMI taken as given. Each row is principal, rate, term,
+// EMIs paid, days to payoff, EMI, balance, monthly interest, daily interest. The daily interest is
+// at 365 a year; the last column of the critic's table is the daily-basis total, which is why it
+// differs from the page's monthly-basis total by the gap between the two interest figures.
+const HAND_CASES = [
+  { label: 'A', principal: 100000000n, rateMicro: 1200n, term: 24, paid: 12, emi: 4707347n, days: 30, balance: 52981559n, monthly: 529816n, daily: 522558n },
+  { label: 'B', principal: 50000000n, rateMicro: 925n, term: 60, paid: 24, emi: 1043995n, days: 15, balance: 32710482n, monthly: 252143n, daily: 124345n },
+  { label: 'C', principal: 250000000n, rateMicro: 850n, term: 240, paid: 36, emi: 2169558n, days: 20, balance: 233715026n, monthly: 1655481n, daily: 1088536n },
+];
+for (const c of HAND_CASES) {
+  const sched = schedule(c.principal, c.rateMicro, c.term, c.paid, c.emi);
+  check(`P1c ${c.label}: the balance after ${c.paid} EMIs is ${c.balance} paise`, sched.balancePaise === c.balance, { got: sched.balancePaise.toString(), want: c.balance.toString() });
+  check(`P1c ${c.label}: one month's interest is ${c.monthly} paise`, monthlyInterestPaise(c.balance, c.rateMicro) === c.monthly, monthlyInterestPaise(c.balance, c.rateMicro).toString());
+  check(`P1c ${c.label}: ${c.days} days of interest is ${c.daily} paise`, dailyInterestPaise(c.balance, c.rateMicro, c.days) === c.daily, dailyInterestPaise(c.balance, c.rateMicro, c.days).toString());
+}
+
 // ---- P2: how far a sub-paise EMI convention moves the balance --------------------------------
 // The page rounds the EMI to the paise. This runs the same schedule with the EMI held at its
 // exact fractional value in milli-paise, which is the friendliest possible other convention, and
