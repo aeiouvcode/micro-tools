@@ -115,14 +115,33 @@ const RUN = (fields) => `(() => {
   const note = document.getElementById('headlineNote');
   const err = document.getElementById('err');
   const out = document.getElementById('out');
-  const rows = Array.from(document.querySelectorAll('#lines tbody tr')).map((tr) =>
-    Array.from(tr.children).map((td) => td.textContent.trim()));
+  // a line's verdict now sits in the band beneath it, so each row is reported as its four cells
+  // plus the band's text - the same five values the checks were written against.
+  const rows = (() => {
+    const trs = Array.from(document.querySelectorAll('#lines tbody tr'));
+    const out = [];
+    for (let i = 0; i < trs.length; i += 1) {
+      if (trs[i].classList.contains('vband')) continue;
+      const cells = Array.from(trs[i].children).map((td) => td.textContent.trim());
+      const band = trs[i + 1] && trs[i + 1].classList.contains('vband') ? trs[i + 1].textContent.trim() : '';
+      out.push(cells.concat([band]));
+    }
+    return out;
+  })();
   const readings = Array.from(document.querySelectorAll('#readings tbody tr')).map((tr) =>
     Array.from(tr.children).map((td) => td.textContent.trim()));
   const linesEl = document.getElementById('lines');
   const linesWrap = linesEl.parentElement;
+  // A child wider than its cell does not always make the cell report scrollWidth > clientWidth, so
+  // measure each child against the cell's content box as well. The earlier version of this check was
+  // green while an 18px-wide pill sat outside its cell.
   const cellsOver = Array.from(linesEl.querySelectorAll('th,td'))
-    .filter((cell) => cell.scrollWidth > cell.clientWidth + 1)
+    .filter((cell) => {
+      if (cell.scrollWidth > cell.clientWidth + 1) return true;
+      const cs = getComputedStyle(cell);
+      const box = cell.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      return Array.from(cell.children).some((child) => child.getBoundingClientRect().width > box + 1);
+    })
     .map((cell) => cell.textContent.trim().slice(0, 20));
   const whenEl = linesEl.querySelector('.when');
   const whenLine = whenEl ? parseFloat(getComputedStyle(whenEl).lineHeight) || 20 : 20;

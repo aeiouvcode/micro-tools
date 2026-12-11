@@ -48,7 +48,17 @@ button.small{min-height:44px;padding:8px 12px;font-size:16px}
 .note{color:var(--muted);font-size:14px;margin:8px 0 0}
 table{border-collapse:collapse;width:100%;font-size:16px;table-layout:fixed}
 #lines th,#lines td{box-sizing:border-box}
-#lines th:nth-child(1){width:24%}#lines th:nth-child(2){width:21%}#lines th:nth-child(3){width:18%}#lines th:nth-child(4){width:18%}#lines th:nth-child(5){width:19%}
+#lines th:nth-child(1){width:28%}#lines th:nth-child(2){width:26%}#lines th:nth-child(3){width:23%}#lines th:nth-child(4){width:23%}
+#lines tr.vrow>td:first-child{border-left:3px solid transparent}
+#lines tr.vrow.v-match>td:first-child{border-left-color:#1f5a33}
+#lines tr.vrow.v-differs>td:first-child{border-left-color:#8d2b2b}
+#lines tr.vrow.v-cannot>td:first-child{border-left-color:#8a4b12}
+#lines tr.vband>td{padding:5px 6px 11px 8px;border-left:3px solid transparent;text-align:left}
+#lines tr.vband.v-match>td{border-left-color:#1f5a33}
+#lines tr.vband.v-differs>td{border-left-color:#8d2b2b}
+#lines tr.vband.v-cannot>td{border-left-color:#8a4b12}
+#lines tr.vband .why{margin-left:7px}
+#lines tr.vband .verdict{font-size:12px;padding:2px 8px}
 .when{display:block;white-space:nowrap}
 .when.wrap{white-space:normal}
 .kind,.why{display:block;color:var(--muted);font-size:12px;line-height:1.3;margin-top:2px;font-weight:500}
@@ -125,7 +135,7 @@ ul{padding-left:20px}
   </div>
   <h2>The lines</h2>
   <p class="note">All amounts in rupees. Each line carries the kind of movement under its date.</p>
-  <div class="scroll"><table id="lines"><thead><tr><th>Date</th><th>Amount</th><th>Interest</th><th>Charged</th><th>Verdict</th></tr></thead><tbody></tbody></table></div>
+  <div class="scroll"><table id="lines"><thead><tr><th>Date</th><th>Amount</th><th>Interest</th><th>Charged</th></tr></thead><tbody></tbody></table></div>
   <h2>The two readings</h2>
   <div class="scroll"><table id="readings"><thead><tr><th>Reading</th><th>Interest</th><th>Daily rate</th><th>Line rounding</th></tr></thead><tbody></tbody></table></div>
   <p class="note" id="readingNote"></p>
@@ -279,7 +289,7 @@ ul{padding-left:20px}
       var lineHigh = lineA && lineB ? Math.max(lineA.interest, lineB.interest) : computed;
       var verdict, label;
       if (r.kind === 'charge') {
-        if (r.charged === null) { verdict = 'cannot'; label = 'CANNOT CHECK: no figure entered'; }
+        if (r.charged === null) { verdict = 'cannot'; label = 'UNVERIFIED: no figure entered'; }
         else if (r.charged <= 0.01) { verdict = 'match'; label = 'MATCH: not charged'; }
         else { verdict = 'differs'; label = 'DIFFERS: a charge was charged interest'; }
       } else if (r.kind !== 'purchase') {
@@ -287,11 +297,11 @@ ul{padding-left:20px}
       } else if (r.charged === null) {
         // nothing was charged and nothing was due: a match, not a line nobody can check
         if (lineHigh <= 0.01) { verdict = 'match'; label = 'MATCH: nothing to charge'; }
-        else { verdict = 'cannot'; label = 'CANNOT CHECK: no figure entered'; }
+        else { verdict = 'cannot'; label = 'UNVERIFIED: no figure entered'; }
       } else if (Math.abs(lineLow - r.charged) <= 1 || Math.abs(lineHigh - r.charged) <= 1) {
         verdict = 'match'; label = 'MATCH';
       } else if (r.charged > lineLow - 1 && r.charged < lineHigh + 1) {
-        verdict = 'cannot'; label = 'CANNOT CHECK: inside the two readings';
+        verdict = 'cannot'; label = 'UNVERIFIED: inside the two readings';
       } else {
         verdict = 'differs'; label = 'DIFFERS';
       }
@@ -300,10 +310,14 @@ ul{padding-left:20px}
       tr.innerHTML = '<td><span class="when">' + when(r.date) + '</span><small class="kind">' + KIND_NAME[r.kind] + '</small></td>' +
         '<td class="num">' + amount(r.amount) + '</td>' +
         '<td class="num">' + (r.kind === 'purchase' ? amount(computed) : '&ndash;') + '</td>' +
-        '<td class="num">' + (r.charged === null ? '&ndash;' : amount(r.charged)) + '</td>' +
-        '<td><span class="verdict v-' + verdict + '">' + parts[0] + '</span>' +
-        (parts[1] ? '<small class="why">' + parts[1] + '</small>' : '') + '</td>';
+        '<td class="num">' + (r.charged === null ? '&ndash;' : amount(r.charged)) + '</td>';
+      tr.className = 'vrow v-' + verdict;
       tbody.appendChild(tr);
+      var band = document.createElement('tr');
+      band.className = 'vband v-' + verdict;
+      band.innerHTML = '<td colspan="4"><span class="verdict v-' + verdict + '">' + parts[0] + '</span>' +
+        (parts[1] ? '<small class="why">' + parts[1] + '</small>' : '') + '</td>';
+      tbody.appendChild(band);
     });
 
     // The interest column must add to the total it sits under. The total is rounded once, on the
@@ -317,10 +331,14 @@ ul{padding-left:20px}
       var adjText = money(adjA / 100);
       var adjRow = document.createElement('tr');
       adjRow.id = 'rounding-row';
+      adjRow.className = 'vrow v-match';
       adjRow.innerHTML = '<td><span class="when">&ndash;</span><small class="kind">rounding</small></td>' +
-        '<td class="num">&ndash;</td><td class="num">' + amount(adjA / 100) + '</td><td class="num">&ndash;</td>' +
-        '<td><span class="verdict v-match">MATCH</span><small class="why">the lines above add to the total</small></td>';
+        '<td class="num">&ndash;</td><td class="num">' + amount(adjA / 100) + '</td><td class="num">&ndash;</td>';
       tbody.appendChild(adjRow);
+      var adjBand = document.createElement('tr');
+      adjBand.className = 'vband v-match';
+      adjBand.innerHTML = '<td colspan="4"><span class="verdict v-match">MATCH</span><small class="why">the lines above add to the total</small></td>';
+      tbody.appendChild(adjBand);
     }
 
     // the statement's own total is a line in the same list, never a summary standing above it
@@ -329,17 +347,21 @@ ul{padding-left:20px}
       if (!(chargedTotal >= 0)) return fail('The interest the statement charged must be zero or more.');
       var v, lab;
       if (Math.abs(a.total - chargedTotal) <= 1 || Math.abs(b.total - chargedTotal) <= 1) { v = 'match'; lab = 'MATCH'; }
-      else if (chargedTotal > low - 1 && chargedTotal < high + 1) { v = 'cannot'; lab = 'cannot check: inside the two readings'; }
+      else if (chargedTotal > low - 1 && chargedTotal < high + 1) { v = 'cannot'; lab = 'unverified: inside the two readings'; }
       else { v = 'differs'; lab = 'DIFFERS'; }
       verdicts.push({ verdict: v, label: lab, kind: 'total' });
       var tr = document.createElement('tr');
       var tparts = lab.split(': ');
+      tr.className = 'vrow v-' + v;
       tr.innerHTML = '<td><span class="when wrap">total</span></td>' +
         '<td class="num">&ndash;</td><td class="num">' + amount(perA.total) + '</td>' +
-        '<td class="num">' + amount(chargedTotal) + '</td>' +
-        '<td><span class="verdict v-' + v + '">' + tparts[0] + '</span>' +
-        (tparts[1] ? '<small class="why">' + tparts[1] + '</small>' : '') + '</td>';
+        '<td class="num">' + amount(chargedTotal) + '</td>';
       tbody.appendChild(tr);
+      var tBand = document.createElement('tr');
+      tBand.className = 'vband v-' + v;
+      tBand.innerHTML = '<td colspan="4"><span class="verdict v-' + v + '">' + tparts[0] + '</span>' +
+        (tparts[1] ? '<small class="why">' + tparts[1] + '</small>' : '') + '</td>';
+      tbody.appendChild(tBand);
     }
 
     var rbody = document.querySelector('#readings tbody');
