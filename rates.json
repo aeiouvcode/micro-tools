@@ -592,6 +592,80 @@
         "gst-calculator.html"
       ],
       "verified": "2026-12-12"
+    },
+    {
+      "id": "tds.194a.rate",
+      "label": "TDS on interest under section 194A",
+      "value": 10,
+      "display": "10",
+      "unit": "percent",
+      "headline": "TDS on deposit interest 10% where PAN is given",
+      "pages": [
+        "deposit-maturity-check.html",
+        "recurring-deposit-maturity-check.html"
+      ],
+      "page_value": "10",
+      "source": "https://traces61contents.tdscpc.gov.in/en/tds-2025-2026.html",
+      "source_title": "TRACES, TDS rates for financial year 2025-26, section 194A",
+      "source_date": "2025-04-01",
+      "verified": "2026-12-12",
+      "provenance": "primary",
+      "note": "Section 194A of the Income-tax Act 1961: interest other than interest on securities is taxed at source at 10% where a valid PAN is furnished."
+    },
+    {
+      "id": "tds.194a.noPan",
+      "label": "TDS on interest under section 194A where no PAN is furnished",
+      "value": 20,
+      "display": "20",
+      "unit": "percent",
+      "headline": "20% where no valid PAN",
+      "pages": [
+        "deposit-maturity-check.html",
+        "recurring-deposit-maturity-check.html"
+      ],
+      "page_value": "20",
+      "source": "https://traces61contents.tdscpc.gov.in/en/tds-2025-2026.html",
+      "source_title": "TRACES, TDS rates for financial year 2025-26, section 194A",
+      "source_date": "2025-04-01",
+      "verified": "2026-12-12",
+      "provenance": "primary",
+      "note": "The same table: 20% where the PAN is not furnished or is invalid."
+    },
+    {
+      "id": "pf.edli.rate",
+      "label": "EDLI contribution",
+      "value": 0.5,
+      "display": "0.5",
+      "unit": "percent of wages",
+      "headline": "EDLI 0.5%",
+      "pages": [
+        "payslip-deduction-check.html"
+      ],
+      "page_value": "0.5",
+      "source": "https://www.epfo.gov.in/wp-content/themes/epfo-child/assets/pdfs/ContributionRate.pdf",
+      "source_title": "EPFO contribution rate table (EDLI 0.5% with effect from 1 June 2018)",
+      "source_date": "2018-06-01",
+      "verified": "2026-12-12",
+      "provenance": "primary",
+      "note": "The EPFO table shows EDLI at 0.5% of wages, employer share."
+    },
+    {
+      "id": "pf.admin.rate",
+      "label": "EPF administrative charges",
+      "value": 0.5,
+      "display": "0.50",
+      "unit": "percent of wages",
+      "headline": "EPF administrative charges 0.50%",
+      "pages": [
+        "payslip-deduction-check.html"
+      ],
+      "page_value": "0.5",
+      "source": "https://www.epfo.gov.in/wp-content/themes/epfo-child/assets/pdfs/ContributionRate.pdf",
+      "source_title": "EPFO contribution rate table (administrative charges 0.50% with effect from 1 June 2018, minimum Rs 75 a month)",
+      "source_date": "2018-06-01",
+      "verified": "2026-12-12",
+      "provenance": "primary",
+      "note": "The same table: 0.50% of wages for EPF administrative charges, with a minimum monthly amount."
     }
   ]
 }

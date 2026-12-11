@@ -39,7 +39,9 @@ for (const r of rates) {
   check(`rates.json ${r.id} records when it was last checked`, verified, r.verified || null);
   if (verified) {
     const age = Math.round((now - Date.parse(r.verified + 'T00:00:00Z')) / 86400000);
-    check(`rates.json ${r.id} was checked within ${staleAfterDays} days`, age <= staleAfterDays, { verified: r.verified, age_days: age });
+    const where = (r.pages || []).join(', ') || 'no page';
+    check(`rates.json ${r.id} (used by ${where}) was last checked on ${r.verified}, ${age} days ago, inside the ${staleAfterDays}-day window`,
+      age <= staleAfterDays, { rate: r.id, pages: where, last_checked: r.verified, age_days: age, recheck: 'open the source and confirm the value, then set verified to the date you did it' });
   }
   const used = r.used !== false;
   check(`rates.json ${r.id} ${used ? 'names the page that computes on it' : 'is marked unused with a reason'}`, used ? (Array.isArray(r.pages) && r.pages.length > 0) : /No page computes on this/.test(r.note || ''), r.pages || r.note || null);
@@ -92,6 +94,30 @@ check('the ESI employee rate the payslip page suggests is the one in rates.json'
 const hra = page('hra-exemption.html');
 check('the HRA page states the metro limb rates.json records', hra.includes(`${byId['hra.metro.rate'].value}%`) || hra.includes('50%'), byId['hra.metro.rate'].value);
 check('the HRA page states the non-metro limb rates.json records', hra.includes(`${byId['hra.nonmetro.rate'].value}%`) || hra.includes('40%'), byId['hra.nonmetro.rate'].value);
+
+// ---- no page suggests a statutory figure as a default it cannot source ---------------------------
+// Professional tax is a state slab. A page that opens with 2,400 in the field is making a claim about
+// the reader's state that it has no source for, so the field starts empty and says why.
+const inhand = page('in-hand-salary-manual.html');
+const ptField = /<input id="pt"[^>]*>/.exec(inhand)[0];
+check('the professional-tax field carries no default figure', !/\bvalue="/.test(ptField), ptField);
+check('the professional-tax field says the figure varies by state', /varies by state/.test(ptField) && /state slab, not a national figure/.test(inhand), ptField);
+const tdsField = /<input id="tds"[^>]*>/.exec(inhand)[0];
+check('the TDS field carries no default figure either', !/\bvalue="/.test(tdsField), tdsField);
+
+// ---- the TDS options and the EPFO charges the pages carry ---------------------------------------
+const dm = page('deposit-maturity-check.html');
+const rd = page('recurring-deposit-maturity-check.html');
+const wantTds = [0, num(byId['tds.194a.rate'].value), num(byId['tds.194a.noPan'].value)];
+const depositRates = /TDS_RATES = \[([^\]]*)\]/.exec(dm)[1].split(',').map((x) => Number(x.trim()));
+check('the deposit page offers the 194A rates rates.json records', JSON.stringify(depositRates) === JSON.stringify(wantTds), { page: depositRates, rates: wantTds });
+const selectBlock = /id="tdsMode"[\s\S]*?<\/select>/.exec(rd)[0];
+const optionRates = [...selectBlock.matchAll(/<option value="(\d+)"/g)].map((m) => Number(m[1]));
+check('the recurring deposit page offers the 194A rates rates.json records', JSON.stringify(optionRates) === JSON.stringify(wantTds), { page: optionRates, rates: wantTds });
+const edli = /id="edliRate"[^>]*placeholder="([\d.]+)"/.exec(ps);
+const admin = /id="adminRate"[^>]*placeholder="([\d.]+)"/.exec(ps);
+check('the payslip page suggests the EDLI rate in rates.json', edli && Number(edli[1]) === Number(byId['pf.edli.rate'].value), { page: edli && edli[1], rates: byId['pf.edli.rate'].value });
+check('the payslip page suggests the administrative charge in rates.json', admin && Number(admin[1]) === Number(byId['pf.admin.rate'].value), { page: admin && admin[1], rates: byId['pf.admin.rate'].value });
 
 // ---- the control: a deliberately wrong comparison must fail ------------------------------------
 const control = num(byId['gst.slab.standard'].value) + 1;
