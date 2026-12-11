@@ -147,3 +147,23 @@ a phone. What was measured is the served bytes and the layout conditions at five
 browser; what was not measured is a real device and a real thumb. The bar asks for a phone run before
 go-live, and it was not met for either page. That is a gap in the process, not a claim about the pages,
 and it is written here rather than left to be noticed.
+
+## Outcome, P10 on the served bytes
+
+| # | Result | Figure |
+| --- | --- | --- |
+| P10 | PASS | served sha256 f416a505de358632fc4b55e1c9828dde31bd7ef7f65f50b037eb1e63d78e3fef, the local file's own hash, at 59,516 bytes raw; transferred 25,467 bytes with Content-Encoding gzip, 1,068 under the local gzip -9 figure of 26,535 |
+
+Measured at 05:51 on 11 December 2026 from the origin, after the push went d2fc0d7 to 6c6b40c. The sha
+was checked before anything was measured and matched on the first fetch, so this is the pushed build and
+not a lagged neighbour. Three compressed fetches and one plain one: 25,467 bytes each time with gzip,
+59,516 without, and the headers carry content-encoding: gzip and vary: Accept-Encoding with
+content-length 25,467.
+
+The prediction was "about 25,600" from the local gzip -9 figure. The served number came in 1,068 bytes
+under the local figure, the same relationship the other pages show, and it is the transferred figure that
+gates, not the local one.
+
+The neighbours moved as predicted: electricity-bill-check.html is served at e77897f1 at 50,772 bytes, the
+footer digit and nothing else, and index.html at 1b1a7471 at 14,475 bytes carrying both the payslip card
+and the relay's hit-target change, saying "Search 35 tools".
