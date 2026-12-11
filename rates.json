@@ -49,7 +49,7 @@
       "value": 25000,
       "display": "25,000",
       "unit": "rupees a month",
-      "headline": "PF wage ceiling ₹25,000 a month",
+      "headline": "PF wage ceiling \u20b925,000 a month",
       "pages": [
         "payslip-deduction-check.html"
       ],
@@ -80,7 +80,7 @@
       "value": 2083,
       "display": "2,083",
       "unit": "rupees a month",
-      "headline": "EPS cap ₹2,083 a month",
+      "headline": "EPS cap \u20b92,083 a month",
       "pages": [
         "payslip-deduction-check.html"
       ],
@@ -206,7 +206,7 @@
       "value": 2000000,
       "display": "20,00,000",
       "unit": "rupees, the most that is payable to one employee",
-      "headline": "gratuity ceiling ₹20,00,000",
+      "headline": "gratuity ceiling \u20b920,00,000",
       "pages": [
         "full-and-final-settlement.html"
       ],
@@ -492,6 +492,50 @@
         "kind": "unfingerprintable",
         "why": "incometaxindia.gov.in answers a scripted fetch with 403"
       }
+    },
+    {
+      "id": "gst.slab.merit",
+      "label": "GST merit rate",
+      "value": 5,
+      "display": "5",
+      "unit": "percent",
+      "effective_from": "2025-09-22",
+      "provenance": "primary",
+      "source": "https://gstcouncil.gov.in/sites/default/files/2025-09/press_release_press_information_bureau.pdf",
+      "note": "56th GST Council, 3 September 2025: two-rate structure of 5% merit and 18% standard, effective 22 September 2025"
+    },
+    {
+      "id": "gst.slab.standard",
+      "label": "GST standard rate",
+      "value": 18,
+      "display": "18",
+      "unit": "percent",
+      "effective_from": "2025-09-22",
+      "provenance": "primary",
+      "source": "https://gstcouncil.gov.in/sites/default/files/2025-09/press_release_press_information_bureau.pdf",
+      "note": "replaces the 12% and 28% general slabs from 22 September 2025"
+    },
+    {
+      "id": "gst.slab.demerit",
+      "label": "GST demerit rate",
+      "value": 40,
+      "display": "40",
+      "unit": "percent",
+      "effective_from": "2026-02-01",
+      "provenance": "primary",
+      "source": "https://www.pib.gov.in/PressNoteDetails.aspx?ModuleId=3&NoteId=155151&id=155151&lang=2&reg=3",
+      "note": "pan masala, tobacco, cigarettes and bidis, aerated and caffeinated drinks, super-luxury goods. Tobacco moved from 28% to 40% on the retail sale price from 1 February 2026 under Central Tax Notifications 19 and 20 of 2025, compensation cess nil from that date"
+    },
+    {
+      "id": "gst.slab.precious",
+      "label": "GST on precious metals and stones",
+      "value": 3,
+      "display": "3",
+      "unit": "percent",
+      "effective_from": "2017-07-01",
+      "provenance": "primary",
+      "source": "https://gstcouncil.gov.in/sites/default/files/2025-09/press_release_press_information_bureau.pdf",
+      "note": "3% on gold, silver and precious metals and 0.25% on rough diamonds continue through the 2025 rationalisation"
     }
   ]
 }

@@ -4,9 +4,9 @@
 <meta charset="utf-8"><meta name="nav" content="Pay, tax and settlements">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GST Calculator - Add or Remove GST, CGST/SGST/IGST Split</title>
-<meta name="description" content="Free GST calculator for India: add GST to a price or extract it from a GST-inclusive amount. All real slabs (0.25%, 3%, 5%, 12%, 18%, 28%) with CGST/SGST or IGST breakup.">
+<meta name="description" content="Free GST calculator for India: add GST to a price or extract it from a GST-inclusive amount. The slabs in force from 22 September 2025 (0.25%, 3%, 5%, 18% and the 40% demerit rate), with CGST/SGST or IGST breakup.">
 <link rel="canonical" href="https://aeiouvcode.github.io/micro-tools/gst-calculator.html"><link rel="icon" href="favicon.ico">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"GST Calculator","description":"Free GST calculator for India: add GST to a price or extract it from a GST-inclusive amount. All real slabs (0.25%, 3%, 5%, 12%, 18%, 28%) with CGST/SGST or IGST breakup.","url":"https://aeiouvcode.github.io/micro-tools/gst-calculator.html","applicationCategory":"FinanceApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":"en"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"GST Calculator","description":"Free GST calculator for India: add GST to a price or extract it from a GST-inclusive amount. The slabs in force from 22 September 2025 (0.25%, 3%, 5%, 18% and the 40% demerit rate), with CGST/SGST or IGST breakup.","url":"https://aeiouvcode.github.io/micro-tools/gst-calculator.html","applicationCategory":"FinanceApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":"en"}</script>
 <meta name="theme-color" content="#faf7f2">
 <style>
   .tie{font-size:15px;color:#5f5342;margin:18px 0 4px}
@@ -70,13 +70,17 @@ footer{color:#6e6558}
     <h2>Add vs remove GST</h2>
     <p>Adding: GST = base &times; slab. Removing (when a price already includes GST): base = gross &divide; (1 + slab), GST = gross &minus; base. The second is the one shop bills need, and the one most calculators get sloppy with.</p>
     <h2>CGST, SGST and IGST</h2>
-    <p>Within a state, GST splits equally into CGST and SGST. Across states, the full amount is IGST. The total tax is the same - only who collects it changes. Slabs shown are the real notified rates, including 0.25% and 3% (precious metals and stones).</p>
+    <p>Within a state, GST splits equally into CGST and SGST. Across states, the full amount is IGST. The total tax is the same - only who collects it changes. Slabs shown are the rates in force today: 0.25% (rough diamonds) and 3% (precious metals and stones), the 5% merit rate and the 18% standard rate that the 56th GST Council put in place on 22 September 2025, and the 40% demerit rate for pan masala, tobacco, cigarettes and bidis, aerated and caffeinated drinks, and super-luxury goods such as motorcycles above 350cc, yachts and helicopters. Tobacco moved from 28% to 40% on the retail sale price on 1 February 2026, with compensation cess nil from that date. The 12% and 28% slabs no longer apply to ordinary goods, so this page does not offer them.</p>
   </div>
   <p class="tie">Amounts are rounded half-up on the exact value, to the nearest paisa: an exact half paisa goes up. The tax is computed in whole paise, not in floating point, so a base of 58.00 on the 0.25% slab shows 0.15 and not 0.14.</p>
   <footer>Runs entirely on your device &middot; No uploads &middot; No tracking</footer>
 </div>
 <script>
-var SLABS=[0.25,3,5,12,18,28];
+// The rates in force since 22 September 2025, with tobacco moved to 40% on 1 February 2026.
+// 12% and 28% are gone as general slabs: the 56th GST Council replaced them with a 5% merit
+// rate and an 18% standard rate, and the 28% tobacco rate became 40% on the retail sale price
+// with compensation cess nil. 0.25% (rough diamonds) and 3% (precious metals) remain.
+var SLABS=[0.25,3,5,18,40];
 // Money rounds on exact integers, never on a float. A float product nudged by an epsilon is not
 // half-up at the midpoint: at a base of 58.00 on the 0.25% slab the exact tax is 0.145, which is
 // 14.5 paise, and Math.round on the float product showed 0.14 because the float sat a hair below.

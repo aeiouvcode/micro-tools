@@ -10,6 +10,7 @@
 // A case is: { tool, set, read, expect, textContains, click, clickId, clickText, note }.
 //   set   field id to value. A key of the form "radio:name=value" ticks a radio, "check:id" a box.
 //   read  label to element id; a field reads .value, anything else reads textContent.
+//   match label to a regular expression, for a field that holds more than one figure.
 //   expect label to number or string. Numbers compare at the precision the page displays, so a
 //          figure shown to the paisa must match to the paisa and a whole rupee to the rupee.
 //
@@ -105,6 +106,10 @@ const runCase = async (c) => {
     const isNum = typeof want === 'number';
     const ok = isNum ? Math.abs(Number(digits) - want) <= tolerance : String(raw).trim() === String(want).trim();
     if (!ok) problems.push(`${label}: page shows "${raw}", expected ${want}`);
+  }
+  for (const [label, pattern] of Object.entries(c.match || {})) {
+    const raw = String(got[label] == null ? '' : got[label]);
+    if (!new RegExp(pattern).test(raw)) problems.push(`${label}: "${raw}" does not match /${pattern}/`);
   }
   for (const needle of c.textContains || []) {
     if (!got._text.includes(needle)) problems.push(`page text lacks "${needle}"`);

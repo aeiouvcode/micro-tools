@@ -14,9 +14,9 @@
    "emi": 8997.26,
    "ti": 1159342.29
   },
-  "note": "EMI = P*r/(1-(1+r)^-n), r=0.75%/month, n=240",
+  "note": "EMI = P*r/(1-(1+r)^-n), r=0.75%/month, n=240 Verified independently in Decimal: EMI 8,997.26 and total interest 11,59,342.29 on the unrounded EMI, which is the figure the page states.",
   "textContains": [],
-  "independent": false
+  "independent": true
  },
  {
   "tool": "sip-calculator.html",
@@ -992,5 +992,121 @@
    "2"
   ],
   "note": "the same two rows in a different order must reconcile exactly: no changed amounts, no missing counterparts, and a B minus A of 0.00"
+ },
+ {
+  "tool": "percentage-calculator.html",
+  "independent": true,
+  "set": {
+   "a": "15",
+   "b": "250"
+  },
+  "read": {
+   "out": "out"
+  },
+  "expect": {
+   "out": 37.5
+  },
+  "note": "15 per cent of 250 is 37.50 by hand; the page's own note is not used"
+ },
+ {
+  "tool": "compound-interest.html",
+  "independent": true,
+  "set": {
+   "p": "100000",
+   "c": "0",
+   "r": "12",
+   "y": "1",
+   "f": "4"
+  },
+  "read": {
+   "fv": "fv",
+   "int": "int"
+  },
+  "expect": {
+   "fv": 112550.88,
+   "int": 12550.88
+  },
+  "textContains": [],
+  "note": "100000 at 12 per cent compounded quarterly for one year is 100000 x 1.03^4 = 1,12,550.88, interest 12,550.88, computed in Decimal outside the page. No statutory rate is involved; the rate is the reader's"
+ },
+ {
+  "tool": "sip-calculator.html",
+  "independent": true,
+  "set": {
+   "p": "10000",
+   "r": "12",
+   "y": "1"
+  },
+  "read": {
+   "fv": "fv",
+   "gain": "gain",
+   "inv": "inv"
+  },
+  "expect": {
+   "fv": 128093.28,
+   "gain": 8093.28,
+   "inv": 120000
+  },
+  "textContains": [],
+  "note": "10000 a month for twelve months at 12 per cent a year, each contribution growing from the month it is made: 10000 x ((1.01^12 - 1)/0.01) x 1.01 = 1,28,093.28, gain 8,093.28 on 1,20,000 invested, computed in Decimal"
+ },
+ {
+  "tool": "rent-proration.html",
+  "independent": true,
+  "set": {
+   "rent": "30000",
+   "start": "2026-11-01",
+   "end": "2026-11-20"
+  },
+  "read": {
+   "total": "month-total"
+  },
+  "expect": {},
+  "textContains": [
+   "20,000"
+  ],
+  "note": "30,000 for a month of 30 days, occupied the 1st to the 20th, is 20 of 30 days = 20,000 by hand; the page shows Total, 20 days, and the figure",
+  "match": {
+   "total": "\\u20b920,000\\.00"
+  }
+ },
+ {
+  "tool": "gst-calculator.html",
+  "independent": true,
+  "set": {
+   "amt": "10000"
+  },
+  "read": {
+   "tax": "tax",
+   "total": "total",
+   "base": "base"
+  },
+  "expect": {
+   "tax": 1800,
+   "total": 11800,
+   "base": 10000
+  },
+  "textContains": [
+   "1,800.00"
+  ],
+  "clickText": "18%",
+  "note": "18 per cent, the standard rate since 22 September 2025: 10,000 exclusive gives 1,800 GST and 11,800 total, by hand. The rate and its effective date are in rates.json under gst.slab.standard"
+ },
+ {
+  "tool": "gst-calculator.html",
+  "independent": true,
+  "set": {
+   "amt": "10000"
+  },
+  "read": {
+   "tax": "tax",
+   "total": "total"
+  },
+  "expect": {
+   "tax": 4000,
+   "total": 14000
+  },
+  "clickText": "40%",
+  "note": "40 per cent, the demerit rate: 10,000 gives 4,000 GST and 14,000 total, by hand. Applies to pan masala, tobacco, aerated and caffeinated drinks and super-luxury goods; tobacco moved to this rate on the retail sale price on 1 February 2026"
  }
 ]
