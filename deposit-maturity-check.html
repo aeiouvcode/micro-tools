@@ -580,12 +580,23 @@ function statementText(result, meta = {}) {
         why.appendChild(li);
       });
     } else {
-      var worst = result.total.verdict;
-      word.textContent = worst === 'match' ? 'The credited value matches the arithmetic' : worst === 'differs' ? 'The credited value differs from the arithmetic' : 'The credited value cannot be checked';
+      // Worst line, not the total: a receipt can state a figure that differs while the credited total still
+      // lands on the arithmetic, and a total-only headline then reports a match over a DIFFERS line.
+      var order = { differs: 0, 'cannot-check': 1, match: 2 };
+      var all = result.lines.concat([result.total]);
+      var worst = all.reduce(function (acc, item) { return order[item.verdict] < order[acc] ? item.verdict : acc; }, 'match');
+      var differingLines = all.filter(function (item) { return item.verdict === 'differs'; });
+      word.textContent = worst === 'match' ? 'The credited value matches the arithmetic' : worst === 'differs' ? (result.total.verdict === 'differs' ? 'The credited value differs from the arithmetic' : 'A line on this receipt differs from the arithmetic') : 'The credited value cannot be checked';
       word.className = 'verdict ' + worst;
       if (worst === 'differs') {
         var d = result.total.diffPaise;
-        note.textContent = 'The credit is ' + formatMoney(d < 0n ? -d : d, '₹') + ' ' + (d > 0n ? 'above' : 'below') + ' the maturity value these terms give.';
+        var named = differingLines.map(function (item) {
+          var x = item.diffPaise; return item.label + ' ' + formatMoney(x < 0n ? -x : x, '₹') + (x > 0n ? ' more' : ' less');
+        }).join(', ');
+        note.textContent = (result.total.verdict === 'differs'
+          ? 'The credit is ' + formatMoney(d < 0n ? -d : d, '₹') + ' ' + (d > 0n ? 'above' : 'below') + ' the maturity value these terms give.'
+          : 'The credit itself agrees within one rupee.')
+          + (named ? ' The line that does not: ' + named + ' than the arithmetic.' : '');
       } else {
         note.textContent = 'The credit agrees with these terms within one rupee.';
       }
