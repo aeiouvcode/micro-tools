@@ -148,7 +148,10 @@ const RUN = (fields) => `(() => {
       const rect = box.getBoundingClientRect();
       return { id: el.id || el.tagName.toLowerCase(), h: Math.round(rect.height), w: Math.round(rect.width) };
     }).filter((x) => x.h > 0 && x.h < 44),
-    valuePlaceholders: Array.from(document.querySelectorAll('input[placeholder]')).map((el) => el.placeholder).filter((ph) => /^\d/.test(ph)),
+    // Character comparison, not /^\d/: this code is inside a template literal, where \d collapses to
+    // d, so the first version of this line tested for a leading "d" and matched nothing. It passed on
+    // a page carrying placeholder="42" for exactly that reason.
+    valuePlaceholders: Array.from(document.querySelectorAll('input[placeholder]')).map((el) => el.placeholder).filter((ph) => ph.length > 0 && ph[0] >= '0' && ph[0] <= '9'),
     headline: head.textContent.trim(),
     headlineClass: head.className,
     note: note.textContent.trim(),
@@ -194,7 +197,7 @@ check('the date cell does not wrap onto two lines', r.ok && !r.value.table.whenW
 
 // 1d. Money, dates, tap targets and placeholders, measured on the rendered page.
 check('money is grouped the Indian way, not printed as 25000.00', r.ok && r.value.rows[0][1] === '25,000.00', r.ok ? r.value.rows[0][1] : r.error);
-check('dates read with a month name, not as 2025-11-08', r.ok && /8 Nov 2025/.test(r.value.renderedText) && !/\d{4}-\d{2}-\d{2}/.test(r.value.renderedText), r.ok ? r.value.renderedText.slice(0, 120) : r.error);
+check('dates read with a month name, not as 2025-11-08', r.ok && /8 Nov 2025/.test(r.value.renderedText) && !/[12][0-9][0-9][0-9]-[01][0-9]-[0-3][0-9]/.test(r.value.renderedText), r.ok ? r.value.renderedText.slice(0, 120) : r.error);
 check('every interactive element is at least 44px tall at phone width', r.ok && r.value.smallTargets.length === 0, r.ok ? r.value.smallTargets : r.error);
 check('no input carries a placeholder that looks like a value', r.ok && r.value.valuePlaceholders.length === 0, r.ok ? r.value.valuePlaceholders : r.error);
 
