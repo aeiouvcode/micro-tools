@@ -4,9 +4,9 @@
 <meta charset="utf-8"><meta name="nav" content="Pay, tax and settlements">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Payslip deduction check: PF and ESI recomputed on the rates you enter</title>
-<meta name="description" content="Recheck a payslip's PF and ESI deductions on the rates, ceilings and rounding rules you enter, see each line as MATCH, DIFFERS by a stated amount, or CANNOT CHECK, and take a statement that shows its own basis.">
+<meta name="description" content="Recheck a payslip's PF and ESI deductions on the rates, ceilings and rounding rules you enter, see each line as MATCH, DIFFERS by a stated amount, or UNVERIFIED, and take a statement that shows its own basis.">
 <link rel="canonical" href="https://aeiouvcode.github.io/micro-tools/payslip-deduction-check.html"><link rel="icon" href="favicon.ico">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Payslip deduction check","description":"Recheck a payslip's PF and ESI deductions on the rates, ceilings and rounding rules you enter, see each line as MATCH, DIFFERS by a stated amount, or CANNOT CHECK, and take a statement that shows its own basis.","url":"https://aeiouvcode.github.io/micro-tools/payslip-deduction-check.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":"en"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Payslip deduction check","description":"Recheck a payslip's PF and ESI deductions on the rates, ceilings and rounding rules you enter, see each line as MATCH, DIFFERS by a stated amount, or UNVERIFIED, and take a statement that shows its own basis.","url":"https://aeiouvcode.github.io/micro-tools/payslip-deduction-check.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":"en"}</script>
 <style>
 @font-face{font-family:"Aime";src:url("data:font/woff2;base64,__FONT_B64__") format("woff2");font-weight:400;font-display:swap}
 :root{--bg:#f2f1f4;--card:#fff;--ink:#23232e;--muted:#5d5c6b;--line:#dcdbe2;--accent:#4b4a7a;--warn:#8f3a2c}
@@ -47,15 +47,16 @@ footer{margin-top:34px;color:var(--muted);font-size:.88rem;border-top:1px solid 
 footer a{color:var(--accent)}
 .about p{margin:6px 0}
 .verdict{display:inline-block;font-weight:700;letter-spacing:.03em;font-size:.9rem;padding:6px 12px;border:1px solid var(--accent);border-radius:999px;color:var(--accent);margin:0 0 10px;max-width:100%}
-.verdict[data-kind=differs]{border-style:dashed}
-.verdict[data-kind=cannot]{border-color:var(--line);color:var(--muted)}
+.verdict[data-kind=match]{color:#1f5a33;border-color:#1f5a33;background:#e2f0e6}
+.verdict[data-kind=differs]{color:#8d2b2b;border-color:#8d2b2b;background:#f7e4e2}
+.verdict[data-kind=cannot]{color:#8a4b12;border-color:#8a4b12;background:#f8eeda}
 .status-match{color:var(--accent)}
 .status-differs{color:var(--warn)}
 </style>
 </head>
 <body><main>
 <h1>Payslip deduction check</h1>
-<p class="sub">Type the rates, ceilings and rounding rules your payslip uses, and the figures it printed. The page recomputes each PF and ESI line, marks it MATCH, DIFFERS by a stated amount, or CANNOT CHECK, and hands you a statement that shows the basis it was checked on.</p>
+<p class="sub">Type the rates, ceilings and rounding rules your payslip uses, and the figures it printed. The page recomputes each PF and ESI line, marks it MATCH, DIFFERS by a stated amount, or UNVERIFIED, and hands you a statement that shows the basis it was checked on.</p>
 
 <h2>The payslip</h2>
 <div class="row two">

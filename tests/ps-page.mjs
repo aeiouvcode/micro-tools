@@ -103,7 +103,7 @@ s = await fill({ ...base, base: '12345', pfCeiling: '', printedPf: '1482' }); s 
 p3.push(['a figure that equals the other rounding rule is called rounding', s.kind === 'rounding' && /rounding/i.test(s.line)]);
 
 s = await fill({ ...base, pfRate: '' }); s = await state();
-p3.push(['a missing rate is refused with no figure', s.errors.length > 0 && s.verdict === 'CANNOT CHECK' && !/₹/.test(s.statement)]);
+p3.push(['a missing rate is refused with no figure', s.errors.length > 0 && s.verdict === 'UNVERIFIED' && !/₹/.test(s.statement)]);
 
 check('P3 the six verdict cases on the rendered page', p3.every((x) => x[1]),
     `${p3.filter((x) => x[1]).length} of ${p3.length}${p3.some((x) => !x[1]) ? ': ' + p3.filter((x) => !x[1]).map((x) => x[0]).join('; ') : ''}`);
@@ -114,7 +114,7 @@ const before = (await state()).meta;
 await fill({ ...base, base: '' });
 s = await state();
 check('a refusal leaves no figure from the previous render behind',
-    s.verdict === 'CANNOT CHECK' && s.meta === '' && s.statement === '' && before !== '',
+    s.verdict === 'UNVERIFIED' && s.meta === '' && s.statement === '' && before !== '',
     `before "${before.slice(0, 30)}", after "${s.meta}"`);
 
 // ---------------------------------------------------------------- P2, the totals check

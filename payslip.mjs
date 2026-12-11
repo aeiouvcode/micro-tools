@@ -15,7 +15,7 @@ export const VERDICTS = {
     match: 'MATCH',
     rounding: 'MATCH, ON THE OTHER ROUNDING RULE',
     differs: 'DIFFERS',
-    cannot: 'CANNOT CHECK',
+    cannot: 'UNVERIFIED',
 };
 
 export const ROUNDINGS = {
