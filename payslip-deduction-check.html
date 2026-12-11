@@ -676,8 +676,13 @@ function statementText(result, meta) {
     [].forEach.call(document.querySelectorAll('.err'), function(p){ p.textContent = ''; });
   }
 
+  // Errors appear only after the reader has touched the form. Four red messages on arrival tell a
+  // visitor nothing about which of them is theirs.
+  var touched = false;
+
   function showErrors(errors){
     clearErrors();
+    if (!touched) return;
     errors.forEach(function(msg){
       var id = ERROR_TARGETS[msg];
       if (!id) {
@@ -735,10 +740,10 @@ function statementText(result, meta) {
     statement.value = statementText(res, { date: date, url: 'https://aeiouvcode.github.io/micro-tools/payslip-deduction-check.html' });
   }
 
-  byId('addOther').addEventListener('click', function(){ addOther(); render(); });
+  byId('addOther').addEventListener('click', function(){ touched = true; addOther(); render(); });
   [].forEach.call(document.querySelectorAll('input, select'), function(el){
-    el.addEventListener('input', render);
-    el.addEventListener('change', render);
+    el.addEventListener('input', function(){ touched = true; render(); });
+    el.addEventListener('change', function(){ touched = true; render(); });
   });
   byId('copy').addEventListener('click', function(){
     var ta = byId('statement');

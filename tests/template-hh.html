@@ -165,9 +165,19 @@ __ENGINE__
     unreconciledSentence: unreconciledSentence, MAX_PEOPLE: MAX_PEOPLE, MAX_BILLS: MAX_BILLS };
   var byId = function(id){ return document.getElementById(id); };
 
+  // No error is shown until the reader has touched the form: a bill row the page created itself is not
+  // something the reader did wrong.
+  var touched = false;
+  function markTouched(event){
+    touched = true;
+    var row = event && event.target && event.target.closest ? event.target.closest('.addrow') : null;
+    if (row) row.removeAttribute('data-pristine');
+  }
+
   function rowEl(kind){
     var wrap = document.createElement('div');
     wrap.className = 'addrow';
+    wrap.setAttribute('data-pristine','1');
     var name = document.createElement('input');
     name.type = 'text';
     name.setAttribute('autocomplete','off');
@@ -215,11 +225,13 @@ __ENGINE__
   function readValues(){
     var bills = [];
     Array.prototype.forEach.call(byId('bills').children, function(row){
+      if (row.hasAttribute('data-pristine')) return;
       var inputs = row.querySelectorAll('input');
       bills.push({ name: inputs[0].value, amount: inputs[1].value });
     });
     var people = [];
     Array.prototype.forEach.call(byId('people').children, function(row){
+      if (row.hasAttribute('data-pristine')) return;
       var inputs = row.querySelectorAll('input');
       people.push({ name: inputs[0].value, from: inputs[1].value, to: inputs[2].value });
     });
@@ -255,6 +267,7 @@ __ENGINE__
   function paint(state){
     var res = state.result;
     var errs = state.errors || {};
+    if (!touched) errs = {};
     ['month','bills','people','absorber'].forEach(function(key){
       var el = byId('err-' + key);
       if (el) el.textContent = errs[key] || '';
@@ -262,9 +275,9 @@ __ENGINE__
 
     if (!res || res.errors.length) {
       byId('billed').textContent = '—';
-      byId('driftLine').textContent = res && res.errors.length
+      byId('driftLine').textContent = res && res.errors.length && touched
         ? res.errors[0]
-        : 'Type the month and the bills above and the split builds here.';
+        : (state.waiting || 'Type the month and the bills above and the split builds here.');
       byId('totalsMeta').textContent = '';
       byId('billRows').innerHTML = '<tr><td colspan="2" class="hint">Nothing to show yet.</td></tr>';
       byId('personCards').innerHTML = '<p class="hint">Each person\'s total appears here once the month has people and bills.</p>';
@@ -328,6 +341,17 @@ __ENGINE__
   function update(){
     var values = readValues();
     syncAbsorberOptions(values);
+    // No bills or no people is not a mistake the reader made, it is a form they have not finished. The
+    // page says what it is waiting for instead of marking an empty form wrong.
+    if (values.bills.length === 0 || values.people.length === 0) {
+      var waiting = values.bills.length === 0 && values.people.length === 0
+        ? 'Type the month and the bills above, and the people in this household, and the split builds here.'
+        : values.people.length === 0
+          ? 'Add the people in this household and each person\'s total appears here.'
+          : 'Add the bills above and the split builds here.';
+      paint({ result: null, errors: {}, waiting: waiting });
+      return;
+    }
     var res = ENGINE.computeHousehold({
       month: values.month, currency: values.currency, bills: values.bills, people: values.people, absorber: values.absorber
     });
@@ -360,8 +384,20 @@ __ENGINE__
     else fallback();
   }
 
-  byId('addBill').addEventListener('click', function(){ addRow('bill'); update(); });
-  byId('addPerson').addEventListener('click', function(){ addRow('person'); update(); });
+  byId('addBill').addEventListener('click', function(){
+    addRow('bill');
+    var host = byId('bills');
+    if (host.lastChild) host.lastChild.removeAttribute('data-pristine');
+    touched = true;
+    update();
+  });
+  byId('addPerson').addEventListener('click', function(){
+    addRow('person');
+    var host = byId('people');
+    if (host.lastChild) host.lastChild.removeAttribute('data-pristine');
+    touched = true;
+    update();
+  });
   document.addEventListener('click', function(event){
     var target = event.target;
     if (target && target.getAttribute && target.getAttribute('data-remove')) {
@@ -370,8 +406,8 @@ __ENGINE__
       update();
     }
   });
-  document.addEventListener('input', update);
-  document.addEventListener('change', update);
+  document.addEventListener('input', function(event){ markTouched(event); update(); });
+  document.addEventListener('change', function(event){ markTouched(event); update(); });
   byId('copyPerson').addEventListener('click', function(){ copyFrom('personStatement','Copied. Paste it into a message to this person.'); });
   byId('copyHousehold').addEventListener('click', function(){ copyFrom('householdStatement','Copied. Paste it into the household group.'); });
 

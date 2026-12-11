@@ -180,10 +180,22 @@ __ENGINE__
   var byId = function(id){ return document.getElementById(id); };
   var PAGE_URL = 'https://aeiouvcode.github.io/micro-tools/electricity-bill-check.html';
 
+  // Nothing is marked wrong until the reader has touched the form. A page that greets a visitor with
+  // three red messages about fields they have not filled cannot tell them which one is theirs.
+  var touched = false;
+  function markTouched(event){
+    touched = true;
+    var row = event && event.target && event.target.closest ? event.target.closest('.addrow') : null;
+    if (row) row.removeAttribute('data-pristine');
+  }
+
   function rowEl(kind){
     var wrap = document.createElement('div');
     wrap.className = 'addrow';
     wrap.setAttribute('data-kind', kind);
+    // A row the page created and the reader never filled is not input: it is dropped from the reading
+    // rather than reported as an incomplete charge the reader never asked for.
+    wrap.setAttribute('data-pristine','1');
     var a = document.createElement('input');
     a.type = 'text';
     a.setAttribute('autocomplete','off');
@@ -217,6 +229,7 @@ __ENGINE__
   function readRows(host){
     var out = [];
     Array.prototype.forEach.call(byId(host).children, function(row){
+      if (host === 'others' && row.hasAttribute('data-pristine')) return;
       var inputs = row.querySelectorAll('input');
       out.push({ a: inputs[0].value, b: inputs[1].value });
     });
@@ -243,6 +256,7 @@ __ENGINE__
   function paint(state){
     var res = state.result;
     var errs = state.errors || {};
+    if (!touched) errs = {};
     ['month','units','printed','slabs','others','fixed','multiplier','prorataDays','duty'].forEach(function(k){
       var el = byId('err-' + k);
       if (el) el.textContent = errs[k] || '';
@@ -251,7 +265,7 @@ __ENGINE__
     if (!res || res.errors.length) {
       byId('verdict').textContent = '—';
       byId('verdict').setAttribute('data-kind','none');
-      byId('verdictLine').textContent = res && res.errors.length ? res.errors[0] : 'Type the bill\'s numbers above and the check builds here.';
+      byId('verdictLine').textContent = res && res.errors.length && touched ? res.errors[0] : 'Type the bill\'s numbers above and the check builds here.';
       byId('verdictMeta').textContent = '';
       byId('lines').innerHTML = '<tr><td colspan="2" class="hint">Nothing to show yet.</td></tr>';
       byId('statement').value = '';
@@ -300,17 +314,24 @@ __ENGINE__
   }
 
   byId('addSlab').addEventListener('click', function(){ addRow('slab'); update(); });
-  byId('addOther').addEventListener('click', function(){ addRow('other'); update(); });
+  byId('addOther').addEventListener('click', function(){
+    addRow('other');
+    var host = byId('others');
+    if (host.lastChild) host.lastChild.removeAttribute('data-pristine');
+    touched = true;
+    update();
+  });
   document.addEventListener('click', function(event){
     var t = event.target;
     if (t && t.getAttribute && t.getAttribute('data-remove')) {
       var row = t.closest('.addrow');
       if (row) row.parentNode.removeChild(row);
+      touched = true;
       update();
     }
   });
-  document.addEventListener('input', update);
-  document.addEventListener('change', update);
+  document.addEventListener('input', function(event){ markTouched(event); update(); });
+  document.addEventListener('change', function(event){ markTouched(event); update(); });
   byId('copy').addEventListener('click', function(){
     var text = byId('statement').value;
     var out = byId('copyMsg');
