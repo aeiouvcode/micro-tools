@@ -571,7 +571,11 @@ function excludedCharges(rows) {
       var chargedTotal = parseFloat(chargedTotalRaw);
       if (!(chargedTotal >= 0)) return fail('The interest the statement charged must be zero or more.');
       var v, lab;
-      if (Math.abs(a.total - chargedTotal) <= 1 || Math.abs(b.total - chargedTotal) <= 1) { v = 'match'; lab = 'MATCH'; }
+      // The total row is compared with the arithmetic. When the statement's own lines do not add to it,
+      // that is a different finding and the row must not wear MATCH under a DIFFERS headline.
+      var sumMismatch = verdicts.some(function (x) { return x.kind === 'sum'; });
+      if (sumMismatch) { v = 'differs'; lab = 'DIFFERS: does not equal its own lines'; }
+      else if (Math.abs(a.total - chargedTotal) <= 1 || Math.abs(b.total - chargedTotal) <= 1) { v = 'match'; lab = 'MATCH'; }
       else if (chargedTotal > low - 1 && chargedTotal < high + 1) { v = 'cannot'; lab = 'unverified: inside the two readings'; }
       else { v = 'differs'; lab = 'DIFFERS'; }
       verdicts.push({ verdict: v, label: lab, kind: 'total' });
