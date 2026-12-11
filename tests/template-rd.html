@@ -435,7 +435,23 @@ table.sched th{font-size:.8rem;color:var(--muted);font-weight:600}
         why.appendChild(li);
       });
     } else {
-      if (result.convention === 'stated') {
+      // The credit can match while a line above it does not: the maturity line is rebuilt from the
+      // terms, not from the interest and tax lines on the passbook. The headline reduces over the
+      // lines, worst wins, so a matching credit never hides a line that disagrees with it.
+      var checkOrder = { differs: 0, 'cannot-check': 1, match: 2 };
+      var checkedLines = result.lines.filter(function (item) { return item.key !== 'deposited'; });
+      var differingLines = checkedLines.filter(function (item) { return item.verdict === 'differs'; });
+      var nameLines = function () {
+        return differingLines.map(function (item) {
+          var x = item.diffPaise;
+          return item.label + ' ' + formatMoney(x < 0n ? -x : x, '\u20b9') + (x > 0n ? ' more' : ' less');
+        }).join(', ');
+      };
+      if (result.convention === 'stated' && differingLines.length > 0) {
+        word.textContent = 'A line on this passbook differs from the arithmetic';
+        word.className = 'verdict differs';
+        note.textContent = 'The credit itself agrees within one rupee. The line' + (differingLines.length === 1 ? ' that does not: ' : 's that do not: ') + nameLines() + ' than the arithmetic.';
+      } else if (result.convention === 'stated') {
         word.textContent = 'The credited value matches the arithmetic';
         word.className = 'verdict match';
         note.textContent = 'The credit agrees with these terms within one rupee.';
