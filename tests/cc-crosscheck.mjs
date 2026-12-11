@@ -5,7 +5,7 @@ const enginePath = process.env.ENGINE || '../cc-interest.mjs';
 const { computeInterest } = await import(enginePath);
 
 const cases = JSON.parse(readFileSync(process.argv[2] || '/tmp/cc-cases.json', 'utf8'));
-const paise = (a, b) => Math.abs(a - b) <= 0.011;
+const paise = (a, b) => Math.abs(a - b) <= 0.011;   // display figures only; totals are compared exactly
 let n = 0, badTotal = 0, badLines = 0, invariantBreaks = 0;
 const first = [];
 
@@ -17,12 +17,15 @@ for (const c of cases) {
       const got = computeInterest({ apr: c.apr, statementDate: c.statement, rows: c.rows, convention, allocation });
       totals.push(got.total);
       n++;
-      if (!paise(got.total, exp.float)) {
+      // Totals are compared as integers with ZERO tolerance. The old tolerance was 1.1 paise, wider
+      // than the one-paisa error the boundary defect produced, so 6,000 pairs agreed while both
+      // sides rounded the same midpoints down.
+      if (got.totalPaise !== exp.totalPaise) {
         badTotal++;
-        if (first.length < 4) first.push({ id: c.id, convention, allocation, got: got.total, want: +exp.float.toFixed(2) });
+        if (first.length < 4) first.push({ id: c.id, convention, allocation, gotPaise: got.totalPaise, wantPaise: exp.totalPaise });
       }
       const want = exp[allocation];
-      if (want.some((w, i) => !paise(got.lines[i].interest, w))) {
+      if (want && want.some((w, i) => !paise(got.lines[i].interest, w))) {
         badLines++;
         if (first.length < 4) first.push({ id: c.id, convention, allocation, lines: got.lines.map((l) => l.interest), want: want.map((w) => +w.toFixed(2)) });
       }

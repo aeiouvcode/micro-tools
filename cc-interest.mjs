@@ -1,9 +1,13 @@
 // Credit card interest, from RBI's rule rather than from a bank's brochure.
 //
-// The rule (Master Direction 2022 para 9(b), and the RBI FAQ on it, Query 6): if the total amount due
-// is not cleared by the payment due date, interest runs from the date of each transaction, on the
-// outstanding adjusted for payments and refunds as they are credited - not on the total amount due.
-// Unpaid fees, levies and taxes are excluded from that base and are never capitalised (para 9(b)(ii)).
+// The rule: Reserve Bank of India (Commercial Banks - Credit Cards and Debit Cards: Issuance and
+// Conduct) Directions, 2025, para 23(1) (quote the APR and give the method with examples, show how
+// the outstanding was arrived at), para 23(2) (no negative amortisation; unpaid taxes, levies and
+// charges shall not be capitalised), para 23(6) and its Explanation (interest only on the
+// outstanding adjusted for payments, refunds and reversed transactions as and when credited, from
+// the date of transaction, not on the total amount due), para 23(3) (the interest-free period is
+// suspended if any balance of the previous bill is outstanding). The 2022 Direction said the same
+// at 9(b); this module cites the one in force.
 //
 // What this module refuses to invent:
 //   - the day-count divisor. Issuers differ between APR/365, APR/360 and a monthly rate scaled by
@@ -33,6 +37,34 @@ export const ALLOCATIONS = {
 
 const round2 = (x) => Math.round((x + Number.EPSILON) * 100) / 100;
 
+// The tie rule, declared: totals are rounded HALF-UP on the exact value, to the nearest paisa.
+//
+// It is computed in exact integer paise, never by nudging a float with Number.EPSILON. EPSILON added
+// before scaling is about 2e-14 after it, while an accumulated float can sit further below the
+// midpoint than that, so a float "half-up" rounds some midpoints down and some up depending on which
+// way the error landed. Integer paise have no such ambiguity.
+const CONVENTION_DIVISOR = { daily365: 36500n, daily360: 36000n, monthly30: 36000n };
+const APR_SCALE = 10000n;
+
+function exactTotalPaise({ apr, start, span, chargeFrom, purchases, credits, convention }) {
+  const den = CONVENTION_DIVISOR[convention] * APR_SCALE;
+  const aprScaled = BigInt(Math.round(apr * 10000));
+  const asPaise = (rows) => rows.map((r) => ({ d: ms(r.date), v: BigInt(Math.round(r.amount * 100)) }));
+  const buys = asPaise(purchases);
+  const creds = asPaise(credits);
+  let num = 0n;
+  for (let i = 0; i < span; i += 1) {
+    const day = ms(start) + i * DAY;
+    if (day < ms(chargeFrom)) continue;
+    let bal = 0n;
+    for (const b of buys) if (b.d <= day) bal += b.v;
+    for (const c of creds) if (c.d <= day) bal -= c.v;
+    if (bal > 0n) num += bal * aprScaled;
+  }
+  // floor((num / den) + 1/2) in integers: floor((2*num + den) / (2*den))
+  return Number((2n * num + den) / (2n * den));
+}
+
 /**
  * Compute interest per purchase for one convention and one allocation order.
  * Returns { lines, total, baseDays, days } where each line is
@@ -46,7 +78,7 @@ export function computeInterest({ apr, statementDate, rows, convention = 'daily3
     .map((r, i) => ({ ...r, i }))
     .sort((a, b) => ms(a.date) - ms(b.date) || a.i - b.i);
   if (purchases.length === 0) {
-    return { lines: [], total: 0, baseDays: 0, days: 0, convention, allocation };
+    return { lines: [], total: 0, totalPaise: 0, adjustmentPaise: 0, adjustment: 0, baseDays: 0, days: 0, convention, allocation };
   }
   const credits = rows
     .filter((r) => (r.kind === 'payment' || r.kind === 'refund') && r.amount > 0)
@@ -57,7 +89,7 @@ export function computeInterest({ apr, statementDate, rows, convention = 'daily3
   if (span < 0) throw new Error('statement date is before the first transaction');
   // Interest is charged for each day the balance was held, ending the day before the statement date.
   // If the previous bill was cleared in full, the interest-free period applies: nothing is charged
-  // before the payment due date, which is the rule in para 9(b)(iii) rather than a nicety.
+  // before the payment due date, which is para 23(3) rather than a nicety.
   const chargeFrom = priorCleared ? (dueDate || start) : start;
   const rate = CONVENTIONS[convention].daily(apr);
 
@@ -107,16 +139,29 @@ export function computeInterest({ apr, statementDate, rows, convention = 'daily3
     }
   }
 
-  // The total is summed from the unrounded accumulators and rounded once: rounding each line first
-  // and adding them puts a paisa of drift between two allocation orders that agree exactly.
-  const total = round2(interest.reduce((s, x) => s + x, 0));
+  // The total is computed exactly, in integer paise, and rounded once, half-up. The per-purchase
+  // figures are display only; when they do not add to the total the difference is returned as
+  // `adjustment` so the page can show a rounding row and the reader's arithmetic still works.
+  const totalPaise = exactTotalPaise({ apr, start, span, chargeFrom, purchases, credits, convention });
   const lines = purchases.map((p, k) => ({
     date: p.date,
     amount: p.amount,
     remaining: round2(remaining[k]),
-    interest: round2(interest[k]),
+    interest: Math.round(interest[k] * 100) / 100,
   }));
-  return { lines, total, baseDays: round2(baseDays), days: span, convention, allocation };
+  const linePaise = lines.reduce((s, l) => s + Math.round(l.interest * 100), 0);
+  const adjustmentPaise = totalPaise - linePaise;
+  return {
+    lines,
+    total: totalPaise / 100,
+    totalPaise,
+    adjustmentPaise,
+    adjustment: adjustmentPaise / 100,
+    baseDays: round2(baseDays),
+    days: span,
+    convention,
+    allocation,
+  };
 }
 
 /**

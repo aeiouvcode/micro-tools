@@ -26,6 +26,7 @@ const EXPECTED = [
   ['bmi-calculator.html', 'BMI Calculator'],
   ['check-digit.html', 'Check digit calculator'],
   ['compound-interest.html', 'Compound Interest Calculator'],
+  ['credit-card-interest-check.html', 'Credit card interest check'],
   ['cron-next-runs.html', 'Cron next-run parser'],
   ['deposit-maturity-check.html', 'Deposit maturity check'],
   ['csv-money-reconciliation.html', 'CSV money reconciliation'],

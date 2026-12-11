@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta name="nav" content="Money and loans">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Credit card interest check</title>
 <meta name="description" content="Recompute the interest on a credit card statement from the transaction dates, under both day-count readings, and see which lines disagree.">
@@ -129,9 +129,13 @@ ul{padding-left:20px}
 
 <details>
 <summary>Where the rule comes from</summary>
-<p>RBI, Master Direction - Credit Card and Debit Card - Issuance and Conduct Directions, 2022, para 9(b): the annualised rate and its method must be disclosed, the manner in which the outstanding was arrived at must be shown on every statement, the interest-free period is suspended if any balance of the previous bill is outstanding, and unpaid charges, levies and taxes shall not be capitalised.</p>
-<p>RBI's FAQ on that Direction, Query 6: where the total amount due is not cleared by the due date, interest may be levied from the date of each transaction on the outstanding adjusted for payments and refunds as they are credited, and not on the total amount due.</p>
-<p>RBI's Annex to the Direction gives a worked example: &#8377;10,000 outstanding at 2% a month, not cleared by the due date, is &#8377;200 of interest. This page reproduces that figure, and the harness in the repository fails if it stops reproducing it.</p>
+<p>RBI, Reserve Bank of India (Commercial Banks - Credit Cards and Debit Cards: Issuance and Conduct) Directions, 2025, RBI/DOR/2025-26/155, DOR.AUT.REC.No.74/24-01-041/2025-26, dated 28 November 2025, updated as on 1 October 2026, paragraph 23(1): card-issuers shall quote the Annualized Percentage Rates, give the method of calculation with illustrative examples, and show in every billing statement the manner in which the outstanding unpaid amount has been arrived at for calculation of interest. The text is published at https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13155 and was read there, not from a copy.</p>
+<p>Same Direction, paragraph 23(2): the terms and conditions for payment of dues, including the minimum amount due, shall ensure there is no negative amortization, and card-issuers shall not capitalize, that is levy interest or any other charges on, the unpaid taxes, levies or charges. Its illustration: an outstanding of &#8377;10,000 at 2% per month requires interest of &#8377;200 along with tax and other charges of &#8377;50, totalling &#8377;250, and the minimum amount due shall not be less than &#8377;250. This page reproduces the &#8377;200 and never charges interest on a fee, tax or charge line.</p>
+<p>Same Direction, paragraph 23(6) and its Explanation: interest shall be levied only on the outstanding amount, adjusted for payments, refunds and reversed transactions; where the total amount due is not cleared by the payment due date the interest-free period is lost and interest may be levied from the date of transaction on the outstanding adjusted as and when credited, and not on the total amount due.</p>
+<p>The same worked example appears in the earlier Master Direction of 2022 at paragraph 9(b) and in its Annex, and in RBI's FAQ on that Direction at Query 6. The 2025 Direction is cited because it is the one in force; the earlier wording is kept here only as history.</p>
+<p>What that example does and does not establish: every step of it is exact in whole rupees, with no day count and no average balance, so there is only one rounding to do. It proves the multiplication and the addition are right. It cannot tell a page that rounds at each step apart from one that rounds once at the end, because both give the same answer when there is a single period. The generated cases in the repository are where that distinction is tested: 629 of the 2,000 separate the two rounding rules on the ACT/365 reading, and 1,585 have two or more accrual periods.</p>
+<p>This page divides the annual rate by 365, accrues daily, and rounds once at the end on the total of unrounded daily amounts, <strong>half-up on the exact value, to the nearest paisa</strong>: an exact half paisa goes up. Per-line figures are rounded for display, and where they do not add to the total the difference is shown as a rounding row so the column still adds. An issuer that divides by 360, or by 30 on a monthly rate, produces different paise from the same transactions, which is why the readings are shown side by side rather than one being chosen silently.</p>
+<p>Where the Direction stops: paragraph 23(6) says interest may be levied from the date of transaction on the outstanding adjusted for payments and refunds as and when credited, and it does not say whether a payment credited on the 7th reduces the balance on the 7th or only from the 8th. This page reduces the balance from the payment's own date, so nothing accrues on that amount on the day it is credited. An issuer that starts the reduction the next day charges one more day of interest on it: on a single 1,000 balance over a month that is about a rupee, and neither figure is wrong. The Direction leaves the choice to the issuer's terms, so check which one yours uses before treating a difference as an error.</p>
 </details>
 
 <footer>Runs entirely on your device. No account, no upload, no tracking.</footer>
@@ -260,6 +264,21 @@ ul{padding-left:20px}
         (r.charged === null ? '&ndash;' : money(r.charged)) + '</td><td><span class="verdict v-' + verdict + '">' + label + '</span></td>';
       tbody.appendChild(tr);
     });
+
+    // The interest column must add to the total it sits under. The total is rounded once, on the
+    // exact value; the lines are rounded one by one, so they can fall a paisa short or long. Rather
+    // than adjust a purchase line - which would make one number wrong to make the column look right -
+    // the difference gets its own row, and it is absent entirely when there is nothing to reconcile.
+    var adjA = perA.adjustmentPaise || 0, adjB = perB.adjustmentPaise || 0;
+    if (adjA !== 0 || adjB !== 0) {
+      var adjLow = Math.min(adjA, adjB) / 100, adjHigh = Math.max(adjA, adjB) / 100;
+      var adjText = adjLow === adjHigh ? money(adjLow) : money(adjLow) + ' to ' + money(adjHigh);
+      var adjRow = document.createElement('tr');
+      adjRow.id = 'rounding-row';
+      adjRow.innerHTML = '<td>&ndash;</td><td>&ndash;</td><td>rounding</td><td>' + adjText + '</td><td>&ndash;</td>' +
+        '<td><span class="verdict v-match">the lines above add to the total</span></td>';
+      tbody.appendChild(adjRow);
+    }
 
     // the statement's own total is a line in the same list, never a summary standing above it
     if (chargedTotalRaw !== '') {

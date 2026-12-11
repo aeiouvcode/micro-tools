@@ -145,6 +145,32 @@ check('Annex case: reading under APR/365 is 197.26',
 check('Annex case: headline is a match', r.ok && r.value.headlineClass.includes('match'), r.ok ? r.value.headline + ' | ' + r.value.headlineClass : r.error);
 check('Annex case: the two readings are named, not three', r.ok && r.value.readings.length === 2, r.ok ? String(r.value.readings.length) : r.error);
 
+// 1b. The rounding boundary, in the DOM. Case 41: exact total 469.135 paise-wise under ACT/360, so
+// the displayed total must be 469.14 (half-up) and the visible interest column must add to it through
+// a rounding row. A page that showed 469.13 here passed every function test it had.
+await load();
+const mid = await evaluateSafe(RUN({ apr: 30, statement: '2026-02-18', chargedTotal: '',
+  rows: [{ date: '2026-02-04', amount: 26951, kind: 'purchase' }, { date: '2026-02-13', amount: 44208, kind: 'purchase' },
+         { date: '2026-01-11', amount: 2528, kind: 'payment' }, { date: '2026-02-05', amount: 591, kind: 'charge' }] }));
+check('midpoint: the APR/360 reading shows the half-up paisa, 469.14 not 469.13',
+  mid.ok && mid.value.readings.some((x) => x[1] === '\u20B9469.14'),
+  mid.ok ? JSON.stringify(mid.value.readings) : mid.error);
+const roundRow = mid.ok ? mid.value.rows.find((row) => row[2] === 'rounding') : null;
+check('midpoint: a rounding row is rendered because the lines fall a paisa short',
+  !!roundRow && /0\.01/.test(roundRow[3]), roundRow || (mid.ok ? mid.value.rows : mid.error));
+const num = (t) => parseFloat(String(t).replace(/[^0-9.-]/g, ''));
+if (mid.ok) {
+  const lineSum = mid.value.rows.filter((row) => row[2] === 'purchase').reduce((a, row) => a + num(row[3]), 0);
+  const adj = num(roundRow ? roundRow[3] : '0');
+  const shown = mid.value.readings.map((x) => num(x[1])).sort((a, b) => a - b);
+  check('midpoint: the visible interest column plus the rounding row equals the lower reading',
+    Math.abs(lineSum + adj - shown[0]) < 0.005, { lineSum, adj, shown });
+} else {
+  check('midpoint: the visible interest column plus the rounding row equals the lower reading', false, mid.error);
+}
+check('a case whose lines already add renders no rounding row',
+  r.ok && !r.value.rows.some((row) => row[2] === 'rounding'), r.ok ? r.value.rows.map((row) => row[2]) : r.error);
+
 // 2. A charge is never charged interest; the same amount as a purchase costs more.
 await load();
 const withCharge = await evaluateSafe(RUN({ apr: 42, statement: '2026-12-31', chargedTotal: '644.38',

@@ -36,9 +36,9 @@ const check = process.argv.includes('--check');
 if (check) {
   if (!existsSync(outPath)) throw new Error('build-cc: the page does not exist yet');
   const onDisk = readFileSync(outPath, 'utf8');
-  // The suite navigation block is written by tests/nav.mjs after the build, so it is not the
-  // generator's to reproduce. It is stripped for the comparison and required to be present: a
-  // page that lost its footer fails here rather than passing quietly.
+  // The nav block is applied after the build, so the comparison sets it aside and then requires it.
+  // Comparing the raw page to a nav-less build is the defect that made build-lq --check fail on
+  // every correct page: a check that cannot pass is as useless as one that cannot fail.
   const NAV_START = '<!-- suite-nav -->';
   const NAV_END = '<!-- /suite-nav -->';
   const hasNav = onDisk.includes(NAV_START) && onDisk.includes(NAV_END);
@@ -47,11 +47,11 @@ if (check) {
     .replace(new RegExp(`${NAV_START}[\\s\\S]*?${NAV_END}\\n?`, 'g'), '')
     .replace(/<style id="suite-nav-style">[\s\S]*?<\/style>\n?/g, '');
   if (stripped !== page) {
-    throw new Error(`build-cc: the page on disk is not what this build produces (${Buffer.byteLength(stripped)} stripped, ${Buffer.byteLength(page)} built)`);
+    throw new Error(`build-cc: the page on disk is not what this build produces (${Buffer.byteLength(stripped)} without the nav block on disk, ${Buffer.byteLength(page)} built)`);
   }
   if (!hasNav) throw new Error('build-cc: the page on disk has no suite navigation block: run node tests/nav.mjs');
   if (!hasStyle) throw new Error('build-cc: the page on disk has no suite-nav-style element: run node tests/nav.mjs');
-  console.log(`build-cc: page on disk matches the generator byte for byte (${Buffer.byteLength(page)} bytes), with the nav block and its style present`);
+  console.log(`build-cc: page on disk matches the generator byte for byte (${Buffer.byteLength(page)} bytes)`);
 } else {
   writeFileSync(outPath, page);
   console.log(`build-cc: wrote ${outPath} (${Buffer.byteLength(page)} bytes)`);

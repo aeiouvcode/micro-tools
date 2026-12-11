@@ -50,7 +50,6 @@ const RELATED = {
   'check-digit.html': ['unit-converter.html', 'json-schema-validator.html', 'password-generator.html'],
   'compound-interest.html': ['sip-calculator.html', 'xirr-cagr.html', 'swp-planner.html'],
   'cron-next-runs.html': ['working-days-custom.html', 'age-calculator.html', 'unit-converter.html'],
-  'credit-card-interest-check.html': ['loan-payoff-quote-check.html', 'emi-calculator.html', 'deposit-maturity-check.html'],
   'deposit-maturity-check.html': ['loan-payoff-quote-check.html', 'compound-interest.html', 'emi-calculator.html'],
   'csv-money-reconciliation.html': ['in-hand-salary-manual.html', 'gst-calculator.html', 'full-and-final-settlement.html'],
   'emi-calculator.html': ['emi-prepayment.html', 'loan-effective-rate.html', 'loan-payoff-quote-check.html'],
@@ -82,9 +81,38 @@ const RELATED = {
   'xirr-cagr.html': ['sip-calculator.html', 'compound-interest.html', 'swp-planner.html'],
 };
 
-/** Category grouping for the front door, from the names rather than an invented taxonomy. */
-const CATEGORIES = [
-  ['Money and loans', ['compound-interest.html', 'emi-calculator.html', 'emi-prepayment.html', 'loan-effective-rate.html', 'loan-payoff-quote-check.html', 'deposit-maturity-check.html', 'recurring-deposit-maturity-check.html', 'credit-card-interest-check.html', 'sip-calculator.html', 'swp-planner.html', 'xirr-cagr.html']],
+/**
+ * Category grouping for the front door, DERIVED FROM THE PAGES THEMSELVES.
+ *
+ * Each page carries its own <meta name="nav" content="..."> and its own <title>. The table below is
+ * only the order the categories are printed in; the membership is read off the pages. That is the fix
+ * for a real defect: the membership used to be a hand-kept list here, so a new page could be built,
+ * pass every builder, and still be invisible to the navigation because nobody remembered to add it.
+ * A page with no category is now fatal, the same way a page with no </head> is.
+ */
+const CATEGORY_ORDER = ['Money and loans', 'Pay, tax and settlements', 'Text and code', 'Dates and time', 'Everyday'];
+
+const PAGE_CATEGORY = new Map();
+const CATEGORY_MEMBERS = new Map();
+const UNCATEGORISED = [];
+
+function deriveCategories(pages, read) {
+  for (const page of pages) {
+    const html = read(page);
+    const m = html.match(/<meta name="nav" content="([^"]+)"/);
+    if (!m) { UNCATEGORISED.push(page); continue; }
+    const cat = m[1];
+    PAGE_CATEGORY.set(page, cat);
+    if (!CATEGORY_MEMBERS.has(cat)) CATEGORY_MEMBERS.set(cat, []);
+    CATEGORY_MEMBERS.get(cat).push(page);
+  }
+  for (const cat of CATEGORY_MEMBERS.keys()) {
+    if (!CATEGORY_ORDER.includes(cat)) CATEGORY_ORDER.push(cat);
+  }
+}
+
+const LEGACY_CATEGORIES = [
+  ['Money and loans', ['compound-interest.html', 'emi-calculator.html', 'emi-prepayment.html', 'loan-effective-rate.html', 'loan-payoff-quote-check.html', 'deposit-maturity-check.html', 'recurring-deposit-maturity-check.html', 'sip-calculator.html', 'swp-planner.html', 'xirr-cagr.html']],
   ['Pay, tax and settlements', ['in-hand-salary-manual.html', 'hra-exemption.html', 'india-income-tax-ay2026-27.html', 'gst-calculator.html', 'full-and-final-settlement.html', 'move-out-settlement.html', 'household-split.html', 'rent-proration.html', 'payslip-deduction-check.html', 'csv-money-reconciliation.html']],
   ['Text and code', ['json-formatter.html', 'json-pointer.html', 'json-schema-validator.html', 'base64-tool.html', 'myers-diff.html', 'word-counter.html']],
   ['Dates and time', ['age-calculator.html', 'working-days-custom.html', 'cron-next-runs.html']],
@@ -98,7 +126,6 @@ const TITLES = {
   'check-digit.html': 'Check digit calculator',
   'compound-interest.html': 'Compound Interest Calculator',
   'cron-next-runs.html': 'Cron next-run parser',
-  'credit-card-interest-check.html': 'Credit card interest check',
   'deposit-maturity-check.html': 'Deposit maturity check',
   'csv-money-reconciliation.html': 'CSV money reconciliation',
   'electricity-bill-check.html': 'Electricity bill check',
@@ -133,8 +160,8 @@ const TITLES = {
 const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 function block(page) {
-  const related = (RELATED[page] || []).filter((href) => TITLES[href]);
-  const links = related.map((href) => `<a href="${href}">${escape(TITLES[href])}</a>`).join(' · ');
+  const related = (RELATED[page] || []).filter((href) => LABELS[href]);
+  const links = related.map((href) => `<a href="${href}">${escape(LABELS[href])}</a>`).join(' · ');
   // The rate line is generated from rates.json, never typed onto a page. The date a rate was last
   // checked against its source is the one thing a reader cannot verify for themselves and the one
   // thing a person forgets to update, so it is a build output like the footer date. A page that
@@ -144,7 +171,7 @@ function block(page) {
   return `${START}
 <footer class="suite">
 <p class="suite-next">Next: ${links}</p>
-<p class="suite-line"><a href="./">${escape(SUITE)}</a> · ${Object.keys(TITLES).length} tools · Updated ${updatedDate(page)}</p>${rateLine}
+<p class="suite-line"><a href="./">${escape(SUITE)}</a> · ${pages.length} tools · Updated ${updatedDate(page)}</p>${rateLine}
 </footer>
 ${END}`;
 }
@@ -179,7 +206,27 @@ function apply(html, page) {
   return out;
 }
 
-const pages = Object.keys(TITLES).sort();
+// The pages that get a nav block are the pages that declare a category, not a list kept here.
+const rootAll = readdirSync(root).filter((name) => name.endsWith('.html')).sort();
+deriveCategories(rootAll, (name) => readFileSync(join(root, name), 'utf8'));
+const uncategorised = UNCATEGORISED.filter((name) => !['index.html', 'fleet.html'].includes(name));
+if (uncategorised.length) {
+  console.error(`nav: ${uncategorised.length} page(s) declare no <meta name="nav"> category: ${uncategorised.join(', ')}`);
+  console.error('nav: a page with no category would ship with no footer and no related links, so this is fatal');
+  process.exit(1);
+}
+const pages = rootAll.filter((name) => PAGE_CATEGORY.has(name)).sort();
+
+// The label comes from the page's own <title>; TITLES only overrides where the title is not the
+// label we want. The tool count in the footer is the number of pages found, so a new page cannot
+// leave it stale, and a page with no <title> is fatal rather than shipping a blank link.
+const LABELS = {};
+for (const page of pages) {
+  const html = readFileSync(join(root, page), 'utf8');
+  const t = html.match(/<title>([^<]+)<\/title>/);
+  if (!t && !TITLES[page]) { console.error(`nav: ${page} has no <title>, so it has no label`); process.exit(1); }
+  LABELS[page] = TITLES[page] || t[1].trim();
+}
 const check = process.argv.includes('--check');
 let written = 0;
 const problems = [];
@@ -226,4 +273,4 @@ if (check) {
 } else {
   console.log(`nav: wrote the block into ${written} of ${pages.length} pages (${pages.length - written} already current)`);
 }
-console.log(`nav: ${pages.length} of ${rootFiles.length} root html files carry the footer, ${CATEGORIES.reduce((n, c) => n + c[1].length, 0)} categorised`);
+console.log(`nav: ${pages.length} of ${rootFiles.length} root html files carry the footer, ${[...CATEGORY_MEMBERS.values()].reduce((n, m) => n + m.length, 0)} categorised across ${CATEGORY_MEMBERS.size} categories`);
