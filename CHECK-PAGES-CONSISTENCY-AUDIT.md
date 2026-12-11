@@ -18,7 +18,7 @@ and says nothing fails, however right its arithmetic is.
 | --- | --- | --- |
 | credit-card-interest-check | yes | **was failing**, fixed 12 Dec: the stated total is now summed against its own lines, and the disagreement is the headline |
 | payslip-deduction-check | yes | passes: net pay printed 27,000 against gross 30,000 less 1,800 reads "DIFFERS … ₹1,200.00 above the ₹27,000.00 the payslip printed", and names Net pay |
-| electricity-bill-check | yes | passes the naming test: with a bill printed at 1,005.00 against lines of 1,228.50 it says "the lines come to ₹1,228.50, which is ₹223.50 above the ₹1,005.00 the bill printed", and says the gap is larger than the bill's rounding. The exact-₹1 boundary is not yet measured because the probe inputs did not reproduce a matched base |
+| electricity-bill-check | yes | passes the naming test: with a bill printed at 1,005.00 against lines of 1,228.50 it says "the lines come to ₹1,228.50, which is ₹223.50 above the ₹1,005.00 the bill printed", and says the gap is larger than the bill's rounding. One-rupee boundary measured: exact reads MATCH; one rupee out reads MATCH with the reason stated ("a difference inside one rupee is the bill's rounding to the rupee, not a difference in the charge"); five rupees out reads DIFFERS and says the gap is larger than the bill's rounding |
 | loan-payoff-quote-check | blocked | the probe inputs were rejected by the page's own validation ("Nothing to check yet"), so nothing is claimed about it. Its validation is refusing rather than guessing, which is right; the probe needs the page's own field set worked out first |
 | recurring-deposit-maturity-check | yes | passes the naming test: with a credit far below the schedule it says "the credit is ₹1,57,198.62 below the stated convention", names the instalments, the interest and the credit, and marks the interest line DIFFERS with the amount. Refuses rather than guesses when the instalments paid do not match the term |
 | deposit-maturity-check | yes | passes: principal plus interest less tax is summed against the credit, and the sum line says so |
@@ -37,6 +37,18 @@ lines add to its displayed total, and full-and-final and move-out both state tha
 That leaves six real check pages, the ones that take figures off a document: credit-card (defect
 found and fixed), deposit-maturity (passes), payslip (passes), electricity (looks like a pass, probe
 still owed), loan-payoff and recurring-deposit (sum checks in the source, probes still owed).
+
+## The one-rupee boundary, reported as a decision
+
+| Page | ₹1 apart | ₹5 apart | Is the tolerance stated? |
+| --- | --- | --- | --- |
+| electricity-bill-check | MATCH | DIFFERS | yes, in words: "a difference inside one rupee is the bill's rounding to the rupee, not a difference in the charge" |
+| credit-card-interest-check | MATCH within ₹1 of a reading | DIFFERS | yes: "outside both readings by more than ₹1" |
+| deposit-maturity-check | MATCH within its own ₹1 tolerance | DIFFERS | yes, the tolerance is a named constant and the note says "within one rupee" |
+
+So the fleet's tolerance is one rupee everywhere it has been measured, it is written in words on the
+page rather than hidden in a comparison, and a one-rupee difference is deliberately treated as a
+rounding rather than as a finding. That is a decision, not an accident, and it is now recorded as one.
 
 The next probe for the three owed pages, per the critic: a statement whose parts contradict its printed
 total by an amount that is obviously not rounding, a second where the discrepancy is exactly one
