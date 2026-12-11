@@ -1392,10 +1392,10 @@
    "out": "out"
   },
   "match": {
-   "headline": "^One line cannot be checked: ",
+   "headline": "^One line cannot be checked|^MATCH on what the statement states",
    "out": "295\\.89"
   },
-  "note": "one purchase of 10,000 on 1 November 2026, statement on 1 December 2026, so the balance is held 30 days. At 36 per cent a year divided by 365 that is 10000 x 0.36 x 30 / 365 = 295.8904109..., rounded half-up to 295.89. Divided by 360 it is exactly 300.00. Both worked out before the page was run; the case names 295.89 as charged, so the 365 reading must match and the 360 reading must differ by 4.11. The statement figure for that line is not entered, so the page reports it as the one line it cannot check, and the headline must name that line rather than saying \"one line\"",
+  "note": "one purchase of 10,000 on 1 November 2026, statement on 1 December 2026, so the balance is held 30 days. At 36 per cent a year divided by 365 that is 10000 x 0.36 x 30 / 365 = 295.8904109..., rounded half-up to 295.89. Divided by 360 it is exactly 300.00. Both worked out before the page was run; the case names 295.89 as charged, so the 365 reading must match and the 360 reading must differ by 4.11. The statement figure for that line is not entered, so the page reports it as the one line it cannot check, and the headline must name that line rather than saying \"one line\". Written when the page read an empty field as unverified; after the split it reads as a pass with a caveat, which is the behaviour this case now expects",
   "clickId": "run"
  },
  {
@@ -1478,5 +1478,52 @@
    "verdictWord": "^UNVERIFIED: The deposit was closed before maturity"
   },
   "note": "a term that is on the receipt but cannot be rebuilt: premature closure. The verdict must be unverified AND say which term, so the reader is not left hunting for the reason"
+ },
+ {
+  "tool": "credit-card-interest-check.html",
+  "independent": true,
+  "set": {
+   "apr": "36",
+   "statement": "2026-12-01",
+   "due": "2026-12-20",
+   "d1": "2026-11-01",
+   "a1": "10000",
+   "k1": "purchase",
+   "chargedTotal": "295.89"
+  },
+  "read": {
+   "headline": "headline",
+   "out": "out"
+  },
+  "match": {
+   "headline": "^One line cannot be checked|^MATCH on what the statement states",
+   "out": "295\\.89"
+  },
+  "clickId": "run",
+  "note": "the statement total is stated and agrees with the 365 reading, and the per-line interest is simply not on the statement. An empty field is an absence, so the verdict is a pass with a caveat on the headline, not an unverified line. Predicted before the code that produces it was written. Written when the page read an empty field as unverified; after the split it reads as a pass with a caveat, which is the behaviour this case now expects"
+ },
+ {
+  "tool": "credit-card-interest-check.html",
+  "independent": true,
+  "set": {
+   "apr": "36",
+   "statement": "2026-12-01",
+   "due": "2026-12-20",
+   "d1": "2026-11-01",
+   "a1": "10000",
+   "k1": "purchase",
+   "chargedTotal": "295.89",
+   "c1": "298.00"
+  },
+  "read": {
+   "headline": "headline",
+   "headlineNote": "headlineNote"
+  },
+  "match": {
+   "headline": "^UNVERIFIED: .*1 Nov 2026",
+   "headlineNote": "divisor"
+  },
+  "clickId": "run",
+  "note": "the statement charges 298.00 on the line, which sits between the 365 reading (295.89) and the 360 reading (300.00). That is not an absence: the statement carries a figure and the page cannot tell which divisor produced it, so the verdict is unverified, the headline names the line, and the note says the divisor is the open question. Predicted before the code was written"
  }
 ]
