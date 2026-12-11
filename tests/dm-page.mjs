@@ -168,7 +168,15 @@ for (const [label, extra] of refusals) {
   const noFigure = result.lines.every((line) => !line.text.includes('₹'));
   check(`P4 ${label}: every line UNVERIFIED`, allCannotCheck, result.lines.map((l) => l.verdict));
   check(`P4 ${label}: no figure on any line`, noFigure, result.lines.map((l) => l.text));
-  check(`P4 ${label}: the headline leads with UNVERIFIED and refuses rather than judges`, /^UNVERIFIED: /.test(result.word) && /cannot be checked/.test(result.word) && result.wordClass.includes('cannot-check'), result.word);
+  // The headline leads with UNVERIFIED and now names the reason it is refusing. It used to read
+  // "UNVERIFIED: this deposit cannot be checked from these terms" for every cause, which told the
+  // reader something was wrong and left them to hunt for what. So the test asks for the verdict word,
+  // the class, and a reason of its own - not the old one-size phrase.
+  check(`P4 ${label}: the headline leads with UNVERIFIED and names the reason`,
+    /^UNVERIFIED: /.test(result.word) && result.wordClass.includes('cannot-check')
+      && result.word.length > 'UNVERIFIED: '.length + 20
+      && !/cannot be checked from these terms$/.test(result.word),
+    result.word);
   check(`P4 ${label}: a reason is shown`, result.why.length >= 1, result.why);
 }
 
