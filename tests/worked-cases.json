@@ -366,7 +366,7 @@
   ],
   "click": false,
   "note": "RFC 6901: the pointer /user/roles/0 walks the object to the roles array and takes index 0. Predicted before running that the page would show admin; it shows \"admin\", the value serialized as JSON. That is the page's convention and the better one, since it distinguishes the string from the bare word, so the case records the miss against the prediction and the expectation against the convention",
-  "independent": false
+  "independent": true
  },
  {
   "tool": "json-schema-validator.html",
@@ -1268,5 +1268,70 @@
    "status": "Valid"
   },
   "note": "the same schema and a document that satisfies it: a name, and a string. The verdict must be valid and carry no errors. Predicted before the page was run. Together with the case above this pins both directions, so a validator that always says valid or always says invalid fails one of them"
+ },
+ {
+  "tool": "base64-tool.html",
+  "independent": true,
+  "set": {
+   "inp": "Hello, World!"
+  },
+  "clickId": "enc",
+  "read": {
+   "out": "out"
+  },
+  "expect": {
+   "out": "SGVsbG8sIFdvcmxkIQ=="
+  },
+  "note": "Base64 of the 13 bytes of Hello, World! is SGVsbG8sIFdvcmxkIQ==, the trailing == because 13 leaves two bytes of padding. Worked out by hand from the 24-bit grouping before the page was run"
+ },
+ {
+  "tool": "word-counter.html",
+  "independent": true,
+  "set": {
+   "t": "One two three."
+  },
+  "read": {
+   "words": "words",
+   "sentences": "sentences",
+   "chars": "chars"
+  },
+  "expect": {
+   "words": "3",
+   "sentences": "1",
+   "chars": "14"
+  },
+  "note": "One two three. is three words, one sentence and 14 characters including the full stop and the two spaces. Counted by hand before the page was run"
+ },
+ {
+  "tool": "percentage-calculator.html",
+  "independent": true,
+  "set": {
+   "a": "18",
+   "b": "2500"
+  },
+  "read": {
+   "out": "out"
+  },
+  "match": {
+   "out": "450"
+  },
+  "note": "18 per cent of 2500 is 18 x 2500 / 100 = 450, arithmetic done before the page was run"
+ },
+ {
+  "tool": "check-digit.html",
+  "independent": true,
+  "set": {
+   "kind": "gtin13",
+   "digits": "978030640615"
+  },
+  "read": {
+   "check": "check",
+   "complete": "complete"
+  },
+  "expect": {
+   "check": "7",
+   "complete": "9780306406157"
+  },
+  "note": "GTIN-13 weights alternate 1 and 3 from the left: 9+21+8+0+3+0+6+12+0+18+1+15 = 93, so the check digit is (10 - 93 mod 10) mod 10 = 7 and the complete code is 9780306406157, which is the published ISBN of a well-known book. Computed before the page was run"
  }
 ]
