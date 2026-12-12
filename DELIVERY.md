@@ -94,6 +94,39 @@ tell was the same - the failure described the harness's own assumption rather th
 page. So: when a new test fails, read what it is asserting before believing it, and record the miss in
 the test file so the next person does not re-litigate it.
 
+## An empty match set passes every assertion you make about its members
+
+The contrast check in `tests/hb-gates.mjs` used `.v-differs` as a selector. That class exists only once the
+verdict pill is in the differing state, the page was in the matching state, so `querySelector` returned null
+for a pill that was on screen the whole time - and the loop over the matched elements ran zero times and
+reported no violations. "No elements matched" and "every element passed" are the same output and opposite
+facts, and the first one is silent.
+
+So every check that iterates asserts its population before it asserts anything about the members. The helper
+is `population(name, found, atLeast)` in `tests/hb-gates.mjs`, and it is applied to every set in that file:
+the absolute URLs, the request list, the charge rows a fill produced, the contrast pairs, and the state each
+pill is measured in. An assertion that a set is empty gets the population guard first for the same reason -
+"none of them are off-origin" means nothing when the regex matched nothing.
+
+The guard is proved, not asserted: a mutant with a broken selector and a filter that matches nothing reports
+two loud failures, and a mutant whose fill finds two charge rows instead of three throws before any statement
+check runs.
+
+The same reasoning applies to a capability the environment cannot verify. A copy button that may or may not
+reach the clipboard does not belong in the primary position, because the suite can never keep that promise:
+on the hospital page the visible instruction is now "tap the box and the whole statement is selected; copy
+it", which is measured with a real click, and the button is a convenience that says when it could not copy.
+The clipboard write itself needs a real browser with a real tap and paste - a real-touch run, on his list,
+not a line in the headless suite.
+
+## A generated page is not the source: its template is
+
+`hospital-bill-check.html` is built from `tests/template-hb.html` and `hospital.mjs`. A hand edit to the page
+survives exactly until the next `build-hb` run, and the suite runs it: on 12 December an edit to the page
+went in at 30,658 bytes, the next full run rebuilt the page at 29,997 and `build-hb --check` passed, which is
+how the loss was caught - a `--check` that passes on a page that no longer carries the change is the tell.
+Edit the template, run the builder, then run `--check` and read the byte count.
+
 ## A derived value must not have its own container as its input
 
 The suite footer used to print "Updated 12 December 2026", derived from the date of the last commit that

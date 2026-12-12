@@ -5,6 +5,14 @@
 //
 // Each check names the prediction it closes, so a reader can tell which claims are measured and which are
 // still owed rather than inferring coverage from a green line.
+//
+// WHAT THIS FILE DOES NOT PROVE, stated here rather than left to be read as "will be proven next run":
+// the clipboard write. Headless Chrome denies it even with clipboard-write granted (measured on a bare
+// writeText call in a page with no other code: "NotAllowedError: Write permission denied"), so no run of this
+// file can settle it. Closing that needs a real browser, a real tap and a real paste - a real-touch run, on
+// his bar list, not in this suite. The page was changed so that the clipboard is no longer load-bearing: the
+// path that always works is the reader tapping the box, which selects the whole statement, and that path IS
+// measured here with a real click.
 import { readFileSync } from 'node:fs';
 import { gzipSync, brotliCompressSync, constants } from 'node:zlib';
 import { createServer } from 'node:http';
@@ -24,26 +32,45 @@ const check = (name, ok, detail) => {
   console.log(`FAIL ${name}: ${JSON.stringify(detail)}`);
 };
 
+// An empty match set passes every assertion made about its members, and it reads exactly like a clean page.
+// So every check that iterates asserts its population first: a selector, a filter or a fill that found
+// nothing fails loudly here instead of passing quietly below. (This is the guard for the day's second miss:
+// a contrast selector that existed only in one state matched nothing, the loop ran zero times, and the run
+// was green.)
+const population = (name, found, atLeast = 1) => {
+  const size = Array.isArray(found) ? found.length : Number(found);
+  check(`${name} (found ${size}, need at least ${atLeast})`, size >= atLeast, { found: size, atLeast });
+  return size >= atLeast;
+};
+
 // P8: one file, one request, no other origin, and the weight budget the pre-registration set.
 const bytes = readFileSync(join(ROOT, PAGE));
+const source = readFileSync(join(ROOT, PAGE), 'utf8');
 const raw = bytes.length;
 const gzip = gzipSync(bytes, { level: 9 }).length;
 const brotli = brotliCompressSync(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }).length;
 console.log(`weight: raw ${raw} B, gzip -9 ${gzip} B, brotli -q11 ${brotli} B`);
 check('P8: the page is under 60 KB raw', raw < 60 * 1024, { raw });
 check('P8: the page is under 25 KB brotli -q11', brotli < 25 * 1024, { brotli });
-const external = [...readFileSync(join(ROOT, PAGE), 'utf8').matchAll(/(?:src|href)="(https?:\/\/[^"]+)"/g)]
-  .map((match) => match[1])
-  .filter((url) => !url.startsWith('https://aeiouvcode.github.io/micro-tools/'));
-check('P8: the page asks for nothing off its own origin', external.length === 0, external);
+
+// The off-origin check is an assertion that a set is EMPTY, which is the shape that passes silently when the
+// regex stops matching. So the population comes first: the page must name at least one absolute URL (its
+// canonical link) for "none of them are off-origin" to mean anything.
+const absolute = [...source.matchAll(/(?:src|href)="(https?:\/\/[^"]+)"/g)].map((match) => match[1]);
+if (population('P8: the page names absolute URLs to inspect', absolute, 1)) {
+  const external = absolute.filter((url) => !url.startsWith('https://aeiouvcode.github.io/micro-tools/'));
+  check('P8: the page asks for nothing off its own origin', external.length === 0, external);
+}
 // A <link rel="canonical"> names the page's address; it is not a request. A favicon is, and it is same-origin.
-const requests = [...readFileSync(join(ROOT, PAGE), 'utf8').matchAll(/<(script|link|img)\b([^>]*)>/g)]
+const requests = [...source.matchAll(/<(script|link|img)\b([^>]*)>/g)]
   .map(([, tag, attrs]) => ({ tag, attrs }))
   .filter(({ attrs }) => !/rel="canonical"/.test(attrs))
   .map(({ attrs }) => /(?:src|href)="([^"]+)"/.exec(attrs))
   .filter(Boolean)
   .map((match) => match[1]);
-check('P8: the page carries no second request', requests.every((path) => path === 'favicon.ico'), requests);
+if (population('P8: the page carries requests to inspect', requests, 1)) {
+  check('P8: the page carries no second request', requests.every((path) => path === 'favicon.ico'), requests);
+}
 
 const server = createServer((request, response) => {
   const name = String(request.url || '/').split('?')[0].replace(/^\//, '');
@@ -61,13 +88,16 @@ const origin = `http://127.0.0.1:${server.address().port}`;
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new', args: ['--no-sandbox', '--disable-gpu'] });
 const page = await browser.newPage();
 // Clipboard permission has to be granted before the document loads, or the page's own feature detection
-// sees a clipboard it cannot use and falls back.
+// sees a clipboard it cannot use and falls back. It is granted so the run exercises the convenience path
+// honestly; the run still cannot prove the write, which is why nothing below asserts it.
 await page.browserContext().overridePermissions(origin, ['clipboard-read', 'clipboard-write']);
 await page.setViewport({ width: 390, height: 900, deviceScaleFactor: 2, isMobile: true });
 await page.goto(`${origin}/${PAGE}`, { waitUntil: 'load' });
 
-// Fill the worked example, then use the page's own copy button.
-const filled = await page.evaluate(() => {
+// Fill the worked example, then use the page's own copy button. If the fill finds no rows it throws, because
+// a fill that quietly did nothing would turn every statement assertion below into a statement-about-nothing.
+const bill = [['Room, private, 3 days', '3', '4500.00', true], ['ICU, 2 days', '2', '9750.50', true], ['Dressing', '4', '250.00', false]];
+const filled = await page.evaluate((bill) => {
   const set = (id, value) => {
     const el = document.getElementById(id);
     el.value = value;
@@ -76,7 +106,7 @@ const filled = await page.evaluate(() => {
   document.getElementById('addLine').click();
   document.getElementById('addLine').click();
   const rows = [...document.getElementById('lines').children];
-  const bill = [['Room, private, 3 days', '3', '4500.00', true], ['ICU, 2 days', '2', '9750.50', true], ['Dressing', '4', '250.00', false]];
+  if (rows.length !== bill.length) throw new Error(`the fill found ${rows.length} charge rows, expected ${bill.length}`);
   rows.forEach((row, index) => {
     const inputs = row.querySelectorAll('input[type=text]');
     inputs[0].value = bill[index][0];
@@ -92,7 +122,8 @@ const filled = await page.evaluate(() => {
   set('paid', '20000');
   set('printed', '15151.05');
   return { statement: document.getElementById('statement').value };
-});
+}, bill);
+population('P9: the worked example produced charge rows', bill, 3);
 
 // P9: the copied statement carries the tool URL, every line label, the net and the verdict.
 const statement = filled.statement;
@@ -104,20 +135,39 @@ check('P9: the statement carries the amount due', statement.includes('1,51,51.05
 check('P9: the statement carries the verdict', statement.includes('Verdict: MATCH'), statement.slice(-300));
 check('P9: the statement carries the boundary sentence', statement.includes('does not decide whether a charge or a tax rate is correct'), statement.slice(-400));
 
+// P9, the path that always works: the page tells the reader to tap and copy, and a real tap on the box
+// selects the whole statement. This is measured with a real click in this environment, so unlike the
+// clipboard it is claimed as proven.
+const help = await page.evaluate(() => {
+  const el = document.getElementById('copyHelp');
+  return el ? { text: el.textContent.trim(), visible: el.getBoundingClientRect().height > 0 } : null;
+});
+if (population('P9: the page carries a standing instruction for the always-works path', help ? 1 : 0, 1)) {
+  check('P9: that instruction is visible without using the button', help.visible === true, help);
+  check('P9: that instruction says to select and copy the text', /select/i.test(help.text) && /copy/i.test(help.text), help.text);
+}
+await page.click('#statement');
+const selected = await page.evaluate(() => {
+  const el = document.getElementById('statement');
+  return { start: el.selectionStart, end: el.selectionEnd, length: el.value.length, focused: document.activeElement === el };
+});
+check('P9: a tap on the box selects the whole statement', selected.start === 0 && selected.end === selected.length && selected.length > 0, selected);
+
 await page.click('#copy');
 await new Promise((resolve) => setTimeout(resolve, 250));
 const copyOutcome = await page.evaluate(() => ({
   message: document.getElementById('copyMsg').textContent.trim(),
   selection: document.getElementById('statement').value,
+  selectedAfter: document.getElementById('statement').selectionEnd - document.getElementById('statement').selectionStart,
 }));
-// Headless Chrome refuses a clipboard write even with clipboard-write granted through overridePermissions
-// (measured on a bare writeText call in a page with no other code: "NotAllowedError: Write permission
-// denied"). So the clipboard itself is NOT asserted here and P9's copy path is not claimed as proven. What
-// is asserted is the behaviour a reader would actually meet - the button either copies or says plainly how
-// to copy - plus the statement's content, which is the part that carries the figures.
-check('P9: the copy button either copies or says how to copy', /Copied/i.test(copyOutcome.message) || /Select the text and copy it/i.test(copyOutcome.message), copyOutcome.message);
+// The clipboard itself is NOT asserted here and P9 is not claimed as proven for it: headless Chrome denies
+// the write whatever permissions are granted. What is asserted is the behaviour a reader would meet - the
+// button either copies or selects the text and says to copy it - plus the statement's content, which is the
+// part that carries the figures.
+check('P9: the copy button either copies or selects the text and says so', /Copied/i.test(copyOutcome.message) || /copy it now/i.test(copyOutcome.message), copyOutcome.message);
+check('P9: when it cannot copy it leaves the whole statement selected', /Copied/i.test(copyOutcome.message) || copyOutcome.selectedAfter === copyOutcome.selection.length, copyOutcome);
 check('P9: the textarea the reader would select holds the whole statement', copyOutcome.selection === statement, { length: copyOutcome.selection.length });
-console.log('note: the clipboard write itself is unproven here (headless Chrome denies it), so P9 is claimed for the statement content and the button message, not for the clipboard');
+console.log('note: the clipboard write is unproven here and cannot be proven headless (Chrome denies it); closing it needs a real browser with a real tap and paste, on the real-touch list, not in this suite. P9 is claimed for the statement content, the standing instruction and the tap-to-select path.');
 
 // P11: contrast on every pair the page actually uses, at the smallest size it uses them.
 const PAIRS = [
@@ -136,6 +186,7 @@ const PAIRS = [
   ['verdict pill: no total stated', '#verdictWord', 'v-absent'],
   ['about text', '.about p', null],
   ['note', '.note', null],
+  ['the always-works copy instruction', '#copyHelp', null],
 ];
 const measure = await page.evaluate((pairs) => {
   const parse = (color) => {
@@ -164,17 +215,26 @@ const measure = await page.evaluate((pairs) => {
   return pairs.map(([name, selector, className]) => {
     const element = document.querySelector(selector);
     if (!element) return { name, missing: true };
-    if (className) { element.className = 'verdict ' + className; element.textContent = 'MATCH'; }
+    let applied = null;
+    if (className) {
+      element.className = 'verdict ' + className;
+      element.textContent = 'MATCH';
+      // The class has to be there before the measurement means anything: a state that failed to apply would
+      // measure the previous state and call it this one.
+      applied = element.classList.contains(className);
+    }
     const style = getComputedStyle(element);
     const ink = parse(style.color);
     const ground = backgroundOf(element);
     const light = Math.max(luminance(ink), luminance(ground));
     const dark = Math.min(luminance(ink), luminance(ground));
-    return { name, ratio: Number(((light + 0.05) / (dark + 0.05)).toFixed(2)), size: parseFloat(style.fontSize), ink: style.color, ground: `rgb(${ground.r}, ${ground.g}, ${ground.b})` };
+    return { name, ratio: Number(((light + 0.05) / (dark + 0.05)).toFixed(2)), size: parseFloat(style.fontSize), ink: style.color, ground: `rgb(${ground.r}, ${ground.g}, ${ground.b})`, applied };
   });
 }, PAIRS);
+population('P11: every pair in the list was measured', measure, PAIRS.length);
 for (const row of measure) {
   if (row.missing) { check(`P11: ${row.name} exists`, false, 'selector not found'); continue; }
+  if (row.applied === false) { check(`P11: ${row.name} is measured in its own state`, false, row); continue; }
   check(`P11: ${row.name} is at least 4.5:1 (${row.ratio}:1 at ${row.size}px)`, row.ratio >= 4.5, row);
 }
 

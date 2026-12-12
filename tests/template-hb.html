@@ -95,8 +95,9 @@ footer{color:var(--muted);font-size:.85rem;margin-top:28px}
 
 <h2>Forward it</h2>
 <p class="note">The statement carries every line, every figure and the question to ask, so it makes sense without this page. Nothing has been sent anywhere.</p>
+<p class="note" id="copyHelp"><strong>Tap the box and the whole statement is selected; copy it.</strong> That path works on every phone and browser, whether or not the browser lets a page use the clipboard.</p>
 <textarea id="statement" readonly aria-label="The statement to forward"></textarea>
-<p><button type="button" class="primary" id="copy">Copy the statement</button> <span class="note" id="copyMsg" role="status"></span></p>
+<p><button type="button" class="ghost" id="copy">Copy it for me</button> <span class="note" id="copyMsg" role="status"></span></p>
 
 <section class="about">
 <h2>What this checks, and what it does not</h2>
@@ -297,10 +298,17 @@ footer{color:var(--muted);font-size:.85rem;margin-top:28px}
   });
   byId('lines').addEventListener('input', render);
   byId('lines').addEventListener('change', render);
+  // The path that always works is the reader selecting the text, so a tap on the box selects all of it and
+  // copying is one gesture on any phone or browser. The button is a convenience on top of that path: when it
+  // cannot reach the clipboard it selects the text and says so, rather than promising a copy it did not make.
+  byId('statement').addEventListener('click', function () { this.select(); });
   byId('copy').addEventListener('click', function () {
     var text = byId('statement').value;
     var done = function () { byId('copyMsg').textContent = 'Copied.'; };
-    var failed = function () { byId('copyMsg').textContent = 'Select the text and copy it.'; };
+    var failed = function () {
+      byId('statement').select();
+      byId('copyMsg').textContent = 'Selected the text - copy it now.';
+    };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done, failed);
     } else {
