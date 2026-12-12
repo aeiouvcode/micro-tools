@@ -9,6 +9,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { compareOutputs } from './guards.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
@@ -20,23 +21,30 @@ for (const path of [templatePath, enginePath]) {
   if (!existsSync(path)) throw new Error(`build-hb: missing ${path}`);
 }
 
-const template = readFileSync(templatePath, 'utf8');
-const engineSource = readFileSync(enginePath, 'utf8');
+// A build is a function of the files on disk, read fresh each time, so calling it twice is a real
+// determinism check rather than a comparison of a string with itself.
+function build() {
+  const template = readFileSync(templatePath, 'utf8');
+  const engineSource = readFileSync(enginePath, 'utf8');
 
-const engine = engineSource
-  .replace(/^export const /gm, 'var ')
-  .replace(/^export function /gm, 'function ')
-  .replace(/^export /gm, '');
+  const engine = engineSource
+    .replace(/^export const /gm, 'var ')
+    .replace(/^export function /gm, 'function ')
+    .replace(/^export /gm, '');
 
-if (/^import |^export /m.test(engine)) throw new Error('build-hb: an import or export survived');
+  if (/^import |^export /m.test(engine)) throw new Error('build-hb: an import or export survived');
 
-const out = template.replace('__ENGINE__', () => engine.trim());
-if (out.includes('__ENGINE__')) throw new Error('build-hb: placeholder left in the output');
-if ((out.match(/<script>/g) || []).length !== 2) throw new Error('build-hb: script tag count is wrong: ' + (out.match(/<script>/g) || []).length);
-for (const fn of ['function checkBill(', 'function statementText(', 'function formatMoney(', 'function lineTotalPaise(', 'function percentOfPaise(']) {
-  if (!out.includes(fn)) throw new Error('build-hb: engine incomplete, missing ' + fn);
+  const out = template.replace('__ENGINE__', () => engine.trim());
+  if (out.includes('__ENGINE__')) throw new Error('build-hb: placeholder left in the output');
+  if ((out.match(/<script>/g) || []).length !== 2) throw new Error('build-hb: script tag count is wrong: ' + (out.match(/<script>/g) || []).length);
+  for (const fn of ['function checkBill(', 'function statementText(', 'function formatMoney(', 'function lineTotalPaise(', 'function percentOfPaise(']) {
+    if (!out.includes(fn)) throw new Error('build-hb: engine incomplete, missing ' + fn);
+  }
+  if (!out.includes('<link rel="icon" href="favicon.ico">')) throw new Error('build-hb: the head lost its favicon link');
+  return out;
 }
-if (!out.includes('<link rel="icon" href="favicon.ico">')) throw new Error('build-hb: the head lost its favicon link');
+
+const out = build();
 
 if (process.argv.includes('--check')) {
   if (!existsSync(outPath)) throw new Error('build-hb: no page on disk to compare with');
@@ -44,9 +52,14 @@ if (process.argv.includes('--check')) {
   const strip = (html) => html
     .replace(new RegExp(`<!-- suite-nav -->[\\s\\S]*?<!-- /suite-nav -->\\n?`, 'g'), '')
     .replace(/<style id="suite-nav-style">[\s\S]*?<\/style>\n?/g, '');
-  if (strip(disk) !== strip(out)) throw new Error('build-hb: the page on disk is not what this build produces');
+  // Both answers, determinism and currency. A single build compared against the page on disk is the check
+  // that passed on a page which no longer carried the change: one generation cannot show that it is stable,
+  // and a stable pair cannot show that either of them is what is on disk.
+  const comparison = compareOutputs(strip(build()), strip(out), strip(disk));
+  if (!comparison.deterministic) throw new Error('build-hb: two runs of this build disagree, so the generator is not a function of its inputs');
+  if (!comparison.current) throw new Error('build-hb: the page on disk is not what this build produces');
   if (!disk.includes('<!-- suite-nav -->')) throw new Error('build-hb: the page on disk has no suite navigation block: run node tests/nav.mjs');
-  console.log(`build-hb: page on disk matches the generator byte for byte (${Buffer.byteLength(out)} bytes)`);
+  console.log(`build-hb: page on disk matches the generator byte for byte (${Buffer.byteLength(out)} bytes), and two builds agree`);
 } else {
   writeFileSync(outPath, out);
   console.log(`build-hb: wrote ${outPath} (${Buffer.byteLength(out)} bytes)`);

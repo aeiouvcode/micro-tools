@@ -11,6 +11,12 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const SUITES = [
+  ['guards.mjs', [], 'guards self-test'],
+  ['guards.mjs', ['--mutate', 'population'], 'guards mutant population'],
+  ['guards.mjs', ['--mutate', 'probe'], 'guards mutant probe'],
+  ['guards.mjs', ['--mutate', 'compare'], 'guards mutant compare'],
+  ['guards.mjs', ['--mutate', 'fetch'], 'guards mutant fetch'],
+  ['guards.mjs', ['--mutate', 'cachebust'], 'guards mutant cachebust'],
   ['worked.mjs', []],
   ['probe-calculators.mjs', []],
   ['probe-calculators.mjs', ['--control'], 'probe control'],

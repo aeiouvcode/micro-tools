@@ -19,6 +19,7 @@ import { createServer } from 'node:http';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer-core';
+import { assertPopulation } from './guards.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(here, '..');
@@ -37,10 +38,18 @@ const check = (name, ok, detail) => {
 // nothing fails loudly here instead of passing quietly below. (This is the guard for the day's second miss:
 // a contrast selector that existed only in one state matched nothing, the loop ran zero times, and the run
 // was green.)
+// The guard itself lives in tests/guards.mjs, with its own self-test and a mutant that proves the self-test
+// fails without it. It is wrapped here so an empty population is one more failed check and the rest of the
+// file still runs, rather than aborting at the first empty set.
 const population = (name, found, atLeast = 1) => {
-  const size = Array.isArray(found) ? found.length : Number(found);
-  check(`${name} (found ${size}, need at least ${atLeast})`, size >= atLeast, { found: size, atLeast });
-  return size >= atLeast;
+  try {
+    assertPopulation(found, name, atLeast);
+    check(`${name} (found ${found.length}, need at least ${atLeast})`, true, {});
+    return true;
+  } catch (error) {
+    check(`${name} (${error.message})`, false, { found: Array.isArray(found) ? found.length : found, atLeast });
+    return false;
+  }
 };
 
 // P8: one file, one request, no other origin, and the weight budget the pre-registration set.
@@ -142,7 +151,7 @@ const help = await page.evaluate(() => {
   const el = document.getElementById('copyHelp');
   return el ? { text: el.textContent.trim(), visible: el.getBoundingClientRect().height > 0 } : null;
 });
-if (population('P9: the page carries a standing instruction for the always-works path', help ? 1 : 0, 1)) {
+if (population('P9: the page carries a standing instruction for the always-works path', help ? [help] : [], 1)) {
   check('P9: that instruction is visible without using the button', help.visible === true, help);
   check('P9: that instruction says to select and copy the text', /select/i.test(help.text) && /copy/i.test(help.text), help.text);
 }
