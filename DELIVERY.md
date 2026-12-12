@@ -25,6 +25,24 @@ replay. The bundle sections below still describe how to make one, and they are w
 ancestry and naming discipline, but they are no longer the default way work leaves here.
 
 
+## Two rules this lane earned the hard way on 12 December
+
+**Do not start a unit that touches every page without the time to verify it.** Three builders were found
+failing --check, and the fix was ported in a calm run with the whole suite available to prove it. The
+footer-date manifest was the same size of change - about forty lines in nav.mjs, every one of the 36
+pages re-stamped - and it was NOT started at the end of a run with nine minutes left, because a
+half-ported generator is how the three broken builders happened in the first place. A unit that touches
+everything needs the time to check everything.
+
+**A failing test usually means the code is wrong. Twice in one session it meant the test was.** The first
+electricity case failed with "slab upper limits have to increase" because the page seeds three slab rows
+and the harness appended three more below them: the page was right. The first idempotence test failed at
+"nav wrote 3 of 36 pages" because a builder writes its page without the footer and nav puts the footer
+back, so a pass that rebuilds three pages lands on the same bytes: the repo was right. Both times the
+tell was the same - the failure described the harness's own assumption rather than a wrong figure on a
+page. So: when a new test fails, read what it is asserting before believing it, and record the miss in
+the test file so the next person does not re-litigate it.
+
 ## A derived value must not have its own container as its input
 
 The suite footer used to print "Updated 12 December 2026", derived from the date of the last commit that
