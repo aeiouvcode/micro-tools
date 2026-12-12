@@ -129,13 +129,14 @@ const caseOf = (balance, oldPct, oldMonths, newPct, newMonths, fees, horizon) =>
     }, vals);
     const longer = await read({ oldRate: '9.5', oldMonths: '180', newRate: '8.5', newMonths: '240', fees: '0', horizon: '36' });
     check('the headline carries the computed break-even month, not the comparison month',
-        longer.label === 'The switch pays for itself by month 1' && /(pays|has paid) for itself by month 1/.test(longer.note),
+        longer.label === 'The switch cost is recovered by month 1' && /(pays|has paid) for itself by month 1/.test(longer.note),
         { label: longer.label, note: longer.note.slice(-90) });
     check('the headline month and the sentence agree', (longer.label.match(/month (\d+)/) || [])[1] === (longer.note.match(/by month (\d+)/) || [])[1], longer);
     check('the page shows the cash paid by then, so the extra principal is visible as money spent',
         longer.rows.includes('Cash paid by then, costs included') && /taken ₹[0-9,]+\.\d\d (more|less) out of your pocket/.test(longer.note), longer.rows);
     const never = await read({ oldRate: '9.5', oldMonths: '180', newRate: '9.5', newMonths: '180', fees: '100000', horizon: '36' });
-    check('costs that never pay back say so in the headline', never.label === 'The switch does not pay for itself within either term', never.label);
+    check('costs that never pay back say so in the headline', never.label === 'The switch cost is not recovered within either term', never.label);
+    check('the headline never reads as an endorsement of the deal', !/pays for itself/i.test(longer.label), longer.label);
     check('the page throws nothing while repainting', errors.length === 0, errors);
     await browser.close();
     server.close();

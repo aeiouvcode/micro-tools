@@ -360,9 +360,11 @@ function paint() {
   var better = result.interestSavingPaise >= 0n;
   // The headline carries the month the switch actually pays for itself, which is not the month the reader chose
   // to compare at: those two numbers must agree with the sentence beneath them.
+  // "Pays for itself" reads as an endorsement of the deal, and in a longer-term case the same card says you owe
+  // more at the horizon. The headline states only what the break-even measures: when the switch cost is recovered.
   document.getElementById('verdictLabel').textContent = result.breakEvenMonth
-    ? 'The switch pays for itself by month ' + result.breakEvenMonth
-    : 'The switch does not pay for itself within either term';
+    ? 'The switch cost is recovered by month ' + result.breakEvenMonth
+    : 'The switch cost is not recovered within either term';
   document.getElementById('verdictFigure').textContent = formatMoney(better ? result.interestSavingPaise : -result.interestSavingPaise) + (better ? ' saved' : ' more');
   document.getElementById('verdictNote').textContent = verdictText(result);
   document.getElementById('caution').textContent = cautionText(result);
