@@ -132,8 +132,9 @@ function paint() {
       : l.key === 'tax' ? 'the tax differs, and the letter asks which investment declaration payroll holds'
         : l.label + ' differs';
   });
+  var rounding = differing.some(function (l) { return l.key === 'tax'; }) && result.taxRounding ? ' ' + result.taxRounding.charAt(0).toUpperCase() + result.taxRounding.slice(1) + '.' : '';
   document.getElementById('verdictNote').textContent = differing.length
-    ? 'The letter below names each one: ' + reasons.join('; ') + '.'
+    ? 'The letter below names each one: ' + reasons.join('; ') + '.' + rounding
     : 'The standard deduction was computed from the Act, not compared with the slip. The PF rate and the tax agree with the slip.';
   var rows = '';
   result.lines.forEach(function (l) {

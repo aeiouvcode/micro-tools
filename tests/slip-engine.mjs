@@ -160,6 +160,22 @@ const check = (name, ok, detail) => {
   const noPtOld = checkSlip({ regime: 'old', annualGross: '1800000', pfWages: '900000', pfPrinted: '108000', tdsAnnual: '90000' });
   check('P19: professional tax is optional where it cannot change a figure', noPt.ok === true && /none entered, and none deducted/.test(statementText(noPt)), noPt.errors);
   check('P19: and still required in the old regime, where it is deducted', noPtOld.ok === false && noPtOld.errors.includes('ptAnnual'), noPtOld.errors);
+  // The rounding bands explain a gap and never shrink it: the verdict is DIFFERS at every size, and the sentence
+  // only names a cause that can produce a gap that size. 12.00 is the top because 12 x 99 paise is the worst case
+  // for a payroll that truncates each month, not only one that rounds.
+  const at = (paise) => {
+    const tds = 15080000n + paise;
+    return checkSlip({ regime: 'new', annualGross: '1800000', pfWages: '900000', pfPrinted: '108000', tdsAnnual: `${tds / 100n}.${String(tds % 100n).padStart(2, '0')}` });
+  };
+  check('P19: a gap under one rupee is explained by rupee rounding', /under one rupee/.test(at(50n).taxRounding), at(50n).taxRounding);
+  check('P19: 99 paise is still under one rupee', /under one rupee/.test(at(99n).taxRounding), at(99n).taxRounding);
+  check('P19: one rupee is no longer rupee rounding alone', /more than rounding the TDS to the rupee/.test(at(100n).taxRounding), at(100n).taxRounding);
+  check('P19: the upper band names truncation as well as rounding', /rounding or truncating each month's deduction/.test(at(500n).taxRounding), at(500n).taxRounding);
+  check('P19: 11 rupees 88 is inside the upper band', /twelve times 99 paise/.test(at(1188n).taxRounding), at(1188n).taxRounding);
+  check('P19: 12 rupees 00 is the last gap with an explanation', /twelve times 99 paise/.test(at(1200n).taxRounding), at(1200n).taxRounding);
+  check('P19: past 12 rupees no rounding sentence is offered', at(1201n).taxRounding === '', at(1201n).taxRounding);
+  check('P19: the verdict stays DIFFERS at every gap size', [50n, 500n, 1188n, 1200n, 1201n].every((g) => at(g).lines.find((l) => l.key === 'tax').verdict === 'differs'), null);
+  check('P19: and the statement carries the sentence with the difference', /^Rounding: the gap is under one rupee/m.test(statementText(at(50n))), statementText(at(50n)).split('\n').filter((l) => l.startsWith('Rounding')));
 }
 
 console.log(fails === 0 ? '\nslip-engine: the three checks and the tax function, measured' : `\nslip-engine: ${fails} check(s) failed`);

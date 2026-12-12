@@ -25,6 +25,24 @@ export const CESS_PCT = 4;
 // its own tax figure stops being the whole tax instead of carrying a generic disclaimer. The threshold and the
 // rates it implies are verified against the gazette in the surcharge unit, not here.
 export const SURCHARGE_FROM_PAISE = 5000000n * 100n;
+
+// The rounding bands explain a gap; they never shrink one. A single figure rounded to the rupee moves by at most
+// 99 paise, and a monthly deduction rounded or truncated and then multiplied by twelve moves by at most
+// 12 x 99 = 11 rupees 88, so the upper band runs to 12.00 and stops there: no rounding convention available to a
+// payroll moves a figure further, and naming rounding beyond it would invent an excuse for a real difference.
+export const ROUNDING_BANDS = { singleFigurePaise: 100n, monthlyPaise: 1200n };
+
+export function roundingExplanation(diffPaise) {
+  const gap = diffPaise < 0n ? -diffPaise : diffPaise;
+  if (gap === 0n) return '';
+  if (gap < ROUNDING_BANDS.singleFigurePaise) {
+    return 'the gap is under one rupee, which is what rounding the TDS to the rupee produces';
+  }
+  if (gap <= ROUNDING_BANDS.monthlyPaise) {
+    return `the gap is more than rounding the TDS to the rupee can produce, at most 99 paise, and no more than rounding or truncating each month's deduction and multiplying by twelve can produce, at most twelve times 99 paise, 11 rupees 88`;
+  }
+  return '';
+}
 export const PF_EMPLOYEE_PCT = 12;
 
 export const formatMoney = (paise) => {
@@ -121,6 +139,7 @@ export const checkSlip = (input = {}) => {
   // The tax above is the tax before surcharge. A reader above the threshold is told that here, where the figure
   // is, rather than in a disclaimer at the foot of the page.
   const surchargeApplies = taxable > SURCHARGE_FROM_PAISE;
+  const taxRounding = roundingExplanation(tdsDiff);
   const lines = [
     { key: 'standard', label: 'Standard deduction', expectedPaise: standard, printedPaise: null, diffPaise: null },
     { key: 'pf', label: 'PF employee contribution', expectedPaise: pfExpected, printedPaise: pfPrinted, diffPaise: pfDiff },
@@ -128,7 +147,7 @@ export const checkSlip = (input = {}) => {
   ];
   const verdict = (diff) => (diff === null ? 'computed' : diff === 0n ? 'match' : 'differs');
   for (const line of lines) line.verdict = verdict(line.diffPaise);
-  return { ok: true, errors: [], regime, annualGross, ptAnnual: ptEntered, ptEntered: ptAnnual !== null, ptDeductible, pfWages, pfPrinted, tdsAnnual, standard, pfExpected, pfDiff, taxable, tax, tdsDiff, surchargeApplies, lines };
+  return { ok: true, errors: [], regime, annualGross, ptAnnual: ptEntered, ptEntered: ptAnnual !== null, ptDeductible, pfWages, pfPrinted, tdsAnnual, standard, pfExpected, pfDiff, taxable, tax, tdsDiff, surchargeApplies, taxRounding, lines };
 };
 
 /** The statement: every figure, on the slip's own numbers. */
@@ -159,6 +178,7 @@ export function statementText(result) {
     : result.tdsDiff < 0n
         ? `Difference, tax computed less TDS printed: ${formatMoney(-result.tdsDiff)} (the tax is higher than the TDS)`
         : `Difference, TDS printed less tax computed: ${formatMoney(result.tdsDiff)} (the tax is lower than the TDS)`);
+  if (result.taxRounding) out.push(`Rounding: ${result.taxRounding}.`);
   out.push(result.surchargeApplies
     ? `Surcharge: not computed on this page. Above ${formatMoney(SURCHARGE_FROM_PAISE)} of total income the tax carries surcharge and its marginal relief, and the taxable figure above is above that, so the tax stated here is the tax before surcharge.`
     : `Surcharge: none applies. The taxable figure above is at or below ${formatMoney(SURCHARGE_FROM_PAISE)}, where surcharge starts.`);
