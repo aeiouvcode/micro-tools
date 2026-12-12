@@ -95,6 +95,13 @@ const check = (name, ok, detail) => {
   check('P18: the computed-tax line carries the computed tax', value("Tax computed from the slip's figures") === formatMoney(r.tax.total), { line: value("Tax computed from the slip's figures"), engine: formatMoney(r.tax.total) });
   check('P18: the TDS line carries the TDS on the slip', value('TDS printed on the slip, annualised') === formatMoney(r.tdsAnnual), { line: value('TDS printed on the slip, annualised'), engine: formatMoney(r.tdsAnnual) });
   check('P18: the difference line is the difference between them', /^\u20b960,800\.00 /.test(value('Difference, computed tax less TDS printed') || ''), value('Difference, computed tax less TDS printed'));
+  check('P18: and it says which way round the difference is', /\(the tax is higher than the TDS\)/.test(value('Difference, computed tax less TDS printed') || ''), value('Difference, computed tax less TDS printed'));
+  // The other direction, because a direction word that is hardcoded passes one case and fails the other.
+  {
+    const overPaid = checkSlip({ regime: 'new', annualGross: '1800000', ptAnnual: '2500', pfWages: '900000', pfPrinted: '108000', tdsAnnual: '200000' });
+    const line = statementOf(overPaid).split('\n').find((l) => l.startsWith('Difference, computed tax less TDS printed:'));
+    check('P18: flipping the sign flips the sentence', /\(the tax is lower than the TDS\)/.test(line || ''), line);
+  }
   check('P18: the taxable line carries the taxable income', value('Taxable income') === formatMoney(r.taxable), value('Taxable income'));
   check('P18: the gross line carries the gross', value('Annual gross') === formatMoney(r.annualGross), value('Annual gross'));
   const labelled = statement.split('\n').map((l) => /^([^:]+): (.+)$/.exec(l)).filter(Boolean).map((m) => [m[1], m[2]]);
