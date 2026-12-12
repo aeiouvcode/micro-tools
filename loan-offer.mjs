@@ -128,9 +128,13 @@ export function verdictText(result) {
     const head = `Offer ${rateWinner} costs less: ${pct(cheap.effective)} a year effective against ${pct(dear.effective)}, ${gapPoints.toFixed(2)} percentage points apart.`;
     if (!sameTerm) {
         const cost = `Over the whole term offer ${rateWinner} costs ${formatMoney(cheap.costOfCreditPaise)} in interest and fee against ${formatMoney(dear.costOfCreditPaise)} on the other, because ${cheap.months} months is a different length of borrowing.`;
-        return trade
-            ? `${head} ${cost} The two measures disagree: the lower rate is offer ${rateWinner}, and the smaller total cost is offer ${costWinner}. That is a real trade between a cheaper rate and less paid overall, and it is yours to make.`
-            : `${head} ${cost}`;
+        if (!trade) return `${head} ${cost}`;
+        // "Costs less" is ambiguous between the rate and the money when the two measures disagree, and the
+        // headline is the only line a reader on a phone is sure to read. So the headline names the measure and
+        // the first sentence names the other one.
+        const costCheap = costWinner === 'A' ? first : second;
+        const costDear = costWinner === 'A' ? second : first;
+        return `Offer ${rateWinner} has the lower rate: ${pct(cheap.effective)} a year effective against ${pct(dear.effective)}, ${gapPoints.toFixed(2)} percentage points apart. Offer ${costWinner} costs less in total: ${formatMoney(costCheap.costOfCreditPaise)} in interest and fee against ${formatMoney(costDear.costOfCreditPaise)}, because ${cheap.months} months is a different length of borrowing. The two measures disagree, and the choice between a cheaper rate and less paid overall is yours to make.`;
     }
     return `${head} On offer ${rateWinner} you get ${formatMoney(cheap.netPaise)} in hand and pay ${formatMoney(cheap.emiPaise)} a month for ${cheap.months} months, ${formatMoney(cheap.costOfCreditPaise)} in interest and fee in all; the other offer gives ${formatMoney(dear.netPaise)} in hand and costs ${formatMoney(dear.costOfCreditPaise)}.`;
 }

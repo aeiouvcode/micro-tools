@@ -120,9 +120,13 @@ function paint() {
     rows += '<tr><td>' + row[0] + '</td><td>' + row[1](result.first) + '</td><td>' + row[1](result.second) + '</td></tr>';
   });
   document.getElementById('lines').innerHTML = rows;
+  // When the rate winner and the total-cost winner disagree, "costs less" would assert a verdict the card then
+  // contradicts two lines later, so the headline names the measure instead.
   document.getElementById('verdictLabel').textContent = result.rateWinner === 'tie'
     ? 'The two offers cost the same'
-    : 'Offer ' + result.rateWinner + ' costs less';
+    : result.trade
+      ? 'Offer ' + result.rateWinner + ' has the lower rate'
+      : 'Offer ' + result.rateWinner + ' costs less';
   var cheap = result.rateWinner === 'tie' ? null : (result.rateWinner === 'A' ? result.first : result.second);
   document.getElementById('verdictFigure').textContent = cheap
     ? (cheap.effective * 100).toFixed(2) + '% a year effective'

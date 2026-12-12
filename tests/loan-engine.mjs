@@ -111,9 +111,18 @@ const CASES = [
         { principalPaise: 100000000n, annualPct: 8.5, months: 84, feePaise: 0n },
     );
     const text = verdictText(r);
-    check('a different term is measured on rate and on total cost', r.sameTerm === false && /Over the whole term/.test(text), text.slice(0, 200));
+    check('a different term is measured on rate and on total cost',
+        r.sameTerm === false && /costs less in total: \u20b92,45,501\.60 in interest and fee against \u20b93,30,265\.16/.test(text), text.slice(0, 220));
     check('the rate winner and the cost winner are both named when they differ',
-        r.trade === true && /The two measures disagree/.test(text) && /smaller total cost is offer A/.test(text), { rate: r.rateWinner, cost: r.costWinner, text });
+        r.trade === true && /The two measures disagree/.test(text) && /Offer A costs less in total/.test(text), { rate: r.rateWinner, cost: r.costWinner, text });
+    // "Costs less" is ambiguous between the rate and the money, and the headline is the line a phone reader sees.
+    check('and the trade sentence names the measure rather than claiming "costs less"',
+        /^Offer B has the lower rate/.test(text) && !/^Offer B costs less/.test(text), text.slice(0, 90));
+    const noTrade = verdictText(compare(
+        { principalPaise: 100000000n, annualPct: 9, months: 60, feePaise: 0n },
+        { principalPaise: 100000000n, annualPct: 8.5, months: 60, feePaise: 0n },
+    ));
+    check('a trade that does not exist still reads "costs less"', /^Offer B costs less/.test(noTrade), noTrade.slice(0, 60));
     const agree = compare(
         { principalPaise: 100000000n, annualPct: 9, months: 60, feePaise: 0n },
         { principalPaise: 100000000n, annualPct: 8.5, months: 60, feePaise: 0n },
