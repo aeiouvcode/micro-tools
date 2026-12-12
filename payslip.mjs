@@ -29,6 +29,9 @@ export const VERDICTS = {
     rounding: 'MATCH, ON THE OTHER ROUNDING RULE',
     differs: 'DIFFERS',
     cannot: 'UNVERIFIED',
+    // A figure the reader typed that could not be checked is not agreement. A badge reading MATCH over an
+    // unchecked figure is the same defect as a stale verdict: the headline says more than the arithmetic does.
+    partial: 'MATCH, WITH A FIGURE NOT CHECKED',
 };
 
 export const ROUNDINGS = {
@@ -166,6 +169,37 @@ export function alternate(base, rate, rule) {
     return null;
 }
 
+/**
+ * Where the employer's twelve per cent goes, as figures rather than as a paragraph: the pension share taken
+ * out of the employer's contribution, the balance that reaches the provident fund, and the two totals a
+ * reader can compare with their passbook. This is the arithmetic behind the question the Livemint explainer
+ * asked, so it is a function: the worked example on the page is rendered from it at build time, on the rates
+ * in rates.json, and a test recomputes it. A paragraph with the numbers typed into it would drift from both.
+ */
+export function epsSplit(input) {
+    const i = input || {};
+    const wages = i.wages;
+    const ceiling = i.ceiling == null ? null : i.ceiling;
+    const rounding = ['nearest', 'up', 'none'].includes(i.rounding) ? i.rounding : 'nearest';
+    const pfWages = ceiling != null && wages > ceiling ? ceiling : wages;
+    const yourShare = applyRate(pfWages, i.employeeRate, rounding);
+    const employerShare = applyRate(pfWages, i.employerRate, rounding);
+    const epsRaw = applyRate(pfWages, i.epsRate, rounding);
+    const eps = i.epsCap != null && epsRaw > i.epsCap ? i.epsCap : epsRaw;
+    // The product before the rounding rule touches it, exact to the paisa, so the example can say what the
+    // rate gives and then what the rupee rule does to it instead of printing the rounded figure twice.
+    const epsExact = divRound(pfWages * i.epsRate, 10000n);
+    const employerEpf = employerShare - eps;
+    // What the same rate gives on the wages actually paid with no ceiling: the figure a payslip shows when the
+    // ceiling has not been applied, which is the error this example exists to make visible.
+    const uncappedYourShare = ceiling != null && wages > ceiling ? applyRate(wages, i.employeeRate, rounding) : null;
+    return {
+        wages, ceiling, pfWages, rounding,
+        yourShare, employerShare, eps, epsRaw, epsExact, capped: epsRaw > eps, employerEpf,
+        toEpfAccount: yourShare + employerEpf, uncappedYourShare,
+    };
+}
+
 function line(label, kind, base, rate, rule, amount, extra) {
     return { label, kind, base, rate, rule, amount, ...(extra || {}) };
 }
@@ -176,6 +210,24 @@ function describeLine(l, currency) {
         ? (l.capKind === 'ceiling' ? ` limited to the ${formatMoney(l.cappedAt, currency)} ceiling` : `, capped at ${formatMoney(l.cappedAt, currency)}`)
         : '';
     return `${formatPercent(l.rate)} of ${formatMoney(l.base, currency)}${cap}${rule}`;
+}
+
+/**
+ * The sentence for the payslip's own three figures, which involve no rate at all. Null when the payslip did
+ * not print both a total deducted and a net pay, because then there is nothing to add up.
+ */
+function describeOwnArithmetic(own, c) {
+    if (!own) return null;
+    if (own.agrees === true) {
+        return `The payslip's own figures agree with each other: the net pay of ${formatMoney(own.net, c)} plus the total deducted of ${formatMoney(own.total, c)} is the ${formatMoney(own.gross, c)} gross.`;
+    }
+    if (own.agrees === false) {
+        const diff = own.gross - own.sum;
+        const magnitude = diff < 0n ? -diff : diff;
+        const dir = diff > 0n ? 'below' : 'above';
+        return `The payslip's own figures do not agree with each other: the net pay of ${formatMoney(own.net, c)} plus the total deducted of ${formatMoney(own.total, c)} is ${formatMoney(own.sum, c)}, which is ${formatMoney(magnitude, c)} ${dir} the ${formatMoney(own.gross, c)} gross. That disagreement is between the payslip's own figures, before any rate on this page is applied.`;
+    }
+    return `The payslip's own figures imply a gross of ${formatMoney(own.sum, c)}: the net pay plus the total deducted.`;
 }
 
 /**
@@ -307,6 +359,10 @@ export function checkPayslip(input) {
     const compares = [];
     const pushCompare = (label, computed, alt, printedValue, extra) => {
         if (printedValue == null) return;
+        // A printed figure with nothing computed to compare it against is not a difference: it is a figure the
+        // page could not check, and the unchecked list says why. Subtracting from a null here is how this page
+        // threw part way through a repaint and left the previous verdict standing.
+        if (computed == null) return;
         let status;
         if (computed === printedValue) status = 'match';
         else if (alt != null && alt === printedValue) status = 'rounding';
@@ -352,16 +408,45 @@ export function checkPayslip(input) {
         }
     }
 
+    // The payslip's own arithmetic, which needs no rate at all: what it printed as net pay plus what it
+    // printed as total deducted is the gross it started from. A payslip whose three figures do not agree is
+    // wrong in a way no rate can explain, and this is the one check a reader can run before they know any
+    // rate on this page.
+    const ownArithmetic = printed.total != null && printed.net != null
+        ? (() => {
+            const sum = printed.net + printed.total;
+            return { net: printed.net, total: printed.total, sum, gross, agrees: gross == null ? null : gross === sum };
+        })()
+        : null;
+
+    // A figure the reader typed that this page cannot check has to say so. Silence on a typed figure reads as
+    // agreement with it, and agreement is the one thing a checker must never imply.
+    const unchecked = [];
+    if (printed.net != null && gross == null) {
+        unchecked.push({
+            label: 'Net pay',
+            why: 'net pay is the gross less the deductions, and no gross is entered, so there is nothing to check the figure against',
+            fix: 'the gross wages the payslip shows',
+            impliedGross: printed.total != null ? printed.net + printed.total : null,
+        });
+    }
+
     const differing = compares.filter((c) => c.status === 'differs');
     const roundingOnly = compares.filter((c) => c.status === 'rounding');
     const matchCount = compares.filter((c) => c.status === 'match').length;
 
+    const ownDisagrees = ownArithmetic != null && ownArithmetic.agrees === false;
+
     let kind;
-    if (differing.length) kind = 'differs';
+    if (differing.length || ownDisagrees) kind = 'differs';
     else if (roundingOnly.length) kind = 'rounding';
     else kind = 'match';
 
     const c = currency;
+    const ownSentence = describeOwnArithmetic(ownArithmetic, c);
+    const uncheckedSentence = unchecked.length
+        ? `Not checked: ${unchecked.map((u) => `${u.label.toLowerCase()}, because ${u.why}`).join('; ')}. Type ${unchecked[0].fix} and it is checked too.`
+        : null;
     let verdictText;
     if (kind === 'match') {
         verdictText = `Every figure checked agrees with the rates, ceilings and rounding rules entered above: ${matchCount} of ${compares.length} agree to the paisa. That is agreement with your figures, not a statement that they are the ones in force.`;
@@ -369,6 +454,10 @@ export function checkPayslip(input) {
         const first = roundingOnly[0];
         const dir = first.diff > 0n ? 'below' : 'above';
         verdictText = `On ${first.label} the lines come to ${formatMoney(first.computed, c)} on the rounding rule entered, which is ${formatMoney(first.magnitude, c)} ${dir} the ${formatMoney(first.printed, c)} the payslip printed. The payslip used the other rounding rule: the same rate on the same base lands on that figure when it is ${first.printed > first.computed ? 'rounded up to the next rupee' : 'rounded to the nearest rupee'}.`;
+    } else if (!differing.length) {
+        // Only the payslip's own figures disagree. No rate on this page is involved in that, and the sentence
+        // has already said which way and by how much.
+        verdictText = ownSentence;
     } else {
         const total = differing.reduce((s, d) => s + d.diff, 0n);
         const first = differing[0];
@@ -378,7 +467,10 @@ export function checkPayslip(input) {
             verdictText += ` The figure the payslip printed as your own PF is the employer's share on these rates (${formatMoney(pfEmployer, c)}), so the two columns may be swapped.`;
         }
         if (ceilingNote) verdictText += ` ${ceilingNote}`;
+        if (ownDisagrees && ownSentence) verdictText += ` ${ownSentence}`;
     }
+    if (ownSentence && kind !== 'differs') verdictText += ` ${ownSentence}`;
+    if (uncheckedSentence) verdictText += ` ${uncheckedSentence}`;
 
     return {
         errors: [],
@@ -420,10 +512,16 @@ export function checkPayslip(input) {
         roundingOnly,
         matchCount,
         looksLikeEmployerShare,
+        ownArithmetic,
+        ownSentence,
+        unchecked,
         ceilingNote,
         ceilingTransition,
         kind,
-        verdict: kind === 'match' ? VERDICTS.match : kind === 'rounding' ? VERDICTS.rounding : VERDICTS.differs,
+        verdictKind: kind !== 'differs' && unchecked.length ? 'partial' : kind,
+        verdict: kind !== 'differs' && unchecked.length
+            ? VERDICTS.partial
+            : kind === 'match' ? VERDICTS.match : kind === 'rounding' ? VERDICTS.rounding : VERDICTS.differs,
         verdictText,
         describeLine: (l) => describeLine(l, c),
     };
@@ -464,7 +562,8 @@ export function payrollMessage(result, meta) {
     const pfLine = result.lines.find((l) => l.label === 'PF, your share') || null;
 
     if (result.kind === 'match') {
-        out.push(`I checked the deductions on my payslip for ${month}${of} against the rates, ceilings and rounding rules I believe apply, and every figure agrees. Nothing to change.`);
+        const notChecked = (result.unchecked || []).map((u) => u.label.toLowerCase());
+        out.push(`I checked the deductions on my payslip for ${month}${of} against the rates, ceilings and rounding rules I believe apply, and every figure I could check agrees.${notChecked.length ? ` The ${notChecked.join(' and ')} is not one of them: without the gross wages I could not check it, so it is unchecked rather than agreed.` : ' Nothing to change.'}`);
         out.push('');
         out.push('Could you confirm the rounding rule payroll applies to PF, so I know I am checking against the same one next month?');
         out.push('');
@@ -484,8 +583,22 @@ export function payrollMessage(result, meta) {
         return out.join('\n');
     }
 
-    // The ceiling case first, because it is the one where a difference is most likely to be legitimate and the
-    // message can name the rule, the date and both figures.
+    // The payslip's own figures failing to add up needs no rate, so it comes before the rate cases: it is the
+    // one thing the reader can take to payroll without knowing which rate applies to them.
+    if (result.ownArithmetic && result.ownArithmetic.agrees === false) {
+        const oa = result.ownArithmetic;
+        const diff = oa.gross - oa.sum;
+        const magnitude = diff < 0n ? -diff : diff;
+        out.push(`I am checking my payslip for ${month}${of}. The figures on it do not add up: the net pay of ${formatMoney(oa.net, c)} plus the total deducted of ${formatMoney(oa.total, c)} is ${formatMoney(oa.sum, c)}, and the gross shown is ${formatMoney(oa.gross, c)}, a difference of ${formatMoney(magnitude, c)}.`);
+        out.push('');
+        out.push('Could you tell me which of the three figures is the one to correct, or whether there is an earning or a deduction that is on the slip but not in the total?');
+        out.push('');
+        out.push('Thank you,');
+        return out.join('\n');
+    }
+
+    // The ceiling case first among the rate cases, because it is the one where a difference is most likely to be
+    // legitimate and the message can name the rule, the date and both figures.
     if (result.ceilingTransition) {
         const t = result.ceilingTransition;
         const change = CEILING_CHANGE;
@@ -563,6 +676,14 @@ export function statementText(result, meta) {
     if (result.printed.total != null) printedPairs.push(`total deductions ${formatMoney(result.printed.total, c)}`);
     if (result.printed.net != null) printedPairs.push(`net pay ${formatMoney(result.printed.net, c)}`);
     if (printedPairs.length) out.push(`The payslip printed: ${printedPairs.join(', ')}`);
+    if (result.ownArithmetic) {
+        const own = result.ownArithmetic;
+        const against = own.gross == null ? ' (no gross entered, so this is not compared with one)' : `, against the ${formatMoney(own.gross, c)} gross`;
+        out.push(`The payslip's own figures: net pay ${formatMoney(own.net, c)} plus total deducted ${formatMoney(own.total, c)} = ${formatMoney(own.sum, c)}${against}`);
+    }
+    for (const u of result.unchecked || []) {
+        out.push(`Not checked: ${u.label} (${u.why})${u.impliedGross != null ? `; those figures imply a gross of ${formatMoney(u.impliedGross, c)}` : ''}`);
+    }
     out.push('');
     out.push(`Verdict: ${result.verdict}. ${result.verdictText}`);
     if (result.ceilingNote && result.kind !== 'differs') out.push(result.ceilingNote);

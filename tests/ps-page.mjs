@@ -70,6 +70,7 @@ const state = () => page.evaluate(() => ({
     meta: document.getElementById('verdictMeta').textContent.trim(),
     rows: document.getElementById('lines').innerText.trim(),
     statement: document.getElementById('statement').value,
+    message: document.getElementById('message').value,
     errors: ['err-month', 'err-base', 'err-gross', 'err-pfRate', 'err-pfCeiling', 'err-epsRate', 'err-epsCap',
         'err-esiRate', 'err-esiCeiling', 'err-esiWages', 'err-empPfRate', 'err-edliRate', 'err-adminRate',
         'err-empEsiRate', 'err-others', 'err-printedPf', 'err-printedEsi', 'err-printedEmpPf', 'err-printedTotal', 'err-printedNet']
@@ -123,6 +124,31 @@ const p2match = s.kind === 'match' && s.statement.includes('₹2,150.00') && s.s
 s = await fill({ ...base, esiWages: '20000', others: [{ name: 'Professional tax', amount: '200' }], printedPf: '1800', printedEsi: '150', printedTotal: '2151', printedNet: '37850' }); s = await state();
 const p2breaks = s.kind === 'differs' && /₹1\.00/.test(s.line) && /total deductions from your pay/.test(s.line.toLowerCase());
 check('P2 the lines add to the printed total, and a one-rupee shift breaks it', p2match && p2breaks, { p2match, p2breaks });
+
+// ------------------------------------------- P15, P16, P17: the payslip's own figures, on the page
+// A net pay typed with no gross used to throw inside the repaint and leave the previous verdict standing, which
+// on this page means a reader could see MATCH over a figure that was never checked. These three checks are the
+// page's answer to that: the figure is named as unchecked, and the gross it implies is stated.
+s = await fill({ ...base, gross: '', printedTotal: '1800', printedNet: '38200' }); s = await state();
+const p15 = {
+    row: /not checked: net pay is the gross less the deductions/.test(s.rows),
+    noNetRow: !/Net pay on those figures/.test(s.rows),
+    statement: /Not checked: Net pay/.test(s.statement) && /imply a gross of ₹40,000\.00/.test(s.statement),
+    message: /every figure I could check agrees/.test(s.message) && /unchecked rather than agreed/.test(s.message) && !/every figure agrees/.test(s.message),
+    verdict: s.kind === 'partial' && /MATCH, WITH A FIGURE NOT CHECKED/.test(s.verdict) && /Not checked: net pay/.test(s.line),
+};
+check('P15 a typed net pay with no gross is named as unchecked, and the gross it implies is stated',
+    Object.values(p15).every(Boolean), p15);
+
+s = await fill({ ...base, printedTotal: '1800', printedNet: '37000' }); s = await state();
+const p16below = /does not agree with the ₹40,000\.00 gross/.test(s.rows) && /do not agree with each other/.test(s.line)
+    && /₹1,200\.00 below/.test(s.line) && s.kind === 'differs';
+s = await fill({ ...base, printedTotal: '1800', printedNet: '38500' }); s = await state();
+const p16above = /₹300\.00 above/.test(s.line) && s.kind === 'differs';
+s = await fill({ ...base, printedTotal: '1800', printedNet: '38200' }); s = await state();
+const p16ok = /agrees with the ₹40,000\.00 gross/.test(s.rows) && /agree with each other/.test(s.line) && s.kind === 'match';
+check('P16 the payslip\'s own three figures are added up, and both directions are named',
+    p16below && p16above && p16ok, { p16below, p16above, p16ok });
 
 // ---------------------------------------------------------------- P4, the word scan with its control
 s = await fill({ ...base, printedPf: '1900' }); s = await state();
@@ -213,14 +239,18 @@ for (const width of [320, 393, 430, 431, 900]) {
         const ta = document.getElementById('statement');
         const inputs = Array.from(document.querySelectorAll('input[type=text], select'));
         const short = inputs.filter((el) => el.getBoundingClientRect().height < 44).length;
-        const copy = document.getElementById('copy').getBoundingClientRect();
+        // The page has no copy button by design: a tap on the box selects the whole text, which works on every
+        // phone and browser. This measures that box instead of an element the page deliberately does not have.
+        const tapBox = document.getElementById('statement').getBoundingClientRect();
+        const copyButtons = document.querySelectorAll('#copy, button.copy').length;
         return {
             scrollWidth: doc.scrollWidth, clientWidth: doc.clientWidth, rows,
             verdict: { display: cs.display, visibility: cs.visibility, w: Math.round(r.width), h: Math.round(r.height), text: v.textContent.trim() },
             tableOverflow: scroller ? scroller.scrollWidth - scroller.clientWidth : 0,
             textareaOverflow: ta.scrollWidth - ta.clientWidth,
             shortInputs: short,
-            copyVisible: copy.width > 0 && copy.height > 0,
+            tapBoxVisible: tapBox.width > 0 && tapBox.height > 0,
+            copyButtons,
             viewport: window.innerWidth,
         };
     });
@@ -233,7 +263,8 @@ for (const width of [320, 393, 430, 431, 900]) {
         ['the table does not overflow its scroller', m.tableOverflow <= 1],
         ['the statement textarea does not overflow', m.textareaOverflow <= 1],
         ['every input is at least 44px tall', m.shortInputs === 0],
-        ['the copy button has a box', m.copyVisible],
+        ['the statement box, which is the tap-to-copy path, has a box', m.tapBoxVisible],
+        ['there is no copy button, because a button that cannot reach the clipboard has to explain itself', m.copyButtons === 0],
     ];
     conditionsRun += conditions.length;
     const failed = conditions.filter((c) => !c[1]).map((c) => c[0]);
