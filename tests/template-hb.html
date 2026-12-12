@@ -14,7 +14,7 @@ main{max-width:720px;margin:0 auto;padding:26px 16px 64px}
 h1{font-size:clamp(1.5rem,5vw,2.1rem);line-height:1.15;margin:0 0 6px}
 h2{font-size:1.02rem;margin:26px 0 8px;letter-spacing:.01em}
 .sub{color:var(--muted);margin:0 0 18px}
-label{display:block;font-size:.9rem;color:var(--muted);margin:10px 0 4px}
+label{display:block;font-size:16px;color:var(--muted);margin:10px 0 4px}
 input,select,button{font:inherit;font-size:16px}
 input[type=text],input[type=number],select{width:100%;min-height:46px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
 input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -23,20 +23,20 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);ou
 .row.three{grid-template-columns:1.6fr .6fr .8fr}
 @media(max-width:520px){.row.two,.row.three{grid-template-columns:1fr}}
 .line{border:1px solid var(--line);border-radius:10px;padding:10px;margin:0 0 8px;background:var(--card)}
-.line .head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.86rem;color:var(--muted)}
+.line .head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:1rem;color:var(--muted)}
 .line .amt{font-variant-numeric:tabular-nums;color:var(--ink)}
-.line .taxrow{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:.86rem;color:var(--muted)}
+.line .taxrow{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:1rem;color:var(--muted)}
 button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer;color:var(--ink)}
 button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 button.ghost{background:transparent}
-button.remove{border:none;background:transparent;color:var(--muted);padding:6px 8px;min-height:36px}
-.err{color:var(--bad);font-size:.86rem;min-height:1.2em;margin:4px 0 0}
+button.remove{border:none;background:transparent;color:var(--muted);padding:6px 8px;min-height:44px}
+.err{color:var(--bad);font-size:1rem;min-height:1.2em;margin:4px 0 0}
 .verdict{display:inline-block;border-radius:7px;padding:2px 9px;font-size:.95rem;font-weight:700}
 .v-match{background:#e2f0e6;color:var(--ok)}
 .v-differs{background:#f7e4e2;color:var(--bad)}
 .v-absent{background:#efe9df;color:#4a443b}
 .v-cannot{background:#f8eeda;color:var(--warn)}
-.headline{font-size:.98rem;font-weight:700;line-height:1.45;margin:0 0 4px}
+.headline{font-size:1rem;font-weight:700;line-height:1.45;margin:0 0 4px}
 .meta{color:var(--muted);font-size:.9rem;margin:0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:16px 0 0}
 ul.lines{list-style:none;margin:10px 0 0;padding:0}
@@ -48,8 +48,8 @@ ul.lines li .num{font-variant-numeric:tabular-nums;white-space:nowrap}
 ul.lines li.total{border-top:2px solid var(--ink);margin-top:4px;padding-top:10px;font-weight:700}
 .sumcheck{color:var(--muted);font-size:.9rem;margin:12px 0 0}
 .note{color:var(--muted);font-size:.9rem}
-textarea{width:100%;min-height:120px;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:.92rem;background:#fff;color:var(--ink)}
-.about{color:var(--muted);font-size:.92rem}
+textarea{width:100%;min-height:120px;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+.about{font-size:1rem}
 .about h2{color:var(--ink)}
 .about p{margin:0 0 10px}
 footer{color:var(--muted);font-size:.85rem;margin-top:28px}
@@ -58,7 +58,7 @@ footer{color:var(--muted);font-size:.85rem;margin-top:28px}
 <body><main>
 <h1>Does this hospital bill add up?</h1>
 <p class="sub">Type the charges the way the bill states them and see whether its own arithmetic adds up.</p>
-<p class="note" id="what"><strong>What this checks, and what it does not.</strong> It checks the bill's own arithmetic: each charge as quantity times rate, the charges adding to the subtotal, tax on the base the bill uses, the discount, the deposit, and the balance against the total the bill printed. It does not judge whether a charge or a rate is right. Whether a medicine is priced above its ceiling, whether a procedure is priced fairly, and what an insurer will refuse to pay are separate questions, and this page does not answer them.</p>
+<p class="note" id="what">It checks the bill's own arithmetic, and nothing else: not whether a charge, a rate or a tax is right.</p>
 
 <h2>The bill</h2>
 <div class="row two">
@@ -106,8 +106,8 @@ footer{color:var(--muted);font-size:.85rem;margin-top:28px}
 
 <section class="about">
 <h2>What this checks, and what it does not</h2>
-<p>It checks the arithmetic of the figures you type: each charge as quantity times rate, the charges adding to the subtotal, tax as a percentage of the base you choose, the discount and the deposit coming off, and the balance against the total the bill prints. When the two disagree it names both figures and the difference.</p>
-<p><strong>It does not decide whether a charge, a rate or a tax is right.</strong> Whether GST applies to a service, at what rate, and on what base is set by the hospital and by the law that applies to it, not by this page. If the bill states a rate, type that rate. The page states arithmetic; the hospital states the tariff.</p>
+<p>It checks each charge as quantity times rate, the charges adding to the subtotal, tax as a percentage of the base you choose, the discount and the deposit coming off, and the balance against the total the bill prints. When the two disagree it names both figures and the difference.</p>
+<p><strong>Whether GST applies to a service, at what rate, and on what base is set by the hospital and by the law that applies to it, not by this page.</strong> If the bill states a rate, type that rate. The page states arithmetic; the hospital states the tariff.</p>
 <p>It also does not read your bill for you: nothing is uploaded and nothing is scanned. The figures come from you, which is also why nothing leaves your device.</p>
 <h2>What a difference usually means</h2>
 <p>A gap is most often a package rate charged for days not stayed, a tax base different from the one you chose, a deposit posted twice, or a charge on the bill that is not in the list you typed. The statement ends with the question to ask the billing desk, which is usually faster than re-adding the bill by hand.</p>
@@ -138,7 +138,7 @@ footer{color:var(--muted);font-size:.85rem;margin-top:28px}
       + '  <div><label for="qty-' + index + '">Quantity</label><input id="qty-' + index + '" type="text" inputmode="decimal" autocomplete="off" placeholder="1"></div>'
       + '  <div><label for="rate-' + index + '">Rate</label><input id="rate-' + index + '" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00"></div>'
       + '</div>'
-      + '<div class="taxrow"><input id="tax-' + index + '" type="checkbox"> <label for="tax-' + index + '" style="margin:0">The bill charges tax on this line</label>'
+      + '<div class="taxrow"><label for="tax-' + index + '" style="margin:0;display:flex;gap:8px;align-items:center;min-height:44px"><input id="tax-' + index + '" type="checkbox"> The bill charges tax on this line</label>'
       + '<button type="button" class="remove" data-remove="' + index + '" aria-label="Remove charge ' + (index + 1) + '">Remove</button></div>';
     return wrap;
   }

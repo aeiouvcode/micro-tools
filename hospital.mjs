@@ -207,16 +207,32 @@ export function hbMessage(result, meta = {}) {
   out.push('');
   out.push('I have gone through the charges on my bill line by line, multiplying each quantity by its rate and applying the tax and the discount shown on it.');
   out.push('');
-  out.push('The charges come to ' + formatMoney(result.subtotalPaise, c) + (result.taxPaise > 0n ? ', with tax of ' + formatMoney(result.taxPaise, c) : '') + (result.discountPaise > 0n ? ', less a discount of ' + formatMoney(result.discountPaise, c) : '') + (result.paidPaise > 0n ? ', less ' + formatMoney(result.paidPaise, c) + ' already paid' : '') + ', leaving ' + formatMoney(result.netPaise, c) + '.');
+  // The charge line names every part that is not zero. When the bill has no tax, no discount and nothing already
+  // paid, the parts are all zero and 'leaving 15,00.00' only repeats the figure it just gave, so it is left out.
+  const parts = [
+    'The charges come to ' + formatMoney(result.subtotalPaise, c),
+    result.taxPaise > 0n ? 'with tax of ' + formatMoney(result.taxPaise, c) : '',
+    result.discountPaise > 0n ? 'less a discount of ' + formatMoney(result.discountPaise, c) : '',
+    result.paidPaise > 0n ? 'less ' + formatMoney(result.paidPaise, c) + ' already paid' : '',
+  ].filter(Boolean);
+  const nothingOff = result.taxPaise === 0n && result.discountPaise === 0n && result.paidPaise === 0n;
+  out.push(parts.join(', ') + (nothingOff ? '.' : ', leaving ' + formatMoney(result.netPaise, c) + '.'));
   out.push('');
   if (result.verdict === 'match') {
     out.push('That is the figure the bill states, so the arithmetic on the bill holds as far as the rates on it go.');
     out.push('');
     out.push('Could you confirm that nothing further is outstanding on this bill?');
-  } else {
+  } else if (result.verdict === 'differs') {
     out.push('The bill states ' + formatMoney(result.printedPaise, c) + ', which is ' + formatMoney(result.differencePaise < 0n ? -result.differencePaise : result.differencePaise, c) + (result.differencePaise > 0n ? ' above' : ' below') + ' that figure.');
     out.push('');
     out.push('Could you tell me which line, discount, tax base or deposit accounts for the difference, so I can check it against the bill?');
+  } else {
+    // 'absent': the bill states no total, which the page invites by asking for one only if the bill has one. There
+    // is no figure to compare against, and formatting the null that stands for it threw on every keystroke, so the
+    // letter box stayed empty on a path the page offers. The letter asks for the total instead of inventing one.
+    out.push('The bill does not state a total, so I have nothing on it to check my own figure against.');
+    out.push('');
+    out.push('Could you confirm the total on the bill, so I can check it against the charges above?');
   }
   out.push('');
   out.push('Thank you,');

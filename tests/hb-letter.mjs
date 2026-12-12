@@ -60,7 +60,41 @@ const CASES = [];
 }
 const classes = CASES.reduce((acc, c) => { acc[c.result.verdict] = (acc[c.result.verdict] || 0) + 1; return acc; }, {});
 console.log(`     ${CASES.length} bills produced a letter: ${JSON.stringify(classes)}`);
-check('the generator reached both letter classes', classes.match > 0 && classes.differs > 0, classes);
+
+// ---- the absent class: a bill that states no total ----
+// The page asks for a total "only if the bill states one", so leaving it empty is a path it offers. It was never
+// generated here, and the letter threw on it - formatting the null that stands for the absent figure - so the box
+// stayed empty on that path with no visible error. These cases exist so the class cannot go quiet again.
+{
+  const next = rng(20261218);
+  const ABSENT = [];
+  for (let i = 0; i < 120; i += 1) {
+    const lines = [{ description: 'Consultation', rate: String(500 + Math.floor(next() * 3000)), quantity: '1', taxable: next() < 0.5 }];
+    const input = {
+      currency: '₹', lines,
+      discount: String(Math.floor(next() * 2) * 300),
+      taxPct: ['0', '5'][Math.floor(next() * 2)],
+      taxBase: 'all',
+      paid: String(Math.floor(next() * 2) * 500),
+      printed: '',
+      meta: { hospital: 'City Hospital', billRef: 'B-' + (1000 + Math.floor(next() * 9000)) },
+    };
+    const result = checkBill(input);
+    if (!result.ok || result.verdict !== 'absent') continue;
+    ABSENT.push({ result, meta: input.meta, letter: hbMessage(result, input.meta), statement: statementText(result, input.meta) });
+  }
+  CASES.push(...ABSENT);
+  const empty = ABSENT.filter((c) => !c.letter.trim());
+  check(`the absent class produces a letter, on ${ABSENT.length} bills that state no total`, ABSENT.length > 0 && empty.length === 0, { cases: ABSENT.length, empty: empty.length });
+  const invented = ABSENT.filter((c) => /\bthe bill states\b/i.test(c.letter));
+  check('no letter for a bill with no total says the bill states a figure', invented.length === 0, invented.slice(0, 1).map((c) => c.letter.slice(0, 120)));
+  const asked = ABSENT.filter((c) => (c.letter.match(/\?/g) || []).length === 1);
+  check('every letter for a bill with no total still carries the one question to the desk', asked.length === ABSENT.length, { with: asked.length, total: ABSENT.length });
+}
+
+// The guard that stops the absent class going quiet again: a run where one of the three never appeared cannot pass.
+const classesAll = CASES.reduce((acc, c) => { acc[c.result.verdict] = (acc[c.result.verdict] || 0) + 1; return acc; }, {});
+check('the generator reached all three letter classes', classesAll.match > 0 && classesAll.differs > 0 && classesAll.absent > 0, classesAll);
 
 // ---- P1: the figures in the letter are the statement's own strings ----
 {
