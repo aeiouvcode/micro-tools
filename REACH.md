@@ -344,6 +344,40 @@ in the same class - a query where the incumbent is better equipped on the questi
 neither is worth the next hour. Recorded rather than quietly reordered: the earlier line that called this the
 second-strongest signal in the fleet was written from the shape of the results and not from reading them.
 
+## Rent proration for India, reach check before any code, 13 December 2026
+
+Run first, because the hospital bill lesson is that a query judged on its shape is judged on nothing. Two
+queries, the top ten of each, then the pages read.
+
+"prorated rent calculator India": domvio.in, seturent.com, tryledgermate.in, toolcloak.com, mellowspots.com
+(Hindi), shunrent.com, websolindia.com, omnicalculator.com, nobroker.in forum, calculatorlib.com.
+"pro rata rent calculation mid month India": pgmaster.in, shunrent.com, domvio.in, seturent.com,
+leasehub360.com, tryledgermate.in, rentok.com, dotstartup.in, property360.cloud, nobroker.in.
+
+At least six Indian calculators, a Hindi one, two global ones, and a cluster of PG-specific guides and forum
+threads. No newspaper explainer and no statutory incumbent, so this is product-contested rather than
+brand-held - and the products are not thin.
+
+The one page readable in full (tryledgermate.in; domvio, seturent and shunrent answered the fetch with no
+crawlable page, which is itself a limit on this evidence) already does more than a narrow build would: three
+divisor conventions - exact days in the month, a 30-day commercial rule, and the 365-day annual method -
+the move-in day rule with its inclusive formula, weekly-rent conversion for Australia and New Zealand,
+security-deposit caps by jurisdiction, notice-period rules, and an itemised move-in statement with a copy
+button.
+
+**So the narrow build is not there.** A page that computes rent divided by days in the month times days
+occupied is a worse version of a page that already exists in three variants, and it would be the GST
+judgement made twice.
+
+The one opening visible from the reading: none of the Indian pages cites an Indian instrument. The Model
+Tenancy Act 2021 caps security deposits at two months' rent for residential premises, and it is a model law
+- states adopt it, and it binds only where adopted. A page that computed the proration and then checked the
+deposit and the advance against the cap, citing the Act and saying which states have adopted it, would be
+the payslip shape: arithmetic plus a statutory check nobody in the top ten does. That is a hypothesis and
+not a plan. It needs the Act read, and the adoption list verified against state instruments, before a single
+prediction is written - and if the adoption list cannot be established from primary sources, the page has no
+claim to make and this candidate drops too.
+
 ## What this lane will keep measuring
 
 `tests/indexing.json` records, per page, whether the canonical URL is indexed and whether the page ranks for the
