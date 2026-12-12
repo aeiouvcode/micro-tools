@@ -102,7 +102,9 @@ const MEASURE = `(() => {
     const namesAFigure = words <= 4 && !/[.!?]$/.test(txt);
     const secondary = namesAFigure
       || /^(SMALL|TH|CAPTION|FIGCAPTION|TIME|FOOTER|SUP|SUB)$/.test(el.tagName)
-      || /(note|muted|caption|hint|help|source|stamp|meta|fine|disclaimer|unit)/i.test(clsStr)
+      // 'cap' is the caption class these pages use for a line that sits under a heading and above its figures: a
+      // caption by position and by the owner's rubric, so secondary even when it is a whole sentence.
+      || /(note|muted|caption|hint|help|source|stamp|meta|fine|disclaimer|unit|(^|\s)cap(\s|$))/i.test(clsStr)
       || el.closest('footer, .note, figcaption, caption, thead') !== null
       || /^(₹|\$|%|per |p\.a\.|a year|a month|units?|days?|months?|years?)$/i.test(txt);
     if (size < 16) {
@@ -208,7 +210,10 @@ for (const p of pages) {
     continue;
   }
   failed++;
-  console.log(`${name.padEnd(42)} FAIL  body<16: ${bodyBad}  secondary<16 with contrast under 4.5:1: ${secondaryBad}  target<44: ${o.targets.length}  contrast: ${o.low.length}  overflow: ${o.overflow}`);
+  // The two counts that make a like-for-like comparison possible: every secondary node under 16px, and how many of
+  // those are actual violations. A flat 16px floor would have failed all of them; the split fails only the ones
+  // whose contrast does not clear 4.5:1.
+  console.log(`${name.padEnd(42)} FAIL  body<16: ${bodyBad}  secondary<16: ${o.secondary.length}  secondary violations: ${secondaryBad}  target<44: ${o.targets.length}  contrast: ${o.low.length}  overflow: ${o.overflow}`);
   for (const [el, fs, r, t] of o.body.slice(0, 6)) console.log(`      BODY ${fs}px  ${el.padEnd(30)} ${JSON.stringify(t)}`);
   for (const [el, fs, r, t] of o.secondary.slice(0, 6)) console.log(`      SECONDARY ${fs}px contrast ${r}  ${el.padEnd(24)} ${JSON.stringify(t)}`);
   const seen = new Set();

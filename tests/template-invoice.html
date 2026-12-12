@@ -26,7 +26,9 @@ th,td{padding:8px 5px;border-bottom:1px solid var(--line);text-align:right;font-
 th:first-child,td:first-child{text-align:left}
 #statement{display:block;width:100%;min-height:170px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto;resize:vertical}
 footer{color:var(--muted);font-size:.77rem;margin-top:30px}
-.about{font-size:.91rem;margin-top:30px}
+/* Prose is body text, so it sits on the 16px floor rather than under it. The .note lines stay secondary at 14px
+   because they are captions and caveats, which the policy allows. */
+.about{font-size:1rem;margin-top:30px}
 @media(max-width:430px){.grid{grid-template-columns:1fr}}
 /* Below 480px a numeric table is a stacked definition list, not a shrunken table. The figures are the product:
    the label goes above at 14px secondary, the figure below at 18px, and the page's primary answer is set larger
