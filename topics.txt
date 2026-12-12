@@ -1,0 +1,8 @@
+calculators
+finance
+tax
+india
+privacy
+offline-first
+static-site
+utilities
