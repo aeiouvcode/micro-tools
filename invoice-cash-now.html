@@ -55,7 +55,7 @@ footer{color:var(--muted);font-size:.77rem;margin-top:30px}
 <h1>Invoice cash now</h1>
 <p class="sub">Factor the invoice, offer the customer a discount to pay today, or wait. Three ways to be paid, and they do not pay the same money at the same time.</p>
 <h2>The invoice and the terms</h2>
-<p class="note">These figures are a worked example, not a quote. The fee is charged on the invoice face value, not on the advance. Enter the terms in your own agreement.</p>
+<p class="note">A worked example, not a quote.</p>
 <div class="grid">
   <div><label for="face">Invoice face value (&#8377;)</label><input id="face" inputmode="decimal" value="100000"></div>
   <div><label for="advance">Advance, per cent of the invoice</label><input id="advance" inputmode="decimal" value="80"></div>
@@ -78,6 +78,7 @@ footer{color:var(--muted);font-size:.77rem;margin-top:30px}
 <table><thead><tr><th>Option</th><th>Cash today</th><th>At collection</th><th>Total</th><th>Annualised cost</th></tr></thead><tbody id="options"></tbody></table>
 <p class="note" id="caution"></p>
 
+<p class="note">The fee is charged on the invoice face value, not on the advance. These figures are a worked example; enter the terms in your own agreement.</p>
 <h2>If the customer pays later</h2>
 <p class="note">Every other term held fixed, so this is the cost of the delay alone. A block-billed fee steps up at each block boundary, which is why the annualised figure can fall as the delay grows.</p>
 <table><thead><tr><th>Day</th><th>Factor fees</th><th>Reserve released</th><th>Annualised</th></tr></thead><tbody id="delay"></tbody></table>
