@@ -59,7 +59,9 @@ ul.lines li.total{border-top:2px solid var(--ink);margin-top:4px;padding-top:12p
 .why{margin:12px 0 0;padding:0 0 0 18px;color:var(--ink);font-size:.95rem}
 .why li{margin:0 0 6px}
 .stmt{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:16px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.5;margin:0 0 14px;max-width:100%}
-.stmt:empty{display:none}
+.stmt:empty:not(textarea){display:none}
+textarea.stmt,#message{width:100%;min-height:300px;display:block;box-sizing:border-box}
+#message{min-height:380px}
 .buttons{display:grid;gap:10px}
 @media(min-width:560px){.buttons{grid-template-columns:1fr 1fr}}
 button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:9px;padding:14px 18px;min-height:48px;cursor:pointer;width:100%}
@@ -189,13 +191,15 @@ footer{margin:34px 0 0;color:var(--muted);font-size:.88rem;border-top:1px solid 
   </div>
 </section>
 
-<h2>Send it</h2>
+<h2>The message to send</h2>
+<p class="note"><strong>Tap the box and the whole message is selected; copy it.</strong> That works on every phone and browser.</p>
+<textarea id="message" readonly placeholder="The message appears here once there is a receipt to check."></textarea>
+<h2>The statement, to keep</h2>
+<p class="note"><strong>Tap the statement and the whole of it is selected; copy it.</strong> It is the longer record: the terms you typed, and every line beside its check.</p>
+<textarea class="stmt" id="statement" readonly placeholder="The statement appears here once there is a receipt to check."></textarea>
 <div class="buttons" id="copyRow">
-  <button type="button" id="copy" disabled>Copy the statement</button>
   <button type="button" id="printBtn" class="secondary" disabled>Print or save as PDF</button>
 </div>
-<p class="said" id="said"></p>
-<pre class="stmt" id="statement"></pre>
 
 <section class="about">
   <h2>What this page does, and what it will not do</h2>
@@ -264,7 +268,8 @@ footer{margin:34px 0 0;color:var(--muted);font-size:.88rem;border-top:1px solid 
     byId('basisNote').textContent = '';
     byId('dateNote').textContent = '';
     byId('why').innerHTML = '';
-    byId('statement').textContent = '';
+    byId('statement').value = '';
+    byId('message').value = '';
     byId('copy').disabled = true;
     byId('printBtn').disabled = true;
     byId('said').textContent = '';
@@ -476,7 +481,8 @@ footer{margin:34px 0 0;color:var(--muted);font-size:.88rem;border-top:1px solid 
     var tdsLabel = mode === 'absent' ? 'not stated on the receipt' : mode === 'custom' ? (tdsPct + '% of the interest, the rate you gave') : mode === '' || mode === 'amount' ? '' : (tdsPct + '% of the interest');
 
     state.text = statementText(result, { terms: termsLine, dates: datesLine, tdsLabel: tdsLabel });
-    byId('statement').textContent = state.text;
+    byId('statement').value = state.text;
+    byId('message').value = depositMessage(result, { principalPaise: principal.minor, rateMicro: rateMicro, quarters: quarters, tdsPct: tdsPct });
     byId('copy').disabled = false;
     byId('printBtn').disabled = false;
     byId('said').textContent = '';
@@ -492,28 +498,13 @@ footer{margin:34px 0 0;color:var(--muted);font-size:.88rem;border-top:1px solid 
     byId(id).addEventListener('change', function () { touched[id] = true; render(); });
   });
 
-  function fallbackCopy(text) {
-    var box = document.createElement('textarea');
-    box.value = text;
-    box.setAttribute('readonly', '');
-    box.style.position = 'fixed';
-    box.style.top = '-1000px';
-    box.style.opacity = '0';
-    document.body.appendChild(box);
-    box.select();
-    var ok = false;
-    try { ok = document.execCommand('copy'); } catch (error) { ok = false; }
-    document.body.removeChild(box);
-    return ok;
-  }
-
-  byId('copy').addEventListener('click', function () {
-    var text = state.text;
-    if (!text) return;
-    var done = function (ok) { byId('said').textContent = ok ? 'Copied. Paste it into the email or message to the branch.' : 'Copy did not work in this browser: select the statement above and copy it by hand.'; };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text)); });
-    } else { done(fallbackCopy(text)); }
+  // Two boxes, two instructions, and the path that always works: a tap selects the whole text. There is no
+  // copy button, because a button that cannot reach the clipboard has to explain itself and that explanation
+  // is a third label on a page with two artefacts.
+  ['message', 'statement'].forEach(function (id) {
+    var box = byId(id);
+    if (!box) return;
+    box.addEventListener('click', function () { this.select(); });
   });
 
   byId('printBtn').addEventListener('click', function () { if (state.text) window.print(); });

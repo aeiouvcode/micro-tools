@@ -35,6 +35,7 @@ const SUITES = [
   ['ps-ceiling.mjs', []],
   ['ps-message.mjs', []],
   ['lq-letter.mjs', []],
+  ['dm-letter.mjs', []],
   ['rates-drift.mjs', []],
   ['gst-page.mjs', []],
   ['states.mjs', []],

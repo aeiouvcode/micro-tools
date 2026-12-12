@@ -93,8 +93,8 @@ async function readResult() {
       lines,
       sumcheck: document.getElementById('sumcheck').textContent,
       basis: document.getElementById('basisNote').textContent,
-      statement: document.getElementById('statement').textContent,
-      copyDisabled: document.getElementById('copy').disabled,
+      statement: document.getElementById('statement').value,
+      message: document.getElementById('message').value,
       why: Array.from(document.querySelectorAll('#why li')).map((li) => li.textContent),
     };
   });
@@ -126,7 +126,10 @@ const warnRgb = await page.evaluate((hex) => {
   return value;
 }, warnColor);
 check('on load: the verdict word is not the warning colour', loadColor !== warnRgb, { loadColor, warnRgb });
-check('on load: copy is disabled', onLoad.copyDisabled === true, onLoad.copyDisabled);
+// The copy button was removed deliberately: the tap-to-select path is the one that can be proven, and
+// dm-letter.mjs P7 measures it. What the gate checks on load is that both boxes are empty and claim nothing.
+check('on load: the statement box is empty', onLoad.statement === '', onLoad.statement.slice(0, 60));
+check('on load: the message box is empty', onLoad.message === '', onLoad.message.slice(0, 60));
 
 // ---- P4: three exact credits MATCH ----------------------------------------------------------
 await reset();
@@ -204,7 +207,7 @@ const controlHits = scan('You are entitled to recover the amount; an ombudsman c
 check('P6 the control sentence is flagged on at least 3 terms', controlHits.length >= 3, controlHits);
 
 // ---- P9: Indian digit grouping in every money cell ----------------------------------------
-const moneyCells = await page.evaluate(() => Array.from(document.querySelectorAll('#lines .amt, #sumcheck, #basisNote, #statement')).map((el) => el.textContent).join(' '));
+const moneyCells = await page.evaluate(() => Array.from(document.querySelectorAll('#lines .amt, #sumcheck, #basisNote')).map((el) => el.textContent).join(' '));
 const moneyTokens = (moneyCells.match(/₹[\d,]+\.\d{2}/g) || []);
 const plainThousands = moneyTokens.filter((token) => {
   const digits = token.slice(1).replace(/\.\d{2}$/, '');
@@ -213,17 +216,28 @@ const plainThousands = moneyTokens.filter((token) => {
 });
 check('P9 every rendered money cell uses Indian grouping', moneyTokens.length > 0 && plainThousands.length === 0, { plainThousands, sample: moneyTokens.slice(0, 4) });
 
-// ---- P10: the copied statement --------------------------------------------------------------
+// ---- P10: the statement and the message, in their own boxes ---------------------------------
+// This used to read the clipboard through the copy button. The button is gone - a control that cannot reach
+// the clipboard headless has to explain itself, and the explanation was a third label - so the gate now
+// measures what it can: the statement box holds the statement, the message box holds the letter, and each
+// selects its whole text on a tap. dm-letter.mjs P7 covers the shape and the tap.
 await reset({ credited: rupees(maturity - 49411n) });
-await page.click('#copy');
-await new Promise((resolve) => setTimeout(resolve, 120));
-const copied = await page.evaluate(() => navigator.clipboard.readText());
-const expectedStatement = (await readResult()).statement;
-check('P10 the clipboard carries the statement', copied === expectedStatement && copied.length > 0, { copied: copied.slice(0, 80) });
-check('P10 the statement carries the tool URL', copied.includes(TOOL_URL), TOOL_URL);
-check('P10 the statement names every line', ['Principal', 'Interest to maturity', 'Tax deducted at source', 'Maturity value'].every((label) => copied.includes(label)), copied);
-check('P10 the statement carries the credited and the rechecked figure', copied.includes(formatMoney(maturity - 49411n, '₹')) && copied.includes(formatMoney(maturity, '₹')), copied);
-check('P10 the statement carries the verdict', copied.includes('DIFFERS ₹494.11'), copied);
+const boxes = await page.evaluate(() => ({
+  statement: document.getElementById('statement').value,
+  message: document.getElementById('message').value,
+}));
+check('P10 the statement box carries the statement', boxes.statement.length > 0, boxes.statement.slice(0, 60));
+check('P10 the statement carries the tool URL', boxes.statement.includes(TOOL_URL), TOOL_URL);
+check('P10 the statement names every line', ['Principal', 'Interest to maturity', 'Tax deducted at source', 'Maturity value'].every((label) => boxes.statement.includes(label)), boxes.statement);
+check('P10 the statement carries the credited and the rechecked figure', boxes.statement.includes(formatMoney(maturity - 49411n, '₹')) && boxes.statement.includes(formatMoney(maturity, '₹')), boxes.statement);
+check('P10 the statement carries the verdict', boxes.statement.includes('DIFFERS ₹494.11'), boxes.statement);
+check('P10 the message box carries the letter to the branch', /Subject: the maturity value of my fixed deposit/.test(boxes.message) && /\?/.test(boxes.message), boxes.message.slice(0, 120));
+await page.click('#statement');
+const selected = await page.evaluate(() => {
+  const el = document.getElementById('statement');
+  return { start: el.selectionStart, end: el.selectionEnd, length: el.value.length };
+});
+check('P10 a tap on the statement box selects the whole of it', selected.start === 0 && selected.end === selected.length && selected.length > 0, selected);
 
 // ---- P11: determinism on the page -----------------------------------------------------------
 const first = (await readResult()).statement;

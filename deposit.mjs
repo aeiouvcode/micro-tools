@@ -134,6 +134,88 @@ export function checkDeposit(input) {
   };
 }
 
+/** The annual rate a gross maturity implies, compounded quarterly, in percent. */
+export function impliedRatePercent(grossPaise, principalPaise, quarters) {
+  if (!quarters || quarters <= 0 || principalPaise <= 0n || grossPaise <= 0n) return null;
+  const ratio = Number(grossPaise) / Number(principalPaise);
+  const rate = (Math.pow(ratio, 1 / quarters) - 1) * 4 * 100;
+  return Number.isFinite(rate) ? rate : null;
+}
+
+const pp = (rate) => (rate === null ? '—' : rate.toFixed(2) + '%');
+
+/**
+ * The letter to the branch. One receipt, the amount credited, the amount the receipt's own terms rebuild,
+ * the difference in rupees, and the rate the credit implies stated twice - before and after tax at source -
+ * because the same credit implies a lower rate before tax than after it, and the page must not pick one and
+ * call it the bank's rate. See deposit-letter-PRE-REGISTRATION.md.
+ */
+export function depositMessage(result, meta = {}) {
+  const c = '₹';
+  const out = [];
+  const maturity = (result.lines || []).find((l) => l.key === 'maturity') || null;
+  const interest = (result.lines || []).find((l) => l.key === 'interest') || null;
+  const principal = meta.principalPaise || null;
+  const quarters = meta.quarters || null;
+  const ratePercent = meta.rateMicro ? Number(meta.rateMicro) / 100 : null;
+  const credited = maturity && maturity.quotedPaise != null ? maturity.quotedPaise : null;
+
+  out.push('Subject: the maturity value of my fixed deposit');
+  out.push('');
+  out.push('Hello,');
+  out.push('');
+
+  if (result.refused) {
+    out.push('I am checking the amount credited at maturity on my fixed deposit, and I cannot work the figure out from the receipt: ' + (result.reasons && result.reasons[0] ? result.reasons[0] : 'the terms on the receipt do not settle it.'));
+    out.push('');
+    out.push('Could you send the maturity statement for the deposit, with the rate applied and the quarters it was applied for?');
+    out.push('');
+    out.push('Thank you,');
+    return out.join('\n');
+  }
+
+  if (result.taxAbsent) {
+    out.push('I am checking the amount credited at maturity on my fixed deposit. The credit is ' + formatMoney(credited === null ? 0n : credited, c) + ', and on the receipt\'s own terms the interest to maturity is ' + formatMoney(interest && interest.recomputedPaise ? interest.recomputedPaise : 0n, c) + '.');
+    out.push('');
+    out.push('The receipt does not show the tax deducted, so I can only say that the credit implies tax of ' + amount(result.impliedTaxPaise || 0n) + ', which is ' + (result.impliedShare === null ? 'a share of the interest I cannot name' : result.impliedShare.toFixed(2) + '% of the interest') + '.');
+    out.push('');
+    out.push('Could you confirm the tax deducted at source and the rate it was applied at, so I can check the credit against it?');
+    out.push('');
+    out.push('Thank you,');
+    return out.join('\n');
+  }
+
+  const rebuilt = maturity && maturity.recomputedPaise != null ? maturity.recomputedPaise : null;
+  const difference = credited !== null && rebuilt !== null ? credited - rebuilt : null;
+  const beforeTax = credited !== null && principal ? impliedRatePercent(credited, principal, quarters) : null;
+  const grossAfterTax = credited !== null && result.tdsPaise != null ? credited + result.tdsPaise : null;
+  const afterTax = grossAfterTax !== null && principal ? impliedRatePercent(grossAfterTax, principal, quarters) : null;
+
+  if (difference !== null && difference === 0n) {
+    out.push('I am checking the amount credited at maturity on my fixed deposit, and it matches the receipt\'s own terms: ' + formatMoney(credited, c) + ' against ' + formatMoney(rebuilt, c) + ' rebuilt from ' + (ratePercent === null ? 'the rate on the receipt' : pp(ratePercent) + ' for ' + quarters + ' quarters') + '.');
+    out.push('');
+    out.push('Could you confirm how the interest is compounded and rounded, so I can check the next deposit against the same basis?');
+    out.push('');
+    out.push('Thank you,');
+    return out.join('\n');
+  }
+
+  out.push('I am checking the amount credited at maturity on my fixed deposit. The bank credited ' + formatMoney(credited === null ? 0n : credited, c) + '.');
+  if (rebuilt !== null) {
+    out.push('');
+    out.push('On the receipt\'s own terms - ' + formatMoney(principal || 0n, c) + ' at ' + (ratePercent === null ? 'the rate stated' : pp(ratePercent)) + ' for ' + quarters + ' quarters, compounded quarterly - the maturity value comes to ' + formatMoney(rebuilt, c) + (difference === null ? '' : ', a difference of ' + amount(difference)) + '.');
+  }
+  if (beforeTax !== null || afterTax !== null) {
+    out.push('');
+    out.push('Read backwards, the credit is what ' + pp(beforeTax) + ' a year would give if nothing was deducted at source, and what ' + pp(afterTax) + ' a year would give if tax was deducted at the rate I gave. ' + (ratePercent === null ? '' : 'The rate on the receipt is ' + pp(ratePercent) + '.'));
+  }
+  out.push('');
+  out.push('I may have the compounding or the tax treatment wrong. Could you confirm the rate applied, the quarters it was applied for, and the tax deducted at source, so I can check the credit against them?');
+  out.push('');
+  out.push('Thank you,');
+  return out.join('\n');
+}
+
 /** The figure a difference is measured in, unsigned, so a statement never prints a minus sign. */
 function amount(paise) {
   const value = paise < 0n ? -paise : paise;
