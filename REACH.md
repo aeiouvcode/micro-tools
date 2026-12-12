@@ -300,6 +300,50 @@ point at each other rather than one trying to do both.
 on guesses about what people want; a national business paper writes an explainer about the questions its readers
 send in. Where a query has an explainer and a competitor, the comparison above is the test before building.
 
+## The hospital bill check, rejudged on the corrected query, 13 December 2026
+
+The earlier note said this was the second-strongest signal in the fleet, judged on "check hospital bill errors
+India". That was right about the query and too kind about the field. Read today, the top ten for that query are
+two dedicated Indian products, a national newspaper explainer, and a crowd of content pages.
+
+### What is actually there
+
+| rank | result | what it is |
+| --- | --- | --- |
+| 1 | billbodyguard.com/in/ | Free AI scan of an uploaded itemised bill: package-rate overruns, repeated pharmacy and consumable entries, room-rent-linked charges, insurer and TPA deductions. Paid Dispute Pack at ₹149 per bill: draft letter to the billing desk, draft insurance appeal, phone script. |
+| 2 | indianexpress.com | "Is your hospital overbilling you? 7 charges to check before you pay" - the explainer that made this query look open. |
+| 3 | jaanch.app/medical-bill-audit | Free upload audit against three public datasets: NPPA ceiling prices under DPCO 2013, CGHS procedure rates, the IRDAI non-payable list. Thirteen deterministic rules including duplicate lines, room-days against the stay, quantity x rate arithmetic, consumable overuse. Every flag cites the notification, and the page states that no AI judgment decides a flag. |
+| 4 | billbodyguard.com/in/hospital-bill-errors/ | The same vendor's explainer page, competing for the query in its own right. |
+| 6 | billokay.com | A 24-check overcharge checklist and a bill tool. |
+
+Also present: moraph.org's reading-a-medical-bill handout, healthsamadhan, doctorrating, nyvo, nimaraa,
+vidyoday. Six of the ten are guides rather than tools, which is demand evidence; three are products.
+
+### What ours does, and what that makes it
+
+hospital-bill-check.html checks the bill's own arithmetic: each charge as quantity times rate, the lines adding
+to the subtotal, tax on the base the bill uses, the discount, the deposit, and the balance against the total the
+bill printed, then a letter carrying every figure. It does not judge whether a charge or a rate is justified,
+and says so.
+
+Against that field the honest answer is the one this lane gave about GST: **ours is a commodity here, and it is
+the weaker of the two tools on the statutory question.** Jaanch already does the arithmetic check we do and adds
+the three checks we deliberately do not - NPPA ceiling prices, CGHS benchmarks, the IRDAI non-payable list - and
+cites the instrument behind each flag. Bill Bodyguard already produces the artefact we produce, as a paid
+Dispute Pack. Neither gap is closable by a narrow build: matching Jaanch means ingesting three statutory
+datasets and their revisions, which is a different product, not a page.
+
+What ours keeps that neither shows: the statement adds up in front of a billing clerk without the page, and it
+refuses to judge what it cannot cite. That is a reason for the page to exist and not a reason for it to be the
+next build.
+
+### What this changes
+
+The hospital bill check drops out of the build order. The order was hospital first, then GST last; both are now
+in the same class - a query where the incumbent is better equipped on the question the reader actually has - so
+neither is worth the next hour. Recorded rather than quietly reordered: the earlier line that called this the
+second-strongest signal in the fleet was written from the shape of the results and not from reading them.
+
 ## What this lane will keep measuring
 
 `tests/indexing.json` records, per page, whether the canonical URL is indexed and whether the page ranks for the
