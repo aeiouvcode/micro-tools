@@ -267,3 +267,16 @@ Three things follow, and they are the shape every gate in this lane takes.
 
 Where this lives now: `rates.json` gives every entry `recheck_after` and `recheck_why`, and
 `tests/rates-drift.mjs` fails on any entry past its own date, naming the source to re-read.
+
+## The propagation lag, measured 13 December 2026
+
+A successful push and a served byte are two questions with two instruments, and the gap between them is
+long enough to make a verification wrong. On the salary-slip repair the push reported
+`21c4d5c..db70bd0` and the served page was still the previous build for about **18 seconds**: 20,571 bytes
+at sha256 1f93ee9f... across three cache-busted fetches, then 21,839 bytes at the hash the commit
+predicted, c0684de7..., on the fourth.
+
+So a verification script polls until the hash matches; it does not fetch once. A single fetch that returns
+200 with the old bytes is the same output as a failed deploy, and the difference matters: one means the
+fix is live, the other means it is not. The instrument is the hash of the served bytes compared with
+`git show <commit>:<page> | sha256sum`, with a cache-buster on every attempt.
