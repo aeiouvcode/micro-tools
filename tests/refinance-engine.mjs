@@ -123,19 +123,34 @@ const caseOf = (balance, oldPct, oldMonths, newPct, newMonths, fees, horizon) =>
         Object.entries(v).forEach(([k, x]) => put(k, x));
         return {
             label: document.getElementById('verdictLabel').textContent.trim(),
+            figure: document.getElementById('verdictFigure').textContent.trim(),
+            trade: [...document.querySelectorAll('#trade div')].map((d) => d.querySelector('dt').textContent + ': ' + d.querySelector('dd').textContent),
             note: document.getElementById('verdictNote').textContent.trim(),
             rows: [...document.querySelectorAll('#lines tr')].map((tr) => tr.children[0].textContent),
         };
     }, vals);
     const longer = await read({ oldRate: '9.5', oldMonths: '180', newRate: '8.5', newMonths: '240', fees: '0', horizon: '36' });
-    check('the headline carries the computed break-even month, not the comparison month',
-        longer.label === 'The switch cost is recovered by month 1' && /(pays|has paid) for itself by month 1/.test(longer.note),
-        { label: longer.label, note: longer.note.slice(-90) });
-    check('the headline month and the sentence agree', (longer.label.match(/month (\d+)/) || [])[1] === (longer.note.match(/by month (\d+)/) || [])[1], longer);
+    // The contract changed on 13 December 2026 by the owner's instruction: the headline's figure is a horizon
+    // figure, so the headline carries the HORIZON and the break-even month lives in the card's trade table beside
+    // the saving and its cost. The check that mattered - headline month and body month cannot disagree - is kept,
+    // applied to the horizon, and the break-even is checked in the table instead.
+    check('the headline carries its horizon, so the figure says what it is measured to',
+        /by month 36$/.test(longer.figure) && /^By month 36 the new plan/.test(longer.note),
+        { figure: longer.figure, note: longer.note.slice(0, 40) });
+    check('the headline month and the sentence agree',
+        (longer.figure.match(/by month (\d+)/) || [])[1] === (longer.note.match(/^By month (\d+)/) || [])[1], { figure: longer.figure, note: longer.note.slice(0, 40) });
+    check('the card shows interest, the fee and the cash as separate lines, so the identity is checkable',
+        longer.trade.some((r) => /^Interest to month 36: /.test(r)) && longer.trade.some((r) => /^Switch fee: /.test(r))
+        && longer.trade.some((r) => /^Cash out of pocket by month 36: /.test(r)) && longer.trade.some((r) => /^Balance at month 36: /.test(r)),
+        longer.trade);
+    check('and the break-even month is in the card, matching the sentence',
+        longer.trade.some((r) => /^Switch pays for itself: month 1$/.test(r)) && /(pays|has paid) for itself by month 1/.test(longer.note),
+        { trade: longer.trade, note: longer.note.slice(-80) });
     check('the page shows the cash paid by then, so the extra principal is visible as money spent',
         longer.rows.includes('Cash paid by then, costs included') && /taken ₹[0-9,]+\.\d\d (more|less) out of your pocket/.test(longer.note), longer.rows);
     const never = await read({ oldRate: '9.5', oldMonths: '180', newRate: '9.5', newMonths: '180', fees: '100000', horizon: '36' });
-    check('costs that never pay back say so in the headline', never.label === 'The switch cost is not recovered within either term', never.label);
+    check('costs that never pay back say so in the card, where the break-even now lives',
+        never.trade.some((r) => /^Switch pays for itself: not within either term$/.test(r)) && /by month (\d+)/.test(never.figure), { trade: never.trade, figure: never.figure });
     check('the headline never reads as an endorsement of the deal', !/pays for itself/i.test(longer.label), longer.label);
     check('the page throws nothing while repainting', errors.length === 0, errors);
     await browser.close();

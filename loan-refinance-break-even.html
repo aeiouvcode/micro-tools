@@ -21,6 +21,11 @@ button{border:0;background:var(--accent);color:#fff;padding:9px 15px;font-weight
 .card small{display:block;color:var(--muted);font-size:.79rem}
 .card strong{display:block;font-size:1.2rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .note{color:var(--muted);font-size:.88rem}
+/* The saving and its cost side by side: a label above its figure, the same shape as the comparison below, so
+   the two sides of the trade are read together rather than one in the headline and one in a paragraph. */
+.trade{display:grid;grid-template-columns:1fr;gap:9px;margin:12px 0 6px}
+.trade dt{font-size:14px;color:var(--muted)}
+.trade dd{margin:1px 0 0;font-size:18px;font-variant-numeric:tabular-nums}
 .err{color:var(--bad);min-height:20px;font-size:.9rem;margin:6px 0}
 table{border-collapse:collapse;width:100%;font-size:.86rem}
 th,td{padding:8px 5px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
@@ -65,6 +70,7 @@ footer{color:var(--muted);font-size:.77rem;margin-top:30px}
 <div class="card" aria-live="polite">
   <small id="verdictLabel">Interest, the balance you owe, and the cash it costs</small>
   <strong id="verdictFigure">&#8212;</strong>
+  <dl id="trade" class="trade"></dl>
   <small id="verdictNote">Fill both plans and the comparison appears here.</small>
 </div>
 <table><thead><tr><th>Measure</th><th>You have</th><th>Offered</th></tr></thead><tbody id="lines"></tbody></table>
@@ -365,10 +371,26 @@ function paint() {
   // to compare at: those two numbers must agree with the sentence beneath them.
   // "Pays for itself" reads as an endorsement of the deal, and in a longer-term case the same card says you owe
   // more at the horizon. The headline states only what the break-even measures: when the switch cost is recovered.
-  document.getElementById('verdictLabel').textContent = result.breakEvenMonth
-    ? 'The switch cost is recovered by month ' + result.breakEvenMonth
-    : 'The switch cost is not recovered within either term';
-  document.getElementById('verdictFigure').textContent = formatMoney(better ? result.interestSavingPaise : -result.interestSavingPaise) + (better ? ' saved' : ' more');
+  // The headline now carries its horizon, and the saving is shown beside what it costs: a reader who sees only
+  // "saved" and then "more out of your pocket" reads a contradiction, when they are two sides of one trade.
+  var h = result.horizon;
+  document.getElementById('verdictLabel').textContent = 'Interest and fees, net of the switch fee';
+  document.getElementById('verdictFigure').textContent =
+    formatMoney(better ? result.interestSavingPaise : -result.interestSavingPaise) + (better ? ' saved by month ' : ' more by month ') + h;
+  // The fee gets its own line. A row that folds a one-time fee into thirty-six months of interest is a row that
+  // misleads: the identity - cash delta = balance delta + interest delta + fee - has to be checkable on the page,
+  // not derived from it.
+  var interestDelta = result.oldPlan.interestToHorizonPaise - result.newPlan.interestToHorizonPaise;
+  var trade = [
+    ['Interest to month ' + h, formatMoney(interestDelta >= 0n ? interestDelta : -interestDelta) + (interestDelta >= 0n ? ' less' : ' more')],
+    ['Switch fee', formatMoney(result.feesPaise) + ', paid once'],
+    ['Cash out of pocket by month ' + h, formatMoney(result.cashDifferencePaise >= 0n ? result.cashDifferencePaise : -result.cashDifferencePaise) + (result.cashDifferencePaise >= 0n ? ' more, including the fee' : ' less, including the fee')],
+    ['Balance at month ' + h, formatMoney(result.balanceDifferencePaise >= 0n ? result.balanceDifferencePaise : -result.balanceDifferencePaise) + (result.balanceDifferencePaise >= 0n ? ' lower' : ' higher')],
+    ['Switch pays for itself', result.breakEvenMonth ? 'month ' + result.breakEvenMonth : 'not within either term']
+  ];
+  document.getElementById('trade').innerHTML = trade.map(function (row) {
+    return '<div><dt>' + row[0] + '</dt><dd>' + row[1] + '</dd></div>';
+  }).join('');
   document.getElementById('verdictNote').textContent = verdictText(result);
   document.getElementById('caution').textContent = cautionText(result);
   document.getElementById('statement').value = statementText(result);
