@@ -81,6 +81,34 @@ const check = (name, ok, detail) => {
   check('P14: the letter carries the same reason, not just the outcome', /section 202\(2\)\(a\)\(iv\)/.test(slipMessage(fresh)), null);
 }
 
+// ---- P18: every labelled line carries the value its label implies ----
+// In a document whose job is comparison, a repeated value under two names is either a duplicate or a bug,
+// and it has to say which. The only pair allowed to be equal is the one that is being compared.
+{
+  const { statementText: statementOf } = await import('../salary-slip.mjs');
+  const r = checkSlip({ regime: 'new', annualGross: '1800000', ptAnnual: '2500', pfWages: '900000', pfPrinted: '108000', tdsAnnual: '90000' });
+  const statement = statementOf(r);
+  const value = (label) => {
+    const line = statement.split('\n').find((l) => l.startsWith(label + ':'));
+    return line ? line.slice(label.length + 2) : null;
+  };
+  check('P18: the computed-tax line carries the computed tax', value("Tax computed from the slip's figures") === formatMoney(r.tax.total), { line: value("Tax computed from the slip's figures"), engine: formatMoney(r.tax.total) });
+  check('P18: the TDS line carries the TDS on the slip', value('TDS printed on the slip, annualised') === formatMoney(r.tdsAnnual), { line: value('TDS printed on the slip, annualised'), engine: formatMoney(r.tdsAnnual) });
+  check('P18: the difference line is the difference between them', /^\u20b960,800\.00 /.test(value('Difference, computed tax less TDS printed') || ''), value('Difference, computed tax less TDS printed'));
+  check('P18: the taxable line carries the taxable income', value('Taxable income') === formatMoney(r.taxable), value('Taxable income'));
+  check('P18: the gross line carries the gross', value('Annual gross') === formatMoney(r.annualGross), value('Annual gross'));
+  const labelled = statement.split('\n').map((l) => /^([^:]+): (.+)$/.exec(l)).filter(Boolean).map((m) => [m[1], m[2]]);
+  const COMPARED = [['PF employee contribution at 12 per cent of \u20b99,00,000.00', 'PF printed on the slip']];
+  const allowed = (a, b) => COMPARED.some(([x, y]) => (a === x && b === y) || (a === y && b === x));
+  const repeats = [];
+  for (let i = 1; i < labelled.length; i += 1) {
+    if (labelled[i][1] === labelled[i - 1][1] && labelled[i][0] !== labelled[i - 1][0] && !allowed(labelled[i - 1][0], labelled[i][0])) {
+      repeats.push([labelled[i - 1][0], labelled[i][0], labelled[i][1]]);
+    }
+  }
+  check('P18: no two adjacent labelled lines repeat a value unless the pair is the comparison itself', repeats.length === 0, repeats);
+}
+
 // ---- P11: determinism ----
 {
   const input = { regime: 'new', annualGross: '1800000', ptAnnual: '2500', pfWages: '900000', pfPrinted: '108000', tdsAnnual: '90000' };
