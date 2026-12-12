@@ -258,6 +258,20 @@ function verdictText(result) {
     return `By month ${horizon} the new plan has cost ${formatMoney(-interestSavingPaise)} more in interest and fees, ${balance}, ${cash}, ${pocket}.${breakEvenMonth ? ` The switch pays for itself by month ${breakEvenMonth}.` : ' It does not pay for itself within either term on these figures.'}`;
 }
 
+/** The card's sentence: the shape of the trade in words, because the table above it already carries the figures.
+ *  Repeating the four numbers in a paragraph is what made the card read as though it disagreed with itself. */
+function cardSentence(result) {
+    const { monthlyDifferencePaise, cashDifferencePaise, balanceDifferencePaise, oldPlan, newPlan, horizon, breakEvenMonth } = result;
+    const monthly = monthlyDifferencePaise === 0n ? 'the same each month' : monthlyDifferencePaise > 0n ? 'more each month' : 'less each month';
+    const cash = cashDifferencePaise === 0n ? 'the same in cash overall' : cashDifferencePaise > 0n ? 'more in cash overall' : 'less in cash overall';
+    const balance = balanceDifferencePaise === 0n ? 'owe the same' : balanceDifferencePaise > 0n ? 'owe less' : 'owe more';
+    const interest = newPlan.interestToHorizonPaise < oldPlan.interestToHorizonPaise ? 'pay less interest' : newPlan.interestToHorizonPaise > oldPlan.interestToHorizonPaise ? 'pay more interest' : 'pay the same interest';
+    const recovered = breakEvenMonth
+        ? `The switch fee is recovered by month ${breakEvenMonth}.`
+        : 'The switch fee is not recovered within either term on these figures.';
+    return `By month ${horizon} you have paid ${monthly} and ${cash}, and you ${balance} and ${interest}. ${recovered}`;
+}
+
 /** What would make this comparison meaningless, said beside the verdict rather than instead of it. */
 function cautionText(result) {
     return [
@@ -391,7 +405,8 @@ function paint() {
   document.getElementById('trade').innerHTML = trade.map(function (row) {
     return '<div><dt>' + row[0] + '</dt><dd>' + row[1] + '</dd></div>';
   }).join('');
-  document.getElementById('verdictNote').textContent = verdictText(result);
+  // The table above carries the figures, so the sentence carries the shape of the trade and nothing else.
+  document.getElementById('verdictNote').textContent = cardSentence(result);
   document.getElementById('caution').textContent = cautionText(result);
   document.getElementById('statement').value = statementText(result);
   grow(document.getElementById('statement'));

@@ -135,7 +135,7 @@ const caseOf = (balance, oldPct, oldMonths, newPct, newMonths, fees, horizon) =>
     // the saving and its cost. The check that mattered - headline month and body month cannot disagree - is kept,
     // applied to the horizon, and the break-even is checked in the table instead.
     check('the headline carries its horizon, so the figure says what it is measured to',
-        /by month 36$/.test(longer.figure) && /^By month 36 the new plan/.test(longer.note),
+        /by month 36$/.test(longer.figure) && /^By month 36 you have paid/.test(longer.note),
         { figure: longer.figure, note: longer.note.slice(0, 40) });
     check('the headline month and the sentence agree',
         (longer.figure.match(/by month (\d+)/) || [])[1] === (longer.note.match(/^By month (\d+)/) || [])[1], { figure: longer.figure, note: longer.note.slice(0, 40) });
@@ -144,10 +144,11 @@ const caseOf = (balance, oldPct, oldMonths, newPct, newMonths, fees, horizon) =>
         && longer.trade.some((r) => /^Cash out of pocket by month 36: /.test(r)) && longer.trade.some((r) => /^Balance at month 36: /.test(r)),
         longer.trade);
     check('and the break-even month is in the card, matching the sentence',
-        longer.trade.some((r) => /^Switch pays for itself: month 1$/.test(r)) && /(pays|has paid) for itself by month 1/.test(longer.note),
+        longer.trade.some((r) => /^Switch pays for itself: month 1$/.test(r)) && /recovered by month 1/.test(longer.note),
         { trade: longer.trade, note: longer.note.slice(-80) });
+    // The cash is on the card's own line now, not in the sentence: the sentence carries the shape of the trade.
     check('the page shows the cash paid by then, so the extra principal is visible as money spent',
-        longer.rows.includes('Cash paid by then, costs included') && /taken ₹[0-9,]+\.\d\d (more|less) out of your pocket/.test(longer.note), longer.rows);
+        longer.rows.includes('Cash paid by then, costs included') && longer.trade.some((r) => /^Cash out of pocket by month 36: ₹[0-9,]+\.\d\d (more|less), including the fee$/.test(r)), longer.trade);
     const never = await read({ oldRate: '9.5', oldMonths: '180', newRate: '9.5', newMonths: '180', fees: '100000', horizon: '36' });
     check('costs that never pay back say so in the card, where the break-even now lives',
         never.trade.some((r) => /^Switch pays for itself: not within either term$/.test(r)) && /by month (\d+)/.test(never.figure), { trade: never.trade, figure: never.figure });
