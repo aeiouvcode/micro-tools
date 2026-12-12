@@ -119,7 +119,7 @@ function paint() {
   var result = compare(read);
   var a = result.now;
   var rows = [
-    ['Wait for payment', formatMoney(0n), formatMoney(read.facePaise), formatMoney(read.facePaise), 'none'],
+    ['Wait for payment', formatMoney(0n), formatMoney(read.facePaise), formatMoney(read.facePaise), 'not applicable, nothing is borrowed or given up'],
     ['Factor the invoice', formatMoney(a.cashTodayPaise), formatMoney(a.cashAtCollectionPaise), formatMoney(a.totalFactoredPaise), pctText(a.factoringAnnual)],
     ['Customer pays today at a discount', formatMoney(a.discountCashPaise), formatMoney(0n), formatMoney(a.discountCashPaise), pctText(a.discountAnnual)]
   ];

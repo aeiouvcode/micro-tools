@@ -123,6 +123,8 @@ const caseOf = (face, advancePct, days, ratePct, block, mode, upfront, discountP
     const needs = ['Invoice face value', 'Factoring', 'Customer discount', 'Waiting', 'annualised equivalent'];
     check('the statement carries all three ways and the annualised figure', needs.every((n) => s.includes(n)), needs.filter((n) => !s.includes(n)));
     const page = readFileSync(new URL('../invoice-cash-now.html', import.meta.url), 'utf8');
+    check('the waiting route says why it has no annualised figure, rather than a bare none',
+        page.includes('not applicable, nothing is borrowed or given up'), null);
     check('the page shows the option table and the delay table',
         page.includes('At collection') && page.includes('Annualised cost') && page.includes('If the customer pays later'), null);
     check('the page states that a block-billed fee steps up at each boundary',
