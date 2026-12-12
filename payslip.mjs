@@ -348,7 +348,7 @@ export function checkPayslip(input) {
             // The figure is not stated as the one in force: rates.json records that payrolls still apply the
             // older ceiling and that no reconciling instrument has been seen, so the page names both and lets
             // the payslip's own month decide which one it was checked against.
-            ceilingNote = `The payslip's PF is what ${formatPercent(pfRate)} gives on a wage of ${formatMoney(impliedBase, currency)}, not on the ${formatMoney(pfCeiling, currency)} ceiling entered above. The ceiling for Chapter III of the Code on Social Security, 2020 became ${formatMoney(change.amountPaise, currency)} a month on 17 September 2026 by ${change.instrument}, and payrolls that still apply the ${formatMoney(change.previousPaise, currency)} ceiling are common. ${when}`;
+            ceilingNote = `The payslip's PF is what ${formatPercent(pfRate)} gives on a wage of ${formatMoney(impliedBase, currency)}, not on the ${formatMoney(pfCeiling, currency)} ceiling in force. The ceiling for Chapter III of the Code on Social Security, 2020 became ${formatMoney(change.amountPaise, currency)} a month on 17 September 2026 by ${change.instrument}, and payrolls that still apply the ${formatMoney(change.previousPaise, currency)} ceiling are common. ${when}`;
         }
     }
 

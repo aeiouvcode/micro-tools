@@ -19,6 +19,10 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
 const CHROME = process.env.CHROME_BIN || '/usr/bin/google-chrome';
 
+
+// A letter is read by someone who never saw the page, so it cannot point at it. This is the assertion that
+// caught "at the rate I gave" in the deposit letter and "the ceiling entered above" in the payslip's.
+const pageRelative = (text) => (text.match(/\bentered above\b|\bthe rate I gave\b|\bthis page\b|\bas typed above\b|\bthe recheck\b|\byou entered\b/gi) || []);
 let fails = 0;
 const check = (name, ok, detail) => {
   if (ok) { console.log(`ok   ${name}`); return; }
@@ -66,6 +70,7 @@ check('it names the figure the ceiling gives', ceiling.includes('₹3,000.00'), 
 check('it names the difference', ceiling.includes('₹1,200.00'), ceiling);
 check('it names the instrument and its date', ceiling.includes('S.O. 5109(E) dated 17 September 2026'), ceiling);
 check('it asks payroll which ceiling applied rather than asserting an error', /Could you confirm which ceiling payroll applied/.test(ceiling), ceiling.slice(-260));
+check('the letter points at nothing payroll cannot see', pageRelative(ceiling).length === 0, pageRelative(ceiling));
 check('it carries no accusation', looksLikeAMessage(ceiling).length === 0, looksLikeAMessage(ceiling));
 
 // A base below the ceiling, so the difference is the figure itself rather than the ceiling: 12 percent of

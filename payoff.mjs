@@ -375,7 +375,7 @@ export function statementText(result, input = {}) {
   const questions = [];
   for (const item of result.lines.concat([result.total])) {
     if (item.verdict !== 'differs') continue;
-    questions.push('- ' + item.label + ': the quote is ' + formatMoney(item.diffPaise < 0n ? -item.diffPaise : item.diffPaise, '₹') + ' ' + (item.diffPaise > 0n ? 'above' : 'below') + ' the recheck. Please confirm ' + VERDICT_QUESTION[item.key] + '.');
+    questions.push('- ' + item.label + ': the quote is ' + formatMoney(item.diffPaise < 0n ? -item.diffPaise : item.diffPaise, '₹') + ' ' + (item.diffPaise > 0n ? 'above' : 'below') + ' the figure on the loan\'s own terms. Please confirm ' + VERDICT_QUESTION[item.key] + '.');
   }
   if (questions.length) {
     out.push('');

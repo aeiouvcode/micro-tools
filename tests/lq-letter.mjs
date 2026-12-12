@@ -22,6 +22,10 @@ const root = join(here, '..');
 const PAGE = 'loan-payoff-quote-check.html';
 const CHROME = process.env.CHROME_BIN || '/usr/bin/google-chrome';
 
+
+// A letter is read by someone who never saw the page, so it cannot point at it. This is the assertion that
+// caught "at the rate I gave" in the deposit letter and "the ceiling entered above" in the payslip's.
+const pageRelative = (text) => (text.match(/\bentered above\b|\bthe rate I gave\b|\bthis page\b|\bas typed above\b|\bthe recheck\b|\byou entered\b/gi) || []);
 let fails = 0;
 const check = (name, ok, detail) => {
   if (ok) { console.log(`ok   ${name}`); return; }
@@ -146,7 +150,8 @@ const quoteFor = ({ principal, ratePercent, termMonths, emisPaid, lastEmi, payof
   check('P4: the letter states the payoff date asked for', letter.includes(monthLabel(payoffDate)), letter);
   check('P4: the letter states the date the interest runs to', letter.includes(monthLabel(NEXT_EMI)), letter);
   check('P4: the letter states the difference in rupees', /difference of ₹/.test(letter), letter);
-  check('P5: the letter asks a question', /\?/.test(letter), letter);
+  check('P5: the letter points at nothing the lender cannot see', pageRelative(letter).length === 0, pageRelative(letter));
+check('P5: the letter asks a question', /\?/.test(letter), letter);
   check('P5: it asks or hedges rather than asserting', /Could you|I could not|I am not disputing/.test(letter), letter);
   check('P5: no accusatory vocabulary', !/overcharg|illegal|cheat|violation|you must|pay me|is wrong/i.test(letter), letter);
 }

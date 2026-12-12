@@ -21,6 +21,10 @@ const root = join(here, '..');
 const PAGE = 'deposit-maturity-check.html';
 const CHROME = process.env.CHROME_BIN || '/usr/bin/google-chrome';
 
+
+// A letter is read by someone who never saw the page, so it cannot point at it. This is the assertion that
+// caught "at the rate I gave" in the deposit letter and "the ceiling entered above" in the payslip's.
+const pageRelative = (text) => (text.match(/\bentered above\b|\bthe rate I gave\b|\bthis page\b|\bas typed above\b|\bthe recheck\b|\byou entered\b/gi) || []);
 let fails = 0;
 const check = (name, ok, detail) => {
   if (ok) { console.log(`ok   ${name}`); return; }
@@ -119,8 +123,9 @@ const letter = (input) => {
   check('P4: the letter states the credited figure', /credited ₹/.test(text), text);
   check('P4: it states the figure the receipt rebuilds', /comes to ₹/.test(text), text);
   check('P4: it states the difference in rupees', /a difference of ₹/.test(text), text);
-  check('P4: it states the rate the credit implies, twice', /if nothing was deducted at source/.test(text) && /if tax was deducted/.test(text), text);
-  check('P5: it asks a question', /\?/.test(text), text);
+  check('P4: it states the rate the credit implies twice, and names the tax rate rather than pointing at the page', /if nothing was deducted at source/.test(text) && /with tax deducted at source at 10 per cent/.test(text), text);
+  check('P5: the letter points at nothing the bank cannot see', pageRelative(text).length === 0, pageRelative(text));
+check('P5: it asks a question', /\?/.test(text), text);
   check('P5: it hedges rather than asserting', /I may have|cannot|could you/i.test(text), text);
   check('P5: no accusatory vocabulary', !/overcharg|illegal|cheat|violation|you must|pay me|is wrong|shortchanged/i.test(text), text);
 }

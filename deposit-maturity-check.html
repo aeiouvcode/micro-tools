@@ -441,7 +441,8 @@ function depositMessage(result, meta = {}) {
   }
   if (beforeTax !== null || afterTax !== null) {
     out.push('');
-    out.push('Read backwards, the credit is what ' + pp(beforeTax) + ' a year would give if nothing was deducted at source, and what ' + pp(afterTax) + ' a year would give if tax was deducted at the rate I gave. ' + (ratePercent === null ? '' : 'The rate on the receipt is ' + pp(ratePercent) + '.'));
+    const tdsLabel = meta.tdsPct === null || meta.tdsPct === undefined ? 'the rate at source' : Number(meta.tdsPct) + ' per cent';
+    out.push('Read backwards, the credit is what ' + pp(beforeTax) + ' a year would give if nothing was deducted at source, and what ' + pp(afterTax) + ' a year would give with tax deducted at source at ' + tdsLabel + '. ' + (ratePercent === null ? '' : 'The rate on the receipt is ' + pp(ratePercent) + '.'));
   }
   out.push('');
   out.push('I may have the compounding or the tax treatment wrong. Could you confirm the rate applied, the quarters it was applied for, and the tax deducted at source, so I can check the credit against them?');
