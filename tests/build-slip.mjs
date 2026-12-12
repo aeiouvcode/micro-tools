@@ -23,10 +23,16 @@ for (const name of ['checkSlip', 'statementText', 'slipMessage', 'formatMoney'])
 const out = template.replace('__ENGINE__', () => engine);
 if (out.includes('__ENGINE__')) throw new Error('build-slip: placeholder left in the output');
 const target = join(root, 'salary-slip-check.html');
+// The suite footer and its style are written by tests/nav.mjs. Both sides are stripped before the
+// comparison, and the disk page is then required to carry them: a rebuild cannot silently drop the footer.
+const stripNav = (html) => html
+  .replace(new RegExp(`<!-- suite-nav -->[\\s\\S]*?<!-- /suite-nav -->\\n?`, 'g'), '')
+  .replace(/<style id="suite-nav-style">[\s\S]*?<\/style>\n?/g, '');
 if (process.argv.includes('--check')) {
   const onDisk = readFileSync(target, 'utf8');
-  if (onDisk !== out) { console.error('build-slip --check: the page on disk is not what the template and engine produce'); process.exit(1); }
-  console.log('build-slip --check: the page matches the template and the engine');
+  if (stripNav(onDisk) !== stripNav(out)) { console.error('build-slip --check: the page on disk is not what the template and engine produce'); process.exit(1); }
+  if (!onDisk.includes('<!-- suite-nav -->') || !onDisk.includes('<style id="suite-nav-style">')) { console.error('build-slip --check: the page on disk has no suite navigation: run node tests/nav.mjs'); process.exit(1); }
+  console.log('build-slip --check: the page matches the template and the engine, with the nav block present');
 } else {
   writeFileSync(target, out);
   console.log(`build-slip: wrote ${target} (${out.length} bytes)`);
