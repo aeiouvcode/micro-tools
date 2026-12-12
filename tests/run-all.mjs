@@ -137,9 +137,24 @@ if (SLICE.length === 0) { console.log('slice is empty: nothing to run, which is 
 
 // One judge, used by the run and by the self-test: a suite passes on its exit code alone, never on
 // what it printed. A suite that fails while printing nothing is still a failure.
+// A suite that prints a failure count and still exits 0 is the vacuous check this lane keeps finding: served.mjs
+// said "nothing to read back", hash-structural printed 36 disagreements, phone-first printed "7 of 44 pages
+// fail". The exit code is the judge, so a passing suite whose own output counts failures above zero is a failure
+// here, whatever it chose to return.
+// Only a summary line counts: one that begins with the number ("7 check(s) failed") or reads "7 of 44 pages
+// fail". A suite's running commentary can mention a failure and still be a pass - guards.mjs prints "3 case(s)
+// failed once population was neutered" precisely because it is proving a mutant was caught - so the matcher is
+// anchored rather than searching for the word anywhere.
+const CLAIMS_FAILURES = [/^(\d+)\b[^\n]{0,40}\b(fail|fails|failed)\b/i, /\b(\d+) of \d+\b[^\n]{0,30}\b(fail|fails|failed)\b/i];
+const claims = (out) => out.split('\n')
+  .map((line) => { for (const re of CLAIMS_FAILURES) { const m = line.match(re); if (m) return Number(m[1]); } return null; })
+  .filter((n) => Number.isFinite(n) && n > 0);
+
 function judge(file, args) {
   try {
     const out = execFileSync('node', [file.startsWith('/') ? file : join(here, file), ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    const counted = claims(out);
+    if (counted.length) return { ok: false, last: `printed a failure count (${counted.join(', ')}) but exited 0: a report that counts failures is a check` };
     return { ok: true, last: out.trim().split('\n').filter(Boolean).pop() || '' };
   } catch (error) {
     const out = String(error.stdout || '') + String(error.stderr || '');

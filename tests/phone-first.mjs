@@ -200,4 +200,6 @@ child.kill('SIGKILL');
 rmSync(profile, { recursive: true, force: true });
 
 console.log(`\nphone-first: ${failed} of ${pages.length} pages fail`);
-if (check && failed) process.exit(1);
+// A report that prints a failure count and exits 0 is not a check. This exits non-zero on any failing page,
+// with or without --check, so the only way to a green is zero failures.
+if (failed) process.exit(1);

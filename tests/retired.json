@@ -101,8 +101,8 @@
    "scripts": [
     "lq-layout.mjs"
    ],
-   "verdict": "retire unless the copy button is meant to exist",
-   "why": "All five failures at every width are one assertion: the verdict card renders, but the copy button it also expects is absent from the current design. That is a check pinning a design the page has since dropped. If the copy button is meant to be there, this is a real defect on a live page instead, and the suite should be repaired rather than retired."
+   "verdict": "retire the copy-button assertion, keep the verdict-card one, rewrite against the current design",
+   "why": "Two controls it pins no longer exist: the copy button was replaced on purpose by \"The figures, to keep\", and the statement block it expects is display:none by default at every width. Five failures, one cause, and the cause is the check. The verdict-card and line-amount assertions inside it are worth keeping, so the file is left untouched and recorded here rather than half-repaired: it needs rewriting against the current page, not deleting."
   },
   {
    "scripts": [
@@ -115,8 +115,8 @@
    "scripts": [
     "phone-first.mjs"
    ],
-   "verdict": "not run; its exit code is wrong and its policy needs an owner",
-   "why": "It prints '7 of 44 pages fail' and exits 0, which is the third vacuous check found tonight: a report that looks like a gate. The failures themselves are mostly text below 16px on the money pages, which is the design's own type scale rather than a defect, so the 16px rule is a policy the owner has to set. It should exit non-zero on any failure before it joins the suite, and the rule needs a decision."
+   "verdict": "exits non-zero on any failing page now; still needs the 16px policy encoded before it can run",
+   "why": "It printed \"7 of 44 pages fail\" and exited 0 because the exit was gated on --check. That is fixed: it exits non-zero whenever a page fails, so it cannot pass while printing failures. It still cannot join the suite, because the rule it enforces is one number for all text: the owner has set the policy as body text 16px minimum and secondary text 14px minimum with high contrast, and the script does not yet tell the two apart. Until it does, its seven failures mix real body-text violations with labels that are allowed to be smaller."
   }
  ]
 }
