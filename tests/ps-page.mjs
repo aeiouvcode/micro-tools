@@ -280,6 +280,18 @@ check('P25 the rounding conventions are stated, and the one with no source is no
     && /says nothing about rounding, so this page asserts no convention for ESI/.test(conventions),
     conventions.slice(conventions.indexOf('The convention is'), conventions.indexOf('The convention is') + 240));
 
+// P26: a hint that explains a control follows it. The PF convention sat above its label while the ESI one sat
+// below its select, which reads as two different kinds of thing when they are the same kind.
+const order = await page.evaluate(() => {
+    const after = (note, control) => {
+        const a = document.getElementById(control);
+        const b = document.getElementById(note);
+        return Boolean(a && b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING));
+    };
+    return { pf: after('pfRoundingNote', 'pfRounding'), esi: after('esiRoundingNote', 'esiRounding') };
+});
+check('P26 both rounding conventions follow the control they explain', order.pf && order.esi, order);
+
 // ---------------------------------------------------------------- P7, layout at five widths
 const wide = {
     month: '2026-11', base: '30000', gross: '40000', pfRate: '12', pfCeiling: '15000', pfRounding: 'nearest',
