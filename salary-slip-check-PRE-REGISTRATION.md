@@ -85,3 +85,45 @@ does not check the HRA exemption, rather than checking it against a rule from th
 This is a better outcome than the one the pre-registration anticipated: the provision is not missing, it is
 delegated, and the difference between "the Act does not say" and "the Act says it is prescribed" is exactly what
 a plausible number papers over.
+
+## Results, measured 12 December 2026 after the page was built
+
+| # | Predicted | Measured | Verdict |
+| --- | --- | --- | --- |
+| P1 | 2 of 2 figures, 0 fields asking | 2 of 2, no field asks for it | met |
+| P2 | 100% to the paisa | 600 generated slips, every one to the paisa | met |
+| P3 | 100% of letters name the payroll caveat | 600 of 600 | met |
+| P4 | 0 unsourced comparisons, one line saying so | 0, and the line is on the page | met |
+| P5 | exactly one question, no URL | 600 of 600; no URL, no page-relative phrase, no accusation | met |
+| P6 | 0 stray numerals | 0 over 600 slips | met |
+| P7 | the sentence must differ | 3 sign-flip checks, TDS either side and PF either side, all differ | met |
+| P8 | 0 failures at 320 and 390 | 0, after a real fix: the comparison table's min-content was 386 px inside a 320 px viewport | met, second attempt |
+| P9 | brotli under 25 KB | brotli -q11 5,193 B, raw 18,807 B | met |
+| P10 | 40 suites become 41, all passing; served bytes identical | **43** suites in the runner, all passing; served bytes identical to the tree | **missed on the number**: the predicted 41 was written against a stale count |
+| P11 | identical | build-slip --check byte for byte, two passes | met |
+| P12 | a plausible slip with a real basic, HRA, PF, PT for a named state | plausible (18,00,000 gross, 9,00,000 PF wages, 1,08,000 PF, 90,000 TDS, 2,500 PT), but **no state is named** | **partly missed**, and the clause was a bad prediction: naming a state would have implied the schedule the page refuses to check (P4, abandon condition 3) |
+
+### Defects found by measuring, and fixed before the verdict
+
+1. **The comparison table overflowed a 320 px screen.** The table's min-content width was 386 px, so the layout
+   viewport widened to 404 px and the two textareas sat at 71 per cent of it. The boxes passed their own height
+   check and the table failed a width the page never asserted. Fixed by stacking each row at 410 px and below.
+2. **One question mark was carrying two questions.** The letter asked payroll to confirm the declaration on record
+   *and* whether the PF figure included anything beyond the employee share. P5 counted question marks and passed;
+   the sentence was still asking two things. The PF ask was removed, because the letter already states both PF
+   figures.
+3. **The regime select truncated at 390 px**, showing "New, section 20". The field now takes its own row on narrow
+   screens.
+4. **The suite could not reach the agreeing class.** The first run produced 600 slips with at least one differing
+   line and none that agreed, so the sign-flip rows had nothing to compare against. The generator now builds an
+   agreeing slip from the engine's own computed tax.
+
+### Verdict
+
+The artefact meets all twelve axes in substance. Two predictions were written badly: P10's suite count was stale,
+and P12's named-state clause contradicted the PT refusal the same document makes. Both are misses and are
+recorded as misses rather than revised.
+
+The page is built, pushed and served byte-identical, and it is **not on the front door**: listing a new tool is a
+new go-live, and the decision to list it is the owner's, recorded here for his return rather than taken in his
+absence. Until it is listed the footer count stays at the hub's 37, which is the number a reader can count.

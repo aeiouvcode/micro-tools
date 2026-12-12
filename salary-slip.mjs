@@ -152,7 +152,7 @@ export function slipMessage(result) {
   out.push(`On the slip's own figures the taxable income is ${formatMoney(result.taxable)}, and the tax comes to ${formatMoney(result.tax.total)}. The TDS on the slip, annualised, is ${formatMoney(result.tdsAnnual)}.`);
   out.push(`The PF employee contribution at ${PF_EMPLOYEE_PCT} per cent of ${formatMoney(result.pfWages)} is ${formatMoney(result.pfExpected)}, against ${formatMoney(result.pfPrinted)} on the slip.`);
   out.push('');
-  out.push('I understand TDS is worked out on the investment declaration payroll holds, so a difference may be about the declaration rather than the arithmetic. Could you confirm which declaration is on record for this year, and whether the PF figure on the slip includes anything beyond the employee share?');
+  out.push('I understand TDS is worked out on the investment declaration payroll holds, so a difference may be about the declaration rather than the arithmetic. Could you confirm which declaration is on record for this year?');
   out.push('');
   out.push('Thank you,');
   return out.join('\n');

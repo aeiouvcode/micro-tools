@@ -213,7 +213,7 @@ function block(page, updated) {
   return `${START}
 <footer class="suite">
 <p class="suite-next">Next: ${links}</p>
-<p class="suite-line"><a href="./">${escape(SUITE)}</a> · ${pages.length} tools · Updated ${updated}</p>${rateLine}
+<p class="suite-line"><a href="./">${escape(SUITE)}</a> · ${listed.length} tools · Updated ${updated}</p>${rateLine}
 </footer>
 ${END}`;
 }
@@ -260,6 +260,11 @@ if (uncategorised.length) {
   process.exit(1);
 }
 const pages = rootAll.filter((name) => PAGE_CATEGORY.has(name)).sort();
+// The footer's number is the number of tools the front door lists, not the number of pages that
+// happen to exist: a page held back from the hub would otherwise make every footer overstate the
+// fleet by one, which is a claim a reader can falsify by counting the front door.
+const hub = new Set([...readFileSync(join(here, '..', 'index.html'), 'utf8').matchAll(/href="([^"#?]+\.html)"/g)].map((m) => m[1]));
+const listed = pages.filter((name) => hub.has(name));
 
 // The label comes from the page's own <title>; TITLES only overrides where the title is not the
 // label we want. The tool count in the footer is the number of pages found, so a new page cannot
