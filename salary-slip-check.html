@@ -205,7 +205,7 @@ const checkSlip = (input = {}) => {
   const lines = [
     { key: 'standard', label: 'Standard deduction', expectedPaise: standard, printedPaise: null, diffPaise: null },
     { key: 'pf', label: 'PF employee contribution', expectedPaise: pfExpected, printedPaise: pfPrinted, diffPaise: pfDiff },
-    { key: 'tax', label: 'Tax on the slip\'s own figures', expectedPaise: tax.total, printedPaise: tdsAnnual, diffPaise: tdsDiff },
+    { key: 'tax', label: 'Tax computed from the slip\'s figures', expectedPaise: tax.total, printedPaise: tdsAnnual, diffPaise: tdsDiff },
   ];
   const verdict = (diff) => (diff === null ? 'computed' : diff === 0n ? 'match' : 'differs');
   for (const line of lines) line.verdict = verdict(line.diffPaise);
@@ -229,8 +229,9 @@ function statementText(result) {
   out.push(`Tax before rebate: ${formatMoney(result.tax.raw)}`);
   out.push(`Rebate under section 156: ${formatMoney(result.tax.raw - result.tax.afterRebate)}`);
   out.push(`Health and education cess at ${CESS_PCT} per cent: ${formatMoney(result.tax.cess)}`);
-  out.push(`Tax on the slip's own figures: ${formatMoney(result.tax.total)}`);
-  out.push(`TDS on the slip, annualised: ${formatMoney(result.tdsAnnual)}`);
+  out.push(`Tax computed from the slip's figures: ${formatMoney(result.tax.total)}`);
+  out.push(`TDS printed on the slip, annualised: ${formatMoney(result.tdsAnnual)}`);
+  out.push(`Difference, computed tax less TDS printed: ${formatMoney(result.tdsDiff < 0n ? -result.tdsDiff : result.tdsDiff)}${result.tdsDiff === 0n ? ' (none)' : result.tdsDiff < 0n ? ' (tax is lower)' : ' (tax is higher)'}`);
   out.push('');
   out.push(`PF employee contribution at ${PF_EMPLOYEE_PCT} per cent of ${formatMoney(result.pfWages)}: ${formatMoney(result.pfExpected)}`);
   out.push(`PF printed on the slip: ${formatMoney(result.pfPrinted)}`);
