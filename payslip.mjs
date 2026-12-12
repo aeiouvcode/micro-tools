@@ -29,6 +29,10 @@ export const VERDICTS = {
     rounding: 'MATCH, ON THE OTHER ROUNDING RULE',
     differs: 'DIFFERS',
     cannot: 'UNVERIFIED',
+    // A difference the ceiling explains is a question for payroll, not a finding against the payslip. The page's
+    // own introduction promises that payslip is named as that rather than reported as incorrect, and a badge
+    // reading DIFFERS over a paragraph saying so is the qualification failing to reach the line read first.
+    ceiling: 'ASK PAYROLL ABOUT THE CEILING',
     // A figure the reader typed that could not be checked is not agreement. A badge reading MATCH over an
     // unchecked figure is the same defect as a stale verdict: the headline says more than the arithmetic does.
     partial: 'MATCH, WITH A FIGURE NOT CHECKED',
@@ -396,9 +400,9 @@ export function checkPayslip(input) {
         const diff = printedValue - computed;
         compares.push({ label, computed, printed: printedValue, status, diff, magnitude: diff < 0n ? -diff : diff, ...(extra || {}) });
     };
-    pushCompare('PF, your share', pfEmployee, pfEmployeeAlt, printed.pf);
-    if (esiWages > 0n && esiEmployee != null) pushCompare('ESI, your share', esiEmployee, esiEmployeeAlt, printed.esi);
-    pushCompare('PF, employer share', pfEmployer, pfEmployerAlt, printed.empPf);
+    pushCompare('PF, your share', pfEmployee, pfEmployeeAlt, printed.pf, { base: pfBase, rule: pfRounding });
+    if (esiWages > 0n && esiEmployee != null) pushCompare('ESI, your share', esiEmployee, esiEmployeeAlt, printed.esi, { base: esiWages, rule: esiRounding });
+    pushCompare('PF, employer share', pfEmployer, pfEmployerAlt, printed.empPf, { base: pfBase, rule: pfRounding });
     pushCompare('Total deductions from your pay', employeeTotal, null, printed.total);
     pushCompare('Net pay', netPay, null, printed.net);
 
@@ -498,10 +502,18 @@ export function checkPayslip(input) {
         // has already said which way and by how much.
         verdictText = ownSentence;
     } else {
-        const total = differing.reduce((s, d) => s + d.diff, 0n);
         const first = differing[0];
         const dir = first.diff > 0n ? 'below' : 'above';
-        verdictText = `On ${first.label} the lines come to ${formatMoney(first.computed, c)} on the figures entered above, which is ${formatMoney(first.magnitude, c)} ${dir} the ${formatMoney(first.printed, c)} the payslip printed, and ${differing.length} of the ${compares.length} figures checked ${differing.length === 1n ? 'does' : 'do'} not agree.`;
+        // One cause, not one line. The employer's PF, EPS, EDLI and admin charges all move off the same base, so a
+        // payslip that applies a different base moves four lines for one reason; counting lines would tell the
+        // reader four things are wrong when one thing is.
+        const rateLines = differing.filter((d) => d.base != null);
+        const causes = [...new Set(rateLines.map((d) => `${String(d.base)}|${d.rule || ''}`))];
+        const causeCount = causes.length || differing.length;
+        verdictText = `On ${first.label} the lines come to ${formatMoney(first.computed, c)} on the figures entered above, which is ${formatMoney(first.magnitude, c)} ${dir} the ${formatMoney(first.printed, c)} the payslip printed.`;
+        verdictText += causeCount === 1 && differing.length > 1
+            ? ` The other ${differing.length - 1} figures that do not agree follow from the same cause, because they are computed on the same ${formatMoney(first.base, c)} base: one difference with ${differing.length} consequences rather than ${differing.length} findings.`
+            : ` ${differing.length} of the ${compares.length} figures checked ${differing.length === 1 ? 'does' : 'do'} not agree${causeCount > 1 ? `, from ${causeCount} different causes` : ''}.`;
         if (looksLikeEmployerShare) {
             verdictText += ` The figure the payslip printed as your own PF is the employer's share on these rates (${formatMoney(pfEmployer, c)}), so the two columns may be swapped.`;
         }
@@ -557,10 +569,12 @@ export function checkPayslip(input) {
         ceilingNote,
         ceilingTransition,
         kind,
-        verdictKind: kind !== 'differs' && unchecked.length ? 'partial' : kind,
-        verdict: kind !== 'differs' && unchecked.length
-            ? VERDICTS.partial
-            : kind === 'match' ? VERDICTS.match : kind === 'rounding' ? VERDICTS.rounding : VERDICTS.differs,
+        verdictKind: ceilingTransition != null && kind === 'differs' ? 'ceiling' : (kind !== 'differs' && unchecked.length ? 'partial' : kind),
+        verdict: ceilingTransition != null && kind === 'differs'
+            ? VERDICTS.ceiling
+            : kind !== 'differs' && unchecked.length
+                ? VERDICTS.partial
+                : kind === 'match' ? VERDICTS.match : kind === 'rounding' ? VERDICTS.rounding : VERDICTS.differs,
         verdictText,
         describeLine: (l) => describeLine(l, c),
     };
