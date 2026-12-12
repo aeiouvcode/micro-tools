@@ -166,3 +166,35 @@ deserves its own predictions and its own suite run rather than the last minutes 
 condition the deduction on the regime in the engine, state it with the section on the page, register the
 regime rule where the other statutory figures live, and measure the 1,50,800 against the tax page's worked
 figures as the external oracle.
+
+## The professional tax condition, and the copy the critic caught in the rendered frame
+
+**PT is not deductible in the new regime.** s.19(1) Table Sl. No. 1 allows it; s.202(2)(a)(iv) excludes that same
+entry where tax is computed under s.202(1). The page now deducts it only in the old regime and says why, naming
+the section, in the statement and in the letter.
+
+| Regime | Before | After |
+| --- | --- | --- |
+| New, gross 18,00,000 | taxable 17,22,500, tax 1,50,280 | taxable 17,25,000, tax 1,45,000 + cess 5,800 = **1,50,800** |
+| Old, gross 18,00,000 | taxable 17,47,500, tax 3,50,220 | unchanged, **3,50,220** |
+
+Both totals are computed in the suite from the slabs and the cess, not read back from the engine. Assertions run
+both directions: the new regime must not deduct PT, and the old regime must keep deducting it, so the fix cannot
+break the path that was right.
+
+Two copy defects the critic found in the rendered 390 px frame, both fixed:
+
+1. **The PF clause said the same thing twice and never said whether it agreed.** It read "at 12 per cent of
+   Rs 9,00,000.00 is Rs 1,08,000.00, against Rs 1,08,000.00 on the slip". It now reads "comes to Rs 1,08,000.00,
+   which matches the slip", or, when it differs, names the direction and the amount. P16 asserts all three
+   properties, including that no letter says "on the slip" twice in one clause.
+2. **The headline promised a narrower letter than the page writes.** It said the letter names "the one that
+   differs"; the letter sets out all three checks. The headline now says it sets out what was checked and what
+   differs. P17 asserts the old phrase is gone from the built page.
+
+A third defect fell out of P6 while fixing the first: the letter's new difference figure was not on the statement,
+so the statement now carries a PF difference line. Every numeral in the letter is on the statement, still.
+
+**Runner:** `--from N --count M` slices the same ordered list for a shell window that cannot hold all of it, and an
+empty slice now fails rather than passing with nothing run. Full coverage measured in two slices, 22 + 22, both
+clean: 44 of 44 suites pass. That is not the same sentence as "44 of 44 in one process", which is still unearned.

@@ -130,7 +130,23 @@ check('P13: and that slip still gets its statement', AGREE.every((c) => statemen
   check('P7: both PF figures appear in their own statement', statementText(pfLow).includes('\u20b990,000.00') && statementText(pfHigh).includes('\u20b91,26,000.00'), null);
 }
 
-// ---- P9: weight, brotli governing ----
+// ---- P16: the PF clause says whether it agrees, in words a reader does not have to decode ----
+{
+  const matching = CASES.filter((c) => c.result.pfDiff === 0n);
+  const differing = CASES.filter((c) => c.result.pfDiff !== 0n);
+  check('P16: a matching PF figure is stated as matching', matching.length > 0 && matching.every((c) => /comes to .* which matches the slip\./.test(c.letter)), { matching: matching.length, sample: (matching[0] || {}).letter && matching[0].letter.split('\n').find((l) => /PF employee/.test(l)) });
+  check('P16: a differing PF figure states the direction and the amount', differing.length > 0 && differing.every((c) => /(short by|over by) /.test(c.letter)), { differing: differing.length, sample: (differing[0] || {}).letter && differing[0].letter.split('\n').find((l) => /PF employee/.test(l)) });
+  const doubled = CASES.filter((c) => /on the slip, against .* on the slip/.test(c.letter));
+  check('P16: and no letter says "on the slip" twice in the same clause', doubled.length === 0, doubled.length);
+}
+
+// ---- P17: the page does not promise a letter narrower than the one it writes ----
+{
+  const built = readFileSync(join(root, PAGE), 'utf8');
+  check('P17: the page never claims the letter names only the differing figure', !/naming the one that differs/.test(built), null);
+  check('P17: it says what the letter does, which is set out what was checked and what differs', /sets out what was checked and what differs/.test(built), null);
+}
+
 {
   const bytes = readFileSync(join(root, PAGE));
   const brotli = brotliCompressSync(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }).length;
