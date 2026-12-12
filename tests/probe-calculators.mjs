@@ -399,7 +399,7 @@ console.log(`\nprobe: ${passed} of ${results.length} cases pass over ${new Set(r
 if (control) {
   for (const b of blind) console.log(`PROBE BLIND  ${b}`);
   console.log(blind.length === 0
-    ? `probe control: ${results.length} of ${results.length} cases fail when the asserted figure is moved by two display units`
+    ? `probe control: ${results.length} of ${results.length} cases rejected a figure moved by two display units`
     : `probe control: ${blind.length} case(s) accept a figure moved by two display units`);
 }
 process.exit(passed === results.length && blind.length === 0 ? 0 : 1);

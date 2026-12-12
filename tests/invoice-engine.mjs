@@ -123,8 +123,14 @@ const caseOf = (face, advancePct, days, ratePct, block, mode, upfront, discountP
     const needs = ['Invoice face value', 'Factoring', 'Customer discount', 'Waiting', 'annualised equivalent'];
     check('the statement carries all three ways and the annualised figure', needs.every((n) => s.includes(n)), needs.filter((n) => !s.includes(n)));
     const page = readFileSync(new URL('../invoice-cash-now.html', import.meta.url), 'utf8');
+    // The cell is a figure plus a caption, not one sentence: <span class="fig">Not applicable</span> and the reason
+    // in <span class="cap">. The check asserted the older one-string rendering, lower-case and comma-joined, so it
+    // failed on a page that says exactly what it exists to protect. It now asserts the shape and the content: a
+    // figure saying not applicable, and a caption saying why, in the same cell.
+    const waitingCell = page.match(/<span class="fig">([^<]*)<\/span><span class="cap">([^<]*)<\/span>/) || [];
     check('the waiting route says why it has no annualised figure, rather than a bare none',
-        page.includes('not applicable, nothing is borrowed or given up'), null);
+        /not applicable/i.test(waitingCell[1] || '') && /borrowed|given up|nothing is/i.test(waitingCell[2] || ''),
+        waitingCell.slice(1));
     check('the page shows the option table and the delay table',
         page.includes('At collection') && page.includes('Annualised cost') && page.includes('If the customer pays later'), null);
     check('the page states that a block-billed fee steps up at each boundary',
