@@ -112,6 +112,10 @@
   "loan-refinance-break-even.html": {
    "out_of_scope": true,
    "note": "Nothing on this page comes from a statute or a regulator's table. It amortises two plans the reader describes, at the rates and terms they type, and reports the interest, the balance outstanding and the monthly difference at a month the reader chooses. The page names what it does not model (a variable rate, insurance, prepayment charges not entered, the tax treatment) rather than computing on any of them."
+  },
+  "refinance-fee-financing.html": {
+   "out_of_scope": true,
+   "note": "Nothing on this page comes from a statute or a regulator's table. It amortises three options the reader describes - stay, pay the switch costs in cash, or add them to the loan - and reports the cost to a month the reader chooses. The page names what it does not model (a higher rate when costs are financed, a variable rate, insurance, a prepayment penalty, the tax treatment) rather than computing on any of them."
   }
  },
  "defaults_are_claims": {
