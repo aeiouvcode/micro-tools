@@ -324,15 +324,32 @@ function paint() {
     ['Factor the invoice', formatMoney(a.cashTodayPaise), formatMoney(a.cashAtCollectionPaise), formatMoney(a.totalFactoredPaise), pctText(a.factoringAnnual)],
     ['Customer pays today at a discount', formatMoney(a.discountCashPaise), formatMoney(0n), formatMoney(a.discountCashPaise), pctText(a.discountAnnual)]
   ];
-  document.getElementById('options').innerHTML = rows.map(function (r) {
-    return '<tr>' + r.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>';
+  var CAPTIONS = [
+    'nothing today; the full face value on day ' + read.days,
+    'the rest arrives when the customer pays, against ' + formatMoney(a.factoringCostPaise) + ' of cost',
+    'nothing later, against ' + formatMoney(a.discountCostPaise) + ' given up'
+  ];
+  document.getElementById('options').innerHTML = rows.map(function (r, i) {
+    return '<tr>' + r.map(function (c, j) {
+      return '<td>' + c + (j === 0 ? '<span class="cap">' + CAPTIONS[i] + '</span>' : '') + '</td>';
+    }).join('') + '</tr>';
   }).join('');
   document.getElementById('delay').innerHTML = result.later.map(function (l) {
     return '<tr><td>Day ' + l.days + '</td><td>' + formatMoney(l.factoringCostPaise) + '</td><td>' + formatMoney(l.reservePaise) + '</td><td>' + pctText(l.factoringAnnual) + '</td></tr>';
   }).join('');
-  document.getElementById('verdictLabel').textContent = cashTodayText(result);
-  document.getElementById('verdictFigure').textContent = formatMoney(a.cashTodayPaise) + ' today if you factor';
-  document.getElementById('verdictNote').textContent = verdictText(result);
+  // One answer per card. The card used to state the discount as the winner and then print the factoring figure as
+  // the headline, so the page said two different things, one above the other, both as the answer. The card now
+  // answers the page's question - the most cash today - with that option's number, a clause naming it, and one
+  // line of what it costs. The per-option prose lives on the option rows, under the figure it describes.
+  var best = rows.slice(1).slice().sort(function (x, y) {
+    return Number(String(y[1]).replace(/[^0-9.-]/g, '')) - Number(String(x[1]).replace(/[^0-9.-]/g, ''));
+  })[0];
+  var bestIsDiscount = best && best[0].indexOf('discount') > -1;
+  document.getElementById('verdictLabel').textContent = 'Most cash today';
+  document.getElementById('verdictFigure').textContent = best ? best[1] : formatMoney(a.cashTodayPaise);
+  document.getElementById('verdictNote').textContent = bestIsDiscount
+    ? 'by discounting the invoice, which gives up ' + formatMoney(a.discountCostPaise) + ' of the ' + formatMoney(read.facePaise) + ' face value; factoring pays ' + formatMoney(a.cashTodayPaise) + ' today and costs ' + formatMoney(a.factoringCostPaise)
+    : 'by factoring, which costs ' + formatMoney(a.factoringCostPaise) + '; the discount would pay ' + formatMoney(a.discountCashPaise) + ' today for ' + formatMoney(a.discountCostPaise) + ' given up';
   document.getElementById('caution').textContent = cautionText();
   document.getElementById('statement').value = statementText(result);
   grow(document.getElementById('statement'));
