@@ -1,0 +1,159 @@
+// Salary slip check: standard deduction from the Act, PF at the statutory rate, and the tax the declared
+// regime implies against the TDS on the slip. Money is integer paise everywhere.
+//
+// What this does NOT check, and says so on the page: the HRA exemption (the Act delegates its quantum to
+// rules - Schedule III, Sl. No. 11 - and the rule for the Act in force has not been read), and professional
+// tax against any state's schedule (a state levy under Article 276(2) with no national rate).
+export const TOOL_URL = 'https://aeiouvcode.github.io/micro-tools/salary-slip-check.html';
+
+// Schedule II, Sl. No. 2 of the Income-tax Act, 2025: 75,000 or the salary, whichever is less, where tax is
+// computed under s.202(1); 50,000 or the salary, whichever is less, otherwise. Read 12 December 2026 from
+// gazette CG-DL-E-22082025-265620.
+export const STANDARD_DEDUCTION_PAISE = { new: 7500000n, old: 5000000n };
+
+// The same slab tables the tax page carries, registered in rates.json against the Finance Act, 2026 and the
+// Income-tax Act, 2025. Rupees at the top of each band, rate on the excess.
+export const SLABS = {
+  old: [[250000, 0], [500000, 0.05], [1000000, 0.2], [null, 0.3]],
+  new: [[400000, 0], [800000, 0.05], [1200000, 0.1], [1600000, 0.15], [2000000, 0.2], [2400000, 0.25], [null, 0.3]],
+};
+// Section 156(1) and 156(2) of the Income-tax Act, 2025.
+export const REBATE = { new: { limit: 1200000, cap: 60000 }, old: { limit: 500000, cap: 12500 } };
+export const CESS_PCT = 4;
+export const PF_EMPLOYEE_PCT = 12;
+
+export const formatMoney = (paise) => {
+  const negative = paise < 0n;
+  const [whole, frac] = (negative ? -paise : paise).toString().padStart(3, '0').replace(/^0+(?=\d{3})/, '').split('');
+  const digits = (negative ? -paise : paise).toString();
+  const padded = digits.length <= 2 ? digits.padStart(3, '0') : digits;
+  const rupees = padded.slice(0, -2);
+  const paisePart = padded.slice(-2);
+  const grouped = rupees.length > 3
+    ? rupees.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + rupees.slice(-3)
+    : rupees;
+  return (negative ? '\u2212' : '') + '\u20b9' + grouped + '.' + paisePart;
+};
+
+const toPaise = (value) => {
+  const text = String(value == null ? '' : value).replace(/[,\s\u20b9]/g, '');
+  if (text === '' || !/^\d+(\.\d{0,2})?$/.test(text)) return null;
+  const [whole, frac = ''] = text.split('.');
+  return BigInt(whole) * 100n + BigInt((frac + '00').slice(0, 2));
+};
+
+/** Slab tax in paise, on an annual taxable income in paise. */
+export function slabTax(taxablePaise, regime) {
+  const slabs = SLABS[regime];
+  let tax = 0n;
+  let previous = 0n;
+  for (const [top, rate] of slabs) {
+    const topPaise = top === null ? null : BigInt(top) * 100n;
+    const bandTop = topPaise === null || topPaise > taxablePaise ? taxablePaise : topPaise;
+    if (bandTop > previous) {
+      const band = bandTop - previous;
+      tax += BigInt(Math.round(Number(band) * rate));
+    }
+    if (topPaise === null || taxablePaise <= topPaise) break;
+    previous = topPaise;
+  }
+  return tax;
+}
+
+/** Rebate under s.156, then cess. */
+export function taxOn(taxablePaise, regime) {
+  const raw = slabTax(taxablePaise, regime);
+  const { limit, cap } = REBATE[regime];
+  const limitPaise = BigInt(limit) * 100n;
+  let afterRebate = raw;
+  if (taxablePaise <= limitPaise) afterRebate = raw > BigInt(cap) * 100n ? raw - BigInt(cap) * 100n : 0n;
+  else if (regime === 'new') {
+    // Marginal relief above the new-regime rebate limit: tax is capped at the income above the limit.
+    const excess = taxablePaise - limitPaise;
+    if (raw > excess && excess < raw) afterRebate = excess;
+  }
+  const cess = BigInt(Math.round(Number(afterRebate) * CESS_PCT / 100));
+  return { raw, afterRebate, cess, total: afterRebate + cess };
+}
+
+export const checkSlip = (input = {}) => {
+  const errors = [];
+  const regime = input.regime === 'old' ? 'old' : 'new';
+  const annualGross = toPaise(input.annualGross);
+  const ptAnnual = toPaise(input.ptAnnual ?? '0');
+  const pfWages = toPaise(input.pfWages);
+  const pfPrinted = toPaise(input.pfPrinted);
+  const tdsAnnual = toPaise(input.tdsAnnual);
+  if (annualGross === null) errors.push('annualGross');
+  if (ptAnnual === null) errors.push('ptAnnual');
+  if (pfWages === null) errors.push('pfWages');
+  if (pfPrinted === null) errors.push('pfPrinted');
+  if (tdsAnnual === null) errors.push('tdsAnnual');
+  if (errors.length) return { ok: false, errors };
+
+  // 1. Standard deduction: computed from the Act, never asked for.
+  const cap = STANDARD_DEDUCTION_PAISE[regime];
+  const standard = annualGross < cap ? annualGross : cap;
+
+  // 2. PF at 12 per cent of the PF wages, to the paisa.
+  const pfExpected = (pfWages * BigInt(PF_EMPLOYEE_PCT)) / 100n;
+  const pfDiff = pfPrinted - pfExpected;
+
+  // 3. Tax on the annual taxable income the slip's own figures give, against the TDS.
+  const taxable = annualGross > standard + ptAnnual ? annualGross - standard - ptAnnual : 0n;
+  const tax = taxOn(taxable, regime);
+  const tdsDiff = tdsAnnual - tax.total;
+
+  const lines = [
+    { key: 'standard', label: 'Standard deduction', expectedPaise: standard, printedPaise: null, diffPaise: null },
+    { key: 'pf', label: 'PF employee contribution', expectedPaise: pfExpected, printedPaise: pfPrinted, diffPaise: pfDiff },
+    { key: 'tax', label: 'Tax on the slip\'s own figures', expectedPaise: tax.total, printedPaise: tdsAnnual, diffPaise: tdsDiff },
+  ];
+  const verdict = (diff) => (diff === null ? 'computed' : diff === 0n ? 'match' : 'differs');
+  for (const line of lines) line.verdict = verdict(line.diffPaise);
+  return { ok: true, errors: [], regime, annualGross, ptAnnual, pfWages, pfPrinted, tdsAnnual, standard, pfExpected, pfDiff, taxable, tax, tdsDiff, lines };
+};
+
+/** The statement: every figure, on the slip's own numbers. */
+export function statementText(result) {
+  if (!result || !result.ok) return '';
+  const out = [];
+  out.push('Salary slip check');
+  out.push(`Regime: ${result.regime === 'new' ? 'new (section 202(1))' : 'old'}`);
+  out.push('');
+  out.push(`Annual gross: ${formatMoney(result.annualGross)}`);
+  out.push(`Standard deduction: ${formatMoney(result.standard)}`);
+  out.push(`Professional tax: ${formatMoney(result.ptAnnual)} (deductible; the rate is the state's and this page does not check it)`);
+  out.push(`Taxable income: ${formatMoney(result.taxable)}`);
+  out.push('');
+  out.push(`Tax before rebate: ${formatMoney(result.tax.raw)}`);
+  out.push(`Rebate under section 156: ${formatMoney(result.tax.raw - result.tax.afterRebate)}`);
+  out.push(`Health and education cess at ${CESS_PCT} per cent: ${formatMoney(result.tax.cess)}`);
+  out.push(`Tax on the slip's own figures: ${formatMoney(result.tax.total)}`);
+  out.push(`TDS on the slip, annualised: ${formatMoney(result.tdsAnnual)}`);
+  out.push('');
+  out.push(`PF employee contribution at ${PF_EMPLOYEE_PCT} per cent of ${formatMoney(result.pfWages)}: ${formatMoney(result.pfExpected)}`);
+  out.push(`PF printed on the slip: ${formatMoney(result.pfPrinted)}`);
+  out.push('');
+  out.push('Not checked: the HRA exemption (the Act delegates its quantum to rules this page has not read) and professional tax against any state schedule.');
+  return out.join('\n');
+}
+
+/** The letter to payroll. Same figures, written out, one question they can answer. */
+export function slipMessage(result) {
+  if (!result || !result.ok) return '';
+  const out = [];
+  out.push('Subject: the figures on my salary slip');
+  out.push('');
+  out.push('Hello,');
+  out.push('');
+  out.push(`I have checked my salary slip against the standard deduction, the PF rate and the tax the ${result.regime === 'new' ? 'new' : 'old'} regime implies.`);
+  out.push('');
+  out.push(`On the slip's own figures the taxable income is ${formatMoney(result.taxable)}, and the tax comes to ${formatMoney(result.tax.total)}. The TDS on the slip, annualised, is ${formatMoney(result.tdsAnnual)}.`);
+  out.push(`The PF employee contribution at ${PF_EMPLOYEE_PCT} per cent of ${formatMoney(result.pfWages)} is ${formatMoney(result.pfExpected)}, against ${formatMoney(result.pfPrinted)} on the slip.`);
+  out.push('');
+  out.push('I understand TDS is worked out on the investment declaration payroll holds, so a difference may be about the declaration rather than the arithmetic. Could you confirm which declaration is on record for this year, and whether the PF figure on the slip includes anything beyond the employee share?');
+  out.push('');
+  out.push('Thank you,');
+  return out.join('\n');
+}
