@@ -55,7 +55,8 @@ const check = (name, ok, detail) => {
 {
   const r = checkSlip({ regime: 'old', annualGross: '1200000', ptAnnual: '2500', pfWages: '600000', pfPrinted: '72000', tdsAnnual: '0' });
   const statement = (await import('../salary-slip.mjs')).statementText(r);
-  check('P4: the statement says the state rate is not checked', /the rate is the state's and this page does not check it/.test(statement), null);
+  check('P4: the statement says the state rate and the regime question are not checked', /its rate and its availability under your regime are not checked here/.test(statement), null);
+  check('P4: the statement never asserts PT is deductible', !/\bdeductible\b/.test(statement), (statement.match(/.{0,40}deductible.{0,40}/) || [null])[0]);
   check('P4: no line compares PT with anything', !r.lines.some((l) => /professional/i.test(l.label)), r.lines.map((l) => l.label));
   check('P4: the page-level "not checked" line names HRA and PT', /Not checked: the HRA exemption/.test(statement) && /professional tax against any state schedule/.test(statement), null);
 }

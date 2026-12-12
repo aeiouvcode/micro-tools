@@ -30,6 +30,7 @@ const LAW_ACCUSE = /\blegal(ly)?\b|\blaw\b|\bentitled\b|\brights\b|\billegal\b|\
 
 const rng = (seed) => () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
 const CASES = [];
+const AGREE = [];
 {
   const next = rng(20261218);
   for (let i = 0; i < 600; i += 1) {
@@ -60,12 +61,16 @@ const CASES = [];
     const input = base;
     const result = checkSlip(input);
     if (!result.ok) continue;
-    CASES.push({ input, result, letter: slipMessage(result), statement: statementText(result) });
+    const letter = slipMessage(result);
+    if (letter === '') { AGREE.push({ input, result }); continue; }
+    CASES.push({ input, result, letter, statement: statementText(result) });
   }
 }
 const classes = CASES.reduce((acc, c) => { const k = c.result.lines.filter((l) => l.verdict === 'differs').length; acc[k] = (acc[k] || 0) + 1; return acc; }, {});
 console.log(`     ${CASES.length} slips produced a letter, by number of differing lines: ${JSON.stringify(classes)}`);
-check('the generator reached both agreeing and differing slips', (classes[0] || 0) > 0 && (classes[1] || 0) > 0, classes);
+check('the generator reached both agreeing and differing slips', AGREE.length > 0 && CASES.length > 0, { agreeing: AGREE.length, differing: CASES.length });
+check('P13: a slip where every figure agrees produces no letter at all', AGREE.length > 0 && AGREE.every((c) => slipMessage(c.result) === ''), { agreeing: AGREE.length });
+check('P13: and that slip still gets its statement', AGREE.every((c) => statementText(c.result).includes('Salary slip check')), AGREE.length);
 
 // ---- P6, standing: no numeral in the letter that is not on the statement ----
 {

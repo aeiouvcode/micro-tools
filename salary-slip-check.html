@@ -28,6 +28,7 @@ th:first-child,td:first-child{text-align:left}
 #message,#statement{display:block;width:100%;min-height:170px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto;resize:vertical}
 footer{color:var(--muted);font-size:.77rem;margin-top:30px}
 .about{font-size:.91rem;margin-top:30px}
+@media(max-width:430px){.grid{grid-template-columns:1fr}}
 @media(max-width:410px){.grid{gap:7px}.card{padding:10px}.card strong{font-size:1.05rem}
   .grid>div:first-child{grid-column:1/-1}
   table{font-size:.8rem}th,td{padding:7px 3px;overflow-wrap:anywhere}
@@ -43,6 +44,7 @@ footer{color:var(--muted);font-size:.77rem;margin-top:30px}
 <h1>Salary slip check</h1>
 <p class="sub">Three figures on your slip, checked against the Act: the standard deduction, the PF rate, and the tax your regime implies. Then a letter to payroll naming the one that differs.</p>
 <h2>The slip</h2>
+<p class="note">The figures in these boxes are a worked example. Replace them with the figures on your own slip before you send anything.</p>
 <div class="grid">
   <div><label for="regime">Regime</label>
     <select id="regime"><option value="new">New, section 202(1)</option><option value="old">Old</option></select></div>
@@ -65,6 +67,7 @@ footer{color:var(--muted);font-size:.77rem;margin-top:30px}
 <h2>The letter to send</h2>
 <label for="message">The letter, as text</label>
 <textarea id="message" readonly placeholder="The letter appears here once the figures are in."></textarea>
+<p class="note" id="sendNote" role="status"></p>
 <p class="note">This is the whole letter. Every figure is written out in it, so payroll can check them without opening this page.</p>
 
 <h2>The statement, to keep</h2>
@@ -212,7 +215,7 @@ function statementText(result) {
   out.push('');
   out.push(`Annual gross: ${formatMoney(result.annualGross)}`);
   out.push(`Standard deduction: ${formatMoney(result.standard)}`);
-  out.push(`Professional tax: ${formatMoney(result.ptAnnual)} (deductible; the rate is the state's and this page does not check it)`);
+  out.push(`Professional tax: ${formatMoney(result.ptAnnual)} (taken as a deduction on this page; its rate and its availability under your regime are not checked here)`);
   out.push(`Taxable income: ${formatMoney(result.taxable)}`);
   out.push('');
   out.push(`Tax before rebate: ${formatMoney(result.tax.raw)}`);
@@ -231,6 +234,9 @@ function statementText(result) {
 /** The letter to payroll. Same figures, written out, one question they can answer. */
 function slipMessage(result) {
   if (!result || !result.ok) return '';
+  // A slip where every figure agrees has nothing to send. Handing someone a question for payroll on a
+  // clean slip is worse than no tool at all, because the page has just told them everything matches.
+  if (!result.lines.some((line) => line.verdict === 'differs')) return '';
   const out = [];
   out.push('Subject: the figures on my salary slip');
   out.push('');
@@ -239,6 +245,8 @@ function slipMessage(result) {
   out.push(`I have checked my salary slip against the standard deduction, the PF rate and the tax the ${result.regime === 'new' ? 'new' : 'old'} regime implies.`);
   out.push('');
   out.push(`On the slip's own figures the taxable income is ${formatMoney(result.taxable)}, and the tax comes to ${formatMoney(result.tax.total)}. The TDS on the slip, annualised, is ${formatMoney(result.tdsAnnual)}.`);
+  // Every figure the letter relies on, so payroll can rebuild the taxable figure without the page.
+  out.push(`That taxable figure is the gross salary of ${formatMoney(result.annualGross)}, less the standard deduction of ${formatMoney(result.standard)} and the professional tax of ${formatMoney(result.ptAnnual)}.`);
   out.push(`The PF employee contribution at ${PF_EMPLOYEE_PCT} per cent of ${formatMoney(result.pfWages)} is ${formatMoney(result.pfExpected)}, against ${formatMoney(result.pfPrinted)} on the slip.`);
   out.push('');
   out.push('I understand TDS is worked out on the investment declaration payroll holds, so a difference may be about the declaration rather than the arithmetic. Could you confirm which declaration is on record for this year?');
@@ -270,6 +278,8 @@ function paint() {
     document.getElementById('statement').value = '';
     document.getElementById('lines').innerHTML = '';
     document.getElementById('verdictFigure').textContent = '\u2014';
+    document.getElementById('sendNote').textContent = '';
+    document.getElementById('copy').disabled = true;
     return;
   }
   err.textContent = '';
@@ -290,7 +300,10 @@ function paint() {
     rows += '<tr><td>' + l.label + '</td><td>' + printed + '</td><td>' + formatMoney(l.expectedPaise) + '</td><td>' + verdict + '</td></tr>';
   });
   document.getElementById('lines').innerHTML = rows;
-  document.getElementById('message').value = slipMessage(result);
+  var letter = slipMessage(result);
+  document.getElementById('message').value = letter;
+  document.getElementById('sendNote').textContent = letter ? '' : 'Nothing to send: every figure on the slip agrees with the checks above.';
+  document.getElementById('copy').disabled = !letter;
   document.getElementById('statement').value = statementText(result);
   grow(document.getElementById('message'));
   grow(document.getElementById('statement'));

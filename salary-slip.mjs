@@ -123,7 +123,7 @@ export function statementText(result) {
   out.push('');
   out.push(`Annual gross: ${formatMoney(result.annualGross)}`);
   out.push(`Standard deduction: ${formatMoney(result.standard)}`);
-  out.push(`Professional tax: ${formatMoney(result.ptAnnual)} (deductible; the rate is the state's and this page does not check it)`);
+  out.push(`Professional tax: ${formatMoney(result.ptAnnual)} (taken as a deduction on this page; its rate and its availability under your regime are not checked here)`);
   out.push(`Taxable income: ${formatMoney(result.taxable)}`);
   out.push('');
   out.push(`Tax before rebate: ${formatMoney(result.tax.raw)}`);
@@ -142,6 +142,9 @@ export function statementText(result) {
 /** The letter to payroll. Same figures, written out, one question they can answer. */
 export function slipMessage(result) {
   if (!result || !result.ok) return '';
+  // A slip where every figure agrees has nothing to send. Handing someone a question for payroll on a
+  // clean slip is worse than no tool at all, because the page has just told them everything matches.
+  if (!result.lines.some((line) => line.verdict === 'differs')) return '';
   const out = [];
   out.push('Subject: the figures on my salary slip');
   out.push('');
@@ -150,6 +153,8 @@ export function slipMessage(result) {
   out.push(`I have checked my salary slip against the standard deduction, the PF rate and the tax the ${result.regime === 'new' ? 'new' : 'old'} regime implies.`);
   out.push('');
   out.push(`On the slip's own figures the taxable income is ${formatMoney(result.taxable)}, and the tax comes to ${formatMoney(result.tax.total)}. The TDS on the slip, annualised, is ${formatMoney(result.tdsAnnual)}.`);
+  // Every figure the letter relies on, so payroll can rebuild the taxable figure without the page.
+  out.push(`That taxable figure is the gross salary of ${formatMoney(result.annualGross)}, less the standard deduction of ${formatMoney(result.standard)} and the professional tax of ${formatMoney(result.ptAnnual)}.`);
   out.push(`The PF employee contribution at ${PF_EMPLOYEE_PCT} per cent of ${formatMoney(result.pfWages)} is ${formatMoney(result.pfExpected)}, against ${formatMoney(result.pfPrinted)} on the slip.`);
   out.push('');
   out.push('I understand TDS is worked out on the investment declaration payroll holds, so a difference may be about the declaration rather than the arithmetic. Could you confirm which declaration is on record for this year?');
