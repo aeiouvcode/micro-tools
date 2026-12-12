@@ -174,14 +174,16 @@
       "source": "https://esic.gov.in/attachments/publicationfile/Standard_Note_on_ESI_Scheme_as_on_01_01_2026_1791271940.pdf",
       "source_title": "ESIC, Standard Note on the ESI Scheme as on 01.01.2026",
       "source_date": "2026-01-01",
-      "verified": "2026-12-11",
+      "verified": "2026-12-13",
       "provenance": "primary",
       "check": {
         "kind": "unfingerprintable",
-        "why": "esic.gov.in timed out to a scripted fetch"
+        "why": "esic.gov.in serves the PDF to a browser but times out to a scripted byte fetch; the wording below was read from the note on 13 December 2026 and is quoted rather than fingerprinted"
       },
       "recheck_after": "2027-12-11",
-      "recheck_why": "moves by gazette notification, with no published date for the next one; a 12-month bound from the last confirmation keeps a superseded figure from standing while not demanding a monthly re-read of a figure that cannot have moved"
+      "recheck_why": "moves by gazette notification, with no published date for the next one; a 12-month bound from the last confirmation keeps a superseded figure from standing while not demanding a monthly re-read of a figure that cannot have moved",
+      "source_quote": "The wage ceiling for coverage under the ESI Scheme remains ₹21,000 per month (₹25,000 per month in the case of persons with disability).",
+      "note": "Verified against the authority’s own note on 13 December 2026. The note carries a second ceiling the page did not: ₹25,000 a month where the employee is a person with disability, so a single default would tell that reader ESI does not apply when it does."
     },
     {
       "id": "esi.disability.ceiling",

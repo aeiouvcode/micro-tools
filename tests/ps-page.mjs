@@ -258,6 +258,17 @@ const bigGrouping = await (async () => {
 })();
 check('P6 every money cell is grouped the Indian way, including a seven-figure base', grouping.length === 0 && bigGrouping, { bad: grouping, bigGrouping });
 
+// ---------------------------------------------------------------- P24, the ESI ceiling is grounded
+// The critic found the ESI ceiling carried as a placeholder rather than a citation. It is the one statutory
+// number on the page that was not read from a source, so the page now states the ceiling, names the note it
+// came from, and carries the second ceiling that note holds for a person with disability.
+s = await state();
+const ceilingNote = s.visible.replace(/\s+/g, ' ');
+check('P24 the ESI ceiling names its source and the second ceiling the note holds',
+    /21,000 a month/.test(ceilingNote) && /25,000 where the employee is a person with disability/.test(ceilingNote)
+    && /ESIC's own note on the scheme as on 1 January 2026/.test(ceilingNote),
+    ceilingNote.slice(ceilingNote.indexOf('Above the ceiling'), ceilingNote.indexOf('Above the ceiling') + 260));
+
 // ---------------------------------------------------------------- P7, layout at five widths
 const wide = {
     month: '2026-11', base: '30000', gross: '40000', pfRate: '12', pfCeiling: '15000', pfRounding: 'nearest',

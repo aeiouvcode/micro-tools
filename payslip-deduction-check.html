@@ -146,7 +146,7 @@ td a{color:var(--accent)}
     </select>
   </div>
 </div>
-<p class="hint">Above the ceiling the deduction is zero, not small. Leave the wages empty if the payslip has no ESI line.</p>
+<p class="hint" id="esiCeilingNote">Above the ceiling the deduction is zero, not small. Leave the wages empty if the payslip has no ESI line. The ceiling is <strong>&#8377;21,000 a month, and &#8377;25,000 where the employee is a person with disability</strong>, which is the wording of ESIC's own note on the scheme as on 1 January 2026; the field above takes whichever applies to the payslip.</p>
 
 <h2>The employer's lines, if you want them checked too</h2>
 <div class="row two">
@@ -247,7 +247,7 @@ td a{color:var(--accent)}
 <footer class="suite">
 <p class="suite-next">Next: <a href="in-hand-salary-manual.html">In-hand salary calculator</a> · <a href="full-and-final-settlement.html">Full and final settlement statement</a> · <a href="hra-exemption.html">HRA exemption calculator</a></p>
 <p class="suite-line"><a href="./">Free calculators and tools</a> · 37 tools · Updated 13 December 2026</p>
-<p class="suite-rates">Rates checked 12 December 2026: PF 12 percent of basic + DA, PF wage ceiling ₹25,000 a month, by S.O. 5109(E) dated 17 September 2026, in supersession of S.O. 2702(E) dated 29 May 2026, EPS cap ₹2,083 a month, ESI employer rate 3.25%, EDLI 0.5% and EPF administrative charges 0.50%.</p>
+<p class="suite-rates">Rates checked 13 December 2026: PF 12 percent of basic + DA, PF wage ceiling ₹25,000 a month, by S.O. 5109(E) dated 17 September 2026, in supersession of S.O. 2702(E) dated 29 May 2026, EPS cap ₹2,083 a month, ESI employer rate 3.25%, EDLI 0.5% and EPF administrative charges 0.50%.</p>
 </footer>
 <!-- /suite-nav -->
 </main>
@@ -515,6 +515,9 @@ function checkPayslip(input) {
         printed: printed.pf,
         note: pfCeiling != null && base > pfCeiling ? `the ceiling of ${formatMoney(pfCeiling, currency)} applied, not the ${formatMoney(base, currency)} base` : null,
     }));
+    if (esiWages > 0n && esiEmployee == null && printed.esi != null) {
+        lines.push(line('ESI, your share', 'employee', null, null, null, null, { printed: printed.esi, notChecked: 'the ESI rate is not entered, so this figure cannot be recomputed' }));
+    }
     if (esiWages > 0n && esiEmployee != null) {
         lines.push(line('ESI, your share', 'employee', esiWages, esiRate, esiRounding, esiEmployee, {
             alt: esiEmployeeAlt,
@@ -526,6 +529,7 @@ function checkPayslip(input) {
         lines.push(line(o.name, 'employee', null, null, null, o.amount, { printed: null, other: true }));
     }
     if (pfEmployer != null) lines.push(line('PF, employer share', 'employer', pfBase, empPfRate, pfRounding, pfEmployer, { printed: printed.empPf, alt: pfEmployerAlt }));
+    else if (printed.empPf != null) lines.push(line('PF, employer share', 'employer', null, null, null, null, { printed: printed.empPf, notChecked: 'the employer PF rate is not entered, so this figure cannot be recomputed' }));
     if (eps != null) lines.push(line('EPS out of the employer share', 'employer', pfBase, epsRate, pfRounding, eps, {
         cappedAt: epsCapped ? epsCap : null,
         capKind: 'cap',
@@ -606,7 +610,9 @@ function checkPayslip(input) {
         : null;
     let verdictText;
     if (kind === 'match') {
-        verdictText = `Every figure checked agrees with the rates, ceilings and rounding rules entered above: ${matchCount} of ${compares.length} agree to the paisa. That is agreement with your figures, not a statement that they are the ones in force.`;
+        verdictText = compares.length === 0
+            ? 'No figure was checked: nothing entered here could be compared with a rate, so this says nothing about the payslip either way.'
+            : `Every figure checked agrees with the rates, ceilings and rounding rules entered above: ${matchCount} of ${compares.length} ${matchCount === 1 ? 'agrees' : 'agree'} to the paisa. That is agreement with your figures, not a statement that they are the ones in force.`;
     } else if (kind === 'rounding') {
         const first = roundingOnly[0];
         const dir = first.diff > 0n ? 'below' : 'above';
@@ -789,6 +795,10 @@ function statementText(result, meta) {
     out.push('The lines on that basis:');
     for (const l of result.lines) {
         const which = l.kind === 'employer' ? 'employer' : 'your pay';
+        if (l.notChecked) {
+            out.push(`  ${l.label} (${which}): not checked, ${l.notChecked}${l.printed == null ? '' : `; the payslip printed ${formatMoney(l.printed, c)}`}`);
+            continue;
+        }
         const working = l.other ? 'entered from the payslip' : describeLine(l, c);
         const printed = l.printed == null ? '' : `; the payslip printed ${formatMoney(l.printed, c)}`;
         const note = l.note ? ` (${l.note})` : '';
@@ -960,6 +970,11 @@ function statementText(result, meta) {
 
     var rows = '';
     res.lines.forEach(function(l){
+      if (l.notChecked) {
+        rows += '<tr><td>' + l.label + ' <small>' + (l.kind === 'employer' ? 'employer' : 'your pay') + '</small><small>not checked: ' + l.notChecked + '</small>'
+          + (l.printed == null ? '' : '<small>Payslip printed ' + money(l.printed, c) + '</small>') + '</td><td>—</td></tr>';
+        return;
+      }
       var basis = l.other ? 'entered from the payslip' : res.describeLine(l);
       // The copy promises the direction, so the printed figure says which side it is on rather than
       // leaving the reader to compare two numbers.
