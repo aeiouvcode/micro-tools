@@ -11,7 +11,7 @@ import { brotliCompressSync, constants } from 'node:zlib';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer-core';
-import { checkSlip, slipMessage, statementText, formatMoney } from '../salary-slip.mjs';
+import { checkSlip, slipMessage, statementText, formatMoney, CESS_PCT } from '../salary-slip.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
@@ -98,16 +98,28 @@ check('P13: and that slip still gets its statement', AGREE.every((c) => statemen
   check('P15: the letter states PT as deducted in the old regime and as excluded in the new one', wrongWay.length === 0, wrongWay.slice(0, 2).map((c) => c.result.regime));
 }
 
-// ---- P3: the payroll caveat appears in every letter ----
+// ---- P3: the payroll caveat appears in every letter whose tax figure moved ----
 {
-  const withCaveat = CASES.filter((c) => /investment declaration payroll holds/.test(c.letter));
-  check('P3: every letter says a TDS difference may be about the declaration', withCaveat.length === CASES.length, { with: withCaveat.length, total: CASES.length });
+  const taxMoved = CASES.filter((c) => c.result.lines.some((l) => l.key === 'tax' && l.verdict === 'differs'));
+  const withCaveat = taxMoved.filter((c) => /investment declaration payroll holds|surcharge and its marginal relief/.test(c.letter));
+  check('P3: every letter whose tax differs says it may be about the declaration', withCaveat.length === taxMoved.length, { with: withCaveat.length, total: taxMoved.length });
+  const taxHeld = CASES.filter((c) => c.result.lines.every((l) => !(l.key === 'tax' && l.verdict === 'differs')));
+  const wrongly = taxHeld.filter((c) => /investment declaration payroll holds/.test(c.letter));
+  check('P3: and no letter whose tax agrees asks about the declaration', wrongly.length === 0, wrongly.length);
 }
 
-// ---- P5: one question, no URL ----
+// ---- P5: one question per figure that moved, no URL ----
 {
-  const one = CASES.filter((c) => (c.letter.match(/\?/g) || []).length === 1);
-  check('P5: every letter carries exactly one question', one.length === CASES.length, { withOne: one.length });
+  // The question follows the figure. A letter that states a PF shortfall and then asks about the investment
+  // declaration asks payroll to answer about a figure that did not move.
+  const wrongCount = CASES.filter((c) => {
+    const expected = c.result.lines.filter((l) => l.verdict === 'differs' && (l.key === 'pf' || l.key === 'tax')).length;
+    return (c.letter.match(/\?/g) || []).length !== expected;
+  });
+  check('P5: every letter carries one question per figure that moved', wrongCount.length === 0, wrongCount.length);
+  const pfMoved = CASES.filter((c) => c.result.lines.some((l) => l.key === 'pf' && l.verdict === 'differs'));
+  const asksAboutPF = pfMoved.filter((c) => /PF wages payroll applied/.test(c.letter));
+  check('P5: a letter whose PF differs asks payroll about the PF wages', asksAboutPF.length === pfMoved.length, { with: asksAboutPF.length, total: pfMoved.length });
   const url = CASES.filter((c) => /https?:\/\//.test(c.letter));
   check('P5: the letter carries no tool URL, unlike the statement', url.length === 0, url.length);
   const pointed = CASES.filter((c) => { PAGE_RELATIVE.lastIndex = 0; return PAGE_RELATIVE.test(c.letter); });
@@ -222,6 +234,20 @@ check('P8: both boxes are filled, whole and at least 80 per cent of the viewport
   check('P13 in the page: Copy is disabled, so a clean slip cannot be sent', clean.copyDisabled === true, clean.copyDisabled);
   check('P13 in the page: the statement is still written, with the new-regime figures', clean.statement.includes('17,25,000.00') && clean.statement.includes('1,50,800.00'), clean.statement.split('\n').filter((l) => /Taxable|Tax on the slip/.test(l)));
   check('P14 in the page: the statement shows the PT reason, not just the outcome', /section 202\(2\)\(a\)\(iv\)/.test(clean.statement), null);
+}
+
+// P15: three copy defects, none of them a figure. The cess rate in the prose is the engine's constant, so the
+// check fails the day the rate changes instead of the letter quietly lying; the error message names no count of
+// fields, so it cannot go stale the way "all six figures" did over a five-field form; and the lede no longer
+// says the standard deduction is a figure on the slip, which it never was.
+{
+  const page = readFileSync(join(root, PAGE), 'utf8');
+  check('P15 the prose names the cess rate the engine holds', page.includes(`the ${CESS_PCT} per cent cess`), null);
+  check('P15 the error message counts no fields', !/all (one|two|three|four|five|six) figures/i.test(page), page.match(/all \w+ figures/gi) || []);
+  check('P15 the lede does not call the standard deduction a figure on the slip', !/figures on your slip, checked against the Act/i.test(page), page.match(/Three figures[^.]*\./) || []);
+  check('P15 the badge speaks only for figures that were compared', page.includes('Every figure compared agrees') && !page.includes('Every figure agrees'), null);
+  check('P15 the rounding rule is stated on the page', /computed to the paisa and the comparison with the TDS is exact to the paisa/.test(page), null);
+  check('P15 the surcharge warning has a place that only appears when it applies', /id="surchargeNote" hidden/.test(page) && page.includes('surcharge starts'), null);
 }
 
 await browser.close();

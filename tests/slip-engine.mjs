@@ -5,7 +5,7 @@
 // The three checks are measured against figures computed by hand from the statute rather than against the
 // engine's own output, and the tax function is checked against the two figures the tax page already proves
 // (old regime 2,73,000 and new regime 52,000 on 15,00,000 taxable with the 2026-27 tables).
-import { checkSlip, taxOn, formatMoney, slipMessage, STANDARD_DEDUCTION_PAISE, PF_EMPLOYEE_PCT } from '../salary-slip.mjs';
+import { checkSlip, taxOn, formatMoney, slipMessage, statementText, STANDARD_DEDUCTION_PAISE, PF_EMPLOYEE_PCT } from '../salary-slip.mjs';
 
 let fails = 0;
 const check = (name, ok, detail) => {
@@ -94,13 +94,15 @@ const check = (name, ok, detail) => {
   };
   check('P18: the computed-tax line carries the computed tax', value("Tax computed from the slip's figures") === formatMoney(r.tax.total), { line: value("Tax computed from the slip's figures"), engine: formatMoney(r.tax.total) });
   check('P18: the TDS line carries the TDS on the slip', value('TDS printed on the slip, annualised') === formatMoney(r.tdsAnnual), { line: value('TDS printed on the slip, annualised'), engine: formatMoney(r.tdsAnnual) });
-  check('P18: the difference line is the difference between them', /^\u20b960,800\.00 /.test(value('Difference, computed tax less TDS printed') || ''), value('Difference, computed tax less TDS printed'));
-  check('P18: and it says which way round the difference is', /\(the tax is higher than the TDS\)/.test(value('Difference, computed tax less TDS printed') || ''), value('Difference, computed tax less TDS printed'));
+  // The label is a formula, so the label itself has to change with the sign: with the TDS higher than the tax,
+  // "computed tax less TDS printed" is a negative number and the statement prints the magnitude.
+  check('P18: the difference line is the difference between them', /^\u20b960,800\.00 /.test(value('Difference, tax computed less TDS printed') || ''), value('Difference, tax computed less TDS printed'));
+  check('P18: and it says which way round the difference is', /\(the tax is higher than the TDS\)/.test(value('Difference, tax computed less TDS printed') || ''), value('Difference, tax computed less TDS printed'));
   // The other direction, because a direction word that is hardcoded passes one case and fails the other.
   {
     const overPaid = checkSlip({ regime: 'new', annualGross: '1800000', ptAnnual: '2500', pfWages: '900000', pfPrinted: '108000', tdsAnnual: '200000' });
-    const line = statementOf(overPaid).split('\n').find((l) => l.startsWith('Difference, computed tax less TDS printed:'));
-    check('P18: flipping the sign flips the sentence', /\(the tax is lower than the TDS\)/.test(line || ''), line);
+    const flipped = statementOf(overPaid).split('\n').find((l) => l.startsWith('Difference,'));
+    check('P18: flipping the sign flips the label and the sentence', /^Difference, TDS printed less tax computed: \u20b949,200\.00 \(the tax is lower than the TDS\)$/.test(flipped || ''), flipped);
   }
   check('P18: the taxable line carries the taxable income', value('Taxable income') === formatMoney(r.taxable), value('Taxable income'));
   check('P18: the gross line carries the gross', value('Annual gross') === formatMoney(r.annualGross), value('Annual gross'));
@@ -145,6 +147,19 @@ const check = (name, ok, detail) => {
         if (missing.length) bad.push({ regime: input.regime, missing: missing.map(String) });
     }
     check(`every figure the letter uses is written out in it (${letters} letters)`, bad.length === 0 && letters === cases.length, bad);
+}
+
+// ---- P19: surcharge is warned about exactly where it applies, and the field that cannot matter is optional ----
+{
+  const small = checkSlip({ regime: 'new', annualGross: '1800000', pfWages: '900000', pfPrinted: '108000', tdsAnnual: '90000' });
+  const large = checkSlip({ regime: 'new', annualGross: '6000000', pfWages: '3000000', pfPrinted: '360000', tdsAnnual: '1600000' });
+  check('P19: below the threshold the statement says surcharge does not apply', /Surcharge: none applies/.test(statementText(small)) && !/not computed on this page/.test(statementText(small)), null);
+  check('P19: above it the statement says the tax is the tax before surcharge', large.surchargeApplies === true && /Surcharge: not computed on this page/.test(statementText(large)), null);
+  check('P19: and the letter says the same thing where the tax differs', /before surcharge, which I have not computed/.test(slipMessage(large)), slipMessage(large).split('\n').find((l) => /surcharge/.test(l)));
+  const noPt = checkSlip({ regime: 'new', annualGross: '1800000', pfWages: '900000', pfPrinted: '108000', tdsAnnual: '90000' });
+  const noPtOld = checkSlip({ regime: 'old', annualGross: '1800000', pfWages: '900000', pfPrinted: '108000', tdsAnnual: '90000' });
+  check('P19: professional tax is optional where it cannot change a figure', noPt.ok === true && /none entered, and none deducted/.test(statementText(noPt)), noPt.errors);
+  check('P19: and still required in the old regime, where it is deducted', noPtOld.ok === false && noPtOld.errors.includes('ptAnnual'), noPtOld.errors);
 }
 
 console.log(fails === 0 ? '\nslip-engine: the three checks and the tax function, measured' : `\nslip-engine: ${fails} check(s) failed`);

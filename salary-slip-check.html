@@ -42,14 +42,14 @@ footer{color:var(--muted);font-size:.77rem;margin-top:30px}
 </style><style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.82rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}</style>
 </head><body><main class="wrap">
 <h1>Salary slip check</h1>
-<p class="sub">Three figures on your slip, checked against the Act: the standard deduction, the PF rate, and the tax your regime implies. Then a letter to payroll that sets out what was checked and what differs.</p>
+<p class="sub">Three checks on your salary slip: the standard deduction the Act gives you, the PF rate, and the tax your regime implies. Then a letter to payroll that sets out what was checked and what differs.</p>
 <h2>The slip</h2>
 <p class="note">The figures in these boxes are a worked example. Replace them with the figures on your own slip before you send anything.</p>
 <div class="grid">
   <div><label for="regime">Regime</label>
     <select id="regime"><option value="new">New, section 202(1)</option><option value="old">Old</option></select></div>
   <div><label for="annualGross">Annual gross salary (₹)</label><input id="annualGross" inputmode="decimal" value="1800000"></div>
-  <div><label for="ptAnnual">Professional tax for the year (₹)</label><input id="ptAnnual" inputmode="decimal" value="2500"></div>
+  <div><label for="ptAnnual">Professional tax for the year (₹), old regime only</label><input id="ptAnnual" inputmode="decimal" value="2500"></div>
   <div><label for="pfWages">PF wages, basic plus DA for the year (₹)</label><input id="pfWages" inputmode="decimal" value="900000"></div>
   <div><label for="pfPrinted">PF employee contribution on the slip, annual (₹)</label><input id="pfPrinted" inputmode="decimal" value="108000"></div>
   <div><label for="tdsAnnual">TDS on the slip, annualised (₹)</label><input id="tdsAnnual" inputmode="decimal" value="90000"></div>
@@ -63,6 +63,7 @@ footer{color:var(--muted);font-size:.77rem;margin-top:30px}
   <strong id="verdictFigure">—</strong>
   <small id="verdictNote">Fill the slip's figures and the checks build here.</small>
 </div>
+<p class="note" id="surchargeNote" hidden></p>
 <table><thead><tr><th>Line</th><th>Slip</th><th>Computed</th><th>Verdict</th></tr></thead><tbody id="lines"></tbody></table>
 <h2>The letter to send</h2>
 <label for="message">The letter, as text</label>
@@ -77,7 +78,7 @@ footer{color:var(--muted);font-size:.77rem;margin-top:30px}
 <textarea id="statement" readonly placeholder="The statement appears here once the figures are in."></textarea>
 <section class="about">
 <h2>What this checks, and what it does not</h2>
-<p>Three things, all from the slip's own figures. The <strong>standard deduction</strong> is computed, not asked for: Rs 75,000 or the salary, whichever is less, where tax is computed under section 202(1), and Rs 50,000 or the salary, whichever is less, otherwise (Income-tax Act, 2025, Schedule II, Sl. No. 2). The <strong>PF employee contribution</strong> is 12 per cent of the PF wages you type. The <strong>tax</strong> is computed on the slip's taxable income with the section 156 rebates and the 4 per cent cess, and set against the TDS on the slip.</p>
+<p>Three things, all from the slip's own figures. The <strong>standard deduction</strong> is computed, not asked for: Rs 75,000 or the salary, whichever is less, where tax is computed under section 202(1), and Rs 50,000 or the salary, whichever is less, otherwise (Income-tax Act, 2025, Schedule II, Sl. No. 2). The <strong>PF employee contribution</strong> is 12 per cent of the PF wages you type. The <strong>tax</strong> is computed on the slip's taxable income with the section 156 rebates and the 4 per cent cess, and set against the TDS on the slip. Each slab and the cess are computed to the paisa and the comparison with the TDS is exact to the paisa, so a gap of one paisa is reported as a difference rather than rounded away. <strong>Surcharge is not computed</strong>: above Rs 50,00,000 of total income the tax carries surcharge and its marginal relief, and the page says so beside the figure whenever the taxable income is above that.</p>
 <p><strong>Not checked, and said plainly:</strong> the HRA exemption - the Act grants it in Schedule III, Sl. No. 11 but delegates its quantum to rules this page has not read - and professional tax against any state's schedule, because there is no national rate to check it against. A difference in TDS is a question about the investment declaration payroll holds before it is a question about arithmetic, and the letter says so.</p>
 <style>.crosslink{border-left:3px solid var(--accent);padding:10px 0 10px 14px;margin:16px 0}.crosslink a{color:var(--accent)}</style>
 <p class="crosslink" id="crosslink"><strong>Checking the PF instead?</strong> The <a href="payslip-deduction-check.html">payslip deduction check</a> answers where the employer's PF share went.</p>
@@ -115,6 +116,11 @@ const SLABS = {
 // Section 156(1) and 156(2) of the Income-tax Act, 2025.
 const REBATE = { new: { limit: 1200000, cap: 60000 }, old: { limit: 500000, cap: 12500 } };
 const CESS_PCT = 4;
+
+// Surcharge is NOT computed on this page. It starts above this total income, so the page can say exactly where
+// its own tax figure stops being the whole tax instead of carrying a generic disclaimer. The threshold and the
+// rates it implies are verified against the gazette in the surcharge unit, not here.
+const SURCHARGE_FROM_PAISE = 5000000n * 100n;
 const PF_EMPLOYEE_PCT = 12;
 
 const formatMoney = (paise) => {
@@ -175,12 +181,14 @@ const checkSlip = (input = {}) => {
   const errors = [];
   const regime = input.regime === 'old' ? 'old' : 'new';
   const annualGross = toPaise(input.annualGross);
-  const ptAnnual = toPaise(input.ptAnnual ?? '0');
+  const ptAnnual = toPaise(input.ptAnnual);
   const pfWages = toPaise(input.pfWages);
   const pfPrinted = toPaise(input.pfPrinted);
   const tdsAnnual = toPaise(input.tdsAnnual);
   if (annualGross === null) errors.push('annualGross');
-  if (ptAnnual === null) errors.push('ptAnnual');
+  // Professional tax is deductible only in the old regime, so in the new one it changes no figure: asking for it
+  // as a required field puts a barrier in front of the check that the field cannot affect.
+  if (regime === 'old' && ptAnnual === null) errors.push('ptAnnual');
   if (pfWages === null) errors.push('pfWages');
   if (pfPrinted === null) errors.push('pfPrinted');
   if (tdsAnnual === null) errors.push('tdsAnnual');
@@ -200,11 +208,15 @@ const checkSlip = (input = {}) => {
   // regime and not in the new one. Source: Income-tax Act, 2025, gazette CG-DL-E-22082025-265620,
   // s.19 at gazette page 41 and s.202 at pages 227-228, read 12 December 2026.
   const ptDeductible = regime === 'old';
-  const deducted = standard + (ptDeductible ? ptAnnual : 0n);
+  const ptEntered = ptAnnual ?? 0n;
+  const deducted = standard + (ptDeductible ? ptEntered : 0n);
   const taxable = annualGross > deducted ? annualGross - deducted : 0n;
   const tax = taxOn(taxable, regime);
   const tdsDiff = tdsAnnual - tax.total;
 
+  // The tax above is the tax before surcharge. A reader above the threshold is told that here, where the figure
+  // is, rather than in a disclaimer at the foot of the page.
+  const surchargeApplies = taxable > SURCHARGE_FROM_PAISE;
   const lines = [
     { key: 'standard', label: 'Standard deduction', expectedPaise: standard, printedPaise: null, diffPaise: null },
     { key: 'pf', label: 'PF employee contribution', expectedPaise: pfExpected, printedPaise: pfPrinted, diffPaise: pfDiff },
@@ -212,7 +224,7 @@ const checkSlip = (input = {}) => {
   ];
   const verdict = (diff) => (diff === null ? 'computed' : diff === 0n ? 'match' : 'differs');
   for (const line of lines) line.verdict = verdict(line.diffPaise);
-  return { ok: true, errors: [], regime, annualGross, ptAnnual, ptDeductible, pfWages, pfPrinted, tdsAnnual, standard, pfExpected, pfDiff, taxable, tax, tdsDiff, lines };
+  return { ok: true, errors: [], regime, annualGross, ptAnnual: ptEntered, ptEntered: ptAnnual !== null, ptDeductible, pfWages, pfPrinted, tdsAnnual, standard, pfExpected, pfDiff, taxable, tax, tdsDiff, surchargeApplies, lines };
 };
 
 /** The statement: every figure, on the slip's own numbers. */
@@ -226,7 +238,9 @@ function statementText(result) {
   out.push(`Standard deduction: ${formatMoney(result.standard)}`);
   out.push(result.ptDeductible
     ? `Professional tax: ${formatMoney(result.ptAnnual)} (deducted from salary under section 19(1), Table Sl. No. 1; the rate is your state's and is not checked here)`
-    : `Professional tax: ${formatMoney(result.ptAnnual)} on the slip, and not deducted: section 202(2)(a)(iv) excludes section 19(1) Table Sl. No. 1 where tax is computed under section 202(1). The rate is your state's and is not checked here.`);
+    : result.ptEntered
+        ? `Professional tax: ${formatMoney(result.ptAnnual)} on the slip, and not deducted: section 202(2)(a)(iv) excludes section 19(1) Table Sl. No. 1 where tax is computed under section 202(1). The rate is your state's and is not checked here.`
+        : `Professional tax: none entered, and none deducted: section 202(2)(a)(iv) excludes section 19(1) Table Sl. No. 1 where tax is computed under section 202(1), so the figure changes nothing in this regime.`);
   out.push(`Taxable income: ${formatMoney(result.taxable)}`);
   out.push('');
   out.push(`Tax before rebate: ${formatMoney(result.tax.raw)}`);
@@ -234,7 +248,16 @@ function statementText(result) {
   out.push(`Health and education cess at ${CESS_PCT} per cent: ${formatMoney(result.tax.cess)}`);
   out.push(`Tax computed from the slip's figures: ${formatMoney(result.tax.total)}`);
   out.push(`TDS printed on the slip, annualised: ${formatMoney(result.tdsAnnual)}`);
-  out.push(`Difference, computed tax less TDS printed: ${formatMoney(result.tdsDiff < 0n ? -result.tdsDiff : result.tdsDiff)}${result.tdsDiff === 0n ? ' (none)' : result.tdsDiff < 0n ? ' (the tax is higher than the TDS)' : ' (the tax is lower than the TDS)'}`);
+  // The label is a formula, so it has to name the subtraction that gives this number: with the TDS higher than
+  // the tax, "computed tax less TDS printed" would be negative and the figure printed is its magnitude.
+  out.push(result.tdsDiff === 0n
+    ? `Difference between the computed tax and the TDS printed: ${formatMoney(0n)} (none)`
+    : result.tdsDiff < 0n
+        ? `Difference, tax computed less TDS printed: ${formatMoney(-result.tdsDiff)} (the tax is higher than the TDS)`
+        : `Difference, TDS printed less tax computed: ${formatMoney(result.tdsDiff)} (the tax is lower than the TDS)`);
+  out.push(result.surchargeApplies
+    ? `Surcharge: not computed on this page. Above ${formatMoney(SURCHARGE_FROM_PAISE)} of total income the tax carries surcharge and its marginal relief, and the taxable figure above is above that, so the tax stated here is the tax before surcharge.`
+    : `Surcharge: none applies. The taxable figure above is at or below ${formatMoney(SURCHARGE_FROM_PAISE)}, where surcharge starts.`);
   out.push('');
   out.push(`PF employee contribution at ${PF_EMPLOYEE_PCT} per cent of ${formatMoney(result.pfWages)}: ${formatMoney(result.pfExpected)}`);
   out.push(`PF printed on the slip: ${formatMoney(result.pfPrinted)}`);
@@ -259,17 +282,29 @@ function slipMessage(result) {
   out.push('');
   // The tax is written out in its parts, not only as a total: a reader who is handed 1,50,800 alone cannot check
   // it, and the sentence above the box promises they can check every figure without opening the page.
-  out.push(`On the slip's own figures the taxable income is ${formatMoney(result.taxable)}. The tax on it is ${formatMoney(result.tax.raw)}, the 4 per cent cess on that is ${formatMoney(result.tax.cess)}, so the tax comes to ${formatMoney(result.tax.total)}. The TDS on the slip, annualised, is ${formatMoney(result.tdsAnnual)}.`);
+  out.push(`On the slip's own figures the taxable income is ${formatMoney(result.taxable)}. The tax on it is ${formatMoney(result.tax.raw)}, the ${CESS_PCT} per cent cess on that is ${formatMoney(result.tax.cess)}, so the tax comes to ${formatMoney(result.tax.total)}${result.surchargeApplies ? ', before surcharge, which I have not computed' : ''}. The TDS on the slip, annualised, is ${formatMoney(result.tdsAnnual)}.`);
   // Every figure the letter relies on, so payroll can rebuild the taxable figure without the page.
   out.push(result.ptDeductible
     ? `That taxable figure is the gross salary of ${formatMoney(result.annualGross)}, less the standard deduction of ${formatMoney(result.standard)} and the professional tax of ${formatMoney(result.ptAnnual)}.`
-    : `That taxable figure is the gross salary of ${formatMoney(result.annualGross)}, less the standard deduction of ${formatMoney(result.standard)}. The professional tax of ${formatMoney(result.ptAnnual)} is not deducted from it, because section 202(2)(a)(iv) excludes that deduction where tax is computed under section 202(1).`);
+    : result.ptEntered
+        ? `That taxable figure is the gross salary of ${formatMoney(result.annualGross)}, less the standard deduction of ${formatMoney(result.standard)}. The professional tax of ${formatMoney(result.ptAnnual)} is not deducted from it, because section 202(2)(a)(iv) excludes that deduction where tax is computed under section 202(1).`
+        : `That taxable figure is the gross salary of ${formatMoney(result.annualGross)}, less the standard deduction of ${formatMoney(result.standard)}. No professional tax is deducted from it, because section 202(2)(a)(iv) excludes that deduction where tax is computed under section 202(1).`);
   out.push(result.pfDiff === 0n
     ? `The PF employee contribution at ${PF_EMPLOYEE_PCT} per cent of the PF wages of ${formatMoney(result.pfWages)} comes to ${formatMoney(result.pfExpected)}, which matches the slip.`
     : `The PF employee contribution at ${PF_EMPLOYEE_PCT} per cent of the PF wages of ${formatMoney(result.pfWages)} comes to ${formatMoney(result.pfExpected)}, against ${formatMoney(result.pfPrinted)} on the slip, ${result.pfDiff < 0n ? 'short by' : 'over by'} ${formatMoney(result.pfDiff < 0n ? -result.pfDiff : result.pfDiff)}.`);
   out.push('');
-  out.push('I understand TDS is worked out on the investment declaration payroll holds, so a difference may be about the declaration rather than the arithmetic. Could you confirm which declaration is on record for this year?');
-  out.push('');
+  // The question follows the figure that moved. A letter that states a PF shortfall and then asks about the
+  // investment declaration asks payroll to answer about a figure that did not move.
+  if (result.lines.some((line) => line.key === 'pf' && line.verdict === 'differs')) {
+    out.push('Could you confirm the PF wages payroll applied for the year, and whether a wage ceiling was applied to them?');
+    out.push('');
+  }
+  if (result.lines.some((line) => line.key === 'tax' && line.verdict === 'differs')) {
+    out.push(result.surchargeApplies
+      ? 'I have not included surcharge in the tax figure above, so part of that difference may be surcharge and its marginal relief rather than the arithmetic. Could you confirm which investment declaration is on record for this year, and whether surcharge applies to me?'
+      : 'I understand TDS is worked out on the investment declaration payroll holds, so a difference may be about the declaration rather than the arithmetic. Could you confirm which declaration is on record for this year?');
+    out.push('');
+  }
   out.push('Thank you,');
   return out.join('\n');
 }
@@ -292,7 +327,8 @@ function paint() {
     tdsAnnual: document.getElementById('tdsAnnual').value,
   });
   if (!result.ok) {
-    err.textContent = 'Type a number in every field: the checks need all six figures from the slip.';
+    var names = { annualGross: 'the annual gross', ptAnnual: 'the professional tax, which the old regime deducts', pfWages: 'the PF wages', pfPrinted: 'the PF on the slip', tdsAnnual: 'the TDS on the slip' };
+    err.textContent = 'Type a number in ' + result.errors.map(function (k) { return names[k] || k; }).join(', ') + ': the checks need the figures on the slip.';
     document.getElementById('message').value = '';
     document.getElementById('statement').value = '';
     document.getElementById('lines').innerHTML = '';
@@ -303,15 +339,23 @@ function paint() {
   }
   err.textContent = '';
   var differing = result.lines.filter(function (l) { return l.verdict === 'differs'; });
+  // "Agrees" is a claim about a comparison. The standard deduction is computed from the Act and the slip's own
+  // standard deduction is never entered, so it is named as computed and the badge speaks only for the two
+  // figures that were compared with the slip.
   document.getElementById('verdictLabel').textContent = differing.length
     ? (differing.length === 1 ? 'One figure differs' : differing.length + ' figures differ')
-    : 'Every figure agrees';
+    : 'Every figure compared agrees';
   document.getElementById('verdictFigure').textContent = differing.length
     ? differing.map(function (l) { return l.label; }).join(', ')
     : formatMoney(result.tax.total) + ' of tax';
+  var reasons = differing.map(function (l) {
+    return l.key === 'pf' ? 'the PF contribution differs, and the letter asks which PF wages payroll applied'
+      : l.key === 'tax' ? 'the tax differs, and the letter asks which investment declaration payroll holds'
+        : l.label + ' differs';
+  });
   document.getElementById('verdictNote').textContent = differing.length
-    ? 'The letter below names each one, and says the TDS question may be about the declaration payroll holds.'
-    : 'The standard deduction, the PF rate and the tax all agree with the slip.';
+    ? 'The letter below names each one: ' + reasons.join('; ') + '.'
+    : 'The standard deduction was computed from the Act, not compared with the slip. The PF rate and the tax agree with the slip.';
   var rows = '';
   result.lines.forEach(function (l) {
     var printed = l.printedPaise === null ? '\u2014' : formatMoney(l.printedPaise);
@@ -319,6 +363,14 @@ function paint() {
     rows += '<tr><td>' + l.label + '</td><td>' + printed + '</td><td>' + formatMoney(l.expectedPaise) + '</td><td>' + verdict + '</td></tr>';
   });
   document.getElementById('lines').innerHTML = rows;
+  var surcharge = document.getElementById('surchargeNote');
+  if (result.surchargeApplies) {
+    surcharge.hidden = false;
+    surcharge.textContent = 'The tax above is the tax before surcharge. The taxable figure here is above ' + formatMoney(SURCHARGE_FROM_PAISE) + ', where surcharge starts, and surcharge and its marginal relief are not computed on this page, so the tax figure is incomplete by that much.';
+  } else {
+    surcharge.hidden = true;
+    surcharge.textContent = '';
+  }
   var letter = slipMessage(result);
   document.getElementById('message').value = letter;
   document.getElementById('sendNote').textContent = letter ? '' : 'Nothing to send: every figure on the slip agrees with the checks above.';

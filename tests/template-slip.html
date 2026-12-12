@@ -41,14 +41,14 @@ footer{color:var(--muted);font-size:.77rem;margin-top:30px}
   #lines td:nth-child(4){grid-column:1/-1;text-align:left}}
 </style></head><body><main class="wrap">
 <h1>Salary slip check</h1>
-<p class="sub">Three figures on your slip, checked against the Act: the standard deduction, the PF rate, and the tax your regime implies. Then a letter to payroll that sets out what was checked and what differs.</p>
+<p class="sub">Three checks on your salary slip: the standard deduction the Act gives you, the PF rate, and the tax your regime implies. Then a letter to payroll that sets out what was checked and what differs.</p>
 <h2>The slip</h2>
 <p class="note">The figures in these boxes are a worked example. Replace them with the figures on your own slip before you send anything.</p>
 <div class="grid">
   <div><label for="regime">Regime</label>
     <select id="regime"><option value="new">New, section 202(1)</option><option value="old">Old</option></select></div>
   <div><label for="annualGross">Annual gross salary (₹)</label><input id="annualGross" inputmode="decimal" value="1800000"></div>
-  <div><label for="ptAnnual">Professional tax for the year (₹)</label><input id="ptAnnual" inputmode="decimal" value="2500"></div>
+  <div><label for="ptAnnual">Professional tax for the year (₹), old regime only</label><input id="ptAnnual" inputmode="decimal" value="2500"></div>
   <div><label for="pfWages">PF wages, basic plus DA for the year (₹)</label><input id="pfWages" inputmode="decimal" value="900000"></div>
   <div><label for="pfPrinted">PF employee contribution on the slip, annual (₹)</label><input id="pfPrinted" inputmode="decimal" value="108000"></div>
   <div><label for="tdsAnnual">TDS on the slip, annualised (₹)</label><input id="tdsAnnual" inputmode="decimal" value="90000"></div>
@@ -62,6 +62,7 @@ footer{color:var(--muted);font-size:.77rem;margin-top:30px}
   <strong id="verdictFigure">—</strong>
   <small id="verdictNote">Fill the slip's figures and the checks build here.</small>
 </div>
+<p class="note" id="surchargeNote" hidden></p>
 <table><thead><tr><th>Line</th><th>Slip</th><th>Computed</th><th>Verdict</th></tr></thead><tbody id="lines"></tbody></table>
 <h2>The letter to send</h2>
 <label for="message">The letter, as text</label>
@@ -76,7 +77,7 @@ footer{color:var(--muted);font-size:.77rem;margin-top:30px}
 <textarea id="statement" readonly placeholder="The statement appears here once the figures are in."></textarea>
 <section class="about">
 <h2>What this checks, and what it does not</h2>
-<p>Three things, all from the slip's own figures. The <strong>standard deduction</strong> is computed, not asked for: Rs 75,000 or the salary, whichever is less, where tax is computed under section 202(1), and Rs 50,000 or the salary, whichever is less, otherwise (Income-tax Act, 2025, Schedule II, Sl. No. 2). The <strong>PF employee contribution</strong> is 12 per cent of the PF wages you type. The <strong>tax</strong> is computed on the slip's taxable income with the section 156 rebates and the 4 per cent cess, and set against the TDS on the slip.</p>
+<p>Three things, all from the slip's own figures. The <strong>standard deduction</strong> is computed, not asked for: Rs 75,000 or the salary, whichever is less, where tax is computed under section 202(1), and Rs 50,000 or the salary, whichever is less, otherwise (Income-tax Act, 2025, Schedule II, Sl. No. 2). The <strong>PF employee contribution</strong> is 12 per cent of the PF wages you type. The <strong>tax</strong> is computed on the slip's taxable income with the section 156 rebates and the 4 per cent cess, and set against the TDS on the slip. Each slab and the cess are computed to the paisa and the comparison with the TDS is exact to the paisa, so a gap of one paisa is reported as a difference rather than rounded away. <strong>Surcharge is not computed</strong>: above Rs 50,00,000 of total income the tax carries surcharge and its marginal relief, and the page says so beside the figure whenever the taxable income is above that.</p>
 <p><strong>Not checked, and said plainly:</strong> the HRA exemption - the Act grants it in Schedule III, Sl. No. 11 but delegates its quantum to rules this page has not read - and professional tax against any state's schedule, because there is no national rate to check it against. A difference in TDS is a question about the investment declaration payroll holds before it is a question about arithmetic, and the letter says so.</p>
 <style>.crosslink{border-left:3px solid var(--accent);padding:10px 0 10px 14px;margin:16px 0}.crosslink a{color:var(--accent)}</style>
 <p class="crosslink" id="crosslink"><strong>Checking the PF instead?</strong> The <a href="payslip-deduction-check.html">payslip deduction check</a> answers where the employer's PF share went.</p>
@@ -105,7 +106,8 @@ function paint() {
     tdsAnnual: document.getElementById('tdsAnnual').value,
   });
   if (!result.ok) {
-    err.textContent = 'Type a number in every field: the checks need all six figures from the slip.';
+    var names = { annualGross: 'the annual gross', ptAnnual: 'the professional tax, which the old regime deducts', pfWages: 'the PF wages', pfPrinted: 'the PF on the slip', tdsAnnual: 'the TDS on the slip' };
+    err.textContent = 'Type a number in ' + result.errors.map(function (k) { return names[k] || k; }).join(', ') + ': the checks need the figures on the slip.';
     document.getElementById('message').value = '';
     document.getElementById('statement').value = '';
     document.getElementById('lines').innerHTML = '';
@@ -116,15 +118,23 @@ function paint() {
   }
   err.textContent = '';
   var differing = result.lines.filter(function (l) { return l.verdict === 'differs'; });
+  // "Agrees" is a claim about a comparison. The standard deduction is computed from the Act and the slip's own
+  // standard deduction is never entered, so it is named as computed and the badge speaks only for the two
+  // figures that were compared with the slip.
   document.getElementById('verdictLabel').textContent = differing.length
     ? (differing.length === 1 ? 'One figure differs' : differing.length + ' figures differ')
-    : 'Every figure agrees';
+    : 'Every figure compared agrees';
   document.getElementById('verdictFigure').textContent = differing.length
     ? differing.map(function (l) { return l.label; }).join(', ')
     : formatMoney(result.tax.total) + ' of tax';
+  var reasons = differing.map(function (l) {
+    return l.key === 'pf' ? 'the PF contribution differs, and the letter asks which PF wages payroll applied'
+      : l.key === 'tax' ? 'the tax differs, and the letter asks which investment declaration payroll holds'
+        : l.label + ' differs';
+  });
   document.getElementById('verdictNote').textContent = differing.length
-    ? 'The letter below names each one, and says the TDS question may be about the declaration payroll holds.'
-    : 'The standard deduction, the PF rate and the tax all agree with the slip.';
+    ? 'The letter below names each one: ' + reasons.join('; ') + '.'
+    : 'The standard deduction was computed from the Act, not compared with the slip. The PF rate and the tax agree with the slip.';
   var rows = '';
   result.lines.forEach(function (l) {
     var printed = l.printedPaise === null ? '\u2014' : formatMoney(l.printedPaise);
@@ -132,6 +142,14 @@ function paint() {
     rows += '<tr><td>' + l.label + '</td><td>' + printed + '</td><td>' + formatMoney(l.expectedPaise) + '</td><td>' + verdict + '</td></tr>';
   });
   document.getElementById('lines').innerHTML = rows;
+  var surcharge = document.getElementById('surchargeNote');
+  if (result.surchargeApplies) {
+    surcharge.hidden = false;
+    surcharge.textContent = 'The tax above is the tax before surcharge. The taxable figure here is above ' + formatMoney(SURCHARGE_FROM_PAISE) + ', where surcharge starts, and surcharge and its marginal relief are not computed on this page, so the tax figure is incomplete by that much.';
+  } else {
+    surcharge.hidden = true;
+    surcharge.textContent = '';
+  }
   var letter = slipMessage(result);
   document.getElementById('message').value = letter;
   document.getElementById('sendNote').textContent = letter ? '' : 'Nothing to send: every figure on the slip agrees with the checks above.';
