@@ -175,6 +175,9 @@ const check = (name, ok, detail) => {
   check('P19: 12 rupees 00 is the last gap with an explanation', /twelve times 99 paise/.test(at(1200n).taxRounding), at(1200n).taxRounding);
   check('P19: past 12 rupees no rounding sentence is offered', at(1201n).taxRounding === '', at(1201n).taxRounding);
   check('P19: the verdict stays DIFFERS at every gap size', [50n, 500n, 1188n, 1200n, 1201n].every((g) => at(g).lines.find((l) => l.key === 'tax').verdict === 'differs'), null);
+  check('P19: the statement names both instruments its figures come from',
+      /Sources: .*Income-tax Act, 2025/.test(statementText(checkSlip({ regime: 'new', annualGross: '1800000', pfWages: '900000', pfPrinted: '108000', tdsAnnual: '90000' })))
+      && /Finance Act, 2026, First Schedule/.test(statementText(checkSlip({ regime: 'new', annualGross: '1800000', pfWages: '900000', pfPrinted: '108000', tdsAnnual: '90000' }))), null);
   check('P19: and the statement carries the sentence with the difference', /^Rounding: the gap is under one rupee/m.test(statementText(at(50n))), statementText(at(50n)).split('\n').filter((l) => l.startsWith('Rounding')));
 }
 

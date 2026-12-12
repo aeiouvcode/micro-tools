@@ -54,7 +54,7 @@ footer{color:var(--muted);font-size:.77rem;margin-top:30px}
   <div><label for="pfPrinted">PF employee contribution on the slip, annual (₹)</label><input id="pfPrinted" inputmode="decimal" value="108000"></div>
   <div><label for="tdsAnnual">TDS on the slip, annualised (₹)</label><input id="tdsAnnual" inputmode="decimal" value="90000"></div>
 </div>
-<p class="note">The standard deduction is not asked for: it is computed from Schedule II of the Income-tax Act, 2025 for the regime you pick. Professional tax is deducted from the gross only in the old regime: section 202(2)(a)(iv) of the Income-tax Act, 2025 excludes the section 19(1) Table Sl. No. 1 deduction where tax is computed under section 202(1), which is why the new-regime figure ignores it. Its rate is your state's and is not checked here.</p>
+<p class="note">The standard deduction is not asked for: it is computed from section 19(1), Table, Sl. No. 2 of the Income-tax Act, 2025 for the regime you pick. Professional tax is deducted from the gross only in the old regime: section 202(2)(a)(iv) of the Income-tax Act, 2025 excludes the section 19(1) Table Sl. No. 1 deduction where tax is computed under section 202(1), which is why the new-regime figure ignores it. Its rate is your state's and is not checked here.</p>
 <p class="err" id="err" role="status"></p>
 
 <h2>The three checks</h2>
@@ -78,7 +78,8 @@ footer{color:var(--muted);font-size:.77rem;margin-top:30px}
 <textarea id="statement" readonly placeholder="The statement appears here once the figures are in."></textarea>
 <section class="about">
 <h2>What this checks, and what it does not</h2>
-<p>Three things, all from the slip's own figures. The <strong>standard deduction</strong> is computed, not asked for: Rs 75,000 or the salary, whichever is less, where tax is computed under section 202(1), and Rs 50,000 or the salary, whichever is less, otherwise (Income-tax Act, 2025, Schedule II, Sl. No. 2). The <strong>PF employee contribution</strong> is 12 per cent of the PF wages you type. The <strong>tax</strong> is computed on the slip's taxable income with the section 156 rebates and the 4 per cent cess, and set against the TDS on the slip. Each slab and the cess are computed to the paisa and the comparison with the TDS is exact to the paisa, so a gap of one paisa is reported as a difference rather than rounded away. <strong>Surcharge is not computed</strong>: above Rs 50,00,000 of total income the tax carries surcharge and its marginal relief, and the page says so beside the figure whenever the taxable income is above that.</p>
+<p>Three things, all from the slip's own figures. The <strong>standard deduction</strong> is computed, not asked for: Rs 75,000 or the salary, whichever is less, where tax is computed under section 202(1), and Rs 50,000 or the salary, whichever is less, otherwise (Income-tax Act, 2025, section 19(1), Table, Sl. No. 2). The <strong>PF employee contribution</strong> is 12 per cent of the PF wages you type. The <strong>tax</strong> is computed on the slip's taxable income with the section 156 rebates and the 4 per cent cess, and set against the TDS on the slip. Each slab and the cess are computed to the paisa and the comparison with the TDS is exact to the paisa, so a gap of one paisa is reported as a difference rather than rounded away. <strong>Surcharge is not computed</strong>: above Rs 50,00,000 of total income the tax carries surcharge and its marginal relief, and the page says so beside the figure whenever the taxable income is above that.</p>
+<p><strong>Where each number comes from.</strong> The new-regime slab rates are section 202(1), Table, of the Income-tax Act, 2025; the rebate and its marginal relief are section 156(1) and section 156(2) of the same Act; the standard deduction is section 19(1), Table, Sl. No. 2 of the same Act; and the professional tax exclusion is section 202(2)(a)(iv), which excludes section 19(1), Table, Sl. No. 1 (the Act's words for that item are a tax on employment under article 276(2), not the common name). Four of these figures come from a different instrument, the Finance Act, 2026, First Schedule: the old-regime slab rates in Part I-A, Paragraph A(I), the surcharge threshold and rates in Part I-A and Part I-B, Paragraph F, and the 4 per cent Health and Education Cess in section 2(6). A reader checking this page should check those four against that Act, not against the Income-tax Act.</p>
 <p><strong>Not checked, and said plainly:</strong> the HRA exemption - the Act grants it in Schedule III, Sl. No. 11 but delegates its quantum to rules this page has not read - and professional tax against any state's schedule, because there is no national rate to check it against. A difference in TDS is a question about the investment declaration payroll holds before it is a question about arithmetic, and the letter says so.</p>
 <style>.crosslink{border-left:3px solid var(--accent);padding:10px 0 10px 14px;margin:16px 0}.crosslink a{color:var(--accent)}</style>
 <p class="crosslink" id="crosslink"><strong>Checking the PF instead?</strong> The <a href="payslip-deduction-check.html">payslip deduction check</a> answers where the employer's PF share went.</p>
@@ -102,7 +103,8 @@ footer{color:var(--muted);font-size:.77rem;margin-top:30px}
 // tax against any state's schedule (a state levy under Article 276(2) with no national rate).
 const TOOL_URL = 'https://aeiouvcode.github.io/micro-tools/salary-slip-check.html';
 
-// Schedule II, Sl. No. 2 of the Income-tax Act, 2025: 75,000 or the salary, whichever is less, where tax is
+// Section 19(1), Table, Sl. No. 2 of the Income-tax Act, 2025 (not Schedule II, which is income not to be
+// included in total income): 75,000 or the salary, whichever is less, where tax is
 // computed under s.202(1); 50,000 or the salary, whichever is less, otherwise. Read 12 December 2026 from
 // gazette CG-DL-E-22082025-265620.
 const STANDARD_DEDUCTION_PAISE = { new: 7500000n, old: 5000000n };
@@ -283,6 +285,8 @@ function statementText(result) {
   out.push(`PF printed on the slip: ${formatMoney(result.pfPrinted)}`);
   out.push(`PF difference: ${formatMoney(result.pfDiff < 0n ? -result.pfDiff : result.pfDiff)}${result.pfDiff === 0n ? ' (none)' : result.pfDiff < 0n ? ' short' : ' over'}`);
   out.push('');
+  out.push('');
+  out.push('Sources: the new-regime slab rates (section 202(1) Table), the rebate and its marginal relief (section 156), the standard deduction (section 19(1) Table Sl. No. 2) and the professional tax exclusion (section 202(2)(a)(iv)) are the Income-tax Act, 2025. The old-regime slab rates, the surcharge threshold and rates, and the Health and Education Cess are the Finance Act, 2026, First Schedule.');
   out.push('Not checked: the HRA exemption (the Act delegates its quantum to rules this page has not read) and professional tax against any state schedule.');
   return out.join('\n');
 }
@@ -307,8 +311,8 @@ function slipMessage(result) {
   out.push(result.ptDeductible
     ? `That taxable figure is the gross salary of ${formatMoney(result.annualGross)}, less the standard deduction of ${formatMoney(result.standard)} and the professional tax of ${formatMoney(result.ptAnnual)}.`
     : result.ptEntered
-        ? `That taxable figure is the gross salary of ${formatMoney(result.annualGross)}, less the standard deduction of ${formatMoney(result.standard)}. The professional tax of ${formatMoney(result.ptAnnual)} is not deducted from it, because section 202(2)(a)(iv) excludes that deduction where tax is computed under section 202(1).`
-        : `That taxable figure is the gross salary of ${formatMoney(result.annualGross)}, less the standard deduction of ${formatMoney(result.standard)}. No professional tax is deducted from it, because section 202(2)(a)(iv) excludes that deduction where tax is computed under section 202(1).`);
+        ? `That taxable figure is the gross salary of ${formatMoney(result.annualGross)}, less the standard deduction of ${formatMoney(result.standard)}. The professional tax of ${formatMoney(result.ptAnnual)} is not deducted from it, because section 202(2)(a)(iv) excludes the deduction under section 19(1), Table, Sl. No. 1, where tax is computed under section 202(1).`
+        : `That taxable figure is the gross salary of ${formatMoney(result.annualGross)}, less the standard deduction of ${formatMoney(result.standard)}. No professional tax is deducted from it, because section 202(2)(a)(iv) excludes the deduction under section 19(1), Table, Sl. No. 1, where tax is computed under section 202(1).`);
   out.push(result.pfDiff === 0n
     ? `The PF employee contribution at ${PF_EMPLOYEE_PCT} per cent of the PF wages of ${formatMoney(result.pfWages)} comes to ${formatMoney(result.pfExpected)}, which matches the slip.`
     : `The PF employee contribution at ${PF_EMPLOYEE_PCT} per cent of the PF wages of ${formatMoney(result.pfWages)} comes to ${formatMoney(result.pfExpected)}, against ${formatMoney(result.pfPrinted)} on the slip, ${result.pfDiff < 0n ? 'short by' : 'over by'} ${formatMoney(result.pfDiff < 0n ? -result.pfDiff : result.pfDiff)}.`);

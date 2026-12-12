@@ -6,7 +6,8 @@
 // tax against any state's schedule (a state levy under Article 276(2) with no national rate).
 export const TOOL_URL = 'https://aeiouvcode.github.io/micro-tools/salary-slip-check.html';
 
-// Schedule II, Sl. No. 2 of the Income-tax Act, 2025: 75,000 or the salary, whichever is less, where tax is
+// Section 19(1), Table, Sl. No. 2 of the Income-tax Act, 2025 (not Schedule II, which is income not to be
+// included in total income): 75,000 or the salary, whichever is less, where tax is
 // computed under s.202(1); 50,000 or the salary, whichever is less, otherwise. Read 12 December 2026 from
 // gazette CG-DL-E-22082025-265620.
 export const STANDARD_DEDUCTION_PAISE = { new: 7500000n, old: 5000000n };
@@ -187,6 +188,8 @@ export function statementText(result) {
   out.push(`PF printed on the slip: ${formatMoney(result.pfPrinted)}`);
   out.push(`PF difference: ${formatMoney(result.pfDiff < 0n ? -result.pfDiff : result.pfDiff)}${result.pfDiff === 0n ? ' (none)' : result.pfDiff < 0n ? ' short' : ' over'}`);
   out.push('');
+  out.push('');
+  out.push('Sources: the new-regime slab rates (section 202(1) Table), the rebate and its marginal relief (section 156), the standard deduction (section 19(1) Table Sl. No. 2) and the professional tax exclusion (section 202(2)(a)(iv)) are the Income-tax Act, 2025. The old-regime slab rates, the surcharge threshold and rates, and the Health and Education Cess are the Finance Act, 2026, First Schedule.');
   out.push('Not checked: the HRA exemption (the Act delegates its quantum to rules this page has not read) and professional tax against any state schedule.');
   return out.join('\n');
 }
@@ -211,8 +214,8 @@ export function slipMessage(result) {
   out.push(result.ptDeductible
     ? `That taxable figure is the gross salary of ${formatMoney(result.annualGross)}, less the standard deduction of ${formatMoney(result.standard)} and the professional tax of ${formatMoney(result.ptAnnual)}.`
     : result.ptEntered
-        ? `That taxable figure is the gross salary of ${formatMoney(result.annualGross)}, less the standard deduction of ${formatMoney(result.standard)}. The professional tax of ${formatMoney(result.ptAnnual)} is not deducted from it, because section 202(2)(a)(iv) excludes that deduction where tax is computed under section 202(1).`
-        : `That taxable figure is the gross salary of ${formatMoney(result.annualGross)}, less the standard deduction of ${formatMoney(result.standard)}. No professional tax is deducted from it, because section 202(2)(a)(iv) excludes that deduction where tax is computed under section 202(1).`);
+        ? `That taxable figure is the gross salary of ${formatMoney(result.annualGross)}, less the standard deduction of ${formatMoney(result.standard)}. The professional tax of ${formatMoney(result.ptAnnual)} is not deducted from it, because section 202(2)(a)(iv) excludes the deduction under section 19(1), Table, Sl. No. 1, where tax is computed under section 202(1).`
+        : `That taxable figure is the gross salary of ${formatMoney(result.annualGross)}, less the standard deduction of ${formatMoney(result.standard)}. No professional tax is deducted from it, because section 202(2)(a)(iv) excludes the deduction under section 19(1), Table, Sl. No. 1, where tax is computed under section 202(1).`);
   out.push(result.pfDiff === 0n
     ? `The PF employee contribution at ${PF_EMPLOYEE_PCT} per cent of the PF wages of ${formatMoney(result.pfWages)} comes to ${formatMoney(result.pfExpected)}, which matches the slip.`
     : `The PF employee contribution at ${PF_EMPLOYEE_PCT} per cent of the PF wages of ${formatMoney(result.pfWages)} comes to ${formatMoney(result.pfExpected)}, against ${formatMoney(result.pfPrinted)} on the slip, ${result.pfDiff < 0n ? 'short by' : 'over by'} ${formatMoney(result.pfDiff < 0n ? -result.pfDiff : result.pfDiff)}.`);
