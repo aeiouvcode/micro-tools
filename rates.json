@@ -1,732 +1,732 @@
 {
-  "note": "Every statutory rate a money tool in this suite computes on. A page may only carry a rate listed here, and the footer's rate line is generated from this file at build time (tests/nav.mjs) so no page hand-writes a date. Provenance 'primary' means the value was read from the statute, the notification, or the authority's own document; 'secondary' means a reproduction, and it is recorded as such rather than as a pass.",
-  "rates": [
+ "note": "Every statutory rate a money tool in this suite computes on. A page may only carry a rate listed here, and the footer's rate line is generated from this file at build time (tests/nav.mjs) so no page hand-writes a date. Provenance 'primary' means the value was read from the statute, the notification, or the authority's own document; 'secondary' means a reproduction, and it is recorded as such rather than as a pass.",
+ "rates": [
+  {
+   "id": "pf.employee.rate",
+   "label": "PF employee rate",
+   "value": 12,
+   "display": "12",
+   "unit": "percent of basic + DA",
+   "pages": [
+    "payslip-deduction-check.html",
+    "in-hand-salary-manual.html"
+   ],
+   "source": "https://www.epfo.gov.in/wp-content/themes/epfo-child/assets/pdfs/ContributionRate.pdf",
+   "source_title": "EPFO, Present rates of contribution under EPF, EPS and EDLI",
+   "source_date": "2018-06-01",
+   "verified": "2026-12-11",
+   "provenance": "primary",
+   "check": {
+    "kind": "unfingerprintable",
+    "why": "the EPFO PDF answers a scripted fetch with 403; read it through a browser or web_fetch"
+   },
+   "headline": "PF 12 percent of basic + DA",
+   "note": "No change date is recorded because the value has not changed since the cited document; reviewed_on records when it was last checked against the source.",
+   "recheck_after": "2027-12-11",
+   "recheck_why": "moves by gazette notification, with no published date for the next one; a 12-month bound from the last confirmation keeps a superseded figure from standing while not demanding a monthly re-read of a figure that cannot have moved"
+  },
+  {
+   "id": "pf.eps.rate",
+   "label": "EPS rate",
+   "value": 8.33,
+   "display": "8.33",
+   "unit": "percent of PF wages, out of the employer share",
+   "pages": [
+    "payslip-deduction-check.html"
+   ],
+   "page_value": "8.33",
+   "source": "https://www.epfo.gov.in/wp-content/themes/epfo-child/assets/pdfs/ContributionRate.pdf",
+   "source_title": "EPFO, Present rates of contribution under EPF, EPS and EDLI",
+   "source_date": "2018-06-01",
+   "verified": "2026-12-11",
+   "provenance": "primary",
+   "check": {
+    "kind": "unfingerprintable",
+    "why": "the EPFO PDF answers a scripted fetch with 403"
+   },
+   "note": "No change date is recorded because the value has not changed since the cited document; reviewed_on records when it was last checked against the source.",
+   "recheck_after": "2027-12-11",
+   "recheck_why": "moves by gazette notification, with no published date for the next one; a 12-month bound from the last confirmation keeps a superseded figure from standing while not demanding a monthly re-read of a figure that cannot have moved"
+  },
+  {
+   "id": "pf.ceiling",
+   "label": "PF wage ceiling",
+   "value": 25000,
+   "display": "25,000",
+   "unit": "rupees a month",
+   "headline": "PF wage ceiling ₹25,000 a month",
+   "pages": [
+    "payslip-deduction-check.html"
+   ],
+   "page_value": "25,000",
+   "source": "https://www.labour.gov.in/static/uploads/2026/09/2b0f1dbbd3769fc388416186ec145328.pdf",
+   "source_title": "S.O. 5109(E), Ministry of Labour and Employment, 17 September 2026",
+   "source_date": "2026-09-17",
+   "verified": "2026-12-11",
+   "provenance": "primary",
+   "check": {
+    "kind": "sha256",
+    "sha256": "970c2ea088c808a2427f630ba344ab8cfc7a26a10ba9babee2f150b0451c70df",
+    "bytes": 446210
+   },
+   "retired": [
     {
-      "id": "pf.employee.rate",
-      "label": "PF employee rate",
-      "value": 12,
-      "display": "12",
-      "unit": "percent of basic + DA",
-      "pages": [
-        "payslip-deduction-check.html",
-        "in-hand-salary-manual.html"
-      ],
-      "source": "https://www.epfo.gov.in/wp-content/themes/epfo-child/assets/pdfs/ContributionRate.pdf",
-      "source_title": "EPFO, Present rates of contribution under EPF, EPS and EDLI",
-      "source_date": "2018-06-01",
-      "verified": "2026-12-11",
-      "provenance": "primary",
-      "check": {
-        "kind": "unfingerprintable",
-        "why": "the EPFO PDF answers a scripted fetch with 403; read it through a browser or web_fetch"
-      },
-      "headline": "PF 12 percent of basic + DA",
-      "note": "No change date is recorded because the value has not changed since the cited document; reviewed_on records when it was last checked against the source.",
-      "recheck_after": "2027-12-11",
-      "recheck_why": "moves by gazette notification, with no published date for the next one; a 12-month bound from the last confirmation keeps a superseded figure from standing while not demanding a monthly re-read of a figure that cannot have moved"
-    },
-    {
-      "id": "pf.eps.rate",
-      "label": "EPS rate",
-      "value": 8.33,
-      "display": "8.33",
-      "unit": "percent of PF wages, out of the employer share",
-      "pages": [
-        "payslip-deduction-check.html"
-      ],
-      "page_value": "8.33",
-      "source": "https://www.epfo.gov.in/wp-content/themes/epfo-child/assets/pdfs/ContributionRate.pdf",
-      "source_title": "EPFO, Present rates of contribution under EPF, EPS and EDLI",
-      "source_date": "2018-06-01",
-      "verified": "2026-12-11",
-      "provenance": "primary",
-      "check": {
-        "kind": "unfingerprintable",
-        "why": "the EPFO PDF answers a scripted fetch with 403"
-      },
-      "note": "No change date is recorded because the value has not changed since the cited document; reviewed_on records when it was last checked against the source.",
-      "recheck_after": "2027-12-11",
-      "recheck_why": "moves by gazette notification, with no published date for the next one; a 12-month bound from the last confirmation keeps a superseded figure from standing while not demanding a monthly re-read of a figure that cannot have moved"
-    },
-    {
-      "id": "pf.ceiling",
-      "label": "PF wage ceiling",
-      "value": 25000,
-      "display": "25,000",
-      "unit": "rupees a month",
-      "headline": "PF wage ceiling ₹25,000 a month",
-      "pages": [
-        "payslip-deduction-check.html"
-      ],
-      "page_value": "25,000",
-      "source": "https://www.labour.gov.in/static/uploads/2026/09/2b0f1dbbd3769fc388416186ec145328.pdf",
-      "source_title": "S.O. 5109(E), Ministry of Labour and Employment, 17 September 2026",
-      "source_date": "2026-09-17",
-      "verified": "2026-12-11",
-      "provenance": "primary",
-      "check": {
-        "kind": "sha256",
-        "sha256": "970c2ea088c808a2427f630ba344ab8cfc7a26a10ba9babee2f150b0451c70df",
-        "bytes": 446210
-      },
-      "retired": [
-        {
-          "display": "15,000",
-          "value": 15000,
-          "source": "S.O. 2702(E), 29 May 2026",
-          "superseded": "2026-09-17"
-        }
-      ],
-      "note": "The notification reads 'twenty five thousand (Rs 25,000) per month as the wage ceiling for the purposes of Chapter III', effective on publication. There are reports that Rs 15,000 under the 1952 Act and Rs 25,000 under Chapter III are both nominally in force with no reconciling instrument seen; the operative notification for a payroll calculator is S.O. 5109(E). The conflict is recorded here and not resolved.",
-      "instrument": "S.O. 5109(E) dated 17 September 2026, in supersession of S.O. 2702(E) dated 29 May 2026",
-      "instrument_made_under": "clause (89) of section 2 of the Code on Social Security, 2020 (36 of 2020), for the purposes of Chapter III",
-      "instrument_url": "https://egazette.labourcodesadvisor.com/state-notifications/central-notification-regarding-revision-of-wage-ceiling-rs-15-000-to-rs-25-000-for-the-purpose-of-chapter-iii-of-coss-epf-w-e-f-17.pdf",
-      "recheck_after": "2027-12-11",
-      "recheck_why": "moves by gazette notification, with no published date for the next one; a 12-month bound from the last confirmation keeps a superseded figure from standing while not demanding a monthly re-read of a figure that cannot have moved"
-    },
-    {
-      "id": "pf.eps.cap",
-      "label": "EPS cap",
-      "value": 2083,
-      "display": "2,083",
-      "unit": "rupees a month",
-      "headline": "EPS cap ₹2,083 a month",
-      "pages": [
-        "payslip-deduction-check.html"
-      ],
-      "page_value": "2,083",
-      "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2313829&lang=2&reg=3",
-      "source_title": "PIB release, 23 September 2026, on the EPS maximum moving to Rs 2,083",
-      "source_date": "2026-09-23",
-      "verified": "2026-12-11",
-      "provenance": "primary",
-      "check": {
-        "kind": "unfingerprintable",
-        "why": "the PIB release page carries per-request markup, so a byte hash is not a stable identity; the sentence \"2,083 per month\" was read through web_fetch on 11 December 2026"
-      },
-      "retired": [
-        {
-          "display": "1,250",
-          "value": 1250,
-          "source": "8.33 percent of the Rs 15,000 ceiling",
-          "superseded": "2026-09-17"
-        }
-      ],
-      "note": "8.33 percent of the Rs 25,000 ceiling, rounded to the rupee as the EPFO sheet rounds it.",
-      "recheck_after": "2027-12-11",
-      "recheck_why": "moves by gazette notification, with no published date for the next one; a 12-month bound from the last confirmation keeps a superseded figure from standing while not demanding a monthly re-read of a figure that cannot have moved"
-    },
-    {
-      "id": "esi.employee.rate",
-      "label": "ESI employee rate",
-      "value": 0.75,
-      "display": "0.75",
-      "unit": "percent of ESI wages",
-      "pages": [
-        "payslip-deduction-check.html"
-      ],
-      "page_value": "0.75",
-      "source": "https://esic.gov.in/contribution",
-      "source_title": "ESIC, contribution rates (0.75 percent employee, 3.25 percent employer, w.e.f. 01.07.2019)",
-      "source_date": "2019-07-01",
-      "verified": "2026-12-11",
-      "provenance": "primary",
-      "check": {
-        "kind": "unfingerprintable",
-        "why": "esic.gov.in timed out to a scripted fetch on 11 December 2026; read it through web_fetch"
-      },
-      "recheck_after": "2027-12-11",
-      "recheck_why": "moves by gazette notification, with no published date for the next one; a 12-month bound from the last confirmation keeps a superseded figure from standing while not demanding a monthly re-read of a figure that cannot have moved"
-    },
-    {
-      "id": "esi.employer.rate",
-      "label": "ESI employer rate",
-      "value": 3.25,
-      "display": "3.25",
-      "unit": "percent of ESI wages",
-      "pages": [
-        "payslip-deduction-check.html"
-      ],
-      "source": "https://esic.gov.in/contribution",
-      "source_title": "ESIC, contribution rates",
-      "source_date": "2019-07-01",
-      "verified": "2026-12-11",
-      "provenance": "primary",
-      "check": {
-        "kind": "unfingerprintable",
-        "why": "esic.gov.in timed out to a scripted fetch"
-      },
-      "page_value": "3.25",
-      "headline": "ESI employer rate 3.25%",
-      "recheck_after": "2027-12-11",
-      "recheck_why": "moves by gazette notification, with no published date for the next one; a 12-month bound from the last confirmation keeps a superseded figure from standing while not demanding a monthly re-read of a figure that cannot have moved"
-    },
-    {
-      "id": "esi.ceiling",
-      "label": "ESI wage ceiling",
-      "value": 21000,
-      "display": "21,000",
-      "unit": "rupees a month",
-      "pages": [
-        "payslip-deduction-check.html"
-      ],
-      "page_value": "21,000",
-      "source": "https://esic.gov.in/attachments/publicationfile/Standard_Note_on_ESI_Scheme_as_on_01_01_2026_1791271940.pdf",
-      "source_title": "ESIC, Standard Note on the ESI Scheme as on 01.01.2026",
-      "source_date": "2026-01-01",
-      "verified": "2026-12-11",
-      "provenance": "primary",
-      "check": {
-        "kind": "unfingerprintable",
-        "why": "esic.gov.in timed out to a scripted fetch"
-      },
-      "recheck_after": "2027-12-11",
-      "recheck_why": "moves by gazette notification, with no published date for the next one; a 12-month bound from the last confirmation keeps a superseded figure from standing while not demanding a monthly re-read of a figure that cannot have moved"
-    },
-    {
-      "id": "esi.disability.ceiling",
-      "label": "ESI ceiling for an employee with disability",
-      "value": 25000,
-      "display": "25,000",
-      "unit": "rupees a month",
-      "pages": [],
-      "source": "https://esic.gov.in/attachments/publicationfile/Standard_Note_on_ESI_Scheme_as_on_01_01_2026_1791271940.pdf",
-      "source_title": "ESIC, Standard Note on the ESI Scheme as on 01.01.2026",
-      "source_date": "2026-01-01",
-      "verified": "2026-12-11",
-      "provenance": "primary",
-      "check": {
-        "kind": "unfingerprintable",
-        "why": "esic.gov.in timed out to a scripted fetch"
-      },
-      "used": false,
-      "note": "No page computes on this: the payslip page has no disability-ceiling field, and the income-tax page blocks income at Rs 50 lakh and above, so surcharge never applies there. It stays registered so that a page which starts using it has a dated source to point at.",
-      "recheck_after": "2027-12-11",
-      "recheck_why": "moves by gazette notification, with no published date for the next one; a 12-month bound from the last confirmation keeps a superseded figure from standing while not demanding a monthly re-read of a figure that cannot have moved"
-    },
-    {
-      "id": "gratuity.days",
-      "label": "gratuity days a year",
-      "value": 15,
-      "display": "15",
-      "unit": "days' wages for each completed year",
-      "headline": "gratuity 15 days a year on a 26-day month",
-      "pages": [
-        "full-and-final-settlement.html"
-      ],
-      "page_value": "15/26",
-      "source": "https://www.labour.gov.in/static/uploads/2025/06/23e3be0e31de495acd1698ed85007ec1.pdf",
-      "source_title": "Payment of Gratuity Act, 1972, section 4(2) and its Explanation",
-      "source_date": "1972-08-21",
-      "verified": "2026-12-11",
-      "provenance": "primary",
-      "check": {
-        "kind": "sha256",
-        "sha256": "1c39f70ef567db0bb2bc69b4366fb9d7ad5efc257397c0af4da745251930c839",
-        "bytes": 243158
-      },
-      "recheck_after": "2027-12-11",
-      "recheck_why": "moves by gazette notification, with no published date for the next one; a 12-month bound from the last confirmation keeps a superseded figure from standing while not demanding a monthly re-read of a figure that cannot have moved"
-    },
-    {
-      "id": "gratuity.ceiling",
-      "label": "gratuity ceiling",
-      "value": 2000000,
-      "display": "20,00,000",
-      "unit": "rupees, the most that is payable to one employee",
-      "headline": "gratuity ceiling ₹20,00,000",
-      "pages": [
-        "full-and-final-settlement.html"
-      ],
-      "page_value": "20,00,000",
-      "source": "https://labour.tn.gov.in/pdf/archives/Govt-increases-maximum-gratuity-limit.pdf",
-      "source_title": "S.O. 1420(E), Ministry of Labour and Employment, 29 March 2018, under section 4(3) of the Payment of Gratuity Act, 1972",
-      "source_date": "2018-03-29",
-      "verified": "2026-12-11",
-      "provenance": "primary",
-      "check": {
-        "kind": "sha256",
-        "sha256": "2fd3b93d085ed73247a812379cda7f56b01300817b220ccbce1d64ad3fdba366",
-        "bytes": 20135
-      },
-      "note": "Section 4(3) as it now stands reads 'shall not exceed such amount as may be notified by the Central Government from time to time' (substituted by Act 12 of 2018 for a fixed ten lakh). S.O. 1420(E) is the notification that sets the amount at twenty lakh rupees. The cap is on what is payable, not on what accrues.",
-      "page_must_contain": [
-        "2000000n * 100n"
-      ],
-      "recheck_after": "2027-12-11",
-      "recheck_why": "moves by gazette notification, with no published date for the next one; a 12-month bound from the last confirmation keeps a superseded figure from standing while not demanding a monthly re-read of a figure that cannot have moved"
-    },
-    {
-      "id": "hra.metro.rate",
-      "label": "HRA metro share of salary",
-      "value": 50,
-      "display": "50",
-      "unit": "percent, the metro limb of the least-of-three",
-      "pages": [
-        "hra-exemption.html"
-      ],
-      "page_value": "50",
-      "source": "https://www.incometaxindia.gov.in/w/schedule_10_13a",
-      "source_title": "Income Tax Department, Schedule 10(13A) with Rule 2A",
-      "source_date": "2026-12-11",
-      "verified": "2026-12-11",
-      "provenance": "primary",
-      "check": {
-        "kind": "unfingerprintable",
-        "why": "incometaxindia.gov.in answers a scripted fetch with 403; read it through web_fetch"
-      },
-      "headline": "HRA least of three: 50 percent of salary in a metro, 40 percent elsewhere, rent less 10 percent of salary",
-      "recheck_after": "2027-03-30",
-      "recheck_why": "set by the Finance Act, assented each February or March; the next Act can move it, so the figure is re-read by the date the 2027 Act is expected rather than on a rolling clock"
-    },
-    {
-      "id": "hra.nonmetro.rate",
-      "label": "HRA non-metro share of salary",
-      "value": 40,
-      "display": "40",
-      "unit": "percent, the non-metro limb",
-      "pages": [
-        "hra-exemption.html"
-      ],
-      "page_value": "40",
-      "source": "https://www.incometaxindia.gov.in/w/schedule_10_13a",
-      "source_title": "Income Tax Department, Schedule 10(13A) with Rule 2A",
-      "source_date": "2026-12-11",
-      "verified": "2026-12-11",
-      "provenance": "primary",
-      "check": {
-        "kind": "unfingerprintable",
-        "why": "incometaxindia.gov.in answers a scripted fetch with 403"
-      },
-      "recheck_after": "2027-03-30",
-      "recheck_why": "set by the Finance Act, assented each February or March; the next Act can move it, so the figure is re-read by the date the 2027 Act is expected rather than on a rolling clock"
-    },
-    {
-      "id": "hra.salary.rate",
-      "label": "HRA rent-over-salary deduction",
-      "value": 10,
-      "display": "10",
-      "unit": "percent of salary, subtracted from rent",
-      "pages": [
-        "hra-exemption.html"
-      ],
-      "page_value": "10",
-      "source": "https://www.incometaxindia.gov.in/w/schedule_10_13a",
-      "source_title": "Income Tax Department, Schedule 10(13A) with Rule 2A",
-      "source_date": "2026-12-11",
-      "verified": "2026-12-11",
-      "provenance": "primary",
-      "check": {
-        "kind": "unfingerprintable",
-        "why": "incometaxindia.gov.in answers a scripted fetch with 403"
-      },
-      "recheck_after": "2027-03-30",
-      "recheck_why": "set by the Finance Act, assented each February or March; the next Act can move it, so the figure is re-read by the date the 2027 Act is expected rather than on a rolling clock"
-    },
-    {
-      "id": "tax.old.slabs",
-      "label": "old-regime slabs",
-      "value": [
-        [
-          250000,
-          0
-        ],
-        [
-          500000,
-          0.05
-        ],
-        [
-          1000000,
-          0.2
-        ],
-        [
-          null,
-          0.3
-        ]
-      ],
-      "display": "2.5/5/10 lakh at 5/20/30 percent",
-      "headline": "old-regime slabs 2.5/5/10 lakh at 5/20/30 percent",
-      "pages": [
-        "india-income-tax-ay2026-27.html"
-      ],
-      "page_must_contain": [
-        "[[250000,0],[500000,.05],[1000000,.2],[Infinity,.3]]"
-      ],
-      "source": "https://egazette.gov.in/WriteReadData/2026/271439.pdf",
-      "source_title": "Finance Act, 2026 (No. 4 of 2026), section 3(1) and First Schedule, Part I-B, Paragraph A(I): income-tax under the Income-tax Act, 2025 for the tax year commencing 1 April 2026, resident individual under sixty",
-      "source_date": "2026-03-30",
-      "verified": "2026-12-12",
-      "provenance": "primary",
-      "instrument": "the Finance Act, 2026",
-      "recheck_why": "set by the Finance Act, assented each February or March; the next Act can move it, so the figure is re-read by the date the 2027 Act is expected rather than on a rolling clock",
-      "check": {
-        "kind": "unfingerprintable",
-        "why": "egazette.gov.in serves the gazette PDF over a certificate chain curl rejects; read with curl -k and pdftotext on 12 December 2026"
-      },
-      "note": "Applies to the tax year beginning 1 April 2026 (FY 2026-27) and to the assessment year beginning 1 April 2026 (FY 2025-26): the two Acts carry identical tables, the Finance Act, 2026 in Part I-B for the old regime and the Income-tax Act, 2025 in sections 202 and 156 for the new, so one figure answers either year. Read from the gazette texts on 12 December 2026.",
-      "recheck_after": "2027-03-30"
-    },
-    {
-      "id": "tax.new.slabs",
-      "label": "new-regime slabs, section 115BAC",
-      "value": [
-        [
-          400000,
-          0
-        ],
-        [
-          800000,
-          0.05
-        ],
-        [
-          1200000,
-          0.1
-        ],
-        [
-          1600000,
-          0.15
-        ],
-        [
-          2000000,
-          0.2
-        ],
-        [
-          2400000,
-          0.25
-        ],
-        [
-          null,
-          0.3
-        ]
-      ],
-      "display": "4/8/12/16/20/24 lakh at 5/10/15/20/25/30 percent",
-      "headline": "new-regime slabs 4/8/12/16/20/24 lakh",
-      "pages": [
-        "india-income-tax-ay2026-27.html"
-      ],
-      "page_must_contain": [
-        "[[400000,0],[800000,.05],[1200000,.10],[1600000,.15],[2000000,.20],[2400000,.25],[Infinity,.3]]"
-      ],
-      "source": "https://egazette.gov.in/WriteReadData/2025/265620.pdf",
-      "source_title": "Income-tax Act, 2025 (Act 30 of 2025), section 202(1): the seven new-regime bands",
-      "source_date": "2025-08-22",
-      "verified": "2026-12-12",
-      "provenance": "primary",
-      "instrument": "the Income-tax Act, 2025",
-      "recheck_why": "set by the Finance Act, assented each February or March; the next Act can move it, so the figure is re-read by the date the 2027 Act is expected rather than on a rolling clock",
-      "check": {
-        "kind": "unfingerprintable",
-        "why": "egazette.gov.in serves the gazette PDF over a certificate chain curl rejects; read with curl -k and pdftotext, page 227 of the gazette, on 12 December 2026"
-      },
-      "short": "the new-regime slabs",
-      "note": "Applies to the tax year beginning 1 April 2026 (FY 2026-27) and to the assessment year beginning 1 April 2026 (FY 2025-26): the two Acts carry identical tables, the Finance Act, 2026 in Part I-B for the old regime and the Income-tax Act, 2025 in sections 202 and 156 for the new, so one figure answers either year. Read from the gazette texts on 12 December 2026.",
-      "recheck_after": "2027-03-30"
-    },
-    {
-      "id": "tax.87a.new",
-      "label": "section 87A rebate, new regime",
-      "value": {
-        "limit": 1200000,
-        "cap": 60000
-      },
-      "display": "60,000 up to 12,00,000",
-      "headline": "87A rebate 60,000 up to 12,00,000",
-      "pages": [
-        "india-income-tax-ay2026-27.html"
-      ],
-      "page_must_contain": [
-        "income<=1200000",
-        "Math.min(raw,60000)"
-      ],
-      "source": "https://egazette.gov.in/WriteReadData/2025/265620.pdf",
-      "source_title": "Income-tax Act, 2025 (Act 30 of 2025), section 156(2): the rebate of the lower of 100 per cent or Rs 60,000 up to Rs 12,00,000",
-      "source_date": "2025-08-22",
-      "verified": "2026-12-12",
-      "provenance": "primary",
-      "instrument": "the Income-tax Act, 2025",
-      "recheck_why": "set by the Finance Act, assented each February or March; the next Act can move it, so the figure is re-read by the date the 2027 Act is expected rather than on a rolling clock",
-      "check": {
-        "kind": "unfingerprintable",
-        "why": "egazette.gov.in serves the gazette PDF over a certificate chain curl rejects; read with curl -k and pdftotext on 12 December 2026"
-      },
-      "short": "the 87A rebate for the new regime",
-      "note": "Applies to the tax year beginning 1 April 2026 (FY 2026-27) and to the assessment year beginning 1 April 2026 (FY 2025-26): the two Acts carry identical tables, the Finance Act, 2026 in Part I-B for the old regime and the Income-tax Act, 2025 in sections 202 and 156 for the new, so one figure answers either year. Read from the gazette texts on 12 December 2026.",
-      "recheck_after": "2027-03-30"
-    },
-    {
-      "id": "tax.87a.old",
-      "label": "section 87A rebate, old regime",
-      "value": {
-        "limit": 500000,
-        "cap": 12500
-      },
-      "display": "12,500 up to 5,00,000",
-      "pages": [
-        "india-income-tax-ay2026-27.html"
-      ],
-      "page_must_contain": [
-        "income<=500000",
-        "Math.min(raw,12500)"
-      ],
-      "source": "https://egazette.gov.in/WriteReadData/2025/265620.pdf",
-      "source_title": "Income-tax Act, 2025 (Act 30 of 2025), section 156(1): the rebate of the lower of 100 per cent or Rs 12,500 up to Rs 5,00,000",
-      "source_date": "2025-08-22",
-      "verified": "2026-12-12",
-      "provenance": "primary",
-      "instrument": "the Income-tax Act, 2025",
-      "recheck_why": "set by the Finance Act, assented each February or March; the next Act can move it, so the figure is re-read by the date the 2027 Act is expected rather than on a rolling clock",
-      "check": {
-        "kind": "unfingerprintable",
-        "why": "egazette.gov.in serves the gazette PDF over a certificate chain curl rejects; read with curl -k and pdftotext on 12 December 2026"
-      },
-      "short": "the 87A rebate for the old regime",
-      "note": "Applies to the tax year beginning 1 April 2026 (FY 2026-27) and to the assessment year beginning 1 April 2026 (FY 2025-26): the two Acts carry identical tables, the Finance Act, 2026 in Part I-B for the old regime and the Income-tax Act, 2025 in sections 202 and 156 for the new, so one figure answers either year. Read from the gazette texts on 12 December 2026.",
-      "recheck_after": "2027-03-30"
-    },
-    {
-      "id": "tax.cess",
-      "label": "health and education cess",
-      "value": 4,
-      "display": "4",
-      "unit": "percent of tax plus surcharge",
-      "headline": "cess 4 percent",
-      "pages": [
-        "india-income-tax-ay2026-27.html"
-      ],
-      "page_must_contain": [
-        "cess=tax*.04"
-      ],
-      "source": "https://egazette.gov.in/WriteReadData/2026/271439.pdf",
-      "source_title": "Finance Act, 2026 (No. 4 of 2026), section 3(15): Health and Education Cess on income-tax at 4 per cent of income-tax and surcharge",
-      "source_date": "2026-03-30",
-      "verified": "2026-12-12",
-      "provenance": "primary",
-      "instrument": "the Finance Act, 2026",
-      "recheck_why": "set by the Finance Act, assented each February or March; the next Act can move it, so the figure is re-read by the date the 2027 Act is expected rather than on a rolling clock",
-      "check": {
-        "kind": "unfingerprintable",
-        "why": "egazette.gov.in serves the gazette PDF over a certificate chain curl rejects; read with curl -k and pdftotext on 12 December 2026"
-      },
-      "short": "the cess",
-      "note": "Applies to the tax year beginning 1 April 2026 (FY 2026-27) and to the assessment year beginning 1 April 2026 (FY 2025-26): the two Acts carry identical tables, the Finance Act, 2026 in Part I-B for the old regime and the Income-tax Act, 2025 in sections 202 and 156 for the new, so one figure answers either year. Read from the gazette texts on 12 December 2026.",
-      "recheck_after": "2027-03-30"
-    },
-    {
-      "id": "tax.surcharge.bands",
-      "label": "surcharge bands on income-tax for an individual",
-      "value": [
-        [
-          5000000,
-          0
-        ],
-        [
-          10000000,
-          0.1
-        ],
-        [
-          20000000,
-          0.15
-        ],
-        [
-          50000000,
-          0.25
-        ],
-        [
-          null,
-          0.37
-        ]
-      ],
-      "display": "10/15/25/37 percent above 50 lakh / 1 crore / 2 crore / 5 crore",
-      "pages": [],
-      "source": "https://www.incometaxindia.gov.in/documents/20117/42998/First-Schedule",
-      "source_title": "Income Tax Department, First Schedule, Part I Paragraph A, surcharge and its marginal-relief provisos",
-      "source_date": "2025-12-26",
-      "verified": "2026-12-11",
-      "provenance": "primary",
-      "note": "Not carried by any page yet: the tax page blocks 50 lakh and above, which is the gap the surcharge leg closes. The First Schedule also caps surcharge on dividend and 111A/112/112A income at fifteen percent and gives marginal relief at each threshold. Effective date is the first day of the income year these figures apply to (FY 2025-26, assessed as AY 2026-27); verified against the Income-tax Act 2025, Act 30 of 2025, sections 202 and 156, and the First Schedule for the old regime. No page computes on this: the payslip page has no disability-ceiling field, and the income-tax page blocks income at Rs 50 lakh and above, so surcharge never applies there. It stays registered so that a page which starts using it has a dated source to point at.",
-      "check": {
-        "kind": "unfingerprintable",
-        "why": "incometaxindia.gov.in answers a scripted fetch with 403"
-      },
-      "used": false,
-      "recheck_after": "2027-03-30",
-      "recheck_why": "set by the Finance Act, assented each February or March; the next Act can move it, so the figure is re-read by the date the 2027 Act is expected rather than on a rolling clock"
-    },
-    {
-      "id": "gst.slab.merit",
-      "label": "GST merit rate",
-      "value": 5,
-      "display": "5",
-      "unit": "percent",
-      "provenance": "primary",
-      "source": "https://gstcouncil.gov.in/sites/default/files/2025-09/press_release_press_information_bureau.pdf",
-      "note": "Two-rate structure of 5% merit and 18% standard from 22 September 2025, replacing the 12% and 28% general slabs.",
-      "headline": "GST merit rate 5%",
-      "page_value": "5",
-      "source_title": "Recommendations of the 56th GST Council, 3 September 2025",
-      "source_date": "2025-09-03",
-      "pages": [
-        "gst-calculator.html"
-      ],
-      "verified": "2026-12-12",
-      "recheck_after": "2027-12-11",
-      "recheck_why": "revised by GST Council notification at its meetings, with no published schedule of future changes; a 12-month bound from the last confirmation"
-    },
-    {
-      "id": "gst.slab.standard",
-      "label": "GST standard rate",
-      "value": 18,
-      "display": "18",
-      "unit": "percent",
-      "provenance": "primary",
-      "source": "https://gstcouncil.gov.in/sites/default/files/2025-09/press_release_press_information_bureau.pdf",
-      "note": "Replaced the 12% and 28% general slabs from 22 September 2025.",
-      "headline": "GST standard rate 18%",
-      "page_value": "18",
-      "source_title": "Recommendations of the 56th GST Council, 3 September 2025",
-      "source_date": "2025-09-03",
-      "retired": [
-        {
-          "display": "12",
-          "value": 12,
-          "source": "2017 rate schedules",
-          "superseded": "2025-09-22"
-        },
-        {
-          "display": "28",
-          "value": 28,
-          "source": "2017 rate schedules",
-          "superseded": "2025-09-22"
-        }
-      ],
-      "pages": [
-        "gst-calculator.html"
-      ],
-      "verified": "2026-12-12",
-      "recheck_after": "2027-12-11",
-      "recheck_why": "revised by GST Council notification at its meetings, with no published schedule of future changes; a 12-month bound from the last confirmation"
-    },
-    {
-      "id": "gst.slab.demerit",
-      "label": "GST demerit rate",
-      "value": 40,
-      "display": "40",
-      "unit": "percent",
-      "provenance": "primary",
-      "source": "https://www.pib.gov.in/PressNoteDetails.aspx?ModuleId=3&NoteId=155151&id=155151&lang=2&reg=3",
-      "note": "Tobacco and pan masala moved from 28% to 40% on the retail sale price from 1 February 2026, compensation cess nil from that date.",
-      "headline": "40% demerit rate on pan masala, tobacco, aerated drinks and super-luxury goods",
-      "page_value": "40",
-      "source_title": "PIB press note on the 56th GST Council decisions, and Central Tax Notifications 19 and 20 of 2025",
-      "source_date": "2025-12-31",
-      "pages": [
-        "gst-calculator.html"
-      ],
-      "verified": "2026-12-12",
-      "recheck_after": "2027-12-11",
-      "recheck_why": "revised by GST Council notification at its meetings, with no published schedule of future changes; a 12-month bound from the last confirmation"
-    },
-    {
-      "id": "gst.slab.precious",
-      "label": "GST on precious metals and stones",
-      "value": 3,
-      "display": "3",
-      "unit": "percent",
-      "provenance": "primary",
-      "source": "https://gstcouncil.gov.in/sites/default/files/2025-09/press_release_press_information_bureau.pdf",
-      "note": "The 3% and 0.25% rates continue through the 2025 rationalisation.",
-      "headline": "3% on precious metals and stones, 0.25% on rough diamonds",
-      "page_value": "3",
-      "source_title": "Recommendations of the 56th GST Council, 3 September 2025",
-      "source_date": "2025-09-03",
-      "pages": [
-        "gst-calculator.html"
-      ],
-      "verified": "2026-12-12",
-      "recheck_after": "2027-12-11",
-      "recheck_why": "revised by GST Council notification at its meetings, with no published schedule of future changes; a 12-month bound from the last confirmation"
-    },
-    {
-      "id": "tds.194a.rate",
-      "label": "TDS on interest under section 194A",
-      "value": 10,
-      "display": "10",
-      "unit": "percent",
-      "headline": "TDS on deposit interest 10% where PAN is given",
-      "pages": [
-        "deposit-maturity-check.html",
-        "recurring-deposit-maturity-check.html"
-      ],
-      "page_value": "10",
-      "source": "https://traces61contents.tdscpc.gov.in/en/tds-2025-2026.html",
-      "source_title": "TRACES, TDS rates for financial year 2025-26, section 194A",
-      "source_date": "2025-04-01",
-      "verified": "2026-12-12",
-      "provenance": "primary",
-      "note": "Section 194A of the Income-tax Act 1961: interest other than interest on securities is taxed at source at 10% where a valid PAN is furnished.",
-      "recheck_after": "2027-03-30",
-      "recheck_why": "set by the Finance Act, assented each February or March; the next Act can move it, so the figure is re-read by the date the 2027 Act is expected rather than on a rolling clock"
-    },
-    {
-      "id": "tds.194a.noPan",
-      "label": "TDS on interest under section 194A where no PAN is furnished",
-      "value": 20,
-      "display": "20",
-      "unit": "percent",
-      "headline": "20% where no valid PAN",
-      "pages": [
-        "deposit-maturity-check.html",
-        "recurring-deposit-maturity-check.html"
-      ],
-      "page_value": "20",
-      "source": "https://traces61contents.tdscpc.gov.in/en/tds-2025-2026.html",
-      "source_title": "TRACES, TDS rates for financial year 2025-26, section 194A",
-      "source_date": "2025-04-01",
-      "verified": "2026-12-12",
-      "provenance": "primary",
-      "note": "The same table: 20% where the PAN is not furnished or is invalid.",
-      "recheck_after": "2027-03-30",
-      "recheck_why": "set by the Finance Act, assented each February or March; the next Act can move it, so the figure is re-read by the date the 2027 Act is expected rather than on a rolling clock"
-    },
-    {
-      "id": "pf.edli.rate",
-      "label": "EDLI contribution",
-      "value": 0.5,
-      "display": "0.5",
-      "unit": "percent of wages",
-      "headline": "EDLI 0.5%",
-      "pages": [
-        "payslip-deduction-check.html"
-      ],
-      "page_value": "0.5",
-      "source": "https://www.epfo.gov.in/wp-content/themes/epfo-child/assets/pdfs/ContributionRate.pdf",
-      "source_title": "EPFO contribution rate table (EDLI 0.5% with effect from 1 June 2018)",
-      "source_date": "2018-06-01",
-      "verified": "2026-12-12",
-      "provenance": "primary",
-      "note": "The EPFO table shows EDLI at 0.5% of wages, employer share.",
-      "recheck_after": "2027-12-11",
-      "recheck_why": "moves by gazette notification, with no published date for the next one; a 12-month bound from the last confirmation keeps a superseded figure from standing while not demanding a monthly re-read of a figure that cannot have moved"
-    },
-    {
-      "id": "pf.admin.rate",
-      "label": "EPF administrative charges",
-      "value": 0.5,
-      "display": "0.50",
-      "unit": "percent of wages",
-      "headline": "EPF administrative charges 0.50%",
-      "pages": [
-        "payslip-deduction-check.html"
-      ],
-      "page_value": "0.5",
-      "source": "https://www.epfo.gov.in/wp-content/themes/epfo-child/assets/pdfs/ContributionRate.pdf",
-      "source_title": "EPFO contribution rate table (administrative charges 0.50% with effect from 1 June 2018, minimum Rs 75 a month)",
-      "source_date": "2018-06-01",
-      "verified": "2026-12-12",
-      "provenance": "primary",
-      "note": "The same table: 0.50% of wages for EPF administrative charges, with a minimum monthly amount.",
-      "recheck_after": "2027-12-11",
-      "recheck_why": "moves by gazette notification, with no published date for the next one; a 12-month bound from the last confirmation keeps a superseded figure from standing while not demanding a monthly re-read of a figure that cannot have moved"
+     "display": "15,000",
+     "value": 15000,
+     "source": "S.O. 2702(E), 29 May 2026",
+     "superseded": "2026-09-17"
     }
-  ]
+   ],
+   "note": "The notification reads 'twenty five thousand (Rs 25,000) per month as the wage ceiling for the purposes of Chapter III', effective on publication. There are reports that Rs 15,000 under the 1952 Act and Rs 25,000 under Chapter III are both nominally in force with no reconciling instrument seen; the operative notification for a payroll calculator is S.O. 5109(E). The conflict is recorded here and not resolved.",
+   "instrument": "S.O. 5109(E) dated 17 September 2026, in supersession of S.O. 2702(E) dated 29 May 2026",
+   "instrument_made_under": "clause (89) of section 2 of the Code on Social Security, 2020 (36 of 2020), for the purposes of Chapter III",
+   "instrument_url": "https://egazette.labourcodesadvisor.com/state-notifications/central-notification-regarding-revision-of-wage-ceiling-rs-15-000-to-rs-25-000-for-the-purpose-of-chapter-iii-of-coss-epf-w-e-f-17.pdf",
+   "recheck_after": "2027-12-11",
+   "recheck_why": "moves by gazette notification, with no published date for the next one; a 12-month bound from the last confirmation keeps a superseded figure from standing while not demanding a monthly re-read of a figure that cannot have moved"
+  },
+  {
+   "id": "pf.eps.cap",
+   "label": "EPS cap",
+   "value": 2083,
+   "display": "2,083",
+   "unit": "rupees a month",
+   "headline": "EPS cap ₹2,083 a month",
+   "pages": [
+    "payslip-deduction-check.html"
+   ],
+   "page_value": "2,083",
+   "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2313829&lang=2&reg=3",
+   "source_title": "PIB release, 23 September 2026, on the EPS maximum moving to Rs 2,083",
+   "source_date": "2026-09-23",
+   "verified": "2026-12-11",
+   "provenance": "primary",
+   "check": {
+    "kind": "unfingerprintable",
+    "why": "the PIB release page carries per-request markup, so a byte hash is not a stable identity; the sentence \"2,083 per month\" was read through web_fetch on 11 December 2026"
+   },
+   "retired": [
+    {
+     "display": "1,250",
+     "value": 1250,
+     "source": "8.33 percent of the Rs 15,000 ceiling",
+     "superseded": "2026-09-17"
+    }
+   ],
+   "note": "8.33 percent of the Rs 25,000 ceiling, rounded to the rupee as the EPFO sheet rounds it.",
+   "recheck_after": "2027-12-11",
+   "recheck_why": "moves by gazette notification, with no published date for the next one; a 12-month bound from the last confirmation keeps a superseded figure from standing while not demanding a monthly re-read of a figure that cannot have moved"
+  },
+  {
+   "id": "esi.employee.rate",
+   "label": "ESI employee rate",
+   "value": 0.75,
+   "display": "0.75",
+   "unit": "percent of ESI wages",
+   "pages": [
+    "payslip-deduction-check.html"
+   ],
+   "page_value": "0.75",
+   "source": "https://esic.gov.in/contribution",
+   "source_title": "ESIC, contribution rates (0.75 percent employee, 3.25 percent employer, w.e.f. 01.07.2019)",
+   "source_date": "2019-07-01",
+   "verified": "2026-12-11",
+   "provenance": "primary",
+   "check": {
+    "kind": "unfingerprintable",
+    "why": "esic.gov.in timed out to a scripted fetch on 11 December 2026; read it through web_fetch"
+   },
+   "recheck_after": "2027-12-11",
+   "recheck_why": "moves by gazette notification, with no published date for the next one; a 12-month bound from the last confirmation keeps a superseded figure from standing while not demanding a monthly re-read of a figure that cannot have moved"
+  },
+  {
+   "id": "esi.employer.rate",
+   "label": "ESI employer rate",
+   "value": 3.25,
+   "display": "3.25",
+   "unit": "percent of ESI wages",
+   "pages": [
+    "payslip-deduction-check.html"
+   ],
+   "source": "https://esic.gov.in/contribution",
+   "source_title": "ESIC, contribution rates",
+   "source_date": "2019-07-01",
+   "verified": "2026-12-11",
+   "provenance": "primary",
+   "check": {
+    "kind": "unfingerprintable",
+    "why": "esic.gov.in timed out to a scripted fetch"
+   },
+   "page_value": "3.25",
+   "headline": "ESI employer rate 3.25%",
+   "recheck_after": "2027-12-11",
+   "recheck_why": "moves by gazette notification, with no published date for the next one; a 12-month bound from the last confirmation keeps a superseded figure from standing while not demanding a monthly re-read of a figure that cannot have moved"
+  },
+  {
+   "id": "esi.ceiling",
+   "label": "ESI wage ceiling",
+   "value": 21000,
+   "display": "21,000",
+   "unit": "rupees a month",
+   "pages": [
+    "payslip-deduction-check.html"
+   ],
+   "page_value": "21,000",
+   "source": "https://esic.gov.in/attachments/publicationfile/Standard_Note_on_ESI_Scheme_as_on_01_01_2026_1791271940.pdf",
+   "source_title": "ESIC, Standard Note on the ESI Scheme as on 01.01.2026",
+   "source_date": "2026-01-01",
+   "verified": "2026-12-11",
+   "provenance": "primary",
+   "check": {
+    "kind": "unfingerprintable",
+    "why": "esic.gov.in timed out to a scripted fetch"
+   },
+   "recheck_after": "2027-12-11",
+   "recheck_why": "moves by gazette notification, with no published date for the next one; a 12-month bound from the last confirmation keeps a superseded figure from standing while not demanding a monthly re-read of a figure that cannot have moved"
+  },
+  {
+   "id": "esi.disability.ceiling",
+   "label": "ESI ceiling for an employee with disability",
+   "value": 25000,
+   "display": "25,000",
+   "unit": "rupees a month",
+   "pages": [],
+   "source": "https://esic.gov.in/attachments/publicationfile/Standard_Note_on_ESI_Scheme_as_on_01_01_2026_1791271940.pdf",
+   "source_title": "ESIC, Standard Note on the ESI Scheme as on 01.01.2026",
+   "source_date": "2026-01-01",
+   "verified": "2026-12-11",
+   "provenance": "primary",
+   "check": {
+    "kind": "unfingerprintable",
+    "why": "esic.gov.in timed out to a scripted fetch"
+   },
+   "used": false,
+   "note": "No page computes on this: the payslip page has no disability-ceiling field, and the income-tax page blocks income at Rs 50 lakh and above, so surcharge never applies there. It stays registered so that a page which starts using it has a dated source to point at.",
+   "recheck_after": "2027-12-11",
+   "recheck_why": "moves by gazette notification, with no published date for the next one; a 12-month bound from the last confirmation keeps a superseded figure from standing while not demanding a monthly re-read of a figure that cannot have moved"
+  },
+  {
+   "id": "gratuity.days",
+   "label": "gratuity days a year",
+   "value": 15,
+   "display": "15",
+   "unit": "days' wages for each completed year",
+   "headline": "gratuity 15 days a year on a 26-day month",
+   "pages": [
+    "full-and-final-settlement.html"
+   ],
+   "page_value": "15/26",
+   "source": "https://www.labour.gov.in/static/uploads/2025/06/23e3be0e31de495acd1698ed85007ec1.pdf",
+   "source_title": "Payment of Gratuity Act, 1972, section 4(2) and its Explanation",
+   "source_date": "1972-08-21",
+   "verified": "2026-12-11",
+   "provenance": "primary",
+   "check": {
+    "kind": "sha256",
+    "sha256": "1c39f70ef567db0bb2bc69b4366fb9d7ad5efc257397c0af4da745251930c839",
+    "bytes": 243158
+   },
+   "recheck_after": "2027-12-11",
+   "recheck_why": "moves by gazette notification, with no published date for the next one; a 12-month bound from the last confirmation keeps a superseded figure from standing while not demanding a monthly re-read of a figure that cannot have moved"
+  },
+  {
+   "id": "gratuity.ceiling",
+   "label": "gratuity ceiling",
+   "value": 2000000,
+   "display": "20,00,000",
+   "unit": "rupees, the most that is payable to one employee",
+   "headline": "gratuity ceiling ₹20,00,000",
+   "pages": [
+    "full-and-final-settlement.html"
+   ],
+   "page_value": "20,00,000",
+   "source": "https://labour.tn.gov.in/pdf/archives/Govt-increases-maximum-gratuity-limit.pdf",
+   "source_title": "S.O. 1420(E), Ministry of Labour and Employment, 29 March 2018, under section 4(3) of the Payment of Gratuity Act, 1972",
+   "source_date": "2018-03-29",
+   "verified": "2026-12-11",
+   "provenance": "primary",
+   "check": {
+    "kind": "sha256",
+    "sha256": "2fd3b93d085ed73247a812379cda7f56b01300817b220ccbce1d64ad3fdba366",
+    "bytes": 20135
+   },
+   "note": "Section 4(3) as it now stands reads 'shall not exceed such amount as may be notified by the Central Government from time to time' (substituted by Act 12 of 2018 for a fixed ten lakh). S.O. 1420(E) is the notification that sets the amount at twenty lakh rupees. The cap is on what is payable, not on what accrues.",
+   "page_must_contain": [
+    "2000000n * 100n"
+   ],
+   "recheck_after": "2027-12-11",
+   "recheck_why": "moves by gazette notification, with no published date for the next one; a 12-month bound from the last confirmation keeps a superseded figure from standing while not demanding a monthly re-read of a figure that cannot have moved"
+  },
+  {
+   "id": "hra.metro.rate",
+   "label": "HRA metro share of salary",
+   "value": 50,
+   "display": "50",
+   "unit": "percent, the metro limb of the least-of-three",
+   "pages": [
+    "hra-exemption.html"
+   ],
+   "page_value": "50",
+   "source": "https://www.incometaxindia.gov.in/w/schedule_10_13a",
+   "source_title": "Income Tax Department, Schedule 10(13A) with Rule 2A",
+   "source_date": "2026-12-11",
+   "verified": "2026-12-11",
+   "provenance": "primary",
+   "check": {
+    "kind": "unfingerprintable",
+    "why": "incometaxindia.gov.in answers a scripted fetch with 403; read it through web_fetch"
+   },
+   "headline": "HRA least of three: 50 percent of salary in a metro, 40 percent elsewhere, rent less 10 percent of salary",
+   "recheck_after": "2027-03-30",
+   "recheck_why": "set by the Finance Act, assented each February or March; the next Act can move it, so the figure is re-read by the date the 2027 Act is expected rather than on a rolling clock"
+  },
+  {
+   "id": "hra.nonmetro.rate",
+   "label": "HRA non-metro share of salary",
+   "value": 40,
+   "display": "40",
+   "unit": "percent, the non-metro limb",
+   "pages": [
+    "hra-exemption.html"
+   ],
+   "page_value": "40",
+   "source": "https://www.incometaxindia.gov.in/w/schedule_10_13a",
+   "source_title": "Income Tax Department, Schedule 10(13A) with Rule 2A",
+   "source_date": "2026-12-11",
+   "verified": "2026-12-11",
+   "provenance": "primary",
+   "check": {
+    "kind": "unfingerprintable",
+    "why": "incometaxindia.gov.in answers a scripted fetch with 403"
+   },
+   "recheck_after": "2027-03-30",
+   "recheck_why": "set by the Finance Act, assented each February or March; the next Act can move it, so the figure is re-read by the date the 2027 Act is expected rather than on a rolling clock"
+  },
+  {
+   "id": "hra.salary.rate",
+   "label": "HRA rent-over-salary deduction",
+   "value": 10,
+   "display": "10",
+   "unit": "percent of salary, subtracted from rent",
+   "pages": [
+    "hra-exemption.html"
+   ],
+   "page_value": "10",
+   "source": "https://www.incometaxindia.gov.in/w/schedule_10_13a",
+   "source_title": "Income Tax Department, Schedule 10(13A) with Rule 2A",
+   "source_date": "2026-12-11",
+   "verified": "2026-12-11",
+   "provenance": "primary",
+   "check": {
+    "kind": "unfingerprintable",
+    "why": "incometaxindia.gov.in answers a scripted fetch with 403"
+   },
+   "recheck_after": "2027-03-30",
+   "recheck_why": "set by the Finance Act, assented each February or March; the next Act can move it, so the figure is re-read by the date the 2027 Act is expected rather than on a rolling clock"
+  },
+  {
+   "id": "tax.old.slabs",
+   "label": "old-regime slabs",
+   "value": [
+    [
+     250000,
+     0
+    ],
+    [
+     500000,
+     0.05
+    ],
+    [
+     1000000,
+     0.2
+    ],
+    [
+     null,
+     0.3
+    ]
+   ],
+   "display": "2.5/5/10 lakh at 5/20/30 percent",
+   "headline": "old-regime slabs 2.5/5/10 lakh at 5/20/30 percent",
+   "pages": [
+    "india-income-tax-ay2026-27.html"
+   ],
+   "page_must_contain": [
+    "[[250000,0],[500000,.05],[1000000,.2],[Infinity,.3]]"
+   ],
+   "source": "https://egazette.gov.in/WriteReadData/2026/271439.pdf",
+   "source_title": "Finance Act, 2026 (No. 4 of 2026), section 3(1) and First Schedule, Part I-B, Paragraph A(I): income-tax under the Income-tax Act, 2025 for the tax year commencing 1 April 2026, resident individual under sixty",
+   "source_date": "2026-03-30",
+   "verified": "2026-12-12",
+   "provenance": "primary",
+   "instrument": "the Finance Act, 2026",
+   "recheck_why": "set by the Finance Act, assented each February or March; the next Act can move it, so the figure is re-read by the date the 2027 Act is expected rather than on a rolling clock",
+   "check": {
+    "kind": "unfingerprintable",
+    "why": "egazette.gov.in serves the gazette PDF over a certificate chain curl rejects; read with curl -k and pdftotext on 12 December 2026"
+   },
+   "note": "Applies to the tax year beginning 1 April 2026 (FY 2026-27) and to the assessment year beginning 1 April 2026 (FY 2025-26): the two Acts carry identical tables, the Finance Act, 2026 in Part I-B for the old regime and the Income-tax Act, 2025 in sections 202 and 156 for the new, so one figure answers either year. Read from the gazette texts on 12 December 2026.",
+   "recheck_after": "2027-03-30"
+  },
+  {
+   "id": "tax.new.slabs",
+   "label": "new-regime slabs, section 115BAC",
+   "value": [
+    [
+     400000,
+     0
+    ],
+    [
+     800000,
+     0.05
+    ],
+    [
+     1200000,
+     0.1
+    ],
+    [
+     1600000,
+     0.15
+    ],
+    [
+     2000000,
+     0.2
+    ],
+    [
+     2400000,
+     0.25
+    ],
+    [
+     null,
+     0.3
+    ]
+   ],
+   "display": "4/8/12/16/20/24 lakh at 5/10/15/20/25/30 percent",
+   "headline": "new-regime slabs 4/8/12/16/20/24 lakh",
+   "pages": [
+    "india-income-tax-ay2026-27.html"
+   ],
+   "page_must_contain": [
+    "[[400000,0],[800000,.05],[1200000,.10],[1600000,.15],[2000000,.20],[2400000,.25],[Infinity,.3]]"
+   ],
+   "source": "https://egazette.gov.in/WriteReadData/2025/265620.pdf",
+   "source_title": "Income-tax Act, 2025 (Act 30 of 2025), section 202(1): the seven new-regime bands",
+   "source_date": "2025-08-22",
+   "verified": "2026-12-12",
+   "provenance": "primary",
+   "instrument": "the Income-tax Act, 2025",
+   "recheck_why": "set by the Finance Act, assented each February or March; the next Act can move it, so the figure is re-read by the date the 2027 Act is expected rather than on a rolling clock",
+   "check": {
+    "kind": "unfingerprintable",
+    "why": "egazette.gov.in serves the gazette PDF over a certificate chain curl rejects; read with curl -k and pdftotext, page 227 of the gazette, on 12 December 2026"
+   },
+   "short": "the new-regime slabs",
+   "note": "Applies to the tax year beginning 1 April 2026 (FY 2026-27) and to the assessment year beginning 1 April 2026 (FY 2025-26): the two Acts carry identical tables, the Finance Act, 2026 in Part I-B for the old regime and the Income-tax Act, 2025 in sections 202 and 156 for the new, so one figure answers either year. Read from the gazette texts on 12 December 2026.",
+   "recheck_after": "2027-03-30"
+  },
+  {
+   "id": "tax.87a.new",
+   "label": "section 87A rebate, new regime",
+   "value": {
+    "limit": 1200000,
+    "cap": 60000
+   },
+   "display": "60,000 up to 12,00,000",
+   "headline": "87A rebate 60,000 up to 12,00,000",
+   "pages": [
+    "india-income-tax-ay2026-27.html"
+   ],
+   "page_must_contain": [
+    "income<=1200000",
+    "Math.min(raw,60000)"
+   ],
+   "source": "https://egazette.gov.in/WriteReadData/2025/265620.pdf",
+   "source_title": "Income-tax Act, 2025 (Act 30 of 2025), section 156(2): the rebate of the lower of 100 per cent or Rs 60,000 up to Rs 12,00,000",
+   "source_date": "2025-08-22",
+   "verified": "2026-12-12",
+   "provenance": "primary",
+   "instrument": "the Income-tax Act, 2025",
+   "recheck_why": "set by the Finance Act, assented each February or March; the next Act can move it, so the figure is re-read by the date the 2027 Act is expected rather than on a rolling clock",
+   "check": {
+    "kind": "unfingerprintable",
+    "why": "egazette.gov.in serves the gazette PDF over a certificate chain curl rejects; read with curl -k and pdftotext on 12 December 2026"
+   },
+   "short": "the 87A rebate for the new regime",
+   "note": "Applies to the tax year beginning 1 April 2026 (FY 2026-27) and to the assessment year beginning 1 April 2026 (FY 2025-26): the two Acts carry identical tables, the Finance Act, 2026 in Part I-B for the old regime and the Income-tax Act, 2025 in sections 202 and 156 for the new, so one figure answers either year. Read from the gazette texts on 12 December 2026.",
+   "recheck_after": "2027-03-30"
+  },
+  {
+   "id": "tax.87a.old",
+   "label": "section 87A rebate, old regime",
+   "value": {
+    "limit": 500000,
+    "cap": 12500
+   },
+   "display": "12,500 up to 5,00,000",
+   "pages": [
+    "india-income-tax-ay2026-27.html"
+   ],
+   "page_must_contain": [
+    "income<=500000",
+    "Math.min(raw,12500)"
+   ],
+   "source": "https://egazette.gov.in/WriteReadData/2025/265620.pdf",
+   "source_title": "Income-tax Act, 2025 (Act 30 of 2025), section 156(1): the rebate of the lower of 100 per cent or Rs 12,500 up to Rs 5,00,000",
+   "source_date": "2025-08-22",
+   "verified": "2026-12-12",
+   "provenance": "primary",
+   "instrument": "the Income-tax Act, 2025",
+   "recheck_why": "set by the Finance Act, assented each February or March; the next Act can move it, so the figure is re-read by the date the 2027 Act is expected rather than on a rolling clock",
+   "check": {
+    "kind": "unfingerprintable",
+    "why": "egazette.gov.in serves the gazette PDF over a certificate chain curl rejects; read with curl -k and pdftotext on 12 December 2026"
+   },
+   "short": "the 87A rebate for the old regime",
+   "note": "Applies to the tax year beginning 1 April 2026 (FY 2026-27) and to the assessment year beginning 1 April 2026 (FY 2025-26): the two Acts carry identical tables, the Finance Act, 2026 in Part I-B for the old regime and the Income-tax Act, 2025 in sections 202 and 156 for the new, so one figure answers either year. Read from the gazette texts on 12 December 2026.",
+   "recheck_after": "2027-03-30"
+  },
+  {
+   "id": "tax.cess",
+   "label": "health and education cess",
+   "value": 4,
+   "display": "4",
+   "unit": "percent of tax plus surcharge",
+   "headline": "cess 4 percent",
+   "pages": [
+    "india-income-tax-ay2026-27.html"
+   ],
+   "page_must_contain": [
+    "cess=tax*.04"
+   ],
+   "source": "https://egazette.gov.in/WriteReadData/2026/271439.pdf",
+   "source_title": "Finance Act, 2026 (No. 4 of 2026), section 3(15): Health and Education Cess on income-tax at 4 per cent of income-tax and surcharge",
+   "source_date": "2026-03-30",
+   "verified": "2026-12-12",
+   "provenance": "primary",
+   "instrument": "the Finance Act, 2026",
+   "recheck_why": "set by the Finance Act, assented each February or March; the next Act can move it, so the figure is re-read by the date the 2027 Act is expected rather than on a rolling clock",
+   "check": {
+    "kind": "unfingerprintable",
+    "why": "egazette.gov.in serves the gazette PDF over a certificate chain curl rejects; read with curl -k and pdftotext on 12 December 2026"
+   },
+   "short": "the cess",
+   "note": "Applies to the tax year beginning 1 April 2026 (FY 2026-27) and to the assessment year beginning 1 April 2026 (FY 2025-26): the two Acts carry identical tables, the Finance Act, 2026 in Part I-B for the old regime and the Income-tax Act, 2025 in sections 202 and 156 for the new, so one figure answers either year. Read from the gazette texts on 12 December 2026.",
+   "recheck_after": "2027-03-30"
+  },
+  {
+   "id": "tax.surcharge.bands",
+   "label": "surcharge bands on income-tax for an individual",
+   "value": [
+    [
+     5000000,
+     0
+    ],
+    [
+     10000000,
+     0.1
+    ],
+    [
+     20000000,
+     0.15
+    ],
+    [
+     50000000,
+     0.25
+    ],
+    [
+     null,
+     0.37
+    ]
+   ],
+   "display": "10/15/25/37 percent above 50 lakh / 1 crore / 2 crore / 5 crore",
+   "pages": [],
+   "source": "https://egazette.gov.in/WriteReadData/2026/271439.pdf",
+   "source_title": "Finance Act, 2026 (No. 4 of 2026), First Schedule, Part I-B, Paragraph F, Table 1 Sl. No. 1: surcharge on income-tax for every individual, with the Table 2 marginal-relief formula",
+   "source_date": "2026-03-31",
+   "verified": "2026-12-12",
+   "provenance": "primary",
+   "note": "Read from the gazette text on 12 December 2026. Ten per cent where total income exceeds Rs 50,00,000, fifteen above Rs 1,00,00,000, twenty-five above Rs 2,00,00,000, thirty-seven above Rs 5,00,00,000, with a fifteen per cent cap on the income-tax attributable to dividend income and capital gains under ss.196, 197 and 198, and marginal relief at each threshold by Wn = Un + Vn. No page computes on this yet: the income-tax page blocks at Rs 50 lakh and the salary slip page refuses the tax check above the same line. The previous citation here was a First Schedule PDF dated 2025-12-26 for FY 2025-26 under the 1961 Act, which was the wrong instrument for this year even though the band values agreed. One finding recorded with this entry: the 1961 Act gave the new regime its own surcharge row stopping at twenty-five per cent (s.115BAC, Part I-A of the 2026 Act First Schedule), and Part I-B carries one row for every individual running to thirty-seven per cent with no such row, so on the face of these two instruments the cap did not survive the rewrite. Scope: the text of the two instruments only, not rules, notifications or circulars under them, and not the 2027 Act.",
+   "check": {
+    "kind": "unfingerprintable",
+    "why": "incometaxindia.gov.in answers a scripted fetch with 403"
+   },
+   "used": false,
+   "recheck_after": "2027-03-30",
+   "recheck_why": "set by the Finance Act, assented each February or March; the next Act can move it, so the figure is re-read by the date the 2027 Act is expected rather than on a rolling clock"
+  },
+  {
+   "id": "gst.slab.merit",
+   "label": "GST merit rate",
+   "value": 5,
+   "display": "5",
+   "unit": "percent",
+   "provenance": "primary",
+   "source": "https://gstcouncil.gov.in/sites/default/files/2025-09/press_release_press_information_bureau.pdf",
+   "note": "Two-rate structure of 5% merit and 18% standard from 22 September 2025, replacing the 12% and 28% general slabs.",
+   "headline": "GST merit rate 5%",
+   "page_value": "5",
+   "source_title": "Recommendations of the 56th GST Council, 3 September 2025",
+   "source_date": "2025-09-03",
+   "pages": [
+    "gst-calculator.html"
+   ],
+   "verified": "2026-12-12",
+   "recheck_after": "2027-12-11",
+   "recheck_why": "revised by GST Council notification at its meetings, with no published schedule of future changes; a 12-month bound from the last confirmation"
+  },
+  {
+   "id": "gst.slab.standard",
+   "label": "GST standard rate",
+   "value": 18,
+   "display": "18",
+   "unit": "percent",
+   "provenance": "primary",
+   "source": "https://gstcouncil.gov.in/sites/default/files/2025-09/press_release_press_information_bureau.pdf",
+   "note": "Replaced the 12% and 28% general slabs from 22 September 2025.",
+   "headline": "GST standard rate 18%",
+   "page_value": "18",
+   "source_title": "Recommendations of the 56th GST Council, 3 September 2025",
+   "source_date": "2025-09-03",
+   "retired": [
+    {
+     "display": "12",
+     "value": 12,
+     "source": "2017 rate schedules",
+     "superseded": "2025-09-22"
+    },
+    {
+     "display": "28",
+     "value": 28,
+     "source": "2017 rate schedules",
+     "superseded": "2025-09-22"
+    }
+   ],
+   "pages": [
+    "gst-calculator.html"
+   ],
+   "verified": "2026-12-12",
+   "recheck_after": "2027-12-11",
+   "recheck_why": "revised by GST Council notification at its meetings, with no published schedule of future changes; a 12-month bound from the last confirmation"
+  },
+  {
+   "id": "gst.slab.demerit",
+   "label": "GST demerit rate",
+   "value": 40,
+   "display": "40",
+   "unit": "percent",
+   "provenance": "primary",
+   "source": "https://www.pib.gov.in/PressNoteDetails.aspx?ModuleId=3&NoteId=155151&id=155151&lang=2&reg=3",
+   "note": "Tobacco and pan masala moved from 28% to 40% on the retail sale price from 1 February 2026, compensation cess nil from that date.",
+   "headline": "40% demerit rate on pan masala, tobacco, aerated drinks and super-luxury goods",
+   "page_value": "40",
+   "source_title": "PIB press note on the 56th GST Council decisions, and Central Tax Notifications 19 and 20 of 2025",
+   "source_date": "2025-12-31",
+   "pages": [
+    "gst-calculator.html"
+   ],
+   "verified": "2026-12-12",
+   "recheck_after": "2027-12-11",
+   "recheck_why": "revised by GST Council notification at its meetings, with no published schedule of future changes; a 12-month bound from the last confirmation"
+  },
+  {
+   "id": "gst.slab.precious",
+   "label": "GST on precious metals and stones",
+   "value": 3,
+   "display": "3",
+   "unit": "percent",
+   "provenance": "primary",
+   "source": "https://gstcouncil.gov.in/sites/default/files/2025-09/press_release_press_information_bureau.pdf",
+   "note": "The 3% and 0.25% rates continue through the 2025 rationalisation.",
+   "headline": "3% on precious metals and stones, 0.25% on rough diamonds",
+   "page_value": "3",
+   "source_title": "Recommendations of the 56th GST Council, 3 September 2025",
+   "source_date": "2025-09-03",
+   "pages": [
+    "gst-calculator.html"
+   ],
+   "verified": "2026-12-12",
+   "recheck_after": "2027-12-11",
+   "recheck_why": "revised by GST Council notification at its meetings, with no published schedule of future changes; a 12-month bound from the last confirmation"
+  },
+  {
+   "id": "tds.194a.rate",
+   "label": "TDS on interest under section 194A",
+   "value": 10,
+   "display": "10",
+   "unit": "percent",
+   "headline": "TDS on deposit interest 10% where PAN is given",
+   "pages": [
+    "deposit-maturity-check.html",
+    "recurring-deposit-maturity-check.html"
+   ],
+   "page_value": "10",
+   "source": "https://traces61contents.tdscpc.gov.in/en/tds-2025-2026.html",
+   "source_title": "TRACES, TDS rates for financial year 2025-26, section 194A",
+   "source_date": "2025-04-01",
+   "verified": "2026-12-12",
+   "provenance": "primary",
+   "note": "Section 194A of the Income-tax Act 1961: interest other than interest on securities is taxed at source at 10% where a valid PAN is furnished.",
+   "recheck_after": "2027-03-30",
+   "recheck_why": "set by the Finance Act, assented each February or March; the next Act can move it, so the figure is re-read by the date the 2027 Act is expected rather than on a rolling clock"
+  },
+  {
+   "id": "tds.194a.noPan",
+   "label": "TDS on interest under section 194A where no PAN is furnished",
+   "value": 20,
+   "display": "20",
+   "unit": "percent",
+   "headline": "20% where no valid PAN",
+   "pages": [
+    "deposit-maturity-check.html",
+    "recurring-deposit-maturity-check.html"
+   ],
+   "page_value": "20",
+   "source": "https://traces61contents.tdscpc.gov.in/en/tds-2025-2026.html",
+   "source_title": "TRACES, TDS rates for financial year 2025-26, section 194A",
+   "source_date": "2025-04-01",
+   "verified": "2026-12-12",
+   "provenance": "primary",
+   "note": "The same table: 20% where the PAN is not furnished or is invalid.",
+   "recheck_after": "2027-03-30",
+   "recheck_why": "set by the Finance Act, assented each February or March; the next Act can move it, so the figure is re-read by the date the 2027 Act is expected rather than on a rolling clock"
+  },
+  {
+   "id": "pf.edli.rate",
+   "label": "EDLI contribution",
+   "value": 0.5,
+   "display": "0.5",
+   "unit": "percent of wages",
+   "headline": "EDLI 0.5%",
+   "pages": [
+    "payslip-deduction-check.html"
+   ],
+   "page_value": "0.5",
+   "source": "https://www.epfo.gov.in/wp-content/themes/epfo-child/assets/pdfs/ContributionRate.pdf",
+   "source_title": "EPFO contribution rate table (EDLI 0.5% with effect from 1 June 2018)",
+   "source_date": "2018-06-01",
+   "verified": "2026-12-12",
+   "provenance": "primary",
+   "note": "The EPFO table shows EDLI at 0.5% of wages, employer share.",
+   "recheck_after": "2027-12-11",
+   "recheck_why": "moves by gazette notification, with no published date for the next one; a 12-month bound from the last confirmation keeps a superseded figure from standing while not demanding a monthly re-read of a figure that cannot have moved"
+  },
+  {
+   "id": "pf.admin.rate",
+   "label": "EPF administrative charges",
+   "value": 0.5,
+   "display": "0.50",
+   "unit": "percent of wages",
+   "headline": "EPF administrative charges 0.50%",
+   "pages": [
+    "payslip-deduction-check.html"
+   ],
+   "page_value": "0.5",
+   "source": "https://www.epfo.gov.in/wp-content/themes/epfo-child/assets/pdfs/ContributionRate.pdf",
+   "source_title": "EPFO contribution rate table (administrative charges 0.50% with effect from 1 June 2018, minimum Rs 75 a month)",
+   "source_date": "2018-06-01",
+   "verified": "2026-12-12",
+   "provenance": "primary",
+   "note": "The same table: 0.50% of wages for EPF administrative charges, with a minimum monthly amount.",
+   "recheck_after": "2027-12-11",
+   "recheck_why": "moves by gazette notification, with no published date for the next one; a 12-month bound from the last confirmation keeps a superseded figure from standing while not demanding a monthly re-read of a figure that cannot have moved"
+  }
+ ]
 }
