@@ -1,0 +1,334 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="nav" content="Money and loans">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice cash now: factoring, a customer discount, or waiting</title>
+<meta name="description" content="Compare factoring an invoice, offering the customer a discount to pay today, and waiting: cash today, cash at collection, total received and the annualised cost of the early money. Private, no sign-up.">
+<link rel="canonical" href="https://aeiouvcode.github.io/micro-tools/invoice-cash-now.html">
+<style>
+:root{--bg:#f6f5ef;--ink:#2d3227;--muted:#69705f;--accent:#746a38;--line:#e1e0cf;--card:#fff;--bad:#8d2b2b}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:680px;margin:auto;padding:28px 18px 56px}
+h1{font-size:1.5rem;line-height:1.2;margin:0}
+.sub{color:var(--muted);margin:6px 0 20px}
+h2{font-size:1.06rem;margin:26px 0 8px}
+label{display:block;font-size:16px;font-weight:650;margin:14px 0 5px}
+input,select,textarea,button{font:inherit;min-height:48px;border-radius:10px}
+input,select{width:100%;background:#fff;border:1px solid var(--line);color:var(--ink);padding:11px 12px;font-size:16px}
+.card{padding:14px;border:1px solid var(--line);border-radius:13px;background:#fff}
+.card small{display:block;color:var(--muted);font-size:.79rem}
+.card strong{display:block;font-size:1.2rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.note{color:var(--muted);font-size:.88rem}
+.err{color:var(--bad);min-height:20px;font-size:.9rem;margin:6px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{padding:8px 5px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+#statement{display:block;width:100%;min-height:170px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto;resize:vertical}
+footer{color:var(--muted);font-size:.77rem;margin-top:30px}
+.about{font-size:.91rem;margin-top:30px}
+@media(max-width:430px){.grid{grid-template-columns:1fr}}
+@media(max-width:410px){.grid{gap:7px}.card{padding:10px}.card strong{font-size:1.05rem}
+  table{font-size:.8rem}th,td{padding:7px 3px;overflow-wrap:anywhere}
+  thead{display:none}
+  #options tr{display:grid;grid-template-columns:1fr;gap:2px;padding:10px 0;border-bottom:1px solid var(--line)}
+  #options td{border:0;padding:0;text-align:left}
+  #options td:first-child{font-weight:650;margin-bottom:2px}
+  #options td:nth-child(2)::before{content:'Cash today  ';color:var(--muted)}
+  #options td:nth-child(3)::before{content:'At collection  ';color:var(--muted)}
+  #options td:nth-child(4)::before{content:'Total  ';color:var(--muted)}
+  #options td:nth-child(5)::before{content:'Annualised  ';color:var(--muted)}}
+</style><style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.82rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}</style>
+</head><body><main class="wrap">
+<h1>Invoice cash now</h1>
+<p class="sub">Factor the invoice, offer the customer a discount to pay today, or wait. Three ways to be paid, and they do not pay the same money at the same time.</p>
+<h2>The invoice and the terms</h2>
+<p class="note">These figures are a worked example, not a quote. The fee is charged on the invoice face value, not on the advance. Enter the terms in your own agreement.</p>
+<div class="grid">
+  <div><label for="face">Invoice face value (&#8377;)</label><input id="face" inputmode="decimal" value="100000"></div>
+  <div><label for="advance">Advance, per cent of the invoice</label><input id="advance" inputmode="decimal" value="80"></div>
+  <div><label for="days">Customer pays after, days</label><input id="days" inputmode="numeric" value="45"></div>
+  <div><label for="rate">Fee, per cent of the invoice per block</label><input id="rate" inputmode="decimal" value="2"></div>
+  <div><label for="block">Fee block, days</label><input id="block" inputmode="numeric" value="30"></div>
+  <div><label for="upfront">Fee withheld upfront (&#8377;)</label><input id="upfront" inputmode="decimal" value="500"></div>
+  <div><label for="discount">Discount offered for paying today, per cent</label><input id="discount" inputmode="decimal" value="1.5"></div>
+  <div><label for="mode">How fee blocks are billed</label>
+    <select id="mode"><option value="started">Every block started, charged in full</option><option value="daily">Pro rata by the day</option></select></div>
+</div>
+<p class="err" id="err" role="status"></p>
+
+<h2>What each way pays</h2>
+<div class="card" aria-live="polite">
+  <small id="verdictLabel">Cash today, and what the early money costs</small>
+  <strong id="verdictFigure">&#8212;</strong>
+  <small id="verdictNote">Fill the terms and the comparison appears here.</small>
+</div>
+<table><thead><tr><th>Option</th><th>Cash today</th><th>At collection</th><th>Total</th><th>Annualised cost</th></tr></thead><tbody id="options"></tbody></table>
+<p class="note" id="caution"></p>
+
+<h2>If the customer pays later</h2>
+<p class="note">Every other term held fixed, so this is the cost of the delay alone. A block-billed fee steps up at each block boundary, which is why the annualised figure can fall as the delay grows.</p>
+<table><thead><tr><th>Day</th><th>Factor fees</th><th>Reserve released</th><th>Annualised</th></tr></thead><tbody id="delay"></tbody></table>
+
+<h2>The figures, to keep</h2>
+<textarea id="statement" readonly placeholder="The figures appear here once the terms are in."></textarea>
+
+<section class="about">
+<h2>How the annualised figure is worked out</h2>
+<p>Factoring pays you part of the invoice today and the rest when the customer pays, keeping a fee. A discount gets you almost all of it today in exchange for giving up a percentage. Waiting gets you all of it later and nothing today. The <strong>annualised equivalent</strong> compounds the cost over the funding period: <strong>(1 + cost / cash today)<sup>365 / days</sup> &#8722; 1</strong>. It exists to make a 45-day fee comparable with a yearly one, not to describe a lender's APR, an investment return, or a series of transactions.</p>
+<p>The fee is charged on the <strong>invoice face value</strong>, not on the advance, and a block-billed fee charges every block started in full. Both are stated in the table above because both change the answer.</p>
+<p><strong>Not modelled, and said plainly:</strong> a fee charged on the advance instead of the invoice, taxes, minimum-volume and tiered pricing, disputes, default, recourse buybacks, and the fact that a customer may decline the discount. The discount option assumes the customer takes it and pays today.</p>
+<style>.crosslink{border-left:3px solid var(--accent);padding:10px 0 10px 14px;margin:16px 0}.crosslink a{color:var(--accent)}</style>
+<p class="crosslink" id="crosslink"><strong>Borrowing instead?</strong> The <a href="loan-offer-comparison.html">loan offer comparison</a> works out the effective annual rate when a fee is withheld, and the <a href="loan-refinance-break-even.html">refinance break-even check</a> whether a switch survives its costs.</p>
+<p>Nothing you type leaves the page.</p>
+</section>
+<footer>Runs entirely on your device &middot; No uploads &middot; No tracking</footer>
+<!-- suite-nav -->
+<footer class="suite">
+<p class="suite-next">Next: </p>
+<p class="suite-line"><a href="./">Free calculators and tools</a> · 37 tools · Updated 13 December 2026</p>
+</footer>
+<!-- /suite-nav -->
+</main>
+<script>
+// Invoice cash-now: factor the invoice, offer the customer a discount for paying today, or wait.
+//
+// Three ways to be paid on an invoice, and they do not pay the same money at the same time. Factoring advances a
+// percentage today and releases the rest when the customer pays, keeping a fee; a discount gets almost all of it
+// today in exchange for giving up a percentage; waiting gets all of it later. The figures that compare them are
+// cash today, cash at collection, total received, and the annualised equivalent cost of the money received early.
+//
+// The annualised figure compounds the fee over the funding period: (1 + fee / cash today)^(365 / days) - 1. It is
+// a comparison, not a lender's APR, and it is only meaningful when the fee is small relative to the cash.
+//
+// Money is integer paise; the annualisation is floating point because it is a rate.
+
+const TOOL_URL = 'https://aeiouvcode.github.io/micro-tools/invoice-cash-now.html';
+
+const formatMoney = (paise) => {
+    const negative = paise < 0n;
+    const digits = (negative ? -paise : paise).toString().padStart(3, '0');
+    const rupees = digits.slice(0, -2);
+    const paisePart = digits.slice(-2);
+    const grouped = rupees.length > 3
+        ? rupees.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + rupees.slice(-3)
+        : rupees;
+    return (negative ? '\u2212' : '') + '\u20b9' + grouped + '.' + paisePart;
+};
+
+const toPaise = (value) => {
+    const text = String(value == null ? '' : value).replace(/[,\s\u20b9]/g, '');
+    if (text === '' || !/^\d+(\.\d{0,2})?$/.test(text)) return null;
+    const [whole, frac = ''] = text.split('.');
+    return BigInt(whole) * 100n + BigInt((frac + '00').slice(0, 2));
+};
+
+/** The annualised equivalent of a cost paid over `days` on cash received today, compounded. */
+const annualised = (costPaise, cashTodayPaise, days) => {
+    if (cashTodayPaise <= 0n || days <= 0) return 0;
+    const ratio = Number(costPaise) / Number(cashTodayPaise);
+    return Math.expm1(Math.log1p(ratio) * (365 / days));
+};
+
+/**
+ * One arrangement at a given collection day.
+ *
+ * `advance` is the percentage of the invoice paid today, `ratePct` the fee per block charged on the invoice face,
+ * `block` the block length in days, `mode` whether each started block is charged in full or the fee is pro rata,
+ * `upfrontPaise` a fee taken from the advance, and `discountPct` what the customer is offered to pay today.
+ */
+function arrangement(input) {
+    const { facePaise, advancePct, days, ratePct, block, mode, upfrontPaise, discountPct } = input;
+    const advancePaise = (facePaise * BigInt(Math.round(advancePct * 100))) / 10000n;
+    const units = mode === 'started' ? Math.ceil(days / block) : days / block;
+    const feePaise = BigInt(Math.round((Number(facePaise) * ratePct * units) / 100));
+    const cashTodayPaise = advancePaise - upfrontPaise;
+    const reservePaise = facePaise - advancePaise - feePaise;
+    const discountPaise = (facePaise * BigInt(Math.round(discountPct * 100))) / 10000n;
+    const discountCashPaise = facePaise - discountPaise;
+    return {
+        days,
+        advancePaise,
+        upfrontPaise,
+        feePaise,
+        cashTodayPaise,
+        reservePaise,
+        // Factoring pays the advance today and the reserve when the customer pays; a discount is paid in full today.
+        cashAtCollectionPaise: reservePaise,
+        totalFactoredPaise: cashTodayPaise + reservePaise,
+        factoringCostPaise: upfrontPaise + feePaise,
+        factoringAnnual: annualised(upfrontPaise + feePaise, cashTodayPaise, days),
+        discountCostPaise: discountPaise,
+        discountCashPaise,
+        discountAnnual: annualised(discountPaise, discountCashPaise, days),
+    };
+}
+
+/** The three ways, and the collection days around the entered one, so a reader sees what lateness costs. */
+function compare(input) {
+    const now = arrangement(input);
+    const later = [input.days, input.days + 15, input.days + 30]
+        .filter((d, i, all) => d <= 3650 && all.indexOf(d) === i)
+        .map((d) => arrangement({ ...input, days: d }));
+    return { now, later, input };
+}
+
+const pct = (x) => (Number.isFinite(x) ? (x * 100).toFixed(2) + '%' : 'not meaningful');
+
+/** The sentence a reader acts on: what each way pays today, and what the early money costs. */
+function verdictText(result) {
+    const a = result.now;
+    const parts = [];
+    parts.push(`Factoring pays ${formatMoney(a.cashTodayPaise)} today and ${formatMoney(a.cashAtCollectionPaise)} when the customer pays on day ${a.days}, ${formatMoney(a.totalFactoredPaise)} in all, for ${formatMoney(a.factoringCostPaise)} in fees.`);
+    if (a.discountCostPaise > 0n) {
+        parts.push(`A ${pct(a.discountCostPaise === 0n ? 0 : Number(a.discountCostPaise) / Number(result.input.facePaise))} discount gets ${formatMoney(a.discountCashPaise)} today and nothing later, for ${formatMoney(a.discountCostPaise)} given up.`);
+    } else {
+        parts.push(`No discount is entered, so that option pays ${formatMoney(a.discountCashPaise)} today and nothing later.`);
+    }
+    parts.push(`Waiting pays nothing today and ${formatMoney(result.input.facePaise)} on day ${a.days}.`);
+    return parts.join(' ');
+}
+
+/** Which option gives the most cash today, and what that costs over the whole invoice. */
+function cashTodayText(result) {
+    const a = result.now;
+    const options = [
+        { name: 'Factoring', today: a.cashTodayPaise, total: a.totalFactoredPaise },
+        { name: 'A customer discount', today: a.discountCashPaise, total: a.discountCashPaise },
+        { name: 'Waiting', today: 0n, total: result.input.facePaise },
+    ].sort((x, y) => (x.today === y.today ? 0 : x.today > y.today ? -1 : 1));
+    const most = options[0];
+    const given = result.input.facePaise - most.total;
+    if (most.today === 0n) {
+        return 'None of the three pays you anything today on these figures.';
+    }
+    // "Leaves unpaid" would be wrong: nothing is unpaid, the money is simply not received, because part of the
+    // invoice was given up or kept as a fee.
+    return `${most.name} gives the most cash today: ${formatMoney(most.today)}. Across the whole invoice you receive ${formatMoney(most.total)} of the ${formatMoney(result.input.facePaise)} face value, ${formatMoney(given)} short of it.`;
+}
+
+/** What the comparison does not cover. */
+function cautionText() {
+    return 'Assumes the customer pays in full on the day entered, that funding and the reserve release happen on that day, and that fees come out of the reserve except the upfront fee. Not modelled: a fee charged on the advance rather than the invoice face, taxes, minimum-volume or tiered pricing, disputes, default, recourse buybacks, and any use the customer makes of the discount being optional.';
+}
+
+/** The statement to keep: every figure, and the collection-day table. */
+function statementText(result) {
+    const a = result.now;
+    const out = [];
+    out.push(`Invoice face value: ${formatMoney(result.input.facePaise)}`);
+    out.push(`Advance: ${result.input.advancePct.toFixed(2)} per cent, which is ${formatMoney(a.advancePaise)}`);
+    out.push(`Fee: ${result.input.ratePct.toFixed(2)} per cent of the invoice per ${result.input.block} day block, ${result.input.mode === 'started' ? 'each block started charged in full' : 'pro rata by the day'}`);
+    out.push('');
+    out.push('Factoring');
+    out.push(`  cash today: ${formatMoney(a.advancePaise)} less ${formatMoney(a.upfrontPaise)} upfront = ${formatMoney(a.cashTodayPaise)}`);
+    out.push(`  fee for ${a.days} days: ${formatMoney(a.feePaise)}`);
+    out.push(`  reserve released on day ${a.days}: ${formatMoney(a.reservePaise)}`);
+    out.push(`  total received: ${formatMoney(a.totalFactoredPaise)}`);
+    out.push(`  cost of the early money: ${formatMoney(a.factoringCostPaise)}, an annualised equivalent of ${pct(a.factoringAnnual)}`);
+    out.push('');
+    out.push('Customer discount');
+    out.push(`  cash today: ${formatMoney(a.discountCashPaise)}`);
+    out.push(`  given up: ${formatMoney(a.discountCostPaise)}, an annualised equivalent of ${pct(a.discountAnnual)}`);
+    out.push('');
+    out.push('Waiting');
+    out.push(`  cash today: ${formatMoney(0n)}, and ${formatMoney(result.input.facePaise)} on day ${a.days}`);
+    out.push('');
+    out.push(cashTodayText(result));
+    out.push('');
+    out.push(cautionText());
+    return out.join('\n');
+}
+
+/** Reads the eight fields, naming every bad one. */
+function readInput(values) {
+    const errors = [];
+    const money = (label, text) => {
+        const p = toPaise(text);
+        if (p === null) errors.push(label);
+        return p;
+    };
+    const num = (label, text, min, max) => {
+        const t = String(text == null ? '' : text).replace(/[,\s%]/g, '');
+        if (t === '' || !/^\d+(\.\d{1,4})?$/.test(t)) { errors.push(label); return null; }
+        const n = Number(t);
+        if (n < min || n > max) { errors.push(`${label} (between ${min} and ${max})`); return null; }
+        return n;
+    };
+    const whole = (label, text, min, max) => {
+        const t = String(text == null ? '' : text).replace(/[,\s]/g, '');
+        if (t === '' || !/^\d{1,4}$/.test(t)) { errors.push(label); return null; }
+        const n = Number(t);
+        if (n < min || n > max) { errors.push(`${label} (a whole number from ${min} to ${max})`); return null; }
+        return n;
+    };
+    const facePaise = money('the invoice face value', values.face);
+    const advancePct = num('the advance percentage', values.advance, 1, 100);
+    const days = whole('the day the customer pays', values.days, 1, 3650);
+    const ratePct = num('the fee percentage', values.rate, 0, 100);
+    const block = whole('the fee block in days', values.block, 1, 365);
+    const upfrontPaise = money('the upfront fee, or zero', values.upfront);
+    const discountPct = num('the discount percentage', values.discount, 0, 99.99);
+    const mode = values.mode === 'daily' ? 'daily' : 'started';
+    if (facePaise !== null && advancePct !== null && upfrontPaise !== null) {
+        const advancePaise = (facePaise * BigInt(Math.round(advancePct * 100))) / 10000n;
+        if (upfrontPaise >= advancePaise) errors.push('an upfront fee smaller than the advance, so some cash arrives today');
+    }
+    return { facePaise, advancePct, days, ratePct, block, upfrontPaise, discountPct, mode, errors };
+}
+
+
+function grow(box) {
+  if (!box) return;
+  box.style.height = 'auto';
+  box.style.height = (box.scrollHeight + 6) + 'px';
+}
+
+var pctText = function (x) { return Number.isFinite(x) ? (x * 100).toFixed(2) + '%' : 'not meaningful'; };
+
+function paint() {
+  var err = document.getElementById('err');
+  var values = {};
+  ['face', 'advance', 'days', 'rate', 'block', 'upfront', 'discount', 'mode'].forEach(function (id) { values[id] = document.getElementById(id).value; });
+  var read = readInput(values);
+  if (read.errors.length) {
+    err.textContent = 'Check ' + read.errors.join('; ') + '.';
+    document.getElementById('verdictFigure').textContent = '\u2014';
+    document.getElementById('verdictNote').textContent = 'The comparison appears here once the terms are in.';
+    document.getElementById('options').innerHTML = '';
+    document.getElementById('delay').innerHTML = '';
+    document.getElementById('caution').textContent = '';
+    document.getElementById('statement').value = '';
+    return;
+  }
+  err.textContent = '';
+  var result = compare(read);
+  var a = result.now;
+  var rows = [
+    ['Wait for payment', formatMoney(0n), formatMoney(read.facePaise), formatMoney(read.facePaise), 'none'],
+    ['Factor the invoice', formatMoney(a.cashTodayPaise), formatMoney(a.cashAtCollectionPaise), formatMoney(a.totalFactoredPaise), pctText(a.factoringAnnual)],
+    ['Customer pays today at a discount', formatMoney(a.discountCashPaise), formatMoney(0n), formatMoney(a.discountCashPaise), pctText(a.discountAnnual)]
+  ];
+  document.getElementById('options').innerHTML = rows.map(function (r) {
+    return '<tr>' + r.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>';
+  }).join('');
+  document.getElementById('delay').innerHTML = result.later.map(function (l) {
+    return '<tr><td>Day ' + l.days + '</td><td>' + formatMoney(l.factoringCostPaise) + '</td><td>' + formatMoney(l.reservePaise) + '</td><td>' + pctText(l.factoringAnnual) + '</td></tr>';
+  }).join('');
+  document.getElementById('verdictLabel').textContent = cashTodayText(result);
+  document.getElementById('verdictFigure').textContent = formatMoney(a.cashTodayPaise) + ' today if you factor';
+  document.getElementById('verdictNote').textContent = verdictText(result);
+  document.getElementById('caution').textContent = cautionText();
+  document.getElementById('statement').value = statementText(result);
+  grow(document.getElementById('statement'));
+}
+
+['face', 'advance', 'days', 'rate', 'block', 'upfront', 'discount', 'mode'].forEach(function (id) {
+  var el = document.getElementById(id);
+  el.addEventListener('input', paint);
+  el.addEventListener('change', paint);
+});
+
+paint();
+</script>
+</body></html>

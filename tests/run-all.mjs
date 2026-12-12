@@ -54,6 +54,8 @@ const SUITES = [
   ['loan-engine.mjs', []],
   ['refinance-engine.mjs', []],
   ['fee-engine.mjs', []],
+  ['invoice-engine.mjs', []],
+  ['build-invoice.mjs', ['--check'], 'build-invoice --check (invoice cash now)'],
   ['build-fee-financing.mjs', ['--check'], 'build-fee-financing --check (refinance fee financing)'],
   ['build-refinance.mjs', ['--check'], 'build-refinance --check (loan refinance break-even)'],
   ['build-loan.mjs', ['--check'], 'build-loan --check (loan offer comparison)'],
