@@ -32,7 +32,7 @@ footer{color:var(--muted);font-size:.77rem;margin-top:30px}
    the label goes above at 14px secondary, the figure below at 18px, and the page's primary answer is set larger
    than anything in the list. A five-column table at 390px forces 12.8px figures, which is the wrong side of the
    trade. Multi-column comparison starts again at 480px, where there is room to compare side by side. */
-@media(max-width:480px){.grid{gap:7px}.card{padding:10px}.card strong{font-size:1.5rem}
+@media(max-width:480px){.grid{gap:7px}.card{padding:10px}.card strong{font-size:1.5rem}.card small{font-size:14px}
   table{font-size:1rem}th,td{padding:7px 3px;overflow-wrap:anywhere}
   thead{display:none}
   #options tr{display:grid;grid-template-columns:1fr;gap:3px;padding:12px 0;border-bottom:1px solid var(--line)}
@@ -348,8 +348,8 @@ function paint() {
   document.getElementById('verdictLabel').textContent = 'Most cash today';
   document.getElementById('verdictFigure').textContent = best ? best[1] : formatMoney(a.cashTodayPaise);
   document.getElementById('verdictNote').textContent = bestIsDiscount
-    ? 'by discounting the invoice, which gives up ' + formatMoney(a.discountCostPaise) + ' of the ' + formatMoney(read.facePaise) + ' face value; factoring pays ' + formatMoney(a.cashTodayPaise) + ' today and costs ' + formatMoney(a.factoringCostPaise)
-    : 'by factoring, which costs ' + formatMoney(a.factoringCostPaise) + '; the discount would pay ' + formatMoney(a.discountCashPaise) + ' today for ' + formatMoney(a.discountCostPaise) + ' given up';
+    ? 'by discounting the invoice, giving up ' + formatMoney(a.discountCostPaise) + ' of the face value'
+    : 'by factoring, which costs ' + formatMoney(a.factoringCostPaise);
   document.getElementById('caution').textContent = cautionText();
   document.getElementById('statement').value = statementText(result);
   grow(document.getElementById('statement'));
