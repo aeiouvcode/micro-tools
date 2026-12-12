@@ -124,5 +124,22 @@ const check = (name, ok, detail) => {
   check('P11: the same inputs produce the same result twice', JSON.stringify(a, (k, v) => (typeof v === 'bigint' ? String(v) : v)) === JSON.stringify(b, (k, v) => (typeof v === 'bigint' ? String(v) : v)), null);
 }
 
+// ---- P20: above Rs 50,00,000 the tax check is refused, not computed without surcharge ----
+// Surcharge starts there (Finance Act 2026, First Schedule Part I-B, Paragraph F) and this page does not
+// compute it, so a figure above that line would be short by more than a lakh. Refusing is the whole point.
+{
+  const { statementText: statementOf } = await import('../salary-slip.mjs');
+  const big = checkSlip({ regime: 'new', annualGross: '6100000', ptAnnual: '0', pfWages: '3000000', pfPrinted: '360000', tdsAnnual: '0' });
+  const edge = checkSlip({ regime: 'new', annualGross: '5075000', ptAnnual: '0', pfWages: '100000', pfPrinted: '12000', tdsAnnual: '0' });
+  check('P20: a slip above Rs 50,00,000 taxable is marked not comparable', big.taxComparable === false && big.taxable === 602500000n, formatMoney(big.taxable));
+  check('P20: the tax line reads not checked rather than carrying a figure', big.lines.find((l) => l.key === 'tax').verdict === 'not checked', big.lines.find((l) => l.key === 'tax'));
+  const statement = statementOf(big);
+  check('P20: the statement states no tax figure above the line', !/Tax computed from the slip's figures/.test(statement) && /Tax: not checked/.test(statement), statement.split('\n').filter((l) => /Tax/.test(l)));
+  check('P20: and names the instrument the surcharge comes from', /First Schedule Part I-B, Paragraph F/.test(statement), null);
+  const letter = slipMessage(big);
+  check('P20: the letter carries no computed tax above the line', letter === '' || !/the tax comes to/.test(letter), letter.split('\n').find((l) => /tax/.test(l)));
+  check('P20: exactly Rs 50,00,000 is still computed, because surcharge starts above it', edge.taxComparable === true && edge.taxable === 500000000n, formatMoney(edge.taxable));
+}
+
 console.log(fails === 0 ? '\nslip-engine: the three checks and the tax function, measured' : `\nslip-engine: ${fails} check(s) failed`);
 process.exit(fails === 0 ? 0 : 1);

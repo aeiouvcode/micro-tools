@@ -100,8 +100,16 @@ check('P13: and that slip still gets its statement', AGREE.every((c) => statemen
 
 // ---- P3: the payroll caveat appears in every letter ----
 {
-  const withCaveat = CASES.filter((c) => /investment declaration payroll holds/.test(c.letter));
-  check('P3: every letter says a TDS difference may be about the declaration', withCaveat.length === CASES.length, { with: withCaveat.length, total: CASES.length });
+  // The caveat belongs on the letters where the TDS is the thing that differs, and nowhere else: a
+  // letter that leads with the investment declaration when only the PF figure is off asks the wrong
+  // question. So the assertion is exact both ways rather than a one-way count.
+  const wanted = (c) => c.result.taxComparable && c.result.tdsDiff !== 0n;
+  const wrong = CASES.filter((c) => /investment declaration payroll holds/.test(c.letter) !== wanted(c));
+  const withCaveat = CASES.filter((c) => wanted(c));
+  check('P3: the declaration caveat appears on exactly the letters where the TDS differs', wrong.length === 0 && withCaveat.length > 0, { wrong: wrong.length, wanted: withCaveat.length, total: CASES.length });
+  const pfOnly = CASES.filter((c) => !wanted(c) && c.result.pfDiff !== 0n);
+  const asksPf = pfOnly.filter((c) => /which PF wages/.test(c.letter));
+  check('P19: a letter whose only difference is the PF figure asks about the PF wages', pfOnly.length > 0 && asksPf.length === pfOnly.length, { pfOnly: pfOnly.length, asking: asksPf.length });
 }
 
 // ---- P5: one question, no URL ----
@@ -222,6 +230,37 @@ check('P8: both boxes are filled, whole and at least 80 per cent of the viewport
   check('P13 in the page: Copy is disabled, so a clean slip cannot be sent', clean.copyDisabled === true, clean.copyDisabled);
   check('P13 in the page: the statement is still written, with the new-regime figures', clean.statement.includes('17,25,000.00') && clean.statement.includes('1,50,800.00'), clean.statement.split('\n').filter((l) => /Taxable|Tax on the slip/.test(l)));
   check('P14 in the page: the statement shows the PT reason, not just the outcome', /section 202\(2\)\(a\)\(iv\)/.test(clean.statement), null);
+}
+
+// ---- P20 in the page: above Rs 50,00,000 the tax row says so, and no figure is invented ----
+// The engine refuses; this is the check that the refusal renders, because a template that throws part way
+// through a repaint leaves the card new and the table stale, which is what happened the first time.
+{
+  await page.evaluate(() => {
+    const set = (id, value) => {
+      const el = document.getElementById(id);
+      el.value = value;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    set('annualGross', '6100000');
+    set('ptAnnual', '0');
+    set('pfWages', '3000000');
+    set('pfPrinted', '360000');
+    set('tdsAnnual', '0');
+  });
+  const refusal = await page.evaluate(() => ({
+    label: document.getElementById('verdictLabel').textContent,
+    send: document.getElementById('sendNote').textContent,
+    letter: document.getElementById('message').value,
+    copyDisabled: document.getElementById('copy').disabled,
+    rows: [...document.querySelectorAll('#lines tr')].map((r) => [...r.children].map((c) => c.textContent)),
+  }));
+  const taxRow = refusal.rows.find((r) => /Tax computed/.test(r[0])) || [];
+  check('P20 in the page: the card says the tax was not checked', /not checked/i.test(refusal.label), refusal.label);
+  check('P20 in the page: the tax row says not checked', /not checked/.test(taxRow[3] || ''), taxRow);
+  check('P20 in the page: the computed column holds no number for the tax row', (taxRow[2] || '') === '\u2014', taxRow[2]);
+  check('P20 in the page: no letter and Copy disabled above the line', refusal.letter === '' && refusal.copyDisabled === true, { letter: refusal.letter.length, copyDisabled: refusal.copyDisabled });
+  check('P20 in the page: the page says what it did and did not check', /standard deduction and the PF figure agree/.test(refusal.send), refusal.send);
 }
 
 await browser.close();

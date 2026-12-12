@@ -113,25 +113,31 @@ function paint() {
   }
   err.textContent = '';
   var differing = result.lines.filter(function (l) { return l.verdict === 'differs'; });
+  var notChecked = result.lines.filter(function (l) { return l.verdict === 'not checked'; });
   document.getElementById('verdictLabel').textContent = differing.length
     ? (differing.length === 1 ? 'One figure differs' : differing.length + ' figures differ')
-    : 'Every figure agrees';
+    : (notChecked.length ? 'Tax not checked on this slip' : 'Every figure agrees');
   document.getElementById('verdictFigure').textContent = differing.length
     ? differing.map(function (l) { return l.label; }).join(', ')
-    : formatMoney(result.tax.total) + ' of tax';
-  document.getElementById('verdictNote').textContent = differing.length
-    ? 'The letter below names each one, and says the TDS question may be about the declaration payroll holds.'
-    : 'The standard deduction, the PF rate and the tax all agree with the slip.';
+    : (notChecked.length ? 'Above Rs 50,00,000' : formatMoney(result.tax.total) + ' of tax');
+  document.getElementById('verdictNote').textContent = notChecked.length
+    ? 'Surcharge applies above Rs 50,00,000 of taxable income and this page does not compute it, so it states no tax figure rather than one that leaves surcharge out.'
+    : (differing.length
+      ? 'The letter below names each one, and says the TDS question may be about the declaration payroll holds.'
+      : 'The standard deduction, the PF rate and the tax all agree with the slip.');
   var rows = '';
   result.lines.forEach(function (l) {
     var printed = l.printedPaise === null ? '\u2014' : formatMoney(l.printedPaise);
-    var verdict = l.verdict === 'match' ? 'MATCH' : l.verdict === 'differs' ? 'DIFFERS ' + formatMoney(l.diffPaise < 0n ? -l.diffPaise : l.diffPaise) : 'computed';
-    rows += '<tr><td>' + l.label + '</td><td>' + printed + '</td><td>' + formatMoney(l.expectedPaise) + '</td><td>' + verdict + '</td></tr>';
+    var verdict = l.verdict === 'match' ? 'MATCH' : l.verdict === 'differs' ? 'DIFFERS ' + formatMoney(l.diffPaise < 0n ? -l.diffPaise : l.diffPaise) : l.verdict === 'not checked' ? 'not checked' : 'computed';
+    var expected = l.expectedPaise === null ? '\u2014' : formatMoney(l.expectedPaise);
+    rows += '<tr><td>' + l.label + '</td><td>' + printed + '</td><td>' + expected + '</td><td>' + verdict + '</td></tr>';
   });
   document.getElementById('lines').innerHTML = rows;
   var letter = slipMessage(result);
   document.getElementById('message').value = letter;
-  document.getElementById('sendNote').textContent = letter ? '' : 'Nothing to send: every figure on the slip agrees with the checks above.';
+  document.getElementById('sendNote').textContent = letter ? '' : (result.taxComparable
+    ? 'Nothing to send: every figure on the slip agrees with the checks above.'
+    : 'Nothing to send: the standard deduction and the PF figure agree, and the tax is not checked above Rs 50,00,000.');
   document.getElementById('copy').disabled = !letter;
   document.getElementById('statement').value = statementText(result);
   grow(document.getElementById('message'));

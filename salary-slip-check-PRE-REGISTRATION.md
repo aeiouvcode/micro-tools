@@ -251,3 +251,34 @@ strength of this reading.
 **One question left open, stated as open.** Under the 1961 Act the new regime capped surcharge at 25 per cent
 (s.115BAC). I did not find an equivalent cap in s.202 of the 2025 Act or in Part I-B Paragraph F. That is "not
 found", not "does not exist", and it must be settled before any surcharge figure is computed for the new regime.
+
+### The cap question, settled by a search of the whole instrument (12 December 2026, 18:58 IST)
+
+The earlier "not found" was a look in two places. This is the search, with its terms and its counts, so the
+statement is "searched and did not find" rather than "did not see".
+
+**In the Income-tax Act, 2025 (Act 30 of 2025), whole gazette text, 2,276,209 characters:**
+
+- `surcharge`, case-insensitive: **7 occurrences**, every one read. They are: the definition of "maximum marginal
+  rate" (s.2(70)), which defers surcharge to "the Finance Act of the relevant year"; a definition of tax that
+  includes surcharge or cess; a levy of cess/surcharge in a penalty context; a reference in a search-assessment
+  provision (s.192(2)); and two "tax includes surcharge and cess" readings. **None sets a rate and none caps one.**
+- `twenty-five per cent`, case-insensitive: **0 occurrences**.
+
+**In the Finance Act, 2026 gazette text:**
+
+- Part I-A (the 1961-Act table for AY 2026-27) has a **separate row for s.115BAC(1A)**, the new regime, whose
+  surcharge bands stop at **twenty-five per cent** above Rs 2,00,00,000.
+- Part I-B (the 2025-Act table for the tax year beginning 1 April 2026) has **one row, Table 1 Sl. No. 1, for every
+  individual**, running 10 / 15 / 25 / **37 per cent** (the 37 per cent at gazette line 4856), with no separate
+  new-regime row, and `twenty-five per cent` appears **nowhere in Part I-B**.
+
+**Conclusion.** The 25 per cent cap did not survive into the 2025 Act's schedule: it was implemented in the 1961 Act
+by giving the new regime its own row that stops at 25, and the 2025-Act table has no such row. That is structural
+rather than an omission, and it means a new-regime individual above Rs 5 crore is charged 37 per cent under the
+Finance Act 2026.
+
+**The limits of this answer, stated.** It covers the text of these two instruments. It does not cover rules,
+notifications or circulars made under them, and it does not cover anything the Finance Act 2027 may change. Any
+surcharge computation should carry that scope on its face, and the recheck window already set on the entry
+(2027-03-30) is the right one.
