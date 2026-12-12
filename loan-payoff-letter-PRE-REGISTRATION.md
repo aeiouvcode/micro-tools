@@ -51,3 +51,32 @@ so there is no day count to recover, and the letter must not invent one.
 A rate of real lender quotes that contain the error. I have no real quotes, and a number invented for that
 row would be the worst kind of miss: it would read as evidence. The prediction is about what the page does
 with a quote, not about how often lenders get it wrong.
+
+## Results, written after the run (the predictions above are unchanged)
+
+Measured on the tree that carries the letter, 12 December 2026.
+
+| # | Result | Measured |
+|---|---|---|
+| P1 | pass | the implied date equals the next EMI date on 1,000 of 1,000 generated quotes, and the letter names it in all 1,000 |
+| P2 | pass | 0 of 1,000 quotes that agree with the payoff date were accused of a date substitution |
+| P3 | pass | the implied date was named on 1,000 of 1,000, and the next-EMI error was claimed on 0 |
+| P4 | pass | both dates and the rupee difference present in every differing case |
+| P5 | pass | a question and a hedge in every branch, no accusatory vocabulary, gated |
+| P6 | pass | no implied date and no dispute when the schedule cannot be rebuilt |
+| P7 | pass | two boxes, two headings, tap-to-select, no copy button |
+| P8 | **MISS** | raw 62,731 B against a 60 KB budget. brotli -q11 24,252 B, under its 25 KB budget |
+
+Two misses happened before P1-P7 passed, and both were mine rather than the page's:
+
+- P1 first ran at 499 of 1,000. The back-solve divided the quote's interest by one day's interest and truncated,
+  and because the quote's interest is itself a rounded paise amount, integer division lands a day short about
+  half the time. The day count is now recovered by pricing the neighbouring counts and taking the closest, an
+  exact match winning outright. P1 then passed 1,000 of 1,000.
+- P4 first ran with no difference sentence, because the line records its recomputed figure as `recomputedPaise`
+  and the letter read `computedPaise`.
+
+P8 is reported as a miss rather than amended. The letter costs about 6.5 KB and the page was 56 KB before it.
+The two ways to close it are to trim about 1.3 KB of reader-facing explanation elsewhere on the page, or to
+raise the raw budget and treat brotli, which is under its own budget, as the number that governs delivery.
+Both are a decision about what the page should say, so neither is taken here.

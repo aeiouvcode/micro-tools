@@ -37,6 +37,24 @@ export function monthLabel(value) {
 }
 
 
+/** A day number as 'YYYY-MM-DD'. */
+export function dateFromDayNumber(n) {
+  const d = new Date(Number(n) * 86400000);
+  return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
+}
+
+export function addMonths(value, months) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ''));
+  if (!m) return '';
+  const year = Number(m[1]);
+  const month = Number(m[2]) - 1 + Number(months);
+  const day = Number(m[3]);
+  const first = Date.UTC(year, month, 1);
+  const probe = new Date(first);
+  const daysInTarget = new Date(Date.UTC(probe.getUTCFullYear(), probe.getUTCMonth() + 1, 0)).getUTCDate();
+  return dateFromDayNumber(Math.round(Date.UTC(probe.getUTCFullYear(), probe.getUTCMonth(), Math.min(day, daysInTarget)) / 86400000));
+}
+
 /** Annual rate percent, at most two decimals, as an integer in hundredths of a percent. */
 export function rateMicroOf(text) {
   const cleaned = String(text).trim().replace(/%$/, '');
@@ -176,9 +194,49 @@ export function checkQuote(input) {
     verdict: verdictFor(sumDiff),
   };
 
+  // The date the quote's interest runs to, back-solved. Daily basis only: monthly rests carry no day count.
+  let implied = null;
+  if (!hadChange && basis === 'daily' && quotedInterestPaise !== null && balance > 0n && rateMicro > 0n) {
+    const dayPaise = dailyInterestPaise(balance, rateMicro, 1);
+    if (dayPaise > 0n) {
+      // Recovered by matching, not dividing: division of a rounded paise figure lands a day short about half the time.
+      const rough = Number((quotedInterestPaise * 3650000n) / (balance * rateMicro));
+      let impliedDays = null;
+      let bestGap = null;
+      for (let candidate = Math.max(0, rough - 2); candidate <= rough + 2; candidate += 1) {
+        const gap = dailyInterestPaise(balance, rateMicro, candidate) - quotedInterestPaise;
+        const magnitude = gap < 0n ? -gap : gap;
+        if (bestGap === null || magnitude < bestGap || (magnitude === bestGap && candidate === rough)) {
+          bestGap = magnitude;
+          impliedDays = candidate;
+        }
+        if (magnitude === 0n) { impliedDays = candidate; bestGap = 0n; break; }
+      }
+      const startDay = dayNumber(input.lastEmiDate);
+      if (startDay !== null && impliedDays >= 0 && impliedDays <= 400) {
+        const impliedDate = dateFromDayNumber(startDay + impliedDays);
+        const nextEmiDate = addMonths(input.lastEmiDate, 1);
+        implied = {
+          days: impliedDays,
+          date: impliedDate,
+          dateLabel: monthLabel(impliedDate),
+          nextEmiDate,
+          nextEmiLabel: monthLabel(nextEmiDate),
+          isNextEmiDate: Boolean(nextEmiDate) && impliedDate === nextEmiDate,
+          isPayoffDate: Boolean(input.payoffDate) && impliedDate === input.payoffDate,
+          dayCountFromQuote: impliedDays,
+        };
+      }
+    }
+  }
+
   const result = {
     ok: true,
     emi: { quotedPaise: emiQuotedPaise, computedPaise: computedEmi, heldPaise: heldEmi },
+    rateMicro,
+    payoffDate: input.payoffDate || '',
+    lastEmiDate: input.lastEmiDate || '',
+    implied,
     balancePaise: balance,
     days: daysToPayoff,
     basis,
@@ -209,6 +267,82 @@ const VERDICT_QUESTION = {
   gst: 'how GST was applied to the charges',
   total: 'how the total was arrived at, given the lines above',
 };
+
+/** The letter to the lender: both dates, the difference, and a question. See loan-payoff-letter-PRE-REGISTRATION.md. */
+export function payoffMessage(result, input = {}) {
+  const c = '₹';
+  const out = [];
+  const payoffLabel = result.payoffDateLabel || monthLabel(result.payoffDate) || 'the payoff date I asked for';
+  const lastEmiLabel = result.lastEmiDateLabel || monthLabel(result.lastEmiDate) || '';
+  const interestLine = (result.lines || []).find((l) => l.key === 'interest') || null;
+  const implied = result.implied;
+
+  out.push('Subject: my loan payoff quote' + (payoffLabel ? ', payoff on ' + payoffLabel : ''));
+  out.push('');
+  out.push('Hello,');
+  out.push('');
+  out.push('I asked for a payoff figure for ' + payoffLabel + (lastEmiLabel ? ', with my last EMI paid on ' + lastEmiLabel : '') + '.');
+
+  if (result.hadChange) {
+    out.push('');
+    out.push('Because this loan has had a part-payment, a rate reset or an EMI change, I cannot rebuild the balance or the accrued interest from the terms I hold, so I am not disputing any figure. I would like to understand the ones I cannot check.');
+    out.push('');
+    out.push('Could you send the outstanding principal and the interest to ' + payoffLabel + ' separately, with the day count the interest covers?');
+    out.push('');
+    out.push('Thank you,');
+    return out.join('\n');
+  }
+
+  if (!interestLine || interestLine.quotedPaise === null || interestLine.quotedPaise === undefined) {
+    out.push('');
+    out.push('The quote does not state the interest separately from the other charges, so I cannot tell which part of it is interest for the period.');
+    out.push('');
+    out.push('Could you send the interest to ' + payoffLabel + ' as its own line, with the day count it covers?');
+    out.push('');
+    out.push('Thank you,');
+    return out.join('\n');
+  }
+
+  const quoted = interestLine.quotedPaise;
+  const computed = interestLine.recomputedPaise;
+
+  if (implied && implied.isPayoffDate) {
+    out.push('');
+    out.push('The interest in the quote, ' + formatMoney(quoted, c) + ', is what ' + result.days + ' days from the last EMI comes to at the rate on the loan, so it matches the payoff date I asked for. No change needed on that line.');
+    out.push('');
+    out.push('Could you confirm the day count used, so I can check the next quote against it?');
+    out.push('');
+    out.push('Thank you,');
+    return out.join('\n');
+  }
+
+  if (implied && !implied.isPayoffDate) {
+    const diff = computed === null || computed === undefined ? null : quoted - computed;
+    out.push('');
+    out.push('The interest in the quote is ' + formatMoney(quoted, c) + ', which is what ' + implied.days + ' days from the last EMI comes to, that is to ' + implied.dateLabel + '.');
+    if (diff !== null) {
+      out.push('');
+      out.push('The payoff date I asked for is ' + payoffLabel + ', which is ' + result.days + ' days from the last EMI. At the rate on the loan those ' + result.days + ' days come to ' + formatMoney(computed, c) + ', a difference of ' + formatMoney(diff < 0n ? -diff : diff, c) + '.');
+    }
+    if (implied.isNextEmiDate) {
+      out.push('');
+      out.push('The date the quoted interest runs to is my next EMI date (' + implied.nextEmiLabel + '), rather than the payoff date I asked for.');
+    }
+    out.push('');
+    out.push('Could you confirm which date the interest was calculated to, and reissue the quote to ' + payoffLabel + ' if it was run to ' + implied.dateLabel + '?');
+    out.push('');
+    out.push('Thank you,');
+    return out.join('\n');
+  }
+
+  out.push('');
+  out.push('I could not work out which date the interest in the quote runs to, because it does not match a day count I can recover from the balance and the rate on the loan.');
+  out.push('');
+  out.push('Could you confirm the day count the interest covers, and the date it was calculated to?');
+  out.push('');
+  out.push('Thank you,');
+  return out.join('\n');
+}
 
 export function statementText(result, input = {}) {
   const out = [];

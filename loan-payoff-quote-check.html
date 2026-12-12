@@ -212,13 +212,15 @@ footer{margin:34px 0 0;color:var(--muted);font-size:.88rem;border-top:1px solid 
   </div>
 </section>
 
-<h2>Send it</h2>
+<h2>The message to send</h2>
+<p class="note"><strong>Tap the box and the whole message is selected; copy it.</strong> That works on every phone and browser.</p>
+<textarea id="message" readonly style="min-height:380px" placeholder="The message appears here once there is a quote to check."></textarea>
+<h2>The statement, to keep</h2>
+<p class="note"><strong>Tap the statement and the whole of it is selected; copy it.</strong> It is the longer record: every line of the quote beside the figure it was checked against.</p>
 <div class="buttons" id="copyRow">
-  <button type="button" id="copy" disabled>Copy the statement</button>
   <button type="button" id="printBtn" class="secondary" disabled>Print or save as PDF</button>
 </div>
-<p class="said" id="said"></p>
-<pre class="stmt" id="statement"></pre>
+<textarea class="stmt" id="statement" readonly style="min-height:280px" placeholder="The statement appears here once there is a quote to check."></textarea>
 
 <section class="about">
   <h2>What this page does, and what it will not do</h2>
@@ -295,6 +297,21 @@ function monthLabel(value) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ''));
   if (!m) return '';
   return Number(m[3]) + ' ' + MONTH_NAMES[Number(m[2]) - 1] + ' ' + m[1];
+}
+function dateFromDayNumber(n) {
+  const d = new Date(Number(n) * 86400000);
+  return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
+}
+function addMonths(value, months) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ''));
+  if (!m) return '';
+  const year = Number(m[1]);
+  const month = Number(m[2]) - 1 + Number(months);
+  const day = Number(m[3]);
+  const first = Date.UTC(year, month, 1);
+  const probe = new Date(first);
+  const daysInTarget = new Date(Date.UTC(probe.getUTCFullYear(), probe.getUTCMonth() + 1, 0)).getUTCDate();
+  return dateFromDayNumber(Math.round(Date.UTC(probe.getUTCFullYear(), probe.getUTCMonth(), Math.min(day, daysInTarget)) / 86400000));
 }
 function rateMicroOf(text) {
   const cleaned = String(text).trim().replace(/%$/, '');
@@ -403,9 +420,46 @@ function checkQuote(input) {
     diffPaise: sumDiff,
     verdict: verdictFor(sumDiff),
   };
+  let implied = null;
+  if (!hadChange && basis === 'daily' && quotedInterestPaise !== null && balance > 0n && rateMicro > 0n) {
+    const dayPaise = dailyInterestPaise(balance, rateMicro, 1);
+    if (dayPaise > 0n) {
+      const rough = Number((quotedInterestPaise * 3650000n) / (balance * rateMicro));
+      let impliedDays = null;
+      let bestGap = null;
+      for (let candidate = Math.max(0, rough - 2); candidate <= rough + 2; candidate += 1) {
+        const gap = dailyInterestPaise(balance, rateMicro, candidate) - quotedInterestPaise;
+        const magnitude = gap < 0n ? -gap : gap;
+        if (bestGap === null || magnitude < bestGap || (magnitude === bestGap && candidate === rough)) {
+          bestGap = magnitude;
+          impliedDays = candidate;
+        }
+        if (magnitude === 0n) { impliedDays = candidate; bestGap = 0n; break; }
+      }
+      const startDay = dayNumber(input.lastEmiDate);
+      if (startDay !== null && impliedDays >= 0 && impliedDays <= 400) {
+        const impliedDate = dateFromDayNumber(startDay + impliedDays);
+        const nextEmiDate = addMonths(input.lastEmiDate, 1);
+        implied = {
+          days: impliedDays,
+          date: impliedDate,
+          dateLabel: monthLabel(impliedDate),
+          nextEmiDate,
+          nextEmiLabel: monthLabel(nextEmiDate),
+          isNextEmiDate: Boolean(nextEmiDate) && impliedDate === nextEmiDate,
+          isPayoffDate: Boolean(input.payoffDate) && impliedDate === input.payoffDate,
+          dayCountFromQuote: impliedDays,
+        };
+      }
+    }
+  }
   const result = {
     ok: true,
     emi: { quotedPaise: emiQuotedPaise, computedPaise: computedEmi, heldPaise: heldEmi },
+    rateMicro,
+    payoffDate: input.payoffDate || '',
+    lastEmiDate: input.lastEmiDate || '',
+    implied,
     balancePaise: balance,
     days: daysToPayoff,
     basis,
@@ -434,6 +488,73 @@ const VERDICT_QUESTION = {
   gst: 'how GST was applied to the charges',
   total: 'how the total was arrived at, given the lines above',
 };
+function payoffMessage(result, input = {}) {
+  const c = '₹';
+  const out = [];
+  const payoffLabel = result.payoffDateLabel || monthLabel(result.payoffDate) || 'the payoff date I asked for';
+  const lastEmiLabel = result.lastEmiDateLabel || monthLabel(result.lastEmiDate) || '';
+  const interestLine = (result.lines || []).find((l) => l.key === 'interest') || null;
+  const implied = result.implied;
+  out.push('Subject: my loan payoff quote' + (payoffLabel ? ', payoff on ' + payoffLabel : ''));
+  out.push('');
+  out.push('Hello,');
+  out.push('');
+  out.push('I asked for a payoff figure for ' + payoffLabel + (lastEmiLabel ? ', with my last EMI paid on ' + lastEmiLabel : '') + '.');
+  if (result.hadChange) {
+    out.push('');
+    out.push('Because this loan has had a part-payment, a rate reset or an EMI change, I cannot rebuild the balance or the accrued interest from the terms I hold, so I am not disputing any figure. I would like to understand the ones I cannot check.');
+    out.push('');
+    out.push('Could you send the outstanding principal and the interest to ' + payoffLabel + ' separately, with the day count the interest covers?');
+    out.push('');
+    out.push('Thank you,');
+    return out.join('\n');
+  }
+  if (!interestLine || interestLine.quotedPaise === null || interestLine.quotedPaise === undefined) {
+    out.push('');
+    out.push('The quote does not state the interest separately from the other charges, so I cannot tell which part of it is interest for the period.');
+    out.push('');
+    out.push('Could you send the interest to ' + payoffLabel + ' as its own line, with the day count it covers?');
+    out.push('');
+    out.push('Thank you,');
+    return out.join('\n');
+  }
+  const quoted = interestLine.quotedPaise;
+  const computed = interestLine.recomputedPaise;
+  if (implied && implied.isPayoffDate) {
+    out.push('');
+    out.push('The interest in the quote, ' + formatMoney(quoted, c) + ', is what ' + result.days + ' days from the last EMI comes to at the rate on the loan, so it matches the payoff date I asked for. No change needed on that line.');
+    out.push('');
+    out.push('Could you confirm the day count used, so I can check the next quote against it?');
+    out.push('');
+    out.push('Thank you,');
+    return out.join('\n');
+  }
+  if (implied && !implied.isPayoffDate) {
+    const diff = computed === null || computed === undefined ? null : quoted - computed;
+    out.push('');
+    out.push('The interest in the quote is ' + formatMoney(quoted, c) + ', which is what ' + implied.days + ' days from the last EMI comes to, that is to ' + implied.dateLabel + '.');
+    if (diff !== null) {
+      out.push('');
+      out.push('The payoff date I asked for is ' + payoffLabel + ', which is ' + result.days + ' days from the last EMI. At the rate on the loan those ' + result.days + ' days come to ' + formatMoney(computed, c) + ', a difference of ' + formatMoney(diff < 0n ? -diff : diff, c) + '.');
+    }
+    if (implied.isNextEmiDate) {
+      out.push('');
+      out.push('The date the quoted interest runs to is my next EMI date (' + implied.nextEmiLabel + '), rather than the payoff date I asked for.');
+    }
+    out.push('');
+    out.push('Could you confirm which date the interest was calculated to, and reissue the quote to ' + payoffLabel + ' if it was run to ' + implied.dateLabel + '?');
+    out.push('');
+    out.push('Thank you,');
+    return out.join('\n');
+  }
+  out.push('');
+  out.push('I could not work out which date the interest in the quote runs to, because it does not match a day count I can recover from the balance and the rate on the loan.');
+  out.push('');
+  out.push('Could you confirm the day count the interest covers, and the date it was calculated to?');
+  out.push('');
+  out.push('Thank you,');
+  return out.join('\n');
+}
 function statementText(result, input = {}) {
   const out = [];
   out.push('Loan payoff quote check');
@@ -532,7 +653,8 @@ function statementText(result, input = {}) {
     byId('verdictNote').textContent = 'Fill in the loan and the quote. The lines appear here, each marked against the arithmetic.';
     byId('lines').innerHTML = '';
     byId('sumcheck').textContent = '';
-    byId('statement').textContent = '';
+    byId('statement').value = '';
+    byId('message').value = '';
     byId('copy').disabled = true;
     byId('printBtn').disabled = true;
     byId('said').textContent = '';
@@ -603,6 +725,8 @@ function statementText(result, input = {}) {
       quotedChargesPaise: quoted.qCharges,
       quotedGstPaise: quoted.qGst,
       quotedTotalPaise: quoted.qTotal,
+      payoffDate: byId('payoffDate').value,
+      lastEmiDate: byId('lastEmi').value,
       payoffDateLabel: monthName(byId('payoffDate').value),
       lastEmiDateLabel: monthName(byId('lastEmi').value),
     });
@@ -667,7 +791,8 @@ function statementText(result, input = {}) {
       : 'The quote\'s own lines add up to ' + formatMoney(sum.componentSumPaise, '₹') + ' against its stated total: ' + (sum.verdict === 'match' ? 'they agree.' : 'they differ by ' + formatMoney(sum.diffPaise < 0n ? -sum.diffPaise : sum.diffPaise, '₹') + '.');
 
     state.text = result.statements.text;
-    byId('statement').textContent = state.text;
+    byId('statement').value = state.text;
+    byId('message').value = payoffMessage(result);
     byId('copy').disabled = false;
     byId('printBtn').disabled = false;
     byId('said').textContent = '';
@@ -696,13 +821,10 @@ function statementText(result, input = {}) {
     return ok;
   }
 
-  byId('copy').addEventListener('click', function () {
-    var text = state.text;
-    if (!text) return;
-    var done = function (ok) { byId('said').textContent = ok ? 'Copied. Paste it into the email or message to the lender.' : 'Copy did not work in this browser: select the statement above and copy it by hand.'; };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text)); });
-    } else { done(fallbackCopy(text)); }
+  ['message', 'statement'].forEach(function (id) {
+    var box = byId(id);
+    if (!box) return;
+    box.addEventListener('click', function () { this.select(); });
   });
 
   byId('printBtn').addEventListener('click', function () { if (state.text) window.print(); });

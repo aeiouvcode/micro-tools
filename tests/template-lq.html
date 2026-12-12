@@ -211,13 +211,15 @@ footer{margin:34px 0 0;color:var(--muted);font-size:.88rem;border-top:1px solid 
   </div>
 </section>
 
-<h2>Send it</h2>
+<h2>The message to send</h2>
+<p class="note"><strong>Tap the box and the whole message is selected; copy it.</strong> That works on every phone and browser.</p>
+<textarea id="message" readonly style="min-height:380px" placeholder="The message appears here once there is a quote to check."></textarea>
+<h2>The statement, to keep</h2>
+<p class="note"><strong>Tap the statement and the whole of it is selected; copy it.</strong> It is the longer record: every line of the quote beside the figure it was checked against.</p>
 <div class="buttons" id="copyRow">
-  <button type="button" id="copy" disabled>Copy the statement</button>
   <button type="button" id="printBtn" class="secondary" disabled>Print or save as PDF</button>
 </div>
-<p class="said" id="said"></p>
-<pre class="stmt" id="statement"></pre>
+<textarea class="stmt" id="statement" readonly style="min-height:280px" placeholder="The statement appears here once there is a quote to check."></textarea>
 
 <section class="about">
   <h2>What this page does, and what it will not do</h2>
@@ -286,7 +288,8 @@ footer{margin:34px 0 0;color:var(--muted);font-size:.88rem;border-top:1px solid 
     byId('verdictNote').textContent = 'Fill in the loan and the quote. The lines appear here, each marked against the arithmetic.';
     byId('lines').innerHTML = '';
     byId('sumcheck').textContent = '';
-    byId('statement').textContent = '';
+    byId('statement').value = '';
+    byId('message').value = '';
     byId('copy').disabled = true;
     byId('printBtn').disabled = true;
     byId('said').textContent = '';
@@ -357,6 +360,8 @@ footer{margin:34px 0 0;color:var(--muted);font-size:.88rem;border-top:1px solid 
       quotedChargesPaise: quoted.qCharges,
       quotedGstPaise: quoted.qGst,
       quotedTotalPaise: quoted.qTotal,
+      payoffDate: byId('payoffDate').value,
+      lastEmiDate: byId('lastEmi').value,
       payoffDateLabel: monthName(byId('payoffDate').value),
       lastEmiDateLabel: monthName(byId('lastEmi').value),
     });
@@ -421,7 +426,8 @@ footer{margin:34px 0 0;color:var(--muted);font-size:.88rem;border-top:1px solid 
       : 'The quote\'s own lines add up to ' + formatMoney(sum.componentSumPaise, '₹') + ' against its stated total: ' + (sum.verdict === 'match' ? 'they agree.' : 'they differ by ' + formatMoney(sum.diffPaise < 0n ? -sum.diffPaise : sum.diffPaise, '₹') + '.');
 
     state.text = result.statements.text;
-    byId('statement').textContent = state.text;
+    byId('statement').value = state.text;
+    byId('message').value = payoffMessage(result);
     byId('copy').disabled = false;
     byId('printBtn').disabled = false;
     byId('said').textContent = '';
@@ -450,13 +456,10 @@ footer{margin:34px 0 0;color:var(--muted);font-size:.88rem;border-top:1px solid 
     return ok;
   }
 
-  byId('copy').addEventListener('click', function () {
-    var text = state.text;
-    if (!text) return;
-    var done = function (ok) { byId('said').textContent = ok ? 'Copied. Paste it into the email or message to the lender.' : 'Copy did not work in this browser: select the statement above and copy it by hand.'; };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text)); });
-    } else { done(fallbackCopy(text)); }
+  ['message', 'statement'].forEach(function (id) {
+    var box = byId(id);
+    if (!box) return;
+    box.addEventListener('click', function () { this.select(); });
   });
 
   byId('printBtn').addEventListener('click', function () { if (state.text) window.print(); });

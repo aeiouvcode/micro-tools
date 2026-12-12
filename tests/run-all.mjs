@@ -34,6 +34,7 @@ const SUITES = [
   ['worked.mjs', ['--selftest'], 'oracle selftest'],
   ['ps-ceiling.mjs', []],
   ['ps-message.mjs', []],
+  ['lq-letter.mjs', []],
   ['rates-drift.mjs', []],
   ['gst-page.mjs', []],
   ['states.mjs', []],
