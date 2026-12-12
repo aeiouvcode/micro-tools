@@ -128,6 +128,11 @@ const MEASURE = `(() => {
     const v = rootStyle.getPropertyValue(prop).trim();
     const c = hex(v);
     if (!c) continue;
+    // A token whose value IS the page background cannot carry text against that background, whatever it is
+    // called: the ratio is 1 by construction and the reading says nothing about the page. This is the
+    // definition, not a list of names - the name list above missed --paper, which is the body background on
+    // the hospital page, and reported the page background failing contrast with itself.
+    if (c[0] === bodyBg[0] && c[1] === bodyBg[1] && c[2] === bodyBg[2]) continue;
     const r = ratio(c, bodyBg);
     if (r < 4.5) out.low.push(['token', Math.round(r*100)/100, prop, v]);
   }
@@ -211,6 +216,13 @@ for (const p of pages) {
   // what made the old report unactionable.
   const bodyBad = o.body.length;
   const secondaryBad = o.secondary.filter(([, , r]) => r < 4.5).length;
+  // out.fonts is this file's first rule - form text below 16px - and it is measured and printed but not
+  // counted, so a textarea at 15px reports the number and the page still passes. Six pages carry one:
+  // #statement at 13.5px to 15px on deposit-maturity-check, invoice-cash-now, loan-offer-comparison,
+  // loan-refinance-break-even, refinance-fee-financing and salary-slip-check, plus salary-slip's sub-label at
+  // 14px. Counting it flips those four converted pages from ok to FAIL, so it is a unit of its own with six
+  // one-line page fixes behind it, and it is recorded here rather than taken silently in a run that was
+  // converting one page.
   const bad = bodyBad + secondaryBad + o.targets.length + o.low.length + (o.overflow > 0 ? 1 : 0);
   if (bad === 0) {
     console.log(`${name.padEnd(42)} ok  (inline links under 44px: ${o.links.length}, exempt)`);
