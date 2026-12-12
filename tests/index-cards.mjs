@@ -26,16 +26,16 @@ const CHROME = process.env.CHROME_BIN || '/usr/bin/google-chrome';
 
 // The nine, in the order they appear, with the document each one takes.
 const CARDS = [
-  ['credit-card-interest-check.html', 'Credit card interest check', 'Credit card statement'],
-  ['deposit-maturity-check.html', 'Deposit maturity check', 'Fixed deposit receipt'],
-  ['payslip-deduction-check.html', 'Payslip deduction check', 'The payslip your employer sent'],
-  ['electricity-bill-check.html', 'Electricity bill check', 'The bill your electricity company sent'],
-  ['loan-payoff-quote-check.html', 'Loan payoff quote check', 'Foreclosure quote'],
-  ['recurring-deposit-maturity-check.html', 'Recurring deposit maturity check', 'Recurring deposit passbook'],
-  ['full-and-final-settlement.html', 'Full and final settlement statement', 'Full and final settlement letter'],
-  ['move-out-settlement.html', 'Move-out settlement statement', 'Move-out statement from a landlord'],
-  ['csv-money-reconciliation.html', 'CSV money reconciliation', 'Two money exports, as CSV'],
-  ['hospital-bill-check.html', 'Hospital bill check', 'The itemised bill from a hospital'],
+  ['credit-card-interest-check.html', 'Check the interest on your card statement', 'Credit card statement'],
+  ['deposit-maturity-check.html', 'Check a fixed deposit\'s maturity figure', 'Fixed deposit receipt'],
+  ['payslip-deduction-check.html', 'Check your payslip\'s PF and ESI', 'The payslip your employer sent'],
+  ['electricity-bill-check.html', 'Check an electricity bill\'s total', 'The bill your electricity company sent'],
+  ['loan-payoff-quote-check.html', 'Check a loan payoff quote', 'Foreclosure quote'],
+  ['recurring-deposit-maturity-check.html', 'Check an RD passbook\'s maturity figure', 'Recurring deposit passbook'],
+  ['full-and-final-settlement.html', 'Check a full and final settlement', 'Full and final settlement letter'],
+  ['move-out-settlement.html', 'Check a landlord\'s move-out statement', 'Move-out statement from a landlord'],
+  ['csv-money-reconciliation.html', 'Find where two money exports disagree', 'Two money exports, as CSV'],
+  ['hospital-bill-check.html', 'Check a hospital bill adds up', 'The itemised bill from a hospital'],
 ];
 
 // The plain list, in the order it appears.
@@ -127,9 +127,15 @@ if (!checkSection || !otherSection) {
   process.exit(1);
 }
 
-check('the check section is headed "Check the document you were sent"', checkSection.heading === 'Check the document you were sent', checkSection.heading);
+// The section heading names the objects and the cards name the checks, so the two do not say the same
+// sentence twice: the headline already tells the reader what the site is for.
+check('the check section is headed by the documents it takes', checkSection.heading === 'The documents people are sent', checkSection.heading);
 check('the other section is headed "Other tools"', otherSection.heading === 'Other tools', otherSection.heading);
-check('the intro sentence is present', /take a payslip, a statement, a bill or a settlement letter and check it against its own arithmetic/.test(read.intro), read.intro.slice(0, 80));
+// The intro has to name the check the reader is making and the promise that makes it safe to use, so it is
+// checked for both rather than for one sentence: copy that says only "tools that work on your device" is
+// describing the mechanism, and copy that says only "check the arithmetic" leaves out why that is safe.
+check('the intro names the check, not just the mechanism', /takes the figures on the document and recomputes them/.test(read.intro), read.intro.slice(0, 100));
+check('the intro still makes the local-only promise', /no upload|nothing leaves/i.test(read.intro), read.intro.slice(0, 100));
 
 check(`exactly ${CARDS.length} cards`, checkSection.cards.length === CARDS.length, { got: checkSection.cards.length, want: CARDS.length });
 check(`exactly ${PLAIN.length} plain-list entries`, otherSection.plain.length === PLAIN.length, { got: otherSection.plain.length, want: PLAIN.length });
