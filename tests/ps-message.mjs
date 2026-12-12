@@ -141,13 +141,22 @@ const selected = await page.evaluate(() => {
 });
 check('a tap on the message box selects the whole message', selected.start === 0 && selected.end === selected.length && selected.length > 0, selected);
 
-await page.click('#copyMessage');
-await new Promise((resolve) => setTimeout(resolve, 250));
-const copyOutcome = await page.evaluate(() => {
-  const el = document.getElementById('message');
-  return { msg: document.getElementById('messageMsg').textContent.trim(), selectedAfter: el.selectionEnd - el.selectionStart, length: el.value.length };
+// The statement box takes the same path, and there is no copy button anywhere: two artefacts, two headings,
+// two instructions. A button that cannot reach the clipboard has to explain itself, and that explanation is a
+// third label on a page that should offer two things.
+await page.click('#statement');
+const statementSelected = await page.evaluate(() => {
+  const el = document.getElementById('statement');
+  return { start: el.selectionStart, end: el.selectionEnd, length: el.value.length };
 });
-check('the copy button either copies or leaves the text selected and says so', /Copied/.test(copyOutcome.msg) || (/copy it now/.test(copyOutcome.msg) && copyOutcome.selectedAfter === copyOutcome.length), copyOutcome);
+check('a tap on the statement box selects the whole statement', statementSelected.start === 0 && statementSelected.end === statementSelected.length && statementSelected.length > 0, statementSelected);
+const affordances = await page.evaluate(() => ({
+  boxes: document.querySelectorAll('textarea').length,
+  copyButtons: [...document.querySelectorAll('button')].filter((b) => /copy/i.test(b.textContent || '')).length,
+  headings: [...document.querySelectorAll('h2')].map((h) => h.textContent.trim()).filter((t) => /message|statement/i.test(t)),
+}));
+check('the page offers two boxes and no copy button', affordances.boxes === 2 && affordances.copyButtons === 0, affordances);
+check('the two headings name the two artefacts', affordances.headings.join(' | ') === 'The message to send | The statement, to keep', affordances.headings);
 console.log('note: the clipboard write is unprovable headless; the tap-to-select path is what is measured here.');
 
 await browser.close();
