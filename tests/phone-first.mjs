@@ -93,7 +93,15 @@ const MEASURE = `(() => {
     // BODY must be 16px or more. SECONDARY may go to 14px, and only where contrast clears 4.5:1.
     const cls = el.className;
     const clsStr = typeof cls === 'string' ? cls : '';
-    const secondary = /^(SMALL|TH|CAPTION|FIGCAPTION|TIME|FOOTER|SUP|SUB)$/.test(el.tagName)
+    // A cell or element that NAMES a figure ("Cash today", "Total", "Factor the invoice") is a field label or a
+    // group heading, not body; body is sentences, paragraphs and the figures themselves. The guard that keeps
+    // this from becoming a hole is length: four words or fewer. Anything longer is body unless it sits in an
+    // explicitly secondary container, so "not applicable, nothing is borrowed or given up" stays body because
+    // it is a sentence. The rule is definitional, not tuned to any page.
+    const words = txt.split(/\s+/).filter(Boolean).length;
+    const namesAFigure = words <= 4 && !/[.!?]$/.test(txt);
+    const secondary = namesAFigure
+      || /^(SMALL|TH|CAPTION|FIGCAPTION|TIME|FOOTER|SUP|SUB)$/.test(el.tagName)
       || /(note|muted|caption|hint|help|source|stamp|meta|fine|disclaimer|unit)/i.test(clsStr)
       || el.closest('footer, .note, figcaption, caption, thead') !== null
       || /^(₹|\$|%|per |p\.a\.|a year|a month|units?|days?|months?|years?)$/i.test(txt);

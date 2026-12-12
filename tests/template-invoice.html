@@ -37,14 +37,16 @@ footer{color:var(--muted);font-size:.77rem;margin-top:30px}
   thead{display:none}
   #options tr{display:grid;grid-template-columns:1fr;gap:3px;padding:12px 0;border-bottom:1px solid var(--line)}
   #options td{border:0;padding:0;text-align:left;font-size:18px;font-variant-numeric:tabular-nums}
-  #options td:first-child{font-weight:650;font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+  #options td:first-child{font-weight:600;font-size:15px;color:var(--ink);margin-bottom:2px}
   #options td:nth-child(2)::before{content:'Cash today';display:block;font-size:14px;color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0}
   #options td:nth-child(3)::before{content:'At collection';display:block;font-size:14px;color:var(--muted);font-weight:400}
   #options td:nth-child(4)::before{content:'Total';display:block;font-size:14px;color:var(--muted);font-weight:400}
   #options td:nth-child(5)::before{content:'Annualised';display:block;font-size:14px;color:var(--muted);font-weight:400}
+  #options .cap{display:block;font-size:14px;color:var(--muted);font-weight:400;margin-top:2px}
+  #options .fig{font-size:18px}
   #delay tr{display:grid;grid-template-columns:1fr;gap:3px;padding:12px 0;border-bottom:1px solid var(--line)}
   #delay td{border:0;padding:0;text-align:left;font-size:18px;font-variant-numeric:tabular-nums}
-  #delay td:first-child{font-weight:650;font-size:14px;color:var(--muted);margin-bottom:2px}
+  #delay td:first-child{font-weight:600;font-size:15px;color:var(--ink);margin-bottom:2px}
   #delay td:nth-child(2)::before{content:'Factor fees  ';color:var(--muted)}
   #delay td:nth-child(3)::before{content:'Reserve released  ';color:var(--muted)}
   #delay td:nth-child(4)::before{content:'Annualised  ';color:var(--muted)}}
@@ -123,7 +125,9 @@ function paint() {
   var result = compare(read);
   var a = result.now;
   var rows = [
-    ['Wait for payment', formatMoney(0n), formatMoney(read.facePaise), formatMoney(read.facePaise), 'not applicable, nothing is borrowed or given up'],
+    // A sentence does not get set at figure size: the figure position says what it is, and the reason sits under
+    // it as a caption, the same way every other row reads label then figure.
+    ['Wait for payment', formatMoney(0n), formatMoney(read.facePaise), formatMoney(read.facePaise), '<span class="fig">Not applicable</span><span class="cap">nothing is borrowed or given up</span>'],
     ['Factor the invoice', formatMoney(a.cashTodayPaise), formatMoney(a.cashAtCollectionPaise), formatMoney(a.totalFactoredPaise), pctText(a.factoringAnnual)],
     ['Customer pays today at a discount', formatMoney(a.discountCashPaise), formatMoney(0n), formatMoney(a.discountCashPaise), pctText(a.discountAnnual)]
   ];
