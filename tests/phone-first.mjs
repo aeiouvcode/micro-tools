@@ -102,8 +102,15 @@ const MEASURE = `(() => {
     const namesAFigure = words <= 4 && !/[.!?]$/.test(txt);
     const secondary = namesAFigure
       || /^(SMALL|TH|CAPTION|FIGCAPTION|TIME|FOOTER|SUP|SUB)$/.test(el.tagName)
-      // 'cap' is the caption class these pages use for a line that sits under a heading and above its figures: a
-      // caption by position and by the owner's rubric, so secondary even when it is a whole sentence.
+      // 'cap' is the caption class these pages use for a line under a heading and above its figures. Position alone
+      // does not make content secondary - a line in that place can be the only place the answer appears in words -
+      // so the test is content: does the row's figures carry the outcome, with the sentence adding nuance?
+      // Checked on the invoice page, where the class lives today. Factoring: today 79,500, at collection 16,000,
+      // total 95,500 and annualised 56.30% are all in the row's own figures; the caption adds the collection day
+      // (the reader's own input, and the At collection label) and the 4,500 cost, which the statement block and the
+      // annualised column also carry. Discount: today 98,500 and at collection 0 are in the figures; the caption
+      // adds the 1,500 given up, which the statement carries. Waiting: 0 today and the full face value are in the
+      // figures. The outcome is in the figures in every case and the caption is nuance: secondary.
       || /(note|muted|caption|hint|help|source|stamp|meta|fine|disclaimer|unit|(^|\s)cap(\s|$))/i.test(clsStr)
       || el.closest('footer, .note, figcaption, caption, thead') !== null
       || /^(₹|\$|%|per |p\.a\.|a year|a month|units?|days?|months?|years?)$/i.test(txt);
