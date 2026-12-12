@@ -88,6 +88,13 @@ const SUITES = [
   // These three read their oracle by a path resolved from the script, so the runner may be started anywhere.
   ['eb-crosscheck.mjs', []],
   ['hh-crosscheck.mjs', []],
+  // Batch two of the triage. served.mjs used to key its population on the diff against origin/main, which is
+  // empty the moment main is pushed, so it passed after every deploy without fetching a byte; it now reads back
+  // the pages the last page commit changed and fails if it has nothing to read. hash-structural compared page
+  // dates against git instead of the manifest that governs them and printed 36 false disagreements while
+  // exiting 0; it now compares against tests/updated.json and fails on a page it cannot check.
+  ['served.mjs', ['--wait', '60'], 'served: the last deploy, read back from the live site'],
+  ['hash-structural.mjs', ['--check'], 'hash-structural: every page date against the manifest'],
 ];
 // A slice, for a runner that does not fit one shell window: --from N --count M over the same ordered list.
 // The floor becomes the size of the slice, so a slice where nothing executed still fails. Slices are

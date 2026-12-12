@@ -28,22 +28,29 @@ const waitIndex = args.indexOf('--wait');
 const waitSeconds = waitIndex >= 0 ? Number(args[waitIndex + 1]) : 90;
 const named = args.filter((arg, index) => !arg.startsWith('--') && index !== waitIndex + 1);
 
-const changed = () => {
-  try {
-    return execFileSync('git', ['diff', '--name-only', 'origin/main', '--', '*.html'], { cwd: root, encoding: 'utf8' })
-      .split('\n')
-      .map((line) => line.trim())
-      .filter(Boolean);
-  } catch (error) {
-    throw new Error(`served: could not list changed pages against origin/main: ${error.message}`);
-  }
+// The population is the pages the LAST DEPLOY changed, not the pages this branch differs from origin/main by.
+// Those are the same list only before a push: the moment main is pushed, origin/main equals local main, the
+// diff is empty, and a read-back that keys on it reports "nothing to read back" and exits 0 without fetching
+// a single byte. That is the vacuous green this script exists to prevent, so it asks git which commit last
+// touched a page and reads that commit's pages back from the live site.
+const lastPageCommit = () => {
+  const sha = execFileSync('git', ['log', '-1', '--format=%H', '--', '*.html'], { cwd: root, encoding: 'utf8' }).trim();
+  if (!sha) return { sha: null, pages: [] };
+  const pages = execFileSync('git', ['show', '--name-only', '--format=', sha, '--', '*.html'], { cwd: root, encoding: 'utf8' })
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+  return { sha, pages };
 };
 
-const pages = named.length ? named : changed();
+const deploy = lastPageCommit();
+const pages = named.length ? named : deploy.pages;
 if (!pages.length) {
-  console.log('served: no pages named and none changed against origin/main, so there is nothing to read back');
-  process.exit(0);
+  console.error('served: nothing named and no commit in this repository has touched a page, so there is nothing to read back');
+  console.error('served: a check that reads no served byte is a failure, not a pass; name the pages or fix the repository');
+  process.exit(1);
 }
+if (!named.length) console.log(`served: reading back the ${pages.length} page(s) the last page commit ${deploy.sha.slice(0, 7)} changed`);
 
 const sha = (buffer) => createHash('sha256').update(buffer).digest('hex');
 const pending = new Map();
