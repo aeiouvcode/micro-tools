@@ -221,3 +221,33 @@ above that line with the reason stated, rather than computing a figure that is w
 refusal is also the honest one, because the surcharge bands in rates.json still cite a First Schedule PDF dated
 2025-12-26 rather than the Finance Act 2026, so the numbers a surcharge computation would need are not sourced to
 the instrument that governs the year.
+
+### Which instrument governs, read from the gazette on 12 December 2026
+
+**The charge.** Finance Act, 2026 (No. 4 of 2026), gazette CG-DL-E-31032026-271439,
+https://egazette.gov.in/WriteReadData/2026/271439.pdf, s.3(1): income-tax for the year commencing 1 April 2026 is
+charged at the rates in the First Schedule, and the First Schedule's **Part I-B** is headed "INCOME-TAX UNDER THE
+INCOME-TAX ACT, 2025" and refers throughout to Act 30 of 2025 as "the said Act". Part I-A of the same Schedule is
+the AY 2026-27 table under the 1961 Act, which is a different year's charge and a different Act's numbering.
+
+**The surcharge, for an individual.** Same Schedule, Part I-B, **Paragraph F** ("Surcharge on income-tax"),
+Table 1, Sl. No. 1: 10 per cent where total income exceeds Rs 50,00,000, 15 per cent above Rs 1,00,00,000,
+25 per cent above Rs 2,00,00,000, 37 per cent above Rs 5,00,00,000; a cap of 15 per cent on the income-tax
+attributable to dividend income and capital gains under ss.196, 197 and 198; and marginal relief at each threshold
+by the Table 2 formula Wn = Un + Vn.
+
+**Does rates.json match?** No. The `tax.surcharge.bands` entry cites
+incometaxindia.gov.in/documents/20117/42998/First-Schedule with source date 2025-12-26, titles it "First Schedule,
+Part I Paragraph A", and its own note says the effective date is "FY 2025-26, assessed as AY 2026-27". That is the
+previous year's First Schedule under the 1961 Act's paragraph numbering, not Part I-B of the Finance Act 2026.
+The band values in the file (10/15/25/37) do agree with what Part I-B Paragraph F states, but the file cites a
+different instrument, for a different year, and says so in its own note.
+
+**So every surcharge number in the file is unsourced for the year this page computes.** The refusal above
+Rs 50,00,000 is therefore not a workaround, it is the only defensible state until the entry is re-sourced to the
+Finance Act 2026 gazette with its own verified date and recheck window. No number in rates.json was changed on the
+strength of this reading.
+
+**One question left open, stated as open.** Under the 1961 Act the new regime capped surcharge at 25 per cent
+(s.115BAC). I did not find an equivalent cap in s.202 of the 2025 Act or in Part I-B Paragraph F. That is "not
+found", not "does not exist", and it must be settled before any surcharge figure is computed for the new regime.
