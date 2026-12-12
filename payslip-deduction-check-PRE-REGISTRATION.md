@@ -170,6 +170,16 @@ worked example of the EPS diversion. This is what each is predicted to do.
 
 One finding recorded as a class: a verdict badge is part of the claim. The badge said MATCH while a typed figure had not been checked, which is the same defect as a stale verdict - the headline said more than the arithmetic did. The badge now has its own word for it, and the amber styling is not the only signal because the words carry it.
 
+## The capture rule, 13 December 2026
+
+Three of the five defects the critic found in this page's verdict and message were in the message block, and
+every one of them was found by a frame that ran past the table's total into the message rather than by a case
+that pinned the table. The earlier captures stopped where the fix stopped.
+
+**So the rule for this lane: capture the whole surface a reader sees, not the part the fix touches.** The
+message is the artefact the user actually sends to their employer, it is the most consequential text on the
+page, and it was the last thing anyone looked at. A frame that ends at the total cannot see it.
+
 ## Known gap, recorded while it is fresh
 
 This page and the electricity bill check both went live on 10 December 2026 without a real-touch run on
