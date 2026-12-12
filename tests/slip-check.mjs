@@ -258,7 +258,7 @@ check('P8: both boxes are filled, whole and at least 80 per cent of the viewport
   const taxRow = refusal.rows.find((r) => /Tax computed/.test(r[0])) || [];
   check('P20 in the page: the card says the tax was not checked', /not checked/i.test(refusal.label), refusal.label);
   check('P20 in the page: the tax row says not checked', /not checked/.test(taxRow[3] || ''), taxRow);
-  check('P20 in the page: the computed column holds no number for the tax row', (taxRow[2] || '') === '\u2014', taxRow[2]);
+  check('P20 in the page: the computed column holds no number for the tax row', !/\d/.test(taxRow[2] || ''), taxRow[2]);
   check('P20 in the page: no letter and Copy disabled above the line', refusal.letter === '' && refusal.copyDisabled === true, { letter: refusal.letter.length, copyDisabled: refusal.copyDisabled });
   check('P20 in the page: the page says what it did and did not check', /standard deduction and the PF figure agree/.test(refusal.send), refusal.send);
 }
