@@ -1,0 +1,303 @@
+{
+ "note": "Per-page reach, checked by hand because a search engine cannot be queried from inside a suite. indexed means the canonical URL appears for a site: query on the host; ranks_for_query means the page appears in the top results for the question it answers. Update checked and evidence together, never one without the other.",
+ "checked": "2026-12-12",
+ "fleet_evidence": "site:aeiouvcode.github.io returns only the account's other project (EDGE//AI). No page of this fleet appears for the host query, and the exact path query returns a different person's tools site. The fleet is not indexed.",
+ "pages": {
+  "age-calculator.html": {
+   "canonical": "https://aeiouvcode.github.io/micro-tools/age-calculator.html",
+   "query": null,
+   "indexed": "no",
+   "ranks_for_query": "unchecked",
+   "checked": "2026-12-12",
+   "evidence": "host-level site: query, 2026-12-12"
+  },
+  "base64-tool.html": {
+   "canonical": "https://aeiouvcode.github.io/micro-tools/base64-tool.html",
+   "query": null,
+   "indexed": "no",
+   "ranks_for_query": "unchecked",
+   "checked": "2026-12-12",
+   "evidence": "host-level site: query, 2026-12-12"
+  },
+  "bmi-calculator.html": {
+   "canonical": "https://aeiouvcode.github.io/micro-tools/bmi-calculator.html",
+   "query": null,
+   "indexed": "no",
+   "ranks_for_query": "unchecked",
+   "checked": "2026-12-12",
+   "evidence": "host-level site: query, 2026-12-12"
+  },
+  "check-digit.html": {
+   "canonical": "https://aeiouvcode.github.io/micro-tools/check-digit.html",
+   "query": null,
+   "indexed": "no",
+   "ranks_for_query": "unchecked",
+   "checked": "2026-12-12",
+   "evidence": "host-level site: query, 2026-12-12"
+  },
+  "compound-interest.html": {
+   "canonical": "https://aeiouvcode.github.io/micro-tools/compound-interest.html",
+   "query": null,
+   "indexed": "no",
+   "ranks_for_query": "unchecked",
+   "checked": "2026-12-12",
+   "evidence": "host-level site: query, 2026-12-12"
+  },
+  "credit-card-interest-check.html": {
+   "canonical": "https://aeiouvcode.github.io/micro-tools/credit-card-interest-check.html",
+   "query": null,
+   "indexed": "no",
+   "ranks_for_query": "unchecked",
+   "checked": "2026-12-12",
+   "evidence": "host-level site: query, 2026-12-12"
+  },
+  "cron-next-runs.html": {
+   "canonical": "https://aeiouvcode.github.io/micro-tools/cron-next-runs.html",
+   "query": null,
+   "indexed": "no",
+   "ranks_for_query": "unchecked",
+   "checked": "2026-12-12",
+   "evidence": "host-level site: query, 2026-12-12"
+  },
+  "csv-money-reconciliation.html": {
+   "canonical": "https://aeiouvcode.github.io/micro-tools/csv-money-reconciliation.html",
+   "query": null,
+   "indexed": "no",
+   "ranks_for_query": "unchecked",
+   "checked": "2026-12-12",
+   "evidence": "host-level site: query, 2026-12-12"
+  },
+  "deposit-maturity-check.html": {
+   "canonical": "https://aeiouvcode.github.io/micro-tools/deposit-maturity-check.html",
+   "query": null,
+   "indexed": "no",
+   "ranks_for_query": "unchecked",
+   "checked": "2026-12-12",
+   "evidence": "host-level site: query, 2026-12-12"
+  },
+  "electricity-bill-check.html": {
+   "canonical": "https://aeiouvcode.github.io/micro-tools/electricity-bill-check.html",
+   "query": null,
+   "indexed": "no",
+   "ranks_for_query": "unchecked",
+   "checked": "2026-12-12",
+   "evidence": "host-level site: query, 2026-12-12"
+  },
+  "emi-calculator.html": {
+   "canonical": "https://aeiouvcode.github.io/micro-tools/emi-calculator.html",
+   "query": null,
+   "indexed": "no",
+   "ranks_for_query": "unchecked",
+   "checked": "2026-12-12",
+   "evidence": "host-level site: query, 2026-12-12"
+  },
+  "emi-prepayment.html": {
+   "canonical": "https://aeiouvcode.github.io/micro-tools/emi-prepayment.html",
+   "query": null,
+   "indexed": "no",
+   "ranks_for_query": "unchecked",
+   "checked": "2026-12-12",
+   "evidence": "host-level site: query, 2026-12-12"
+  },
+  "full-and-final-settlement.html": {
+   "canonical": "https://aeiouvcode.github.io/micro-tools/full-and-final-settlement.html",
+   "query": null,
+   "indexed": "no",
+   "ranks_for_query": "unchecked",
+   "checked": "2026-12-12",
+   "evidence": "host-level site: query, 2026-12-12"
+  },
+  "gst-calculator.html": {
+   "canonical": "https://aeiouvcode.github.io/micro-tools/gst-calculator.html",
+   "query": null,
+   "indexed": "no",
+   "ranks_for_query": "unchecked",
+   "checked": "2026-12-12",
+   "evidence": "host-level site: query, 2026-12-12"
+  },
+  "hospital-bill-check.html": {
+   "canonical": "https://aeiouvcode.github.io/micro-tools/hospital-bill-check.html",
+   "query": null,
+   "indexed": "no",
+   "ranks_for_query": "unchecked",
+   "checked": "2026-12-12",
+   "evidence": "host-level site: query, 2026-12-12"
+  },
+  "household-split.html": {
+   "canonical": "https://aeiouvcode.github.io/micro-tools/household-split.html",
+   "query": null,
+   "indexed": "no",
+   "ranks_for_query": "unchecked",
+   "checked": "2026-12-12",
+   "evidence": "host-level site: query, 2026-12-12"
+  },
+  "hra-exemption.html": {
+   "canonical": "https://aeiouvcode.github.io/micro-tools/hra-exemption.html",
+   "query": null,
+   "indexed": "no",
+   "ranks_for_query": "unchecked",
+   "checked": "2026-12-12",
+   "evidence": "host-level site: query, 2026-12-12"
+  },
+  "in-hand-salary-manual.html": {
+   "canonical": "https://aeiouvcode.github.io/micro-tools/in-hand-salary-manual.html",
+   "query": null,
+   "indexed": "no",
+   "ranks_for_query": "unchecked",
+   "checked": "2026-12-12",
+   "evidence": "host-level site: query, 2026-12-12"
+  },
+  "india-income-tax-ay2026-27.html": {
+   "canonical": "https://aeiouvcode.github.io/micro-tools/india-income-tax-ay2026-27.html",
+   "query": "income tax calculator FY 2026-27 old vs new regime",
+   "indexed": "no",
+   "ranks_for_query": "no",
+   "checked": "2026-12-12",
+   "evidence": "host-level site: query, plus the query itself run 2026-12-12: returns bank and cleartax calculators and microtools365.com, not this page"
+  },
+  "json-formatter.html": {
+   "canonical": "https://aeiouvcode.github.io/micro-tools/json-formatter.html",
+   "query": null,
+   "indexed": "no",
+   "ranks_for_query": "unchecked",
+   "checked": "2026-12-12",
+   "evidence": "host-level site: query, 2026-12-12"
+  },
+  "json-pointer.html": {
+   "canonical": "https://aeiouvcode.github.io/micro-tools/json-pointer.html",
+   "query": null,
+   "indexed": "no",
+   "ranks_for_query": "unchecked",
+   "checked": "2026-12-12",
+   "evidence": "host-level site: query, 2026-12-12"
+  },
+  "json-schema-validator.html": {
+   "canonical": "https://aeiouvcode.github.io/micro-tools/json-schema-validator.html",
+   "query": null,
+   "indexed": "no",
+   "ranks_for_query": "unchecked",
+   "checked": "2026-12-12",
+   "evidence": "host-level site: query, 2026-12-12"
+  },
+  "loan-effective-rate.html": {
+   "canonical": "https://aeiouvcode.github.io/micro-tools/loan-effective-rate.html",
+   "query": null,
+   "indexed": "no",
+   "ranks_for_query": "unchecked",
+   "checked": "2026-12-12",
+   "evidence": "host-level site: query, 2026-12-12"
+  },
+  "loan-payoff-quote-check.html": {
+   "canonical": "https://aeiouvcode.github.io/micro-tools/loan-payoff-quote-check.html",
+   "query": null,
+   "indexed": "no",
+   "ranks_for_query": "unchecked",
+   "checked": "2026-12-12",
+   "evidence": "host-level site: query, 2026-12-12"
+  },
+  "move-out-settlement.html": {
+   "canonical": "https://aeiouvcode.github.io/micro-tools/move-out-settlement.html",
+   "query": null,
+   "indexed": "no",
+   "ranks_for_query": "unchecked",
+   "checked": "2026-12-12",
+   "evidence": "host-level site: query, 2026-12-12"
+  },
+  "myers-diff.html": {
+   "canonical": "https://aeiouvcode.github.io/micro-tools/myers-diff.html",
+   "query": null,
+   "indexed": "no",
+   "ranks_for_query": "unchecked",
+   "checked": "2026-12-12",
+   "evidence": "host-level site: query, 2026-12-12"
+  },
+  "password-generator.html": {
+   "canonical": "https://aeiouvcode.github.io/micro-tools/password-generator.html",
+   "query": null,
+   "indexed": "no",
+   "ranks_for_query": "unchecked",
+   "checked": "2026-12-12",
+   "evidence": "host-level site: query, 2026-12-12"
+  },
+  "payslip-deduction-check.html": {
+   "canonical": "https://aeiouvcode.github.io/micro-tools/payslip-deduction-check.html",
+   "query": null,
+   "indexed": "no",
+   "ranks_for_query": "unchecked",
+   "checked": "2026-12-12",
+   "evidence": "host-level site: query, 2026-12-12"
+  },
+  "percentage-calculator.html": {
+   "canonical": "https://aeiouvcode.github.io/micro-tools/percentage-calculator.html",
+   "query": null,
+   "indexed": "no",
+   "ranks_for_query": "unchecked",
+   "checked": "2026-12-12",
+   "evidence": "host-level site: query, 2026-12-12"
+  },
+  "recurring-deposit-maturity-check.html": {
+   "canonical": "https://aeiouvcode.github.io/micro-tools/recurring-deposit-maturity-check.html",
+   "query": "recurring deposit maturity calculator India",
+   "indexed": "no",
+   "ranks_for_query": "no",
+   "checked": "2026-12-12",
+   "evidence": "host-level site: query, plus the query itself run 2026-12-12: returns bank calculators, not this page"
+  },
+  "rent-proration.html": {
+   "canonical": "https://aeiouvcode.github.io/micro-tools/rent-proration.html",
+   "query": null,
+   "indexed": "no",
+   "ranks_for_query": "unchecked",
+   "checked": "2026-12-12",
+   "evidence": "host-level site: query, 2026-12-12"
+  },
+  "sip-calculator.html": {
+   "canonical": "https://aeiouvcode.github.io/micro-tools/sip-calculator.html",
+   "query": null,
+   "indexed": "no",
+   "ranks_for_query": "unchecked",
+   "checked": "2026-12-12",
+   "evidence": "host-level site: query, 2026-12-12"
+  },
+  "swp-planner.html": {
+   "canonical": "https://aeiouvcode.github.io/micro-tools/swp-planner.html",
+   "query": null,
+   "indexed": "no",
+   "ranks_for_query": "unchecked",
+   "checked": "2026-12-12",
+   "evidence": "host-level site: query, 2026-12-12"
+  },
+  "unit-converter.html": {
+   "canonical": "https://aeiouvcode.github.io/micro-tools/unit-converter.html",
+   "query": null,
+   "indexed": "no",
+   "ranks_for_query": "unchecked",
+   "checked": "2026-12-12",
+   "evidence": "host-level site: query, 2026-12-12"
+  },
+  "word-counter.html": {
+   "canonical": "https://aeiouvcode.github.io/micro-tools/word-counter.html",
+   "query": null,
+   "indexed": "no",
+   "ranks_for_query": "unchecked",
+   "checked": "2026-12-12",
+   "evidence": "host-level site: query, 2026-12-12"
+  },
+  "working-days-custom.html": {
+   "canonical": "https://aeiouvcode.github.io/micro-tools/working-days-custom.html",
+   "query": null,
+   "indexed": "no",
+   "ranks_for_query": "unchecked",
+   "checked": "2026-12-12",
+   "evidence": "host-level site: query, 2026-12-12"
+  },
+  "xirr-cagr.html": {
+   "canonical": "https://aeiouvcode.github.io/micro-tools/xirr-cagr.html",
+   "query": null,
+   "indexed": "no",
+   "ranks_for_query": "unchecked",
+   "checked": "2026-12-12",
+   "evidence": "host-level site: query, 2026-12-12"
+  }
+ }
+}

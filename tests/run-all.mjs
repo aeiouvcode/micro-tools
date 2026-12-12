@@ -24,6 +24,8 @@ const SUITES = [
   ['probe-calculators.mjs', ['--control'], 'probe control'],
   ['index-cards.mjs', []],
   ['fleet-count.mjs', []],
+  ['sitemap.mjs', ['--check'], 'sitemap --check'],
+  ['indexing.mjs', []],
   ['generators-idempotent.mjs', []],
   ['nav.mjs', ['--check'], 'nav --check'],
   ['build.mjs', ['--check'], 'build --check (move-out)'],
