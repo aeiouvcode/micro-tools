@@ -58,7 +58,15 @@ const SUITES = [
   ['cc-page.mjs', []],
   ['run-all.mjs', ['--selftest'], 'runner self-test'],
 ];
-const EXPECTED = Number(process.env.EXPECTED_SUITES || SUITES.length);
+// A slice, for a runner that does not fit one shell window: --from N --count M over the same ordered list.
+// The floor becomes the size of the slice, so a slice where nothing executed still fails. Slices are
+// reported as slices; the number for the whole fleet is the sum of the slices, never one process.
+const from = Math.max(1, Number(process.argv.includes('--from') ? process.argv[process.argv.indexOf('--from') + 1] : 1) || 1);
+const count = process.argv.includes('--count') ? Number(process.argv[process.argv.indexOf('--count') + 1]) : SUITES.length;
+const SLICE = SUITES.slice(from - 1, from - 1 + count);
+const EXPECTED = Number(process.env.EXPECTED_SUITES || SLICE.length);
+if (SLICE.length !== SUITES.length) console.log(`slice ${from}..${from + SLICE.length - 1} of ${SUITES.length} suites`);
+if (SLICE.length === 0) { console.log('slice is empty: nothing to run, which is a failure rather than a pass'); process.exit(1); }
 
 // One judge, used by the run and by the self-test: a suite passes on its exit code alone, never on
 // what it printed. A suite that fails while printing nothing is still a failure.
@@ -98,7 +106,7 @@ if (process.argv.includes('--selftest')) {
 
 let failed = 0;
 let ran = 0;
-for (const [file, args, label] of SUITES) {
+for (const [file, args, label] of SLICE) {
   const name = label || (args.length ? `${file} ${args.join(' ')}` : file);
   const { ok, last } = judge(file, args);
   ran += 1;

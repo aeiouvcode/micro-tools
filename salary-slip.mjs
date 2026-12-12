@@ -142,6 +142,7 @@ export function statementText(result) {
   out.push('');
   out.push(`PF employee contribution at ${PF_EMPLOYEE_PCT} per cent of ${formatMoney(result.pfWages)}: ${formatMoney(result.pfExpected)}`);
   out.push(`PF printed on the slip: ${formatMoney(result.pfPrinted)}`);
+  out.push(`PF difference: ${formatMoney(result.pfDiff < 0n ? -result.pfDiff : result.pfDiff)}${result.pfDiff === 0n ? ' (none)' : result.pfDiff < 0n ? ' short' : ' over'}`);
   out.push('');
   out.push('Not checked: the HRA exemption (the Act delegates its quantum to rules this page has not read) and professional tax against any state schedule.');
   return out.join('\n');
@@ -165,7 +166,9 @@ export function slipMessage(result) {
   out.push(result.ptDeductible
     ? `That taxable figure is the gross salary of ${formatMoney(result.annualGross)}, less the standard deduction of ${formatMoney(result.standard)} and the professional tax of ${formatMoney(result.ptAnnual)}.`
     : `That taxable figure is the gross salary of ${formatMoney(result.annualGross)}, less the standard deduction of ${formatMoney(result.standard)}. The professional tax of ${formatMoney(result.ptAnnual)} is not deducted from it, because section 202(2)(a)(iv) excludes that deduction where tax is computed under section 202(1).`);
-  out.push(`The PF employee contribution at ${PF_EMPLOYEE_PCT} per cent of ${formatMoney(result.pfWages)} is ${formatMoney(result.pfExpected)}, against ${formatMoney(result.pfPrinted)} on the slip.`);
+  out.push(result.pfDiff === 0n
+    ? `The PF employee contribution at ${PF_EMPLOYEE_PCT} per cent of the PF wages comes to ${formatMoney(result.pfExpected)}, which matches the slip.`
+    : `The PF employee contribution at ${PF_EMPLOYEE_PCT} per cent of the PF wages comes to ${formatMoney(result.pfExpected)}, against ${formatMoney(result.pfPrinted)} on the slip, ${result.pfDiff < 0n ? 'short by' : 'over by'} ${formatMoney(result.pfDiff < 0n ? -result.pfDiff : result.pfDiff)}.`);
   out.push('');
   out.push('I understand TDS is worked out on the investment declaration payroll holds, so a difference may be about the declaration rather than the arithmetic. Could you confirm which declaration is on record for this year?');
   out.push('');
