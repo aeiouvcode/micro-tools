@@ -42,7 +42,9 @@ footer{color:var(--muted);font-size:.77rem;margin-top:30px}
   #options td:nth-child(3)::before{content:'At collection';display:block;font-size:14px;color:var(--muted);font-weight:400}
   #options td:nth-child(4)::before{content:'Total';display:block;font-size:14px;color:var(--muted);font-weight:400}
   #options td:nth-child(5)::before{content:'Annualised';display:block;font-size:14px;color:var(--muted);font-weight:400}
-  #options .cap{display:block;font-size:14px;color:var(--muted);font-weight:400;margin-top:2px}
+  /* The row description belongs to the heading above it, not to the first label below it: tight above, open below,
+     aligned with the heading's text. Same size and colour - the grouping does the work. */
+  #options td:first-child .cap{display:block;font-size:14px;color:var(--muted);font-weight:400;margin:2px 0 12px}
   #options .fig{font-size:18px}
   #delay tr{display:grid;grid-template-columns:1fr;gap:3px;padding:12px 0;border-bottom:1px solid var(--line)}
   #delay td{border:0;padding:0;text-align:left;font-size:18px;font-variant-numeric:tabular-nums}
