@@ -327,16 +327,17 @@
       "page_must_contain": [
         "[[250000,0],[500000,.05],[1000000,.2],[Infinity,.3]]"
       ],
-      "source": "https://www.incometaxindia.gov.in/documents/20117/42998/First-Schedule",
-      "source_title": "Income Tax Department, First Schedule (Finance Act 2025), Part I Paragraph A(I), resident individual under sixty",
-      "source_date": "2025-12-26",
-      "verified": "2026-12-11",
+      "source": "https://egazette.gov.in/WriteReadData/2026/271439.pdf",
+      "source_title": "Finance Act, 2026 (No. 4 of 2026), section 3(1) and First Schedule, Part I-B, Paragraph A(I): income-tax under the Income-tax Act, 2025 for the tax year commencing 1 April 2026, resident individual under sixty",
+      "source_date": "2026-03-30",
+      "verified": "2026-12-12",
       "provenance": "primary",
+      "instrument": "the Finance Act, 2026",
       "check": {
         "kind": "unfingerprintable",
-        "why": "incometaxindia.gov.in answers a scripted fetch with 403; the page reads through web_fetch"
+        "why": "egazette.gov.in serves the gazette PDF over a certificate chain curl rejects; read with curl -k and pdftotext on 12 December 2026"
       },
-      "note": "Effective date is the first day of the income year these figures apply to (FY 2025-26, assessed as AY 2026-27); verified against the Income-tax Act 2025, Act 30 of 2025, sections 202 and 156, and the First Schedule for the old regime."
+      "note": "Applies to the tax year beginning 1 April 2026 (FY 2026-27) and to the assessment year beginning 1 April 2026 (FY 2025-26): the two Acts carry identical tables, the Finance Act, 2026 in Part I-B for the old regime and the Income-tax Act, 2025 in sections 202 and 156 for the new, so one figure answers either year. Read from the gazette texts on 12 December 2026."
     },
     {
       "id": "tax.new.slabs",
@@ -379,17 +380,18 @@
       "page_must_contain": [
         "[[400000,0],[800000,.05],[1200000,.10],[1600000,.15],[2000000,.20],[2400000,.25],[Infinity,.3]]"
       ],
-      "source": "https://indiacode.ecourtsindia.com/income-tax-act-2025/section/202/",
-      "source_title": "Taxguru, income tax rates AY 2026-27, section 115BAC table (secondary: the Department's own table renders by script and the Finance Act text could not be reached through a route without a script on 11 December 2026)",
-      "source_date": "2025-10-17",
-      "verified": "2026-12-11",
+      "source": "https://egazette.gov.in/WriteReadData/2025/265620.pdf",
+      "source_title": "Income-tax Act, 2025 (Act 30 of 2025), section 202(1): the seven new-regime bands",
+      "source_date": "2025-08-22",
+      "verified": "2026-12-12",
       "provenance": "primary",
+      "instrument": "the Income-tax Act, 2025",
       "check": {
         "kind": "unfingerprintable",
-        "why": "the primary source was not reachable; this entry is secondary and is not a pass"
+        "why": "egazette.gov.in serves the gazette PDF over a certificate chain curl rejects; read with curl -k and pdftotext, page 227 of the gazette, on 12 December 2026"
       },
       "short": "the new-regime slabs",
-      "note": "Effective date is the first day of the income year these figures apply to (FY 2025-26, assessed as AY 2026-27); verified against the Income-tax Act 2025, Act 30 of 2025, sections 202 and 156, and the First Schedule for the old regime."
+      "note": "Applies to the tax year beginning 1 April 2026 (FY 2026-27) and to the assessment year beginning 1 April 2026 (FY 2025-26): the two Acts carry identical tables, the Finance Act, 2026 in Part I-B for the old regime and the Income-tax Act, 2025 in sections 202 and 156 for the new, so one figure answers either year. Read from the gazette texts on 12 December 2026."
     },
     {
       "id": "tax.87a.new",
@@ -407,17 +409,18 @@
         "income<=1200000",
         "Math.min(raw,60000)"
       ],
-      "source": "https://indiacode.ecourtsindia.com/income-tax-act-2025/section/156/",
-      "source_title": "secondary reproduction of the section 87A rebate for AY 2026-27 (60,000 up to 12,00,000); the primary was not reached",
-      "source_date": "2026-12-11",
-      "verified": "2026-12-11",
+      "source": "https://egazette.gov.in/WriteReadData/2025/265620.pdf",
+      "source_title": "Income-tax Act, 2025 (Act 30 of 2025), section 156(2): the rebate of the lower of 100 per cent or Rs 60,000 up to Rs 12,00,000",
+      "source_date": "2025-08-22",
+      "verified": "2026-12-12",
       "provenance": "primary",
+      "instrument": "the Income-tax Act, 2025",
       "check": {
         "kind": "unfingerprintable",
-        "why": "a practitioner note, undated, read 11 December 2026; the Department's own table and the Finance Act text were not reachable through a route without a script"
+        "why": "egazette.gov.in serves the gazette PDF over a certificate chain curl rejects; read with curl -k and pdftotext on 12 December 2026"
       },
       "short": "the 87A rebate for the new regime",
-      "note": "Effective date is the first day of the income year these figures apply to (FY 2025-26, assessed as AY 2026-27); verified against the Income-tax Act 2025, Act 30 of 2025, sections 202 and 156, and the First Schedule for the old regime."
+      "note": "Applies to the tax year beginning 1 April 2026 (FY 2026-27) and to the assessment year beginning 1 April 2026 (FY 2025-26): the two Acts carry identical tables, the Finance Act, 2026 in Part I-B for the old regime and the Income-tax Act, 2025 in sections 202 and 156 for the new, so one figure answers either year. Read from the gazette texts on 12 December 2026."
     },
     {
       "id": "tax.87a.old",
@@ -434,17 +437,18 @@
         "income<=500000",
         "Math.min(raw,12500)"
       ],
-      "source": "https://indiacode.ecourtsindia.com/income-tax-act-2025/section/156/",
-      "source_title": "secondary reproduction of the section 87A rebate for AY 2026-27 (12,500 up to 5,00,000); the primary was not reached",
-      "source_date": "2026-12-11",
-      "verified": "2026-12-11",
+      "source": "https://egazette.gov.in/WriteReadData/2025/265620.pdf",
+      "source_title": "Income-tax Act, 2025 (Act 30 of 2025), section 156(1): the rebate of the lower of 100 per cent or Rs 12,500 up to Rs 5,00,000",
+      "source_date": "2025-08-22",
+      "verified": "2026-12-12",
       "provenance": "primary",
+      "instrument": "the Income-tax Act, 2025",
       "check": {
         "kind": "unfingerprintable",
-        "why": "a practitioner note, undated, read 11 December 2026; the Department's own table and the Finance Act text were not reachable through a route without a script"
+        "why": "egazette.gov.in serves the gazette PDF over a certificate chain curl rejects; read with curl -k and pdftotext on 12 December 2026"
       },
       "short": "the 87A rebate for the old regime",
-      "note": "Effective date is the first day of the income year these figures apply to (FY 2025-26, assessed as AY 2026-27); verified against the Income-tax Act 2025, Act 30 of 2025, sections 202 and 156, and the First Schedule for the old regime."
+      "note": "Applies to the tax year beginning 1 April 2026 (FY 2026-27) and to the assessment year beginning 1 April 2026 (FY 2025-26): the two Acts carry identical tables, the Finance Act, 2026 in Part I-B for the old regime and the Income-tax Act, 2025 in sections 202 and 156 for the new, so one figure answers either year. Read from the gazette texts on 12 December 2026."
     },
     {
       "id": "tax.cess",
@@ -459,17 +463,18 @@
       "page_must_contain": [
         "cess=tax*.04"
       ],
-      "source": "https://indiacode.ecourtsindia.com/income-tax-act-2025/section/202/",
-      "source_title": "secondary reproduction of the AY 2026-27 rates including the 4 percent cess; the primary was not reached",
-      "source_date": "2026-12-11",
-      "verified": "2026-12-11",
+      "source": "https://egazette.gov.in/WriteReadData/2026/271439.pdf",
+      "source_title": "Finance Act, 2026 (No. 4 of 2026), section 3(15): Health and Education Cess on income-tax at 4 per cent of income-tax and surcharge",
+      "source_date": "2026-03-30",
+      "verified": "2026-12-12",
       "provenance": "primary",
+      "instrument": "the Finance Act, 2026",
       "check": {
         "kind": "unfingerprintable",
-        "why": "a practitioner note, undated, read 11 December 2026; the Department's own table and the Finance Act text were not reachable through a route without a script"
+        "why": "egazette.gov.in serves the gazette PDF over a certificate chain curl rejects; read with curl -k and pdftotext on 12 December 2026"
       },
       "short": "the cess",
-      "note": "Effective date is the first day of the income year these figures apply to (FY 2025-26, assessed as AY 2026-27); verified against the Income-tax Act 2025, Act 30 of 2025, sections 202 and 156, and the First Schedule for the old regime."
+      "note": "Applies to the tax year beginning 1 April 2026 (FY 2026-27) and to the assessment year beginning 1 April 2026 (FY 2025-26): the two Acts carry identical tables, the Finance Act, 2026 in Part I-B for the old regime and the Income-tax Act, 2025 in sections 202 and 156 for the new, so one figure answers either year. Read from the gazette texts on 12 December 2026."
     },
     {
       "id": "tax.surcharge.bands",

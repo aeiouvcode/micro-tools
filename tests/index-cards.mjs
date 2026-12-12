@@ -49,7 +49,7 @@ const PLAIN = [
   ['xirr-cagr.html', 'XIRR & CAGR calculator'],
   ['in-hand-salary-manual.html', 'In-hand salary calculator'],
   ['hra-exemption.html', 'HRA exemption calculator'],
-  ['india-income-tax-ay2026-27.html', 'Income tax: FY 2025-26 (AY 2026-27)'],
+  ['india-income-tax-ay2026-27.html', 'Income tax: FY 2026-27 and FY 2025-26'],
   ['gst-calculator.html', 'GST Calculator'],
   ['household-split.html', 'Household split statement'],
   ['rent-proration.html', 'Rent proration calculator'],
