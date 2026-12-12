@@ -8,7 +8,6 @@
 // because a second request per page is the one budget this lane protects; the pages stay
 // self-contained and the component still lives in one place.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { applyRates, stampLine } from './rates.mjs';
@@ -24,21 +23,19 @@ const SUITE = 'Free calculators and tools';
 // the alternative and it is worse: every rebuild would move every page's bytes, and --check would go
 // red every morning until someone rebuilt, which teaches people to ignore a red check.
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const dateCache = new Map();
-function updatedDate(page) {
-  if (dateCache.has(page)) return dateCache.get(page);
-  let raw;
-  try {
-    raw = execFileSync('git', ['log', '-1', '--date=short', '--format=%ad', '--', page], { cwd: root, encoding: 'utf8' }).trim();
-  } catch (error) {
-    throw new Error(`nav: could not read git history for ${page}: ${error.message}`);
-  }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) throw new Error(`nav: no commit date for ${page}, so the footer date cannot be generated; a fallback here would put one global date on every page`);
-  const [year, month, day] = raw.split('-').map(Number);
-  const text = `${day} ${MONTHS[month - 1]} ${year}`;
-  dateCache.set(page, text);
-  return text;
-}
+// The footer no longer carries an "Updated <date>". It used to be the date of the last commit that
+// touched the page, which is a fixed point that cannot settle: the footer is part of the page, so
+// committing a re-stamped page moves the input to its own content and the page is stale again the moment
+// it is committed. It only looked stable because the date is day-granular and the re-stamp landed the
+// same day; the first page committed at 23:59 would have been wrong until tomorrow, and nothing on the
+// page would have said why. A build-time clock is the other obvious answer and it is worse: every
+// rebuild would move every page's bytes and --check would go red each morning until someone rebuilt,
+// which teaches people to ignore a red check.
+//
+// So the derived value whose input was the thing it lived inside is gone. If a "last changed" date is
+// wanted back, it has to be keyed to the page's content with this footer removed, recorded in one
+// committed file, and bumped only when that content moves - then a re-stamp is a fixed point instead of
+// a loop. That is a small piece of work and it is described in DELIVERY.md rather than half-built here.
 const START = '<!-- suite-nav -->';
 const END = '<!-- /suite-nav -->';
 
@@ -171,7 +168,7 @@ function block(page) {
   return `${START}
 <footer class="suite">
 <p class="suite-next">Next: ${links}</p>
-<p class="suite-line"><a href="./">${escape(SUITE)}</a> · ${pages.length} tools · Updated ${updatedDate(page)}</p>${rateLine}
+<p class="suite-line"><a href="./">${escape(SUITE)}</a> · ${pages.length} tools</p>${rateLine}
 </footer>
 ${END}`;
 }

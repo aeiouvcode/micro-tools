@@ -25,6 +25,29 @@ replay. The bundle sections below still describe how to make one, and they are w
 ancestry and naming discipline, but they are no longer the default way work leaves here.
 
 
+## A derived value must not have its own container as its input
+
+The suite footer used to print "Updated 12 December 2026", derived from the date of the last commit that
+touched the page. That is a fixed point with no solution: the footer is part of the page, so committing
+the re-stamped page moves the input to its own content, and the page is stale again the moment it is
+committed. It only looked stable because the date was day-granular and the re-stamp happened to land on
+the same day; a page committed at 23:59 would have carried yesterday's date until the next morning, with
+nothing to explain it, and `nav --check` would have failed in the meantime for a reason nobody could see.
+
+The date is gone rather than patched. A build-time clock is the other obvious answer and it is worse:
+every rebuild moves every page's bytes, and `--check` goes red each morning until someone rebuilds, which
+teaches people to ignore a red check.
+
+If a "last changed" date is wanted back, it has to be keyed to the page's content with the footer
+removed, recorded in one committed file (for example `tests/updated.json` as page -> {date, sha256 of the
+footer-stripped page}), and bumped only when that content moves. Then writing the footer does not change
+the input, so a re-stamp is a fixed point: write it, commit it, and the next run has nothing to do. That
+is the shape to build, and it is written down here rather than half-built.
+
+The general rule: before deriving a value, ask what it is derived from and whether that thing is inside
+the file being written. If it is, the derivation has no fixed point and no amount of care will make it
+stable.
+
 ## Cut from origin/main after a fetch, and name the commit it lands on
 
 A base is only usable if the commit exists on the remote. Cut from a fetch of origin/main taken
