@@ -106,6 +106,24 @@ check('the statement a reader forwards carries the note', statement.includes('S.
         plain.verdict === 'DIFFERS' && plain.verdictKind === 'differs'
         && /The 1 figure checked does not agree/.test(plain.verdictText) && !/1 of the 1/.test(plain.verdictText),
         { verdict: plain.verdict, text: plain.verdictText.slice(0, 200) });
+    // The label is a column name - "PF, your share" - and the sentence used to put it after "On" and before "the
+    // lines come to", which reads "On PF, your share the lines come to". The label now stands as the subject.
+    check('the sentence reads with the column name as its subject',
+        /^PF, your share comes to ₹3,600\.00 on the figures entered above/.test(plain.verdictText)
+        && !/your share the lines/.test(plain.verdictText),
+        plain.verdictText.slice(0, 160));
+
+    // Two differing figures off one base is one consequence, and a single consequence is not "the other 1 figures".
+    const pair = checkPayslip({
+        month: '2026-11', currency: '₹', base: '30000', pfRate: '12', pfCeiling: '25000', pfRounding: 'nearest',
+        epsRate: '8.33', epsCap: '2083', esiWages: '', esiRate: '0.75', esiCeiling: '21000', esiRounding: 'up',
+        empPfRate: '12', edliRate: '0.5', adminRate: '0.5', empEsiRate: '3.25', others: [],
+        printed: { pf: '1800', empPf: '1800' },
+    });
+    check('one other consequence is a figure, not "the other 1 figures"',
+        /One other figure that does not agree follows from the same cause/.test(pair.verdictText)
+        && !/other 1 figure/.test(pair.verdictText),
+        pair.verdictText.slice(0, 400));
 }
 
 console.log(fails === 0 ? '\nps-ceiling: the ceiling change is named for every part of the population, and not named where it does not apply' : `\nps-ceiling: ${fails} check(s) failed`);

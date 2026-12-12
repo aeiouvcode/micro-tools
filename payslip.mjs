@@ -496,7 +496,7 @@ export function checkPayslip(input) {
     } else if (kind === 'rounding') {
         const first = roundingOnly[0];
         const dir = first.diff > 0n ? 'below' : 'above';
-        verdictText = `On ${first.label} the lines come to ${formatMoney(first.computed, c)} on the rounding rule entered, which is ${formatMoney(first.magnitude, c)} ${dir} the ${formatMoney(first.printed, c)} the payslip printed. The payslip used the other rounding rule: the same rate on the same base lands on that figure when it is ${first.printed > first.computed ? 'rounded up to the next rupee' : 'rounded to the nearest rupee'}.`;
+        verdictText = `${first.label} comes to ${formatMoney(first.computed, c)} on the rounding rule entered, which is ${formatMoney(first.magnitude, c)} ${dir} the ${formatMoney(first.printed, c)} the payslip printed. The payslip used the other rounding rule: the same rate on the same base lands on that figure when it is ${first.printed > first.computed ? 'rounded up to the next rupee' : 'rounded to the nearest rupee'}.`;
     } else if (!differing.length) {
         // Only the payslip's own figures disagree. No rate on this page is involved in that, and the sentence
         // has already said which way and by how much.
@@ -510,9 +510,9 @@ export function checkPayslip(input) {
         const rateLines = differing.filter((d) => d.base != null);
         const causes = [...new Set(rateLines.map((d) => `${String(d.base)}|${d.rule || ''}`))];
         const causeCount = causes.length || differing.length;
-        verdictText = `On ${first.label} the lines come to ${formatMoney(first.computed, c)} on the figures entered above, which is ${formatMoney(first.magnitude, c)} ${dir} the ${formatMoney(first.printed, c)} the payslip printed.`;
+        verdictText = `${first.label} comes to ${formatMoney(first.computed, c)} on the figures entered above, which is ${formatMoney(first.magnitude, c)} ${dir} the ${formatMoney(first.printed, c)} the payslip printed.`;
         verdictText += causeCount === 1 && differing.length > 1
-            ? ` The other ${differing.length - 1} figures that do not agree follow from the same cause, because they are computed on the same ${formatMoney(first.base, c)} base: one difference with ${differing.length} consequences rather than ${differing.length} findings.`
+            ? ` ${differing.length - 1 === 1 ? 'One other figure' : `The other ${differing.length - 1} figures`} ${differing.length - 1 === 1 ? 'that does' : 'that do'} not agree ${differing.length - 1 === 1 ? 'follows' : 'follow'} from the same cause, because ${differing.length - 1 === 1 ? 'it is' : 'they are'} computed on the same ${formatMoney(first.base, c)} base: one difference with ${differing.length} consequences rather than ${differing.length} findings.`
             // One figure is not "1 of the 1": when there is a single figure checked the sentence names it without
             // the ratio, because a ratio of one to one is a worse way of saying one.
             : compares.length === 1
