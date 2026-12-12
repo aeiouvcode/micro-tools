@@ -124,5 +124,29 @@ const check = (name, ok, detail) => {
   check('P11: the same inputs produce the same result twice', JSON.stringify(a, (k, v) => (typeof v === 'bigint' ? String(v) : v)) === JSON.stringify(b, (k, v) => (typeof v === 'bigint' ? String(v) : v)), null);
 }
 
+// The letter's promise is that every figure is written out in it, so payroll can check them without opening
+// the page. That is a claim about the letter, so it is asserted on the letter: every input and every computed
+// figure has to appear in it, formatted, or the sentence above the box is false. A slip with nothing wrong
+// produces no letter at all, so the cases here all carry a difference.
+{
+    const cases = [
+        { regime: 'new', annualGross: '1800000', ptAnnual: '2500', pfWages: '900000', pfPrinted: '100000', tdsAnnual: '90000' },
+        { regime: 'old', annualGross: '2400000', ptAnnual: '2500', pfWages: '1200000', pfPrinted: '144000', tdsAnnual: '300000' },
+    ];
+    const bad = [];
+    let letters = 0;
+    for (const input of cases) {
+        const r = checkSlip(input);
+        const letter = slipMessage(r);
+        if (!letter) { bad.push({ regime: input.regime, why: 'no letter for a slip with a difference' }); continue; }
+        letters += 1;
+        const figures = [r.annualGross, r.ptAnnual, r.pfWages, r.pfPrinted, r.tdsAnnual, r.standard, r.taxable, r.tax.raw, r.tax.cess, r.tax.total];
+        const missing = figures.filter((f) => f != null && !letter.includes(formatMoney(f)));
+        if (missing.length) bad.push({ regime: input.regime, missing: missing.map(String) });
+    }
+    check(`every figure the letter uses is written out in it (${letters} letters)`, bad.length === 0 && letters === cases.length, bad);
+}
+
 console.log(fails === 0 ? '\nslip-engine: the three checks and the tax function, measured' : `\nslip-engine: ${fails} check(s) failed`);
 process.exit(fails === 0 ? 0 : 1);
+

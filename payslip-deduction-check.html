@@ -49,6 +49,8 @@ footer a{color:var(--accent)}
 .verdict{display:inline-block;font-weight:700;letter-spacing:.03em;font-size:.9rem;padding:6px 12px;border:1px solid var(--accent);border-radius:999px;color:var(--accent);margin:0 0 10px;max-width:100%}
 .verdict[data-kind=match]{color:#1f5a33;border-color:#1f5a33;background:#e2f0e6}
 .verdict[data-kind=differs]{color:#8d2b2b;border-color:#8d2b2b;background:#f7e4e2}
+.crosslink{border-left:3px solid var(--accent);padding:10px 0 10px 14px;margin:16px 0}
+.crosslink a{color:var(--accent)}
 .verdict[data-kind=cannot],.verdict[data-kind=partial]{color:#8a4b12;border-color:#8a4b12;background:#f8eeda}
 td a{color:var(--accent)}
 .status-match{color:var(--accent)}
@@ -61,7 +63,7 @@ td a{color:var(--accent)}
 <p class="sub">Type the rates, ceilings and rounding rules your payslip uses, and the figures it printed. The page recomputes each PF and ESI line, marks it MATCH, DIFFERS by a stated amount, or UNVERIFIED, and hands you a statement that shows the basis it was checked on.</p>
 <p class="note" id="who"><strong>What this checks, and for whom.</strong> It checks the arithmetic of the figures you type against the rates, ceilings and rounding rules you enter. It does not decide which rate or ceiling applies to you, and it cannot see an establishment with its own exempted PF trust, a voluntary contribution on wages above the ceiling, or a payslip that covers part of a month. Where the figures do not settle which reading applies, the line is marked UNVERIFIED rather than DIFFERS. The PF wage ceiling changed on 17 September 2026, so a payslip whose PF is capped at the older ₹15,000 is named as that, with the date of the change and the question to ask payroll, instead of being reported as a figure that is incorrect.</p>
 
-<p class="note" id="crosslink"><strong>This page answers where the employer's PF share went. It does not answer whether the TDS is right.</strong> If your question is whether the TDS on the slip is right, or how the standard deduction applies to your salary, the <a href="salary-slip-check.html">salary slip check</a> recomputes the tax the declared regime implies and compares it with the TDS on the slip. Two pages, two questions, and neither pretends to answer the other.</p>
+<p class="crosslink" id="crosslink"><strong>Checking the TDS instead?</strong> The <a href="salary-slip-check.html">salary slip check</a> answers whether the TDS on the slip is right.</p>
 
 <h2>The payslip</h2>
 <div class="row two">
@@ -233,6 +235,7 @@ td a{color:var(--accent)}
 </tbody></table></div>
 <p class="note">The other mistake this example makes visible: a payslip that deducts ₹4,800.00 is applying 12 per cent to the ₹40,000.00 paid instead of to the ₹25,000.00 ceiling. Type ₹40,000.00 as the wage base with ₹25,000.00 as the ceiling into the check above, and the PF line is named as that difference rather than left as a number the reader has to notice.</p>
 
+<p class="note">This page answers where the employer's PF share went. The salary slip check answers the tax question, and neither pretends to answer the other: each says what it cannot see, which is why the two links exist rather than one page trying to do both.</p>
 <h2>How the check is worked out</h2>
 <div class="about">
 <p>PF is applied to basic plus DA, and only up to the ceiling you type: above it the contribution stops rising. The EPS share is a rate on the same base with its own cap, so above the ceiling it stops being a fixed fraction of the employer's contribution. ESI is applied to the ESI wages only while they are at or under the ceiling; above it the line is zero. Each figure is rounded by the rule you pick and named with it.</p>
@@ -432,25 +435,36 @@ function checkPayslip(input) {
     const pfCeiling = String((input && input.pfCeiling) || '').trim() === '' ? null : parseMoney(input.pfCeiling);
     if (String((input && input.pfCeiling) || '').trim() !== '' && pfCeiling == null) errors.push(ERRORS.badPfCeiling);
     const pfRounding = ['nearest', 'up', 'none'].includes(input && input.pfRounding) ? input.pfRounding : 'nearest';
-    const epsRate = parsePercent(input && input.epsRate);
-    if (epsRate == null) errors.push(ERRORS.badEpsRate);
+    const optionalRate = (raw) => {
+        const text = String(raw == null ? '' : raw).trim();
+        if (text === '') return { present: false, value: null };
+        return { present: true, value: parsePercent(text) };
+    };
+    const epsIn = optionalRate(input && input.epsRate);
+    const epsRate = epsIn.value;
+    if (epsIn.present && epsRate == null) errors.push(ERRORS.badEpsRate);
     const epsCap = String((input && input.epsCap) || '').trim() === '' ? null : parseMoney(input.epsCap);
     if (String((input && input.epsCap) || '').trim() !== '' && epsCap == null) errors.push(ERRORS.badEpsCap);
     const esiWages = String((input && input.esiWages) || '').trim() === '' ? 0n : parseMoney(input.esiWages);
     if (esiWages == null) errors.push(ERRORS.badEsiWages);
-    const esiRate = parsePercent(input && input.esiRate);
-    if (esiRate == null) errors.push(ERRORS.badEsiRate);
+    const esiRateIn = optionalRate(input && input.esiRate);
+    const esiRate = esiRateIn.value;
+    if (esiRateIn.present && esiRate == null) errors.push(ERRORS.badEsiRate);
     const esiCeiling = String((input && input.esiCeiling) || '').trim() === '' ? null : parseMoney(input.esiCeiling);
     if (String((input && input.esiCeiling) || '').trim() !== '' && esiCeiling == null) errors.push(ERRORS.badEsiCeiling);
     const esiRounding = ['nearest', 'up', 'none'].includes(input && input.esiRounding) ? input.esiRounding : 'up';
-    const empPfRate = parsePercent(input && input.empPfRate);
-    if (empPfRate == null) errors.push(ERRORS.badEmpPfRate);
-    const edliRate = parsePercent(input && input.edliRate);
-    if (edliRate == null) errors.push(ERRORS.badEdliRate);
-    const adminRate = parsePercent(input && input.adminRate);
-    if (adminRate == null) errors.push(ERRORS.badAdminRate);
-    const empEsiRate = parsePercent(input && input.empEsiRate);
-    if (empEsiRate == null) errors.push(ERRORS.badEmpEsiRate);
+    const empPfIn = optionalRate(input && input.empPfRate);
+    const empPfRate = empPfIn.value;
+    if (empPfIn.present && empPfRate == null) errors.push(ERRORS.badEmpPfRate);
+    const edliIn = optionalRate(input && input.edliRate);
+    const edliRate = edliIn.value;
+    if (edliIn.present && edliRate == null) errors.push(ERRORS.badEdliRate);
+    const adminIn = optionalRate(input && input.adminRate);
+    const adminRate = adminIn.value;
+    if (adminIn.present && adminRate == null) errors.push(ERRORS.badAdminRate);
+    const empEsiIn = optionalRate(input && input.empEsiRate);
+    const empEsiRate = empEsiIn.value;
+    if (empEsiIn.present && empEsiRate == null) errors.push(ERRORS.badEmpEsiRate);
     const othersIn = (input && Array.isArray(input.others) ? input.others : []).slice(0, MAX_OTHERS);
     const others = [];
     for (const o of othersIn) {
@@ -478,20 +492,20 @@ function checkPayslip(input) {
     const pfBase = pfCeiling != null && base > pfCeiling ? pfCeiling : base;
     const pfEmployee = applyRate(pfBase, pfRate, pfRounding);
     const pfEmployeeAlt = alternate(pfBase, pfRate, pfRounding);
-    const pfEmployer = applyRate(pfBase, empPfRate, pfRounding);
-    const pfEmployerAlt = alternate(pfBase, empPfRate, pfRounding);
-    const edli = applyRate(pfBase, edliRate, pfRounding);
-    const admin = applyRate(pfBase, adminRate, pfRounding);
-    const epsRaw = applyRate(pfBase, epsRate, pfRounding);
-    const eps = epsCap != null && epsRaw > epsCap ? epsCap : epsRaw;
-    const epsCapped = epsCap != null && epsRaw > epsCap;
+    const pfEmployer = empPfIn.present ? applyRate(pfBase, empPfRate, pfRounding) : null;
+    const pfEmployerAlt = empPfIn.present ? alternate(pfBase, empPfRate, pfRounding) : null;
+    const edli = edliIn.present ? applyRate(pfBase, edliRate, pfRounding) : null;
+    const admin = adminIn.present ? applyRate(pfBase, adminRate, pfRounding) : null;
+    const epsRaw = epsIn.present ? applyRate(pfBase, epsRate, pfRounding) : null;
+    const eps = epsRaw == null ? null : (epsCap != null && epsRaw > epsCap ? epsCap : epsRaw);
+    const epsCapped = epsRaw != null && epsCap != null && epsRaw > epsCap;
     const esiEligible = esiCeiling == null ? esiWages > 0n : esiWages > 0n && esiWages <= esiCeiling;
-    const esiEmployee = esiEligible ? applyRate(esiWages, esiRate, esiRounding) : 0n;
-    const esiEmployeeAlt = esiEligible ? alternate(esiWages, esiRate, esiRounding) : null;
-    const esiEmployer = esiEligible ? applyRate(esiWages, empEsiRate, esiRounding) : 0n;
+    const esiEmployee = !esiEligible ? 0n : (esiRateIn.present ? applyRate(esiWages, esiRate, esiRounding) : null);
+    const esiEmployeeAlt = esiEmployee == null || !esiEligible ? null : alternate(esiWages, esiRate, esiRounding);
+    const esiEmployer = !esiEligible ? 0n : (empEsiIn.present ? applyRate(esiWages, empEsiRate, esiRounding) : null);
     const othersSum = others.reduce((s, o) => s + o.amount, 0n);
-    const employeeTotal = pfEmployee + esiEmployee + othersSum;
-    const employerTotal = pfEmployer + edli + admin + esiEmployer;
+    const employeeTotal = pfEmployee + (esiEmployee || 0n) + othersSum;
+    const employerTotal = (pfEmployer || 0n) + (edli || 0n) + (admin || 0n) + (esiEmployer || 0n);
     const netPay = gross == null ? null : gross - employeeTotal;
     const lines = [];
     lines.push(line('PF, your share', 'employee', base, pfRate, pfRounding, pfEmployee, {
@@ -501,7 +515,7 @@ function checkPayslip(input) {
         printed: printed.pf,
         note: pfCeiling != null && base > pfCeiling ? `the ceiling of ${formatMoney(pfCeiling, currency)} applied, not the ${formatMoney(base, currency)} base` : null,
     }));
-    if (esiWages > 0n) {
+    if (esiWages > 0n && esiEmployee != null) {
         lines.push(line('ESI, your share', 'employee', esiWages, esiRate, esiRounding, esiEmployee, {
             alt: esiEmployeeAlt,
             printed: printed.esi,
@@ -511,15 +525,15 @@ function checkPayslip(input) {
     for (const o of others) {
         lines.push(line(o.name, 'employee', null, null, null, o.amount, { printed: null, other: true }));
     }
-    lines.push(line('PF, employer share', 'employer', pfBase, empPfRate, pfRounding, pfEmployer, { printed: printed.empPf, alt: pfEmployerAlt }));
-    lines.push(line('EPS out of the employer share', 'employer', pfBase, epsRate, pfRounding, eps, {
+    if (pfEmployer != null) lines.push(line('PF, employer share', 'employer', pfBase, empPfRate, pfRounding, pfEmployer, { printed: printed.empPf, alt: pfEmployerAlt }));
+    if (eps != null) lines.push(line('EPS out of the employer share', 'employer', pfBase, epsRate, pfRounding, eps, {
         cappedAt: epsCapped ? epsCap : null,
         capKind: 'cap',
         note: epsCapped ? `the cap of ${formatMoney(epsCap, currency)} applied, so the split stops being proportional here` : null,
     }));
-    lines.push(line('EDLI', 'employer', pfBase, edliRate, pfRounding, edli, {}));
-    lines.push(line('PF admin charges', 'employer', pfBase, adminRate, pfRounding, admin, {}));
-    if (esiWages > 0n) lines.push(line('ESI, employer share', 'employer', esiWages, empEsiRate, esiRounding, esiEmployer, {}));
+    if (edli != null) lines.push(line('EDLI', 'employer', pfBase, edliRate, pfRounding, edli, {}));
+    if (admin != null) lines.push(line('PF admin charges', 'employer', pfBase, adminRate, pfRounding, admin, {}));
+    if (esiWages > 0n && esiEmployer != null) lines.push(line('ESI, employer share', 'employer', esiWages, empEsiRate, esiRounding, esiEmployer, {}));
     const compares = [];
     const pushCompare = (label, computed, alt, printedValue, extra) => {
         if (printedValue == null) return;
@@ -532,7 +546,7 @@ function checkPayslip(input) {
         compares.push({ label, computed, printed: printedValue, status, diff, magnitude: diff < 0n ? -diff : diff, ...(extra || {}) });
     };
     pushCompare('PF, your share', pfEmployee, pfEmployeeAlt, printed.pf);
-    if (esiWages > 0n) pushCompare('ESI, your share', esiEmployee, esiEmployeeAlt, printed.esi);
+    if (esiWages > 0n && esiEmployee != null) pushCompare('ESI, your share', esiEmployee, esiEmployeeAlt, printed.esi);
     pushCompare('PF, employer share', pfEmployer, pfEmployerAlt, printed.empPf);
     pushCompare('Total deductions from your pay', employeeTotal, null, printed.total);
     pushCompare('Net pay', netPay, null, printed.net);
@@ -563,6 +577,12 @@ function checkPayslip(input) {
         })()
         : null;
     const unchecked = [];
+    if (printed.empPf != null && !empPfIn.present) {
+        unchecked.push({ label: 'PF, employer share', why: 'the employer PF rate is not entered, so the figure cannot be recomputed', fix: 'the employer PF rate the payslip uses' });
+    }
+    if (printed.esi != null && esiWages > 0n && esiEligible && !esiRateIn.present) {
+        unchecked.push({ label: 'ESI, your share', why: 'the ESI rate is not entered, so the figure cannot be recomputed', fix: 'the ESI rate the payslip uses' });
+    }
     if (printed.net != null && gross == null) {
         unchecked.push({
             label: 'Net pay',

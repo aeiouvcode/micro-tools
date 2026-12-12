@@ -79,10 +79,11 @@ footer{color:var(--muted);font-size:.77rem;margin-top:30px}
 <h2>What this checks, and what it does not</h2>
 <p>Three things, all from the slip's own figures. The <strong>standard deduction</strong> is computed, not asked for: Rs 75,000 or the salary, whichever is less, where tax is computed under section 202(1), and Rs 50,000 or the salary, whichever is less, otherwise (Income-tax Act, 2025, Schedule II, Sl. No. 2). The <strong>PF employee contribution</strong> is 12 per cent of the PF wages you type. The <strong>tax</strong> is computed on the slip's taxable income with the section 156 rebates and the 4 per cent cess, and set against the TDS on the slip.</p>
 <p><strong>Not checked, and said plainly:</strong> the HRA exemption - the Act grants it in Schedule III, Sl. No. 11 but delegates its quantum to rules this page has not read - and professional tax against any state's schedule, because there is no national rate to check it against. A difference in TDS is a question about the investment declaration payroll holds before it is a question about arithmetic, and the letter says so.</p>
-<style>#crosslink a{color:var(--accent)}</style>
-<p id="crosslink"><strong>If your question is where the employer's PF share went, this page does not answer it.</strong> The <a href="payslip-deduction-check.html">payslip deduction check</a> does: it takes the PF wage base, the ceiling, the rounding rule and the EPS rate and cap off your payslip, recomputes every PF, EPS and ESI line, and says how much of the employer's 12 per cent reaches your provident fund account. This page answers the tax question, that page answers the contribution question.</p>
+<style>.crosslink{border-left:3px solid var(--accent);padding:10px 0 10px 14px;margin:16px 0}.crosslink a{color:var(--accent)}</style>
+<p class="crosslink" id="crosslink"><strong>Checking the PF instead?</strong> The <a href="payslip-deduction-check.html">payslip deduction check</a> answers where the employer's PF share went.</p>
 <p>Nothing you type leaves the page.</p>
 </section>
+<p class="note">This page answers the tax question. The payslip deduction check answers the contribution question, including how much of the employer's 12 per cent reaches your provident fund account.</p>
 <footer>Runs entirely on your device &middot; No uploads &middot; No tracking</footer>
 <!-- suite-nav -->
 <footer class="suite">
@@ -256,14 +257,16 @@ function slipMessage(result) {
   out.push('');
   out.push(`I have checked my salary slip against the standard deduction, the PF rate and the tax the ${result.regime === 'new' ? 'new' : 'old'} regime implies.`);
   out.push('');
-  out.push(`On the slip's own figures the taxable income is ${formatMoney(result.taxable)}, and the tax comes to ${formatMoney(result.tax.total)}. The TDS on the slip, annualised, is ${formatMoney(result.tdsAnnual)}.`);
+  // The tax is written out in its parts, not only as a total: a reader who is handed 1,50,800 alone cannot check
+  // it, and the sentence above the box promises they can check every figure without opening the page.
+  out.push(`On the slip's own figures the taxable income is ${formatMoney(result.taxable)}. The tax on it is ${formatMoney(result.tax.raw)}, the 4 per cent cess on that is ${formatMoney(result.tax.cess)}, so the tax comes to ${formatMoney(result.tax.total)}. The TDS on the slip, annualised, is ${formatMoney(result.tdsAnnual)}.`);
   // Every figure the letter relies on, so payroll can rebuild the taxable figure without the page.
   out.push(result.ptDeductible
     ? `That taxable figure is the gross salary of ${formatMoney(result.annualGross)}, less the standard deduction of ${formatMoney(result.standard)} and the professional tax of ${formatMoney(result.ptAnnual)}.`
     : `That taxable figure is the gross salary of ${formatMoney(result.annualGross)}, less the standard deduction of ${formatMoney(result.standard)}. The professional tax of ${formatMoney(result.ptAnnual)} is not deducted from it, because section 202(2)(a)(iv) excludes that deduction where tax is computed under section 202(1).`);
   out.push(result.pfDiff === 0n
-    ? `The PF employee contribution at ${PF_EMPLOYEE_PCT} per cent of the PF wages comes to ${formatMoney(result.pfExpected)}, which matches the slip.`
-    : `The PF employee contribution at ${PF_EMPLOYEE_PCT} per cent of the PF wages comes to ${formatMoney(result.pfExpected)}, against ${formatMoney(result.pfPrinted)} on the slip, ${result.pfDiff < 0n ? 'short by' : 'over by'} ${formatMoney(result.pfDiff < 0n ? -result.pfDiff : result.pfDiff)}.`);
+    ? `The PF employee contribution at ${PF_EMPLOYEE_PCT} per cent of the PF wages of ${formatMoney(result.pfWages)} comes to ${formatMoney(result.pfExpected)}, which matches the slip.`
+    : `The PF employee contribution at ${PF_EMPLOYEE_PCT} per cent of the PF wages of ${formatMoney(result.pfWages)} comes to ${formatMoney(result.pfExpected)}, against ${formatMoney(result.pfPrinted)} on the slip, ${result.pfDiff < 0n ? 'short by' : 'over by'} ${formatMoney(result.pfDiff < 0n ? -result.pfDiff : result.pfDiff)}.`);
   out.push('');
   out.push('I understand TDS is worked out on the investment declaration payroll holds, so a difference may be about the declaration rather than the arithmetic. Could you confirm which declaration is on record for this year?');
   out.push('');

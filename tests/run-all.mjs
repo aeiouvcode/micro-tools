@@ -40,6 +40,7 @@ const SUITES = [
   ['ps-crosscheck.mjs', []],
   ['ps-hash.mjs', []],
   ['ps-netpay.mjs', []],
+  ['ps-blankrate.mjs', []],
   ['ps-example.mjs', []],
   ['crosslink.mjs', []],
   ['lq-letter.mjs', []],
