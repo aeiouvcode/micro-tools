@@ -1,0 +1,53 @@
+// Regenerate hospital-bill-check.html from tests/template-hb.html and the engine in hospital.mjs.
+//
+// Run:  node tests/build-hb.mjs            write the page
+//       node tests/build-hb.mjs --check    assert the page on disk is what this build produces
+//
+// The engine is inlined rather than fetched, because a second request per page is the one budget this lane
+// protects. Its module syntax is stripped and the result is asserted to carry no import or export: a page
+// that silently lost its arithmetic would still render, which is the failure mode to refuse.
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = join(here, '..');
+const templatePath = join(here, 'template-hb.html');
+const enginePath = join(root, 'hospital.mjs');
+const outPath = join(root, 'hospital-bill-check.html');
+
+for (const path of [templatePath, enginePath]) {
+  if (!existsSync(path)) throw new Error(`build-hb: missing ${path}`);
+}
+
+const template = readFileSync(templatePath, 'utf8');
+const engineSource = readFileSync(enginePath, 'utf8');
+
+const engine = engineSource
+  .replace(/^export const /gm, 'var ')
+  .replace(/^export function /gm, 'function ')
+  .replace(/^export /gm, '');
+
+if (/^import |^export /m.test(engine)) throw new Error('build-hb: an import or export survived');
+
+const out = template.replace('__ENGINE__', () => engine.trim());
+if (out.includes('__ENGINE__')) throw new Error('build-hb: placeholder left in the output');
+if ((out.match(/<script>/g) || []).length !== 2) throw new Error('build-hb: script tag count is wrong: ' + (out.match(/<script>/g) || []).length);
+for (const fn of ['function checkBill(', 'function statementText(', 'function formatMoney(', 'function lineTotalPaise(', 'function percentOfPaise(']) {
+  if (!out.includes(fn)) throw new Error('build-hb: engine incomplete, missing ' + fn);
+}
+if (!out.includes('<link rel="icon" href="favicon.ico">')) throw new Error('build-hb: the head lost its favicon link');
+
+if (process.argv.includes('--check')) {
+  if (!existsSync(outPath)) throw new Error('build-hb: no page on disk to compare with');
+  const disk = readFileSync(outPath, 'utf8');
+  const strip = (html) => html
+    .replace(new RegExp(`<!-- suite-nav -->[\\s\\S]*?<!-- /suite-nav -->\\n?`, 'g'), '')
+    .replace(/<style id="suite-nav-style">[\s\S]*?<\/style>\n?/g, '');
+  if (strip(disk) !== strip(out)) throw new Error('build-hb: the page on disk is not what this build produces');
+  if (!disk.includes('<!-- suite-nav -->')) throw new Error('build-hb: the page on disk has no suite navigation block: run node tests/nav.mjs');
+  console.log(`build-hb: page on disk matches the generator byte for byte (${Buffer.byteLength(out)} bytes)`);
+} else {
+  writeFileSync(outPath, out);
+  console.log(`build-hb: wrote ${outPath} (${Buffer.byteLength(out)} bytes)`);
+}

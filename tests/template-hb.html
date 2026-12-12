@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="nav" content="Pay, tax and settlements">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hospital bill check: do the charges add up?</title>
+<meta name="description" content="Check a hospital bill's own arithmetic: every charge as quantity times rate, the subtotal, the tax on the base the bill states, any discount, any deposit already paid, and the balance against the total the bill prints. Nothing is uploaded.">
+<link rel="canonical" href="https://aeiouvcode.github.io/micro-tools/hospital-bill-check.html"><link rel="icon" href="favicon.ico">
+<style>
+:root{--paper:#faf7f2;--ink:#22201d;--muted:#6b6459;--line:#ded6c9;--card:#fffdf9;--ok:#1f5a33;--bad:#8d2b2b;--warn:#8a4b12;--accent:#8a3b2a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 ui-serif,Georgia,"Times New Roman",serif}
+main{max-width:720px;margin:0 auto;padding:26px 16px 64px}
+h1{font-size:clamp(1.5rem,5vw,2.1rem);line-height:1.15;margin:0 0 6px}
+h2{font-size:1.02rem;margin:26px 0 8px;letter-spacing:.01em}
+.sub{color:var(--muted);margin:0 0 18px}
+label{display:block;font-size:.9rem;color:var(--muted);margin:10px 0 4px}
+input,select,button{font:inherit;font-size:16px}
+input[type=text],input[type=number],select{width:100%;min-height:46px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:grid;gap:10px}
+.row.two{grid-template-columns:1fr 1fr}
+.row.three{grid-template-columns:1.6fr .6fr .8fr}
+@media(max-width:520px){.row.two,.row.three{grid-template-columns:1fr}}
+.line{border:1px solid var(--line);border-radius:10px;padding:10px;margin:0 0 8px;background:var(--card)}
+.line .head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.86rem;color:var(--muted)}
+.line .amt{font-variant-numeric:tabular-nums;color:var(--ink)}
+.line .taxrow{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:.86rem;color:var(--muted)}
+button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer;color:var(--ink)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.ghost{background:transparent}
+button.remove{border:none;background:transparent;color:var(--muted);padding:6px 8px;min-height:36px}
+.err{color:var(--bad);font-size:.86rem;min-height:1.2em;margin:4px 0 0}
+.verdict{display:inline-block;border-radius:7px;padding:2px 9px;font-size:.95rem;font-weight:700}
+.v-match{background:#e2f0e6;color:var(--ok)}
+.v-differs{background:#f7e4e2;color:var(--bad)}
+.v-absent{background:#efe9df;color:#4a443b}
+.v-cannot{background:#f8eeda;color:var(--warn)}
+.headline{font-size:.98rem;font-weight:700;line-height:1.45;margin:0 0 4px}
+.meta{color:var(--muted);font-size:.9rem;margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:16px 0 0}
+ul.lines{list-style:none;margin:10px 0 0;padding:0}
+ul.lines li{display:flex;gap:12px;align-items:baseline;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line)}
+ul.lines li:first-child{border-top:none}
+ul.lines li .lbl{min-width:0}
+ul.lines li .lbl small{display:block;color:var(--muted);font-size:.84rem}
+ul.lines li .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+ul.lines li.total{border-top:2px solid var(--ink);margin-top:4px;padding-top:10px;font-weight:700}
+.sumcheck{color:var(--muted);font-size:.9rem;margin:12px 0 0}
+.note{color:var(--muted);font-size:.9rem}
+textarea{width:100%;min-height:120px;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:.92rem;background:#fff;color:var(--ink)}
+.about{color:var(--muted);font-size:.92rem}
+.about h2{color:var(--ink)}
+.about p{margin:0 0 10px}
+footer{color:var(--muted);font-size:.85rem;margin-top:28px}
+</style>
+</head>
+<body><main>
+<h1>Hospital bill check</h1>
+<p class="sub">Type the charges the way the bill states them and see whether its own arithmetic adds up: quantity times rate, the subtotal, tax on the base the bill uses, the discount, the deposit, and the balance against the total printed on it.</p>
+
+<h2>The bill</h2>
+<div class="row two">
+  <div><label for="hospital">Hospital (optional)</label><input id="hospital" type="text" autocomplete="off" placeholder="The name on the bill"></div>
+  <div><label for="billRef">Bill number or date (optional)</label><input id="billRef" type="text" autocomplete="off" placeholder="INV-2041, 3 Dec 2026"></div>
+</div>
+<div class="row two">
+  <div><label for="currency">Currency</label><select id="currency"><option value="₹">₹ rupee</option><option value="$">$ dollar</option><option value="€">€ euro</option><option value="£">£ pound</option></select></div>
+  <div><label for="printed">The total the bill states (leave empty if it states none)</label><input id="printed" type="text" inputmode="decimal" autocomplete="off" placeholder="48,250.00"><p class="err" id="err-printed" role="alert"></p></div>
+</div>
+
+<h2>Charges</h2>
+<p class="note">One line per charge. A package charge is a line with the number of days as its quantity. Tick a line only if the bill charges tax on it, and only if you choose "only the lines I tick" below.</p>
+<div id="lines"></div>
+<button type="button" class="ghost" id="addLine">Add a charge</button>
+<p class="err" id="err-lines" role="alert"></p>
+
+<h2>Discount, tax and what is already paid</h2>
+<div class="row three">
+  <div><label for="discount">Discount or concession on the bill</label><input id="discount" type="text" inputmode="decimal" autocomplete="off" placeholder="0"><p class="err" id="err-discount" role="alert"></p></div>
+  <div><label for="taxPct">Tax percent, as the bill states it</label><input id="taxPct" type="text" inputmode="decimal" autocomplete="off" placeholder="0"><p class="err" id="err-tax" role="alert"></p></div>
+  <div><label for="taxBase">Tax is charged on</label><select id="taxBase"><option value="subtotal">All the charges</option><option value="taxable">Only the lines I tick</option></select></div>
+</div>
+<div class="row two">
+  <div><label for="paid">Deposit or advance already paid</label><input id="paid" type="text" inputmode="decimal" autocomplete="off" placeholder="0"><p class="err" id="err-paid" role="alert"></p></div>
+</div>
+
+<div class="card" id="result">
+  <p><span class="verdict v-absent" id="verdictWord" data-kind="absent">NOTHING TO CHECK YET</span></p>
+  <p class="headline" id="verdictLine">Type the charges above and the check builds here.</p>
+  <p class="meta" id="verdictMeta"></p>
+  <ul class="lines" id="breakdown"></ul>
+  <p class="sumcheck" id="sumcheck"></p>
+</div>
+
+<h2>Forward it</h2>
+<p class="note">The statement carries every line, every figure and the question to ask, so it makes sense without this page. Nothing has been sent anywhere.</p>
+<textarea id="statement" readonly aria-label="The statement to forward"></textarea>
+<p><button type="button" class="primary" id="copy">Copy the statement</button> <span class="note" id="copyMsg" role="status"></span></p>
+
+<section class="about">
+<h2>What this checks, and what it does not</h2>
+<p>It checks the arithmetic of the figures you type: each charge as quantity times rate, the charges adding to the subtotal, tax as a percentage of the base you choose, the discount and the deposit coming off, and the balance against the total the bill prints. When the two disagree it names both figures and the difference.</p>
+<p><strong>It does not decide whether a charge, a rate or a tax is right.</strong> Whether GST applies to a service, at what rate, and on what base is set by the hospital and by the law that applies to it, not by this page. If the bill states a rate, type that rate. The page states arithmetic; the hospital states the tariff.</p>
+<p>It also does not read your bill for you: nothing is uploaded and nothing is scanned. The figures come from you, which is also why nothing leaves your device.</p>
+<h2>What a difference usually means</h2>
+<p>A gap is most often a package rate charged for days not stayed, a tax base different from the one you chose, a deposit posted twice, or a charge on the bill that is not in the list you typed. The statement ends with the question to ask the billing desk, which is usually faster than re-adding the bill by hand.</p>
+</section>
+<footer>Runs entirely on your device · No uploads · No tracking · The arithmetic is the page's, the tariff is the hospital's.</footer>
+</main>
+<script>__ENGINE__</script>
+<script>
+(function () {
+  var MAX_LINES = 40;
+  var byId = function (id) { return document.getElementById(id); };
+  var state = { statement: '' };
+
+  function lineRow(index) {
+    var wrap = document.createElement('div');
+    wrap.className = 'line';
+    wrap.setAttribute('data-index', String(index));
+    wrap.innerHTML = ''
+      + '<div class="head"><span>Charge ' + (index + 1) + '</span><span class="amt" data-role="amount">-</span></div>'
+      + '<div class="row three">'
+      + '  <div><label for="desc-' + index + '">Description</label><input id="desc-' + index + '" type="text" autocomplete="off" placeholder="Room, ICU, dressing, package"></div>'
+      + '  <div><label for="qty-' + index + '">Quantity</label><input id="qty-' + index + '" type="text" inputmode="decimal" autocomplete="off" placeholder="1"></div>'
+      + '  <div><label for="rate-' + index + '">Rate</label><input id="rate-' + index + '" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00"></div>'
+      + '</div>'
+      + '<div class="taxrow"><input id="tax-' + index + '" type="checkbox"> <label for="tax-' + index + '" style="margin:0">The bill charges tax on this line</label>'
+      + '<button type="button" class="remove" data-remove="' + index + '" aria-label="Remove charge ' + (index + 1) + '">Remove</button></div>';
+    return wrap;
+  }
+
+  function addLine() {
+    var host = byId('lines');
+    if (host.children.length >= MAX_LINES) return;
+    host.appendChild(lineRow(host.children.length));
+    renumber();
+  }
+
+  function renumber() {
+    var host = byId('lines');
+    Array.prototype.forEach.call(host.children, function (row, index) {
+      row.setAttribute('data-index', String(index));
+      var head = row.querySelector('.head span');
+      if (head) head.textContent = 'Charge ' + (index + 1);
+      var remove = row.querySelector('[data-remove]');
+      if (remove) { remove.setAttribute('data-remove', String(index)); remove.setAttribute('aria-label', 'Remove charge ' + (index + 1)); }
+    });
+  }
+
+  function readLines() {
+    var host = byId('lines');
+    var out = [];
+    Array.prototype.forEach.call(host.children, function (row) {
+      var desc = row.querySelector('input[type=text]');
+      var inputs = row.querySelectorAll('input[type=text]');
+      var box = row.querySelector('input[type=checkbox]');
+      out.push({
+        description: inputs[0] ? inputs[0].value : '',
+        quantity: inputs[1] ? inputs[1].value : '',
+        rate: inputs[2] ? inputs[2].value : '',
+        taxable: box ? box.checked : false,
+      });
+    });
+    return out;
+  }
+
+  function paint(result) {
+    var currency = byId('currency').value;
+    var word = byId('verdictWord');
+    var line = byId('verdictLine');
+    var meta = byId('verdictMeta');
+    var breakdown = byId('breakdown');
+    var sumcheck = byId('sumcheck');
+    var errLines = byId('err-lines');
+    var errorFields = { printed: 'err-printed', discount: 'err-discount', taxPct: 'err-tax', paid: 'err-paid' };
+    for (var key in errorFields) if (byId(errorFields[key])) byId(errorFields[key]).textContent = '';
+
+    if (!result.ok) {
+      errLines.textContent = result.errors[0] || '';
+      result.errors.slice(1).forEach(function (message) {
+        var target = /printed total/i.test(message) ? 'err-printed'
+          : /discount/i.test(message) ? 'err-discount'
+          : /Tax must/i.test(message) ? 'err-tax'
+          : /already paid/i.test(message) ? 'err-paid' : null;
+        if (target && byId(target) && !byId(target).textContent) byId(target).textContent = message;
+      });
+      word.className = 'verdict v-cannot';
+      word.setAttribute('data-kind', 'cannot');
+      word.textContent = 'NOT CHECKED YET';
+      line.textContent = result.errors[0] || 'Check the figures above.';
+      meta.textContent = '';
+      breakdown.innerHTML = '';
+      sumcheck.textContent = '';
+      state.statement = '';
+      byId('statement').value = '';
+      return;
+    }
+
+    errLines.textContent = '';
+    var kind = result.verdict === 'differs' ? 'differs' : result.verdict === 'absent' ? 'absent' : 'match';
+    word.className = 'verdict v-' + kind;
+    word.setAttribute('data-kind', kind);
+    word.textContent = result.verdict === 'differs' ? 'DIFFERS' : result.verdict === 'absent' ? 'NO TOTAL STATED' : 'MATCH';
+    line.textContent = result.verdictText;
+    meta.textContent = result.printedPaise === null
+      ? 'The charges add to ' + formatMoney(result.netPaise, currency) + ' · no total stated on the bill'
+      : 'The charges add to ' + formatMoney(result.netPaise, currency) + ' · the bill states ' + formatMoney(result.printedPaise, currency) + ' · difference ' + amount(result.differencePaise, currency);
+
+    breakdown.innerHTML = '';
+    result.lines.forEach(function (item) {
+      var li = document.createElement('li');
+      var label = document.createElement('span');
+      label.className = 'lbl';
+      label.textContent = item.description;
+      var small = document.createElement('small');
+      small.textContent = formatMoney(item.ratePaise, currency) + ' × ' + (Number(item.quantityThousandths) / 1000) + (item.taxable ? ' · taxable' : '');
+      label.appendChild(small);
+      var num = document.createElement('span');
+      num.className = 'num';
+      num.textContent = formatMoney(item.totalPaise, currency);
+      li.appendChild(label); li.appendChild(num);
+      breakdown.appendChild(li);
+    });
+    function totalRow(labelText, valueText, isTotal) {
+      var li = document.createElement('li');
+      if (isTotal) li.className = 'total';
+      var label = document.createElement('span');
+      label.className = 'lbl';
+      label.textContent = labelText;
+      var num = document.createElement('span');
+      num.className = 'num';
+      num.textContent = valueText;
+      li.appendChild(label); li.appendChild(num);
+      breakdown.appendChild(li);
+    }
+    totalRow('Charges', formatMoney(result.subtotalPaise, currency), false);
+    if (result.taxPaise !== 0n) totalRow('Tax at ' + (Number(result.taxHundredths) / 100) + '% on ' + (result.taxBase === 'taxable' ? 'the taxable charges' : 'the charges'), formatMoney(result.taxPaise, currency), false);
+    if (result.discountPaise > 0n) totalRow('Less discount', '−' + amount(result.discountPaise, currency), false);
+    if (result.paidPaise > 0n) totalRow('Less already paid', '−' + amount(result.paidPaise, currency), false);
+    totalRow('Amount due', formatMoney(result.netPaise, currency), true);
+
+    var components = result.subtotalPaise + result.taxPaise - result.discountPaise - result.paidPaise;
+    sumcheck.textContent = components === result.netPaise
+      ? 'The lines above add to the amount due, ' + formatMoney(result.netPaise, currency) + '.'
+      : 'The lines above come to ' + formatMoney(components, currency) + ', which is not the amount due: this page has a defect and should not be trusted.';
+
+    state.statement = result.statement;
+    byId('statement').value = result.statement;
+    Array.prototype.forEach.call(byId('lines').children, function (row) {
+      var amountCell = row.querySelector('[data-role=amount]');
+      if (amountCell) amountCell.textContent = '';
+    });
+    result.lines.forEach(function (item, index) {
+      var row = byId('lines').children[index];
+      if (!row) return;
+      var amountCell = row.querySelector('[data-role=amount]');
+      if (amountCell) amountCell.textContent = formatMoney(item.totalPaise, currency);
+    });
+  }
+
+  function render() {
+    var result = checkBill({
+      currency: byId('currency').value,
+      lines: readLines(),
+      discount: byId('discount').value,
+      taxPct: byId('taxPct').value,
+      taxBase: byId('taxBase').value,
+      paid: byId('paid').value,
+      printed: byId('printed').value,
+      meta: { hospital: byId('hospital').value.trim(), billRef: byId('billRef').value.trim() },
+    });
+    paint(result);
+  }
+
+  byId('addLine').addEventListener('click', function () { addLine(); render(); });
+  byId('lines').addEventListener('click', function (event) {
+    var target = event.target;
+    if (!target || !target.getAttribute || target.getAttribute('data-remove') === null) return;
+    var row = target.closest ? target.closest('.line') : null;
+    if (!row) return;
+    var host = byId('lines');
+    if (host.children.length === 1) {
+      Array.prototype.forEach.call(row.querySelectorAll('input[type=text]'), function (input) { input.value = ''; });
+      var box = row.querySelector('input[type=checkbox]');
+      if (box) box.checked = false;
+    } else {
+      row.parentNode.removeChild(row);
+    }
+    renumber();
+    render();
+  });
+  ['hospital', 'billRef', 'currency', 'printed', 'discount', 'taxPct', 'taxBase', 'paid'].forEach(function (id) {
+    byId(id).addEventListener('input', render);
+    byId(id).addEventListener('change', render);
+  });
+  byId('lines').addEventListener('input', render);
+  byId('lines').addEventListener('change', render);
+  byId('copy').addEventListener('click', function () {
+    var text = byId('statement').value;
+    var done = function () { byId('copyMsg').textContent = 'Copied.'; };
+    var failed = function () { byId('copyMsg').textContent = 'Select the text and copy it.'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, failed);
+    } else {
+      byId('statement').select();
+      try { document.execCommand('copy'); done(); } catch (error) { failed(); }
+    }
+  });
+
+  addLine();
+  render();
+})();
+</script>
+</body>
+</html>

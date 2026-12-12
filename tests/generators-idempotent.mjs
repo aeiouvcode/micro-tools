@@ -30,6 +30,7 @@ const GENERATORS = [
   ['build.mjs', []],
   ['build-cc.mjs', []],
   ['build-dm.mjs', []],
+  ['build-hb.mjs', []],
   ['nav.mjs', []],
 ];
 

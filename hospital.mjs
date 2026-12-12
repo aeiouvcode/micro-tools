@@ -1,0 +1,217 @@
+// The arithmetic of a hospital bill check.
+//
+// A bill is a list of charges, a discount, tax on something, and a deposit already paid. This module does
+// that arithmetic in integer paise and nothing else. It does not decide whether GST applies to a service,
+// which rate applies, or whether a charge is justified: the reader types the rate the bill states and says
+// what the bill charges it on. The page states arithmetic; the hospital states the tariff.
+//
+// Every figure a reader sees is computed here, once, and the net is the sum of the figures displayed, so a
+// statement adds up in front of a billing clerk rather than only in the engine.
+
+/** Rupees (a number, or a string as typed) to integer paise, half away from zero. */
+export function toPaise(value) {
+  if (value === null || value === undefined || String(value).trim() === '') return null;
+  const cleaned = String(value).replace(/[\s,]/g, '').replace(/^[₹$€£]/, '');
+  if (!/^-?\d*(?:\.\d*)?$/.test(cleaned) || cleaned === '' || cleaned === '-' || cleaned === '.') return null;
+  const negative = cleaned.startsWith('-');
+  const [whole, fraction = ''] = (negative ? cleaned.slice(1) : cleaned).split('.');
+  if (fraction.length > 2) return null; // a bill is not stated in tenths of a paisa
+  const minor = BigInt(whole || '0') * 100n + BigInt((fraction + '00').slice(0, 2));
+  return negative ? -minor : minor;
+}
+
+/** A quantity: up to three decimals, which is what a per-day or per-unit charge needs. */
+export function toQuantity(value) {
+  if (value === null || value === undefined || String(value).trim() === '') return null;
+  const cleaned = String(value).replace(/[\s,]/g, '');
+  if (!/^\d*(?:\.\d*)?$/.test(cleaned) || cleaned === '' || cleaned === '.') return null;
+  const [whole, fraction = ''] = cleaned.split('.');
+  if (fraction.length > 3) return null;
+  return BigInt(whole || '0') * 1000n + BigInt((fraction + '000').slice(0, 3));
+}
+
+/** Quantity (thousandths) times rate (paise) to a line total in paise, rounded half away from zero. */
+export function lineTotalPaise(quantityThousandths, ratePaise) {
+  const numerator = quantityThousandths * ratePaise;
+  const negative = numerator < 0n;
+  const magnitude = negative ? -numerator : numerator;
+  const rounded = (2n * magnitude + 1000n) / 2000n;
+  return negative ? -rounded : rounded;
+}
+
+/** Percent as typed to hundredths of a percent, so 4.25% is exact. */
+export function toPercentHundredths(value) {
+  if (value === null || value === undefined || String(value).trim() === '') return 0n;
+  const cleaned = String(value).replace(/[\s,%]/g, '');
+  if (!/^\d*(?:\.\d*)?$/.test(cleaned) || cleaned === '' || cleaned === '.') return null;
+  const [whole, fraction = ''] = cleaned.split('.');
+  if (fraction.length > 2) return null;
+  return BigInt(whole || '0') * 100n + BigInt((fraction + '00').slice(0, 2));
+}
+
+/** A percentage (hundredths of a percent) of an amount (paise), rounded half away from zero. */
+export function percentOfPaise(amountPaise, percentHundredths) {
+  const numerator = amountPaise * percentHundredths;
+  const negative = numerator < 0n;
+  const magnitude = negative ? -numerator : numerator;
+  const rounded = (2n * magnitude + 10000n) / 20000n;
+  return negative ? -rounded : rounded;
+}
+
+const TOLERANCE_PAISE = 100n; // one rupee, stated on the page in words
+
+export function formatMoney(paise, currency = '₹') {
+  const negative = paise < 0n;
+  const magnitude = negative ? -paise : paise;
+  const whole = (magnitude / 100n).toString();
+  const fraction = (magnitude % 100n).toString().padStart(2, '0');
+  const grouped = currency === '₹'
+    ? whole.replace(/\B(?=(\d{2})+(?!\d))/g, ',')
+    : whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return `${negative ? '−' : ''}${currency}${grouped}.${fraction}`;
+}
+
+export const amount = (paise, currency = '₹') => formatMoney(paise < 0n ? -paise : paise, currency);
+
+const ERRORS = {
+  noLines: 'Add at least one charge: a description, a quantity and a rate.',
+  badLine: 'Every charge needs a quantity above zero and a rate. Check the line marked below.',
+  badQuantity: 'A quantity must be a number above zero, up to three decimals.',
+  badRate: 'A rate must be an amount, up to two decimals.',
+  badDiscount: 'A discount must be zero or more, and not more than the bill.',
+  badTax: 'Tax must be a percentage between 0 and 100.',
+  badPaid: 'An amount already paid must be zero or more.',
+  badPrinted: 'The printed total must be an amount, or left empty if the bill does not state one.',
+};
+
+/**
+ * Check one bill.
+ *
+ * input: { currency, lines: [{ description, quantity, rate, taxable }], discount, taxPct, taxBase,
+ *          paid, printed }
+ *   taxBase: 'subtotal' (tax on everything) or 'taxable' (tax only on lines marked taxable)
+ *
+ * Returns { ok, errors, lines, subtotalPaise, taxPaise, discountPaise, paidPaise, netPaise,
+ *           printedPaise, differencePaise, verdict, verdictText, statement }
+ *   verdict: 'match' | 'differs' | 'absent' | 'cannot'
+ */
+export function checkBill(input = {}) {
+  const currency = input.currency || '₹';
+  const errors = [];
+  const linesIn = Array.isArray(input.lines) ? input.lines : [];
+  const lines = [];
+
+  for (const [index, raw] of linesIn.entries()) {
+    const description = String((raw && raw.description) || '').trim();
+    const quantity = toQuantity(raw && raw.quantity);
+    const rate = toPaise(raw && raw.rate);
+    if (!description && quantity === null && rate === null) continue; // a row nobody filled
+    if (quantity === null || quantity <= 0n) { errors.push(`${ERRORS.badQuantity} Line ${index + 1}.`); continue; }
+    if (rate === null) { errors.push(`${ERRORS.badRate} Line ${index + 1}.`); continue; }
+    lines.push({
+      description: description || `Charge ${index + 1}`,
+      quantityThousandths: quantity,
+      ratePaise: rate,
+      totalPaise: lineTotalPaise(quantity, rate),
+      taxable: Boolean(raw && raw.taxable),
+    });
+  }
+  if (lines.length === 0 && errors.length === 0) errors.push(ERRORS.noLines);
+
+  const subtotalPaise = lines.reduce((sum, line) => sum + line.totalPaise, 0n);
+
+  let discountPaise = 0n;
+  const discountRaw = String(input.discount === undefined || input.discount === null ? '' : input.discount).trim();
+  if (discountRaw !== '') {
+    const parsed = toPaise(discountRaw);
+    if (parsed === null || parsed < 0n) errors.push(ERRORS.badDiscount);
+    else if (parsed > subtotalPaise) errors.push(ERRORS.badDiscount);
+    else discountPaise = parsed;
+  }
+
+  const taxHundredths = toPercentHundredths(input.taxPct);
+  if (taxHundredths === null || taxHundredths < 0n || taxHundredths > 10000n) errors.push(ERRORS.badTax);
+
+  let paidPaise = 0n;
+  const paidRaw = String(input.paid === undefined || input.paid === null ? '' : input.paid).trim();
+  if (paidRaw !== '') {
+    const parsed = toPaise(paidRaw);
+    if (parsed === null || parsed < 0n) errors.push(ERRORS.badPaid);
+    else paidPaise = parsed;
+  }
+
+  let printedPaise = null;
+  const printedRaw = String(input.printed === undefined || input.printed === null ? '' : input.printed).trim();
+  if (printedRaw !== '') {
+    const parsed = toPaise(printedRaw);
+    if (parsed === null || parsed < 0n) errors.push(ERRORS.badPrinted);
+    else printedPaise = parsed;
+  }
+
+  if (errors.length) return { ok: false, errors, lines: [], verdict: 'cannot', verdictText: errors[0], statement: '' };
+
+  // Tax is charged on the base the bill states. The reader picks it; the page does not.
+  const taxablePaise = lines.filter((line) => line.taxable).reduce((sum, line) => sum + line.totalPaise, 0n);
+  const taxBase = input.taxBase === 'taxable' ? 'taxable' : 'subtotal';
+  const taxBasePaise = taxBase === 'taxable' ? taxablePaise : subtotalPaise;
+  const taxPaise = percentOfPaise(taxBasePaise, taxHundredths || 0n);
+
+  // The net is the sum of the figures displayed, so the statement adds up in front of a clerk.
+  const netPaise = subtotalPaise + taxPaise - discountPaise - paidPaise;
+
+  let verdict = 'absent';
+  let differencePaise = null;
+  let verdictText = 'This bill states no total to check, so the arithmetic stands on its own.';
+  if (printedPaise !== null) {
+    differencePaise = printedPaise - netPaise;
+    const magnitude = differencePaise < 0n ? -differencePaise : differencePaise;
+    if (magnitude === 0n) {
+      verdict = 'match';
+      verdictText = `The charges add to ${formatMoney(netPaise, currency)}, the amount the bill states.`;
+    } else if (magnitude <= TOLERANCE_PAISE) {
+      verdict = 'match';
+      verdictText = `The charges come to ${formatMoney(netPaise, currency)}, which is ${amount(differencePaise, currency)} away from the ${formatMoney(printedPaise, currency)} the bill states. A difference inside one rupee is the bill's rounding, not a difference in the charge.`;
+    } else {
+      verdict = 'differs';
+      verdictText = `The charges come to ${formatMoney(netPaise, currency)}, which is ${amount(differencePaise, currency)} ${differencePaise > 0n ? 'above' : 'below'} the ${formatMoney(printedPaise, currency)} the bill states. That is larger than the bill's rounding, so one of these is on the bill and not in the charges above, or the other way round: a charge, a discount, the tax base, or the deposit.`;
+    }
+  }
+
+  const statement = statementText({
+    currency, lines, subtotalPaise, taxPaise, taxHundredths, taxBase, taxablePaise,
+    discountPaise, paidPaise, netPaise, printedPaise, differencePaise, verdict, verdictText,
+  }, input.meta || {});
+
+  return {
+    ok: true, errors: [], lines, subtotalPaise, taxPaise, taxHundredths, taxBase, taxablePaise,
+    discountPaise, paidPaise, netPaise, printedPaise, differencePaise, verdict, verdictText, statement,
+  };
+}
+
+export const TOOL_URL = 'https://aeiouvcode.github.io/micro-tools/hospital-bill-check.html';
+
+/** The forwardable text: every line, every figure, and the question to ask, without the page. */
+export function statementText(result, meta = {}) {
+  const c = result.currency || '₹';
+  const out = ['Hospital bill check'];
+  if (meta.hospital) out.push(meta.hospital);
+  if (meta.billRef) out.push(meta.billRef);
+  out.push('');
+  for (const line of result.lines) {
+    out.push(`${line.description}: ${formatMoney(line.ratePaise, c)} × ${Number(line.quantityThousandths) / 1000} = ${formatMoney(line.totalPaise, c)}${line.taxable ? ' (taxable)' : ''}`);
+  }
+  out.push('');
+  out.push(`Charges: ${formatMoney(result.subtotalPaise, c)}`);
+  if (result.taxPaise > 0n) {
+    out.push(`Tax at ${Number(result.taxHundredths) / 100}% on ${result.taxBase === 'taxable' ? 'the taxable charges' : 'the charges'}: ${formatMoney(result.taxPaise, c)}`);
+  }
+  if (result.discountPaise > 0n) out.push(`Less discount: ${formatMoney(result.discountPaise, c)}`);
+  if (result.paidPaise > 0n) out.push(`Less already paid: ${formatMoney(result.paidPaise, c)}`);
+  out.push(`Amount due: ${formatMoney(result.netPaise, c)}`);
+  out.push('');
+  out.push(`Verdict: ${result.verdict === 'match' ? 'MATCH' : result.verdict === 'differs' ? 'DIFFERS' : 'NO TOTAL STATED'}. ${result.verdictText}`);
+  out.push('');
+  out.push('This page checks the arithmetic of the bill against the figures on it. It does not decide whether a charge or a tax rate is correct: the hospital and its published tariff do.');
+  out.push(TOOL_URL);
+  return out.join('\n');
+}

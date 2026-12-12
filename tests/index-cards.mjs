@@ -35,6 +35,7 @@ const CARDS = [
   ['full-and-final-settlement.html', 'Full and final settlement statement', 'Full and final settlement letter'],
   ['move-out-settlement.html', 'Move-out settlement statement', 'Move-out statement from a landlord'],
   ['csv-money-reconciliation.html', 'CSV money reconciliation', 'Two money exports, as CSV'],
+  ['hospital-bill-check.html', 'Hospital bill check', 'The itemised bill from a hospital'],
 ];
 
 // The plain list, in the order it appears.
