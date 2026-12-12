@@ -95,6 +95,10 @@ const SUITES = [
   // exiting 0; it now compares against tests/updated.json and fails on a page it cannot check.
   ['served.mjs', ['--wait', '60'], 'served: the last deploy, read back from the live site'],
   ['hash-structural.mjs', ['--check'], 'hash-structural: every page date against the manifest'],
+  // Batch three of the triage: the layout suites that measure a rendered page and pass.
+  ['layout.mjs', []],
+  ['ff-layout.mjs', []],
+  ['pw-layout.mjs', []],
 ];
 // A slice, for a runner that does not fit one shell window: --from N --count M over the same ordered list.
 // The floor becomes the size of the slice, so a slice where nothing executed still fails. Slices are
@@ -114,7 +118,10 @@ if (SLICE.length === 0) { console.log('slice is empty: nothing to run, which is 
   const retiredPath = join(here, 'retired.json');
   const file = existsSync(retiredPath) ? JSON.parse(readFileSync(retiredPath, 'utf8')) : { retired: [] };
   const retired = file.retired || [];
-  const pending = (file.pending_decision && file.pending_decision.scripts) || [];
+  // A script named in a decision is accounted for whether or not the decision was to run it: the file records
+  // what was decided, and "decided not to run, here is why" is as explicit as "retired".
+  const decided = (file.decisions || []).flatMap((d) => d.scripts || []);
+  const pending = [...((file.pending_decision && file.pending_decision.scripts) || []), ...decided];
   const suiteFiles = new Set(SUITES.map(([file]) => file));
   const suiteSources = [...suiteFiles].filter((f) => f !== 'run-all.mjs').map((f) => [f, readFileSync(join(here, f), 'utf8')]);
   const scripts = readdirSync(here).filter((n) => /\.(mjs|py)$/.test(n) && n !== 'run-all.mjs');

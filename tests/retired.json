@@ -18,12 +18,10 @@
    "copy-real.mjs",
    "csv-reconciliation.mjs",
    "dbg.mjs",
-   "dm-layout.mjs",
    "dm-oracle.py",
    "eb-hash.mjs",
    "eb-oracle.py",
    "eb-page.mjs",
-   "ff-layout.mjs",
    "ff-oracle.py",
    "ff-page.mjs",
    "fixtures.mjs",
@@ -31,16 +29,11 @@
    "hh-hash.mjs",
    "hh-oracle.py",
    "hh-page.mjs",
-   "layout.mjs",
-   "lq-layout.mjs",
    "lq-oracle.py",
    "lq-page.mjs",
    "packet-check.mjs",
    "page-paths.mjs",
-   "phone-first.mjs",
-   "pw-layout.mjs",
    "rates-check.mjs",
-   "rd-layout.mjs",
    "rd-oracle.py",
    "rd-page.mjs",
    "served.mjs",
@@ -87,6 +80,43 @@
    ],
    "verdict": "UNMEASURED",
    "why": "Credit-card arithmetic is unmeasured: the fixture /tmp/cc-cases.json was lost, no script in tests/ writes it, and the page cannot validate itself. Regenerating the fixture from the page was rejected on 13 December 2026 because a cross-check whose input is the thing it measures is not a cross-check. It needs an independent oracle written from the published rules, or a hand-worked case set with the derivation recorded beside each case. Until one exists these three stay out of run-all and the credit-card arithmetic stays an honest gap."
+  },
+  {
+   "scripts": [
+    "layout.mjs",
+    "ff-layout.mjs",
+    "pw-layout.mjs"
+   ],
+   "verdict": "run in run-all from 13 December 2026",
+   "why": "measured green on that date: layout 10/10 direction-and-width combinations, ff-layout 10/10, pw-layout all checks passed"
+  },
+  {
+   "scripts": [
+    "dm-layout.mjs"
+   ],
+   "verdict": "not run; holds one real finding and one stale assertion",
+   "why": "STALE: 'the copy button renders' fails at all five widths because the deposit page no longer has that control. REAL: at 320px a nine-figure amount makes the page scroll sideways (scrollWidth 350 against clientWidth 320). The real finding is a live-page defect recorded for a later pass; the suite stays out of run-all until the stale assertion is removed, because a suite that is red for a reason nobody can act on stops being read."
+  },
+  {
+   "scripts": [
+    "lq-layout.mjs"
+   ],
+   "verdict": "retire unless the copy button is meant to exist",
+   "why": "All five failures at every width are one assertion: the verdict card renders, but the copy button it also expects is absent from the current design. That is a check pinning a design the page has since dropped. If the copy button is meant to be there, this is a real defect on a live page instead, and the suite should be repaired rather than retired."
+  },
+  {
+   "scripts": [
+    "rd-layout.mjs"
+   ],
+   "verdict": "not run; one real finding",
+   "why": "REAL: at 320px with 120 instalments the page scrolls sideways (scrollWidth 347 against clientWidth 320). Same class as the deposit page at nine figures. Recorded as a live-page defect rather than a stale assertion."
+  },
+  {
+   "scripts": [
+    "phone-first.mjs"
+   ],
+   "verdict": "not run; its exit code is wrong and its policy needs an owner",
+   "why": "It prints '7 of 44 pages fail' and exits 0, which is the third vacuous check found tonight: a report that looks like a gate. The failures themselves are mostly text below 16px on the money pages, which is the design's own type scale rather than a defect, so the 16px rule is a policy the owner has to set. It should exit non-zero on any failure before it joins the suite, and the rule needs a decision."
   }
  ]
 }
