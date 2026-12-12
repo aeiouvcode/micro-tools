@@ -12,34 +12,26 @@
    "cc-midpoint.mjs",
    "cc-mutants.mjs",
    "cc-oracle.py",
-   "cc-predictions.mjs",
-   "claim-crosscheck.mjs",
    "claim-oracle.py",
    "claim-page.mjs",
    "copy-path.mjs",
    "copy-real.mjs",
    "csv-reconciliation.mjs",
    "dbg.mjs",
-   "dm-crosscheck.mjs",
    "dm-layout.mjs",
    "dm-oracle.py",
-   "eb-crosscheck.mjs",
    "eb-hash.mjs",
    "eb-oracle.py",
    "eb-page.mjs",
-   "ff-crosscheck.mjs",
    "ff-layout.mjs",
    "ff-oracle.py",
    "ff-page.mjs",
    "fixtures.mjs",
-   "gst-midpoint.mjs",
    "hash-structural.mjs",
-   "hh-crosscheck.mjs",
    "hh-hash.mjs",
    "hh-oracle.py",
    "hh-page.mjs",
    "layout.mjs",
-   "lq-crosscheck.mjs",
    "lq-layout.mjs",
    "lq-oracle.py",
    "lq-page.mjs",
@@ -47,16 +39,54 @@
    "page-paths.mjs",
    "phone-first.mjs",
    "pw-layout.mjs",
-   "rate-rounding.mjs",
-   "rate-solve.mjs",
    "rates-check.mjs",
-   "rd-crosscheck.mjs",
    "rd-layout.mjs",
    "rd-oracle.py",
    "rd-page.mjs",
    "served.mjs",
-   "statement-wording.mjs",
-   "tax-oracle.mjs"
+   "statement-wording.mjs"
   ]
- }
+ },
+ "decisions": [
+  {
+   "scripts": [
+    "rate-rounding.mjs",
+    "rate-solve.mjs",
+    "gst-midpoint.mjs",
+    "tax-oracle.mjs",
+    "claim-crosscheck.mjs"
+   ],
+   "verdict": "run in run-all from 13 December 2026",
+   "why": "measured green on that date, no fixture needed"
+  },
+  {
+   "scripts": [
+    "dm-crosscheck.mjs",
+    "ff-crosscheck.mjs",
+    "lq-crosscheck.mjs",
+    "rd-crosscheck.mjs",
+    "cc-predictions.mjs"
+   ],
+   "verdict": "run in run-all from 13 December 2026",
+   "why": "measured green on that date"
+  },
+  {
+   "scripts": [
+    "eb-crosscheck.mjs",
+    "hh-crosscheck.mjs",
+    "claim-crosscheck.mjs"
+   ],
+   "verdict": "run in run-all; oracle and helper paths resolved from the script, not the working directory",
+   "why": "they shelled out to python3 tests/<oracle>.py, so they failed with a stack trace whenever the runner was started from inside tests/. That was a defect in the check, not the page."
+  },
+  {
+   "scripts": [
+    "cc-crosscheck.mjs",
+    "cc-midpoint.mjs",
+    "cc-mutants.mjs"
+   ],
+   "verdict": "UNMEASURED",
+   "why": "Credit-card arithmetic is unmeasured: the fixture /tmp/cc-cases.json was lost, no script in tests/ writes it, and the page cannot validate itself. Regenerating the fixture from the page was rejected on 13 December 2026 because a cross-check whose input is the thing it measures is not a cross-check. It needs an independent oracle written from the published rules, or a hand-worked case set with the derivation recorded beside each case. Until one exists these three stay out of run-all and the credit-card arithmetic stays an honest gap."
+  }
+ ]
 }

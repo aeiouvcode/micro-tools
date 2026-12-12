@@ -4,6 +4,10 @@
 // Run: node tests/claim-crosscheck.mjs        (checks)
 //      node tests/claim-crosscheck.mjs --hash (sha256 of 200 statements, for the timezone comparison)
 import { execFileSync } from 'node:child_process';
+// The oracle path is resolved from this file, not from the working directory: the runner may be started
+// from anywhere, and a relative 'tests/...' made this check fail with a stack trace whenever it was not.
+const oraclePath = (name) => new URL(name, import.meta.url).pathname;
+
 import { createHash } from 'node:crypto';
 import { settlement, statementText, claimComparison, claimVerdictText, CLAIM_MEANING, METHODS, METHOD_INFO } from '../settlement.mjs';
 // The shipped engine, taken from git at run time so that the comparison is against the bytes that
@@ -24,7 +28,7 @@ const base = (over = {}) => ({
 });
 
 // ---------------------------------------------------------------- P1, the oracle
-const oracle = JSON.parse(execFileSync('python3', ['tests/claim-oracle.py', '20261212', '5000'], { maxBuffer: 1 << 28 }).toString());
+const oracle = JSON.parse(execFileSync('python3', [oraclePath('claim-oracle.py'), '20261212', '5000'], { maxBuffer: 1 << 28 }).toString());
 let p1Misses = 0;
 for (const row of oracle) {
     for (const method of METHODS) {

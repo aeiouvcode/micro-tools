@@ -72,6 +72,22 @@ const SUITES = [
   ['dm-page.mjs', []],
   ['cc-page.mjs', []],
   ['run-all.mjs', ['--selftest'], 'runner self-test'],
+  // Batch one of the retired-script triage, first five: no fixture needed, all green when measured on
+  // 13 December 2026.
+  ['rate-rounding.mjs', []],
+  ['rate-solve.mjs', []],
+  ['gst-midpoint.mjs', []],
+  ['tax-oracle.mjs', []],
+  ['claim-crosscheck.mjs', []],
+  // Second five, same triage.
+  ['dm-crosscheck.mjs', []],
+  ['ff-crosscheck.mjs', []],
+  ['lq-crosscheck.mjs', []],
+  ['rd-crosscheck.mjs', []],
+  ['cc-predictions.mjs', []],
+  // These three read their oracle by a path resolved from the script, so the runner may be started anywhere.
+  ['eb-crosscheck.mjs', []],
+  ['hh-crosscheck.mjs', []],
 ];
 // A slice, for a runner that does not fit one shell window: --from N --count M over the same ordered list.
 // The floor becomes the size of the slice, so a slice where nothing executed still fails. Slices are

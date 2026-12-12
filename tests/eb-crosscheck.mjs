@@ -3,6 +3,10 @@
 //
 // Run: node tests/eb-crosscheck.mjs
 import { execFileSync } from 'node:child_process';
+// The oracle path is resolved from this file, not from the working directory: the runner may be started
+// from anywhere, and a relative 'tests/...' made this check fail with a stack trace whenever it was not.
+const oraclePath = (name) => new URL(name, import.meta.url).pathname;
+
 import { createHash } from 'node:crypto';
 import {
     checkBill, statementText, formatMoney, formatUnits, VERDICTS,
@@ -20,7 +24,7 @@ const FORBIDDEN = ['overcharged', 'overcharge', 'cheated', 'cheat', 'shortfall',
     'wrong', 'unfair', 'dispute', 'complain', 'damages', 'court', 'lawyer', 'fraud', 'error'];
 const termsIn = (text) => FORBIDDEN.filter((t) => new RegExp(`(^|[^a-z])${t}([^a-z]|$)`, 'i').test(text));
 
-const oracle = JSON.parse(execFileSync('python3', ['tests/eb-oracle.py', '20261210', '5000'], { maxBuffer: 1 << 28 }).toString());
+const oracle = JSON.parse(execFileSync('python3', [oraclePath('eb-oracle.py'), '20261210', '5000'], { maxBuffer: 1 << 28 }).toString());
 
 // ---------------------------------------------------------------- P1, the oracle
 let p1 = 0, p1Compared = 0;
@@ -164,7 +168,7 @@ const hashOf = () => {
     }
     return h.digest('hex');
 };
-const runTz = (tz) => execFileSync('node', ['tests/eb-hash.mjs'], { env: { ...process.env, TZ: tz } }).toString();
+const runTz = (tz) => execFileSync('node', [new URL('eb-hash.mjs', import.meta.url).pathname], { env: { ...process.env, TZ: tz } }).toString();
 const hashes = ['UTC', 'Asia/Calcutta', 'America/Los_Angeles'].map(runTz);
 check('P8 the statement hash is identical under three timezones', new Set(hashes).size === 1 && hashes[0] === hashOf(), hashes.join(' '));
 

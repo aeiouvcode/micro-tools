@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { computeHousehold, statementText } from '../household.mjs';
 
-const oracle = JSON.parse(execFileSync('python3', ['tests/hh-oracle.py', '20261210', '5000'], { maxBuffer: 1 << 28 }).toString());
+const oracle = JSON.parse(execFileSync('python3', [new URL('hh-oracle.py', import.meta.url).pathname, '20261210', '5000'], { maxBuffer: 1 << 28 }).toString());
 const h = createHash('sha256');
 for (let i = 0; i < 200; i += 1) {
     const got = computeHousehold(oracle[i].input);
