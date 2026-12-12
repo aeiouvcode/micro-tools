@@ -133,6 +133,47 @@ function amount(paise) {
 }
 
 /** The statement the reader sends to the branch: what they typed and what the arithmetic derives. */
+/**
+ * The letter to the branch. The statement is the record; this is the message, and the branch has not seen
+ * the page, so every figure is written out in it. It is built from the same result and the same formatters
+ * as the statement, so a figure cannot appear in the letter that the statement does not carry - the
+ * standing tenth prediction - and the wording never asserts that the bank is wrong: a gap is a convention
+ * difference until the bank says otherwise.
+ */
+export function rdMessage(result, meta = {}) {
+  if (!result || result.refused) return '';
+  const c = '\u20b9';
+  const out = [];
+  out.push('Subject: the maturity value of my recurring deposit');
+  out.push('');
+  out.push('Hello,');
+  out.push('');
+  if (meta.terms) out.push(meta.terms.charAt(0).toUpperCase() + meta.terms.slice(1) + '.');
+  out.push('');
+  const maturity = (result.lines || []).find((l) => l.key === 'maturity') || null;
+  const credited = maturity && maturity.quotedPaise !== null ? formatMoney(maturity.quotedPaise, c) : null;
+  if (credited) out.push('The passbook shows ' + credited + ' at maturity.');
+  out.push('Working each instalment to maturity under the rule the account states, compounded quarterly with the months after the last completed quarter on simple interest, the total comes to ' + formatMoney(result.basis.statedPaise, c) + '.');
+  out.push('Simple interest throughout would give ' + formatMoney(result.basis.simplePaise, c) + ', and the two differ by ' + amount(result.basis.gapPaise) + ' on these terms.');
+  out.push('');
+  if (result.convention === 'stated') {
+    out.push('That agrees with the credited value within one rupee.');
+    out.push('');
+    out.push('Could you confirm the convention and the day count the bank applies at maturity, so I can check the next deposit against the same basis?');
+  } else if (result.convention === 'simple') {
+    out.push('That is a different convention rather than a different answer: the credited figure agrees with simple interest throughout.');
+    out.push('');
+    out.push('Could you confirm that the bank applies simple interest throughout rather than compounding quarterly, and the day count it uses?');
+  } else {
+    out.push('The credited value is ' + amount(result.total.diffPaise) + ' ' + (result.total.diffPaise > 0n ? 'above' : 'below') + ' the stated convention, and it does not match simple interest either.');
+    out.push('');
+    out.push('Could you confirm which convention and which day count produced the credited figure, so I can check it against them?');
+  }
+  out.push('');
+  out.push('Thank you,');
+  return out.join('\n');
+}
+
 export function rdStatementText(result, meta = {}) {
   const out = [];
   out.push('Recurring deposit maturity check');

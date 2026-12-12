@@ -207,9 +207,13 @@ table.sched th{font-size:.8rem;color:var(--muted);font-weight:600}
   </div>
 </section>
 
-<h2>Send it</h2>
+<h2>The letter to send</h2>
+<pre class="stmt" id="message"></pre>
+<p class="said">This is the whole letter. Every figure is written out in it, so the branch can check them without opening this page.</p>
+
+<h2>The statement, to keep</h2>
 <div class="buttons" id="copyRow">
-  <button type="button" id="copy" disabled>Copy the statement</button>
+  <button type="button" id="copy" disabled>Copy the letter</button>
   <button type="button" id="printBtn" class="secondary" disabled>Print or save as PDF</button>
 </div>
 <p class="said" id="said"></p>
@@ -400,6 +404,39 @@ function amount(paise) {
   const value = paise < 0n ? -paise : paise;
   return formatMoney(value, '₹');
 }
+function rdMessage(result, meta = {}) {
+  if (!result || result.refused) return '';
+  const c = '\u20b9';
+  const out = [];
+  out.push('Subject: the maturity value of my recurring deposit');
+  out.push('');
+  out.push('Hello,');
+  out.push('');
+  if (meta.terms) out.push(meta.terms.charAt(0).toUpperCase() + meta.terms.slice(1) + '.');
+  out.push('');
+  const maturity = (result.lines || []).find((l) => l.key === 'maturity') || null;
+  const credited = maturity && maturity.quotedPaise !== null ? formatMoney(maturity.quotedPaise, c) : null;
+  if (credited) out.push('The passbook shows ' + credited + ' at maturity.');
+  out.push('Working each instalment to maturity under the rule the account states, compounded quarterly with the months after the last completed quarter on simple interest, the total comes to ' + formatMoney(result.basis.statedPaise, c) + '.');
+  out.push('Simple interest throughout would give ' + formatMoney(result.basis.simplePaise, c) + ', and the two differ by ' + amount(result.basis.gapPaise) + ' on these terms.');
+  out.push('');
+  if (result.convention === 'stated') {
+    out.push('That agrees with the credited value within one rupee.');
+    out.push('');
+    out.push('Could you confirm the convention and the day count the bank applies at maturity, so I can check the next deposit against the same basis?');
+  } else if (result.convention === 'simple') {
+    out.push('That is a different convention rather than a different answer: the credited figure agrees with simple interest throughout.');
+    out.push('');
+    out.push('Could you confirm that the bank applies simple interest throughout rather than compounding quarterly, and the day count it uses?');
+  } else {
+    out.push('The credited value is ' + amount(result.total.diffPaise) + ' ' + (result.total.diffPaise > 0n ? 'above' : 'below') + ' the stated convention, and it does not match simple interest either.');
+    out.push('');
+    out.push('Could you confirm which convention and which day count produced the credited figure, so I can check it against them?');
+  }
+  out.push('');
+  out.push('Thank you,');
+  return out.join('\n');
+}
 function rdStatementText(result, meta = {}) {
   const out = [];
   out.push('Recurring deposit maturity check');
@@ -499,6 +536,7 @@ function rdStatementText(result, meta = {}) {
     byId('schedBox').style.display = 'none';
     byId('conventionNote').textContent = '';
     byId('statement').textContent = '';
+    byId('message').textContent = '';
     byId('copy').disabled = true;
     byId('printBtn').disabled = true;
     byId('said').textContent = '';
@@ -726,7 +764,9 @@ function rdStatementText(result, meta = {}) {
     var tdsLabel = mode === 'custom' ? (tdsPct + '% of the interest, the rate you gave') : mode === '' || mode === 'amount' ? '' : (tdsPct + '% of the interest');
 
     state.text = rdStatementText(result, { terms: termsLine, dates: datesLine, tdsLabel: tdsLabel });
+    state.letter = rdMessage(result, { terms: termsLine, dates: datesLine, tdsLabel: tdsLabel });
     byId('statement').textContent = state.text;
+    byId('message').textContent = state.letter;
     byId('copy').disabled = false;
     byId('printBtn').disabled = false;
     byId('said').textContent = '';
@@ -758,9 +798,9 @@ function rdStatementText(result, meta = {}) {
   }
 
   byId('copy').addEventListener('click', function () {
-    var text = state.text;
+    var text = state.letter;
     if (!text) return;
-    var done = function (ok) { byId('said').textContent = ok ? 'Copied. Paste it into the email or message to the branch.' : 'Copy did not work in this browser: select the statement above and copy it by hand.'; };
+    var done = function (ok) { byId('said').textContent = ok ? 'Copied. Paste it into the email or message to the branch.' : 'Copy did not work in this browser: select the letter above and copy it by hand.'; };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text)); });
     } else { done(fallbackCopy(text)); }

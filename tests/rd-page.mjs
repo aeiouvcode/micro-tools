@@ -87,6 +87,7 @@ const read = () => page.evaluate(() => ({
   sched: document.querySelectorAll('#schedBody tr').length,
   schedCells: Array.from(document.querySelectorAll('#schedBody tr')).slice(0, 3).map((tr) => tr.lastElementChild.textContent),
   statement: document.getElementById('statement').textContent,
+  message: document.getElementById('message').textContent,
   copyDisabled: document.getElementById('copy').disabled,
   why: Array.from(document.querySelectorAll('#why li')).map((li) => li.textContent),
 }));
@@ -188,8 +189,13 @@ await reset({ credited: rupees(maturity - 49411n) });
 await page.click('#copy');
 await new Promise((resolve) => setTimeout(resolve, 120));
 const copied = await page.evaluate(() => navigator.clipboard.readText());
-check('P10 the clipboard carries the statement', copied.length > 0 && copied === (await read()).statement, copied.slice(0, 60));
-check('P10 the statement carries the URL, the labels and the verdict', copied.includes(TOOL_URL) && ['Instalments paid in', 'Interest to maturity', 'Tax deducted at source', 'Maturity value'].every((label) => copied.includes(label)) && /DIFFERS ₹494\.11/.test(copied), copied.slice(-160));
+// The copy button copies the letter, because the letter is what leaves the page. The statement stays on the
+// page as the record, so the two assertions split: the clipboard carries the letter and no URL, and the
+// statement in its own box still carries the URL, every label and the verdict.
+check('P10 the clipboard carries the letter', copied.length > 0 && copied === (await read()).message && /^Subject: the maturity value of my recurring deposit/.test(copied), copied.slice(0, 60));
+check('P10 the letter points at nothing the branch cannot see, and carries no URL', !copied.includes(TOOL_URL) && /\?/.test(copied), copied.slice(-160));
+const statementShown = (await read()).statement;
+check('P10 the statement still carries the URL, the labels and the verdict', statementShown.includes(TOOL_URL) && ['Instalments paid in', 'Interest to maturity', 'Tax deducted at source', 'Maturity value'].every((label) => statementShown.includes(label)) && /DIFFERS ₹494\.11/.test(statementShown), statementShown.slice(-160));
 
 const first = (await read()).statement;
 await reset({ credited: rupees(maturity) });
