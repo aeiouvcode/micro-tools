@@ -308,6 +308,40 @@ export function checkBill(input) {
 }
 
 /** The bill check as text, ready to send to the board or the landlord. */
+/**
+ * The letter to the board. The statement is the evidence; this is the message a reader sends, and the
+ * board has not seen the page, so both figures are written out in it and nothing points back at the page.
+ * The figures are the statement's own strings - same fields, same formatters - so the two cannot disagree
+ * without this function being wrong. See electricity-letter-PRE-REGISTRATION.md.
+ */
+export function ebillMessage(result) {
+    if (!result || (result.errors && result.errors.length) || result.total == null) return '';
+    const c = result.currency;
+    const out = [];
+    out.push(`Subject: the charges on my electricity bill for ${result.info.label}`);
+    out.push('');
+    out.push('Hello,');
+    out.push('');
+    out.push(`I am checking the charges on my electricity bill for ${result.info.label}. The bill prints ${formatMoney(result.printed, c)}, and working the units through the slab rates I have, with the fixed charges and the duty, the lines come to ${formatMoney(result.total, c)}.`);
+    out.push('');
+    if (result.verdict === VERDICTS.differs) {
+        out.push(`That is ${formatMoney(result.magnitude, c)} ${result.difference > 0n ? 'below' : 'above'} the figure the bill prints, which is more than a rupee.`);
+        out.push('');
+        out.push('Could you tell me which convention on this bill I am not applying - average billing, a duty base other than the one I have used, a slab edge, or a fixed charge for part of the month?');
+    } else if (result.rounding) {
+        out.push(`That is ${formatMoney(result.magnitude, c)} away from the printed figure, which is the bill's rounding to the rupee rather than a difference in the charge.`);
+        out.push('');
+        out.push('Could you confirm that this bill is rounded to the rupee, so I can read the next one the same way?');
+    } else {
+        out.push('The two figures agree, so the arithmetic on this bill adds up against the rates I have.');
+        out.push('');
+        out.push('Could you confirm the slab rates and the duty base that applied to this bill, so I can check the next one against the same basis?');
+    }
+    out.push('');
+    out.push('Thank you,');
+    return out.join('\n');
+}
+
 export function statementText(result, meta) {
     const c = result.currency;
     const out = [];

@@ -159,7 +159,13 @@ footer a{color:var(--accent)}
   <thead><tr><th>Line</th><th>Amount</th></tr></thead>
   <tbody id="lines"><tr><td colspan="2" class="hint">Nothing to show yet.</td></tr></tbody>
 </table></div>
-<div class="row" style="margin-top:18px"><button type="button" id="copy">Copy the statement</button></div>
+<h2>The letter to send</h2>
+<label for="message" class="lbl">The letter, as text</label>
+<textarea id="message" readonly placeholder="The letter appears here once the bill's numbers are in."></textarea>
+<p class="hint">This is the whole letter. Both figures are written out in it, so the board can check them without opening this page.</p>
+
+<h2>The statement, to keep</h2>
+<div class="row" style="margin-top:18px"><button type="button" id="copy">Copy the letter</button></div>
 <p class="hint" id="copyMsg" role="status"></p>
 <label for="statement" class="lbl" style="margin-top:10px">The statement, as text</label>
 <textarea id="statement" readonly placeholder="The statement appears here, ready to paste into a message."></textarea>
@@ -254,6 +260,12 @@ __ENGINE__
     return d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
   }
 
+  function grow(box){
+    if(!box) return;
+    box.style.height = 'auto';
+    box.style.height = (box.scrollHeight + 6) + 'px';
+  }
+
   function paint(state){
     var res = state.result;
     var errs = state.errors || {};
@@ -270,6 +282,8 @@ __ENGINE__
       byId('verdictMeta').textContent = '';
       byId('lines').innerHTML = '<tr><td colspan="2" class="hint">Nothing to show yet.</td></tr>';
       byId('statement').value = '';
+      byId('message').value = '';
+      grow(byId('statement')); grow(byId('message'));
       return;
     }
 
@@ -292,6 +306,10 @@ __ENGINE__
     rows += '<tr><td>Duty at ' + (Number(res.dutyPct) / 100).toFixed(2) + '% on ' + (res.dutyBase === 'energyFixed' ? 'energy and fixed charges' : 'energy') + '</td><td><span class="amt">' + formatMoney(res.duty, c) + '</span></td></tr>';
     byId('lines').innerHTML = rows;
     byId('statement').value = statementText(res, { provider: byId('provider').value, date: todayText(), url: PAGE_URL });
+    byId('message').value = ebillMessage(res);
+    // Both boxes grow to their content: a box that scrolls hides its last line on a phone, and the point
+    // of showing them is that the reader reads the whole thing once before sending it.
+    grow(byId('message')); grow(byId('statement'));
   }
 
   function update(){
@@ -334,12 +352,12 @@ __ENGINE__
   document.addEventListener('input', function(event){ markTouched(event); update(); });
   document.addEventListener('change', function(event){ markTouched(event); update(); });
   byId('copy').addEventListener('click', function(){
-    var text = byId('statement').value;
+    var text = byId('message').value;
     var out = byId('copyMsg');
     if (!text) { out.textContent = 'There is nothing to copy yet.'; return; }
     var done = function(){ out.textContent = 'Copied. Paste it into a message to the board or the landlord.'; };
     var fallback = function(){
-      var area = byId('statement');
+      var area = byId('message');
       area.removeAttribute('readonly');
       area.select();
       var ok = false;

@@ -160,7 +160,13 @@ footer a{color:var(--accent)}
   <thead><tr><th>Line</th><th>Amount</th></tr></thead>
   <tbody id="lines"><tr><td colspan="2" class="hint">Nothing to show yet.</td></tr></tbody>
 </table></div>
-<div class="row" style="margin-top:18px"><button type="button" id="copy">Copy the statement</button></div>
+<h2>The letter to send</h2>
+<label for="message" class="lbl">The letter, as text</label>
+<textarea id="message" readonly placeholder="The letter appears here once the bill's numbers are in."></textarea>
+<p class="hint">This is the whole letter. Both figures are written out in it, so the board can check them without opening this page.</p>
+
+<h2>The statement, to keep</h2>
+<div class="row" style="margin-top:18px"><button type="button" id="copy">Copy the letter</button></div>
 <p class="hint" id="copyMsg" role="status"></p>
 <label for="statement" class="lbl" style="margin-top:10px">The statement, as text</label>
 <textarea id="statement" readonly placeholder="The statement appears here, ready to paste into a message."></textarea>
@@ -434,6 +440,33 @@ function checkBill(input) {
         rounding: magnitude !== 0n && magnitude <= ROUNDING_TOLERANCE_PAISE,
     };
 }
+function ebillMessage(result) {
+    if (!result || (result.errors && result.errors.length) || result.total == null) return '';
+    const c = result.currency;
+    const out = [];
+    out.push(`Subject: the charges on my electricity bill for ${result.info.label}`);
+    out.push('');
+    out.push('Hello,');
+    out.push('');
+    out.push(`I am checking the charges on my electricity bill for ${result.info.label}. The bill prints ${formatMoney(result.printed, c)}, and working the units through the slab rates I have, with the fixed charges and the duty, the lines come to ${formatMoney(result.total, c)}.`);
+    out.push('');
+    if (result.verdict === VERDICTS.differs) {
+        out.push(`That is ${formatMoney(result.magnitude, c)} ${result.difference > 0n ? 'below' : 'above'} the figure the bill prints, which is more than a rupee.`);
+        out.push('');
+        out.push('Could you tell me which convention on this bill I am not applying - average billing, a duty base other than the one I have used, a slab edge, or a fixed charge for part of the month?');
+    } else if (result.rounding) {
+        out.push(`That is ${formatMoney(result.magnitude, c)} away from the printed figure, which is the bill's rounding to the rupee rather than a difference in the charge.`);
+        out.push('');
+        out.push('Could you confirm that this bill is rounded to the rupee, so I can read the next one the same way?');
+    } else {
+        out.push('The two figures agree, so the arithmetic on this bill adds up against the rates I have.');
+        out.push('');
+        out.push('Could you confirm the slab rates and the duty base that applied to this bill, so I can check the next one against the same basis?');
+    }
+    out.push('');
+    out.push('Thank you,');
+    return out.join('\n');
+}
 function statementText(result, meta) {
     const c = result.currency;
     const out = [];
@@ -536,6 +569,12 @@ function statementText(result, meta) {
     return d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
   }
 
+  function grow(box){
+    if(!box) return;
+    box.style.height = 'auto';
+    box.style.height = (box.scrollHeight + 6) + 'px';
+  }
+
   function paint(state){
     var res = state.result;
     var errs = state.errors || {};
@@ -552,6 +591,8 @@ function statementText(result, meta) {
       byId('verdictMeta').textContent = '';
       byId('lines').innerHTML = '<tr><td colspan="2" class="hint">Nothing to show yet.</td></tr>';
       byId('statement').value = '';
+      byId('message').value = '';
+      grow(byId('statement')); grow(byId('message'));
       return;
     }
 
@@ -574,6 +615,10 @@ function statementText(result, meta) {
     rows += '<tr><td>Duty at ' + (Number(res.dutyPct) / 100).toFixed(2) + '% on ' + (res.dutyBase === 'energyFixed' ? 'energy and fixed charges' : 'energy') + '</td><td><span class="amt">' + formatMoney(res.duty, c) + '</span></td></tr>';
     byId('lines').innerHTML = rows;
     byId('statement').value = statementText(res, { provider: byId('provider').value, date: todayText(), url: PAGE_URL });
+    byId('message').value = ebillMessage(res);
+    // Both boxes grow to their content: a box that scrolls hides its last line on a phone, and the point
+    // of showing them is that the reader reads the whole thing once before sending it.
+    grow(byId('message')); grow(byId('statement'));
   }
 
   function update(){
@@ -616,12 +661,12 @@ function statementText(result, meta) {
   document.addEventListener('input', function(event){ markTouched(event); update(); });
   document.addEventListener('change', function(event){ markTouched(event); update(); });
   byId('copy').addEventListener('click', function(){
-    var text = byId('statement').value;
+    var text = byId('message').value;
     var out = byId('copyMsg');
     if (!text) { out.textContent = 'There is nothing to copy yet.'; return; }
     var done = function(){ out.textContent = 'Copied. Paste it into a message to the board or the landlord.'; };
     var fallback = function(){
-      var area = byId('statement');
+      var area = byId('message');
       area.removeAttribute('readonly');
       area.select();
       var ok = false;

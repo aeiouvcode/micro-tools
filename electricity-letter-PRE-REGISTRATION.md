@@ -59,3 +59,37 @@ Rules for the words, asserted rather than trusted:
 2. **If the letter and the statement disagree in any measured case.** Abandon the unit rather than tune it.
 3. **If the letter accuses the board of an error.** The page states arithmetic; the board states the
    tariff. A letter that implies a wrong charge rather than an unexplained convention is abandoned.
+
+## Results, written after the run with the predictions left as they were
+
+Measured 12 December 2026, suite `tests/eb-letter.mjs`, 36 of 36 suites passing.
+
+| # | Predicted | Measured | Result |
+| --- | --- | --- | --- |
+| P1 | both figures are the statement's own strings | 3,000 of 3,000 | HIT |
+| P2 | every money figure is one the result carries | 3,000 of 3,000 clean | HIT |
+| P3 | no page-relative phrase | 0 hits | HIT after the list was corrected, see below |
+| P4 | no law, entitlement or accusation word | 0 hits | HIT |
+| P5 | exactly one question, no tool URL | 3,000 of 3,000 | HIT |
+| P6 | both boxes whole at 320 and 390 px | 0 overflows on the longest letter generated | HIT |
+| P7 | under 3 KB brotli added | raw 54,359 B, brotli 22,917 B | HIT |
+| P8 | 35 suites become 36, served identical | 36 of 36, served read-back identical | HIT |
+| P9 | deterministic | identical | HIT |
+| P10 | no numeral in the letter that is not on the statement | 3,000 of 3,000 clean | HIT after the matcher was corrected, see below |
+
+The generator reached all three verdict classes (MATCH, ROUNDING inside the rupee, DIFFERS), with both duty
+bases, part months and multipliers, and the suite asserts that it did rather than assuming it.
+
+Two corrections the measurement forced, both in the test rather than the letter:
+
+1. The numeral matcher was eating punctuation. `\d[\d,.]*` captured "6,149.60," with the following comma and
+   "2026." with the full stop, so P10 and P2 failed on every bill for a reason that had nothing to do with the
+   letter. The matcher is now digits with grouping and an optional decimal part: `\d[\d,]*(?:\.\d+)?`.
+2. The page-relative phrase list included bare "above" and "below", which the letter uses correctly - "That is
+   ₹642.00 below the figure the bill prints" names the figure in the same sentence and points at nothing. The
+   list now holds only the phrases that point at the page ("entered above", "this page", "the rate I gave").
+   The same narrowing was applied to the move-out suite, which carried the same over-broad list.
+
+The duty percentage in the screenshot case reads 0.00% because the demonstration script set the field the page
+does not read; the letter and the statement agree on it, which is the property under test. It is a bad demo
+value, not a defect, and it is recorded here rather than left to be discovered in the image.
