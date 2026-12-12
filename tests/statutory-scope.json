@@ -108,6 +108,10 @@
   "loan-offer-comparison.html": {
    "out_of_scope": true,
    "note": "Nothing on this page comes from a statute or a regulator's table. It compares two loan offers the reader types in: the payment is the ordinary annuity on the rate the reader gives, and the effective rate is the internal rate of return of those cash flows. The page names the limits it does not model (a variable rate, a fee charged separately, insurance bundled in) rather than computing on any of them."
+  },
+  "loan-refinance-break-even.html": {
+   "out_of_scope": true,
+   "note": "Nothing on this page comes from a statute or a regulator's table. It amortises two plans the reader describes, at the rates and terms they type, and reports the interest, the balance outstanding and the monthly difference at a month the reader chooses. The page names what it does not model (a variable rate, insurance, prepayment charges not entered, the tax treatment) rather than computing on any of them."
   }
  },
  "defaults_are_claims": {

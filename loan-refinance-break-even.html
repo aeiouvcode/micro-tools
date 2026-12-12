@@ -1,0 +1,365 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="nav" content="Money and loans">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loan refinance break-even: whether a cheaper rate survives the switch costs</title>
+<meta name="description" content="Check whether refinancing survives its switch costs: interest saved by a month you choose, the balance you would owe then, the monthly cash difference and the break-even month. Private, no sign-up.">
+<link rel="canonical" href="https://aeiouvcode.github.io/micro-tools/loan-refinance-break-even.html">
+<style>
+:root{--bg:#f6f5ef;--ink:#2d3227;--muted:#69705f;--accent:#746a38;--line:#e1e0cf;--card:#fff;--bad:#8d2b2b}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:680px;margin:auto;padding:28px 18px 56px}
+h1{font-size:1.5rem;line-height:1.2;margin:0}
+.sub{color:var(--muted);margin:6px 0 20px}
+h2{font-size:1.06rem;margin:26px 0 8px}
+label{display:block;font-size:16px;font-weight:650;margin:14px 0 5px}
+input,textarea,button{font:inherit;min-height:48px;border-radius:10px}
+input{width:100%;background:#fff;border:1px solid var(--line);color:var(--ink);padding:11px 12px;font-size:16px}
+button{border:0;background:var(--accent);color:#fff;padding:9px 15px;font-weight:650;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{padding:14px;border:1px solid var(--line);border-radius:13px;background:#fff}
+.card small{display:block;color:var(--muted);font-size:.79rem}
+.card strong{display:block;font-size:1.2rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.note{color:var(--muted);font-size:.88rem}
+.err{color:var(--bad);min-height:20px;font-size:.9rem;margin:6px 0}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{padding:8px 5px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+#statement{display:block;width:100%;min-height:170px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto;resize:vertical}
+footer{color:var(--muted);font-size:.77rem;margin-top:30px}
+.about{font-size:.91rem;margin-top:30px}
+@media(max-width:430px){.grid{grid-template-columns:1fr}}
+@media(max-width:410px){.grid{gap:7px}.card{padding:10px}.card strong{font-size:1.05rem}
+  table{font-size:.8rem}th,td{padding:7px 3px;overflow-wrap:anywhere}
+  thead{display:none}
+  #lines tr{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;padding:9px 0;border-bottom:1px solid var(--line)}
+  #lines td{border:0;padding:0;text-align:right}
+  #lines td:first-child{grid-column:1/-1;text-align:left;font-weight:650}
+  #lines td:nth-child(2)::before{content:'A ';color:var(--muted)}
+  #lines td:nth-child(3)::before{content:'B ';color:var(--muted)}}
+</style><style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.82rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}</style>
+</head><body><main class="wrap">
+<h1>Loan refinance break-even</h1>
+<p class="sub">Whether a cheaper rate survives the cost of switching, and what the switch costs you in cash every month to get there.</p>
+<h2>Your loan and the offer</h2>
+<p class="note">These figures are a worked example. Replace them with your own. Switch costs are what you pay today to move the loan: any payoff charge, the new lender's processing fee and taxes you actually owe.</p>
+<div class="grid">
+  <div class="card"><small>The plan you have</small>
+    <label for="balance">Balance owed today (&#8377;)</label><input id="balance" inputmode="decimal" value="1000000">
+    <label for="oldRate">Current yearly rate, per cent</label><input id="oldRate" inputmode="decimal" value="9.5">
+    <label for="oldMonths">Months left on it</label><input id="oldMonths" inputmode="numeric" value="180">
+  </div>
+  <div class="card"><small>The plan you are offered</small>
+    <label for="newRate">New yearly rate, per cent</label><input id="newRate" inputmode="decimal" value="8.5">
+    <label for="newMonths">Months on the new plan</label><input id="newMonths" inputmode="numeric" value="120">
+    <label for="fees">Switch costs paid today (&#8377;)</label><input id="fees" inputmode="decimal" value="25000">
+  </div>
+</div>
+<div><label for="horizon">The month you want to compare at</label><input id="horizon" inputmode="numeric" value="36"></div>
+<p class="err" id="err" role="status"></p>
+
+<h2>Where the two plans stand at that month</h2>
+<div class="card" aria-live="polite">
+  <small id="verdictLabel">Interest, the balance you owe, and the cash it costs</small>
+  <strong id="verdictFigure">&#8212;</strong>
+  <small id="verdictNote">Fill both plans and the comparison appears here.</small>
+</div>
+<table><thead><tr><th>Measure</th><th>You have</th><th>Offered</th></tr></thead><tbody id="lines"></tbody></table>
+<p class="note" id="caution"></p>
+
+<h2>The figures, to keep</h2>
+<textarea id="statement" readonly placeholder="The figures appear here once both plans are in."></textarea>
+
+<section class="about">
+<h2>How the comparison is worked out</h2>
+<p>Each plan is amortised month by month from the balance you owe today. The payment is <strong>EMI = P &#215; r / (1 &#8722; (1 + r)<sup>&#8722;n</sup>)</strong> with r the yearly rate over twelve hundred; each month the balance is charged interest and the payment is taken off it, with the final month paying whatever remains. Every figure below is that schedule read at the month you chose.</p>
+<p>Three things are compared, because one alone points a reader the wrong way. <strong>Interest and fees</strong> is what the switch has cost or saved by that month. <strong>The balance you owe</strong> is how much of the loan is left on each plan, which differs whenever the monthly payments differ. <strong>The monthly difference</strong> is what the switch costs in cash every month, which is the price of the other two. A shorter term usually saves interest and costs more each month; a longer term does the reverse, and a page that reports only the first number is selling rather than showing.</p>
+<p><strong>Not modelled, and said plainly:</strong> a variable or reset rate, a part-disbursement, insurance, prepayment charges you have not entered, and the tax treatment of any of it. Both plans are treated as fixed for their whole term, with the switch costs paid in cash today rather than added to the loan.</p>
+<style>.crosslink{border-left:3px solid var(--accent);padding:10px 0 10px 14px;margin:16px 0}.crosslink a{color:var(--accent)}</style>
+<p class="crosslink" id="crosslink"><strong>Comparing two offers instead?</strong> The <a href="loan-offer-comparison.html">loan offer comparison</a> works out the effective annual rate when a fee is withheld at disbursal.</p>
+<p>Nothing you type leaves the page.</p>
+</section>
+<footer>Runs entirely on your device &middot; No uploads &middot; No tracking</footer>
+<!-- suite-nav -->
+<footer class="suite">
+<p class="suite-next">Next: </p>
+<p class="suite-line"><a href="./">Free calculators and tools</a> · 37 tools · Updated 13 December 2026</p>
+</footer>
+<!-- /suite-nav -->
+</main>
+<script>
+// Loan refinance break-even: whether a cheaper rate survives the cost of switching, and what the switch costs
+// in cash every month to get there.
+//
+// Two plans start from the same balance today. Each is amortised month by month at its own rate and term, so the
+// reader ends up in a different place at any horizon: different interest paid, different principal repaid,
+// different balance outstanding, different monthly payment. This page reports all of those, because a comparison
+// that shows only the interest saved flatters a shorter term (the reader paid more cash to get it) and hides the
+// cost of a longer one.
+//
+// What is NOT reported, and why: a single "net position" that adds interest, fees and the balance outstanding.
+// Cash paid to date plus the balance still owed equals the opening balance plus interest plus fees, so that sum
+// omits the principal the reader has already repaid and counts it as a loss. Two plans are compared honestly by
+// the interest-and-fees difference, the balance difference and the monthly cash difference, which this page
+// states separately.
+//
+// Money is integer paise; rates are floating point, because a rate is not a balance.
+
+const TOOL_URL = 'https://aeiouvcode.github.io/micro-tools/loan-refinance-break-even.html';
+
+const formatMoney = (paise) => {
+    const negative = paise < 0n;
+    const digits = (negative ? -paise : paise).toString().padStart(3, '0');
+    const rupees = digits.slice(0, -2);
+    const paisePart = digits.slice(-2);
+    const grouped = rupees.length > 3
+        ? rupees.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + rupees.slice(-3)
+        : rupees;
+    return (negative ? '\u2212' : '') + '\u20b9' + grouped + '.' + paisePart;
+};
+
+const toPaise = (value) => {
+    const text = String(value == null ? '' : value).replace(/[,\s\u20b9]/g, '');
+    if (text === '' || !/^\d+(\.\d{0,2})?$/.test(text)) return null;
+    const [whole, frac = ''] = text.split('.');
+    return BigInt(whole) * 100n + BigInt((frac + '00').slice(0, 2));
+};
+
+/** The monthly payment on a balance at a yearly rate for a term, rounded to the paisa. */
+function emiPaise(principalPaise, annualPct, months) {
+    const p = Number(principalPaise);
+    const r = annualPct / 1200;
+    const emi = r === 0 ? p / months : (p * r) / (1 - Math.pow(1 + r, -months));
+    return BigInt(Math.round(emi));
+}
+
+/**
+ * One plan, amortised month by month in paise, measured at a horizon.
+ *
+ * Each month the balance is charged interest at the monthly rate, rounded to the paisa, and the payment is the
+ * EMI, except in the final month where it is whatever remains. The horizon is clamped at the term: past the end
+ * of a plan nothing more is paid and the balance is zero.
+ */
+function plan(balancePaise, annualPct, months, horizon) {
+    const emi = emiPaise(balancePaise, annualPct, months);
+    const monthlyRate = annualPct / 1200;
+    let balance = balancePaise;
+    let interestToHorizon = 0n;
+    let repaidToHorizon = 0n;
+    let cashToHorizon = 0n;
+    const last = Math.min(horizon, months);
+    for (let month = 1; month <= last; month += 1) {
+        const charge = BigInt(Math.round(Number(balance) * monthlyRate));
+        const owed = balance + charge;
+        const payment = month === months || emi > owed ? owed : emi;
+        interestToHorizon += charge;
+        repaidToHorizon += payment - charge;
+        cashToHorizon += payment;
+        balance = owed - payment;
+    }
+    // Past its own term a plan has no balance and pays nothing, so the horizon figures are its final ones.
+    let fullInterest = interestToHorizon;
+    if (months > last) {
+        let b = balance;
+        for (let month = last + 1; month <= months; month += 1) {
+            const charge = BigInt(Math.round(Number(b) * monthlyRate));
+            const owed = b + charge;
+            const payment = month === months || emi > owed ? owed : emi;
+            fullInterest += charge;
+            b = owed - payment;
+        }
+    }
+    return {
+        balancePaise,
+        annualPct,
+        months,
+        emiPaise: emi,
+        interestToHorizonPaise: interestToHorizon,
+        repaidToHorizonPaise: repaidToHorizon,
+        cashToHorizonPaise: cashToHorizon,
+        balanceAtHorizonPaise: balance,
+        fullInterestPaise: fullInterest,
+    };
+}
+
+/**
+ * Both plans and the three comparisons a reader acts on.
+ *
+ * `interestSavingPaise` is the old plan's interest to the horizon less the new plan's, less the switch costs:
+ * positive means the switch has paid for itself by then. `balanceDifferencePaise` is how much less the reader
+ * owes under the new plan at that month. `monthlyDifferencePaise` is the new payment less the old one: positive
+ * means the switch costs that much more every month.
+ */
+function refinance(input) {
+    const { balancePaise, oldPct, oldMonths, newPct, newMonths, feesPaise, horizon } = input;
+    const oldPlan = plan(balancePaise, oldPct, oldMonths, horizon);
+    const newPlan = plan(balancePaise, newPct, newMonths, horizon);
+    const interestSavingPaise = oldPlan.interestToHorizonPaise - newPlan.interestToHorizonPaise - feesPaise;
+    const fullTermSavingPaise = oldPlan.fullInterestPaise - newPlan.fullInterestPaise - feesPaise;
+    const balanceDifferencePaise = oldPlan.balanceAtHorizonPaise - newPlan.balanceAtHorizonPaise;
+    const monthlyDifferencePaise = newPlan.emiPaise - oldPlan.emiPaise;
+
+    // The break-even month is the first month at which the interest saving, net of the switch costs, is not
+    // negative. Each plan is clamped at its own term, so the search runs to the longer of the two.
+    let breakEvenMonth = null;
+    const longest = Math.max(oldMonths, newMonths);
+    for (let month = 1; month <= longest; month += 1) {
+        const o = plan(balancePaise, oldPct, oldMonths, month);
+        const n = plan(balancePaise, newPct, newMonths, month);
+        if (o.interestToHorizonPaise - n.interestToHorizonPaise - feesPaise >= 0n) { breakEvenMonth = month; break; }
+    }
+
+    return { oldPlan, newPlan, feesPaise, interestSavingPaise, fullTermSavingPaise, balanceDifferencePaise, monthlyDifferencePaise, breakEvenMonth, horizon };
+}
+
+const pct = (x) => x.toFixed(2) + '%';
+
+/** The sentence a reader acts on: the interest difference, the balance difference, and the cash it costs. */
+function verdictText(result) {
+    const { oldPlan, newPlan, interestSavingPaise, balanceDifferencePaise, monthlyDifferencePaise, horizon, breakEvenMonth } = result;
+    const cash = monthlyDifferencePaise === 0n
+        ? 'at the same monthly payment'
+        : monthlyDifferencePaise > 0n
+            ? `for ${formatMoney(monthlyDifferencePaise)} more every month`
+            : `for ${formatMoney(-monthlyDifferencePaise)} less every month`;
+    const balance = balanceDifferencePaise === 0n
+        ? 'and you owe the same at that point'
+        : balanceDifferencePaise > 0n
+            ? `and you owe ${formatMoney(balanceDifferencePaise)} less at that point`
+            : `but you owe ${formatMoney(-balanceDifferencePaise)} more at that point`;
+    // A rate that did not move is not a fall: the sentence says what happened to it, or says it is unchanged.
+    const rateClause = newPlan.annualPct < oldPlan.annualPct
+        ? `The rate falls from ${pct(oldPlan.annualPct)} to ${pct(newPlan.annualPct)}`
+        : newPlan.annualPct > oldPlan.annualPct
+            ? `The rate rises from ${pct(oldPlan.annualPct)} to ${pct(newPlan.annualPct)}`
+            : `The rate is unchanged at ${pct(oldPlan.annualPct)}`;
+    if (interestSavingPaise >= 0n) {
+        return `By month ${horizon} the new plan has cost ${formatMoney(interestSavingPaise)} less in interest and fees, ${balance}, ${cash}. ${rateClause}${breakEvenMonth ? `, and the switch has paid for itself by month ${breakEvenMonth}` : ''}.`;
+    }
+    return `By month ${horizon} the new plan has cost ${formatMoney(-interestSavingPaise)} more in interest and fees, ${balance}, ${cash}.${breakEvenMonth ? ` The switch pays for itself by month ${breakEvenMonth}.` : ' It does not pay for itself within either term on these figures.'}`;
+}
+
+/** What would make this comparison meaningless, said beside the verdict rather than instead of it. */
+function cautionText(result) {
+    return [
+        'Both plans are treated as fixed for their whole term, with the balance refinanced in full and the switch costs paid in cash today rather than added to the loan.',
+        'Not modelled: a variable or reset rate, a part-disbursement, a penalty for prepaying the existing loan that you have not entered, insurance, and the tax treatment of any of it.',
+        result.oldPlan.months !== result.newPlan.months
+            ? 'The terms differ, so the monthly payments differ too: the interest figure alone does not show what the switch costs you in cash each month, which is why it is stated beside it.'
+            : '',
+    ].filter(Boolean).join(' ');
+}
+
+/** The statement to keep: both plans, every figure, and the comparison. */
+function statementText(result) {
+    const { oldPlan, newPlan } = result;
+    const out = [];
+    const line = (p, name) => {
+        out.push(name);
+        out.push(`  balance ${formatMoney(p.balancePaise)} at ${pct(p.annualPct)} a year over ${p.months} months`);
+        out.push(`  monthly payment: ${formatMoney(p.emiPaise)}`);
+        out.push(`  interest to month ${result.horizon}: ${formatMoney(p.interestToHorizonPaise)}`);
+        out.push(`  principal repaid to month ${result.horizon}: ${formatMoney(p.repaidToHorizonPaise)}`);
+        out.push(`  balance at month ${result.horizon}: ${formatMoney(p.balanceAtHorizonPaise)}`);
+        out.push(`  interest over the whole term: ${formatMoney(p.fullInterestPaise)}`);
+    };
+    line(oldPlan, 'The plan you have');
+    line(newPlan, 'The plan you are offered');
+    out.push('');
+    out.push(verdictText(result));
+    out.push('');
+    out.push(cautionText(result));
+    return out.join('\n');
+}
+
+/** Reads the seven typed fields, naming every bad one rather than one message for all. */
+function readInput(values) {
+    const errors = [];
+    const money = (label, text) => {
+        const p = toPaise(text);
+        if (p === null) errors.push(label);
+        return p;
+    };
+    const rate = (label, text) => {
+        const t = String(text == null ? '' : text).replace(/[,\s%]/g, '');
+        if (t === '' || !/^\d+(\.\d{1,4})?$/.test(t)) { errors.push(label); return null; }
+        const n = Number(t);
+        if (n > 100) { errors.push(`${label} (a yearly rate up to 100)`); return null; }
+        return n;
+    };
+    const whole = (label, text, max) => {
+        const t = String(text == null ? '' : text).replace(/[,\s]/g, '');
+        if (t === '' || !/^\d{1,3}$/.test(t)) { errors.push(label); return null; }
+        const n = Number(t);
+        if (n < 1 || n > max) { errors.push(`${label} (a whole number of months, 1 to ${max})`); return null; }
+        return n;
+    };
+    const balancePaise = money('the balance owed today', values.balance);
+    const oldPct = rate('the current yearly rate', values.oldRate);
+    const oldMonths = whole('the months left on the current plan', values.oldMonths, 600);
+    const newPct = rate('the new yearly rate', values.newRate);
+    const newMonths = whole('the months on the new plan', values.newMonths, 600);
+    const feesPaise = money('the one-time switch costs, or zero', values.fees);
+    const horizon = whole('the comparison horizon in months', values.horizon, 600);
+    // A switch cost at or above the balance is not a refinance: the reader would be paying the whole loan again
+    // to move it, and every figure downstream would be arithmetic on an impossible trade.
+    if (balancePaise !== null && feesPaise !== null && feesPaise >= balancePaise) {
+        errors.push('switch costs smaller than the balance, since a cost at or above it is not a refinance');
+    }
+    return { balancePaise, oldPct, oldMonths, newPct, newMonths, feesPaise, horizon, errors };
+}
+
+
+function grow(box) {
+  if (!box) return;
+  box.style.height = 'auto';
+  box.style.height = (box.scrollHeight + 6) + 'px';
+}
+
+var ROWS = [
+  ['Monthly payment', function (p, r) { return formatMoney(p.emiPaise); }],
+  ['Interest and fees to that month', function (p, r) { return formatMoney(p.interestToHorizonPaise + (p === r.newPlan ? r.feesPaise : 0n)); }],
+  ['Principal repaid by then', function (p) { return formatMoney(p.repaidToHorizonPaise); }],
+  ['Balance you owe then', function (p) { return formatMoney(p.balanceAtHorizonPaise); }],
+  ['Interest over the whole term', function (p) { return formatMoney(p.fullInterestPaise); }]
+];
+
+function paint() {
+  var err = document.getElementById('err');
+  var values = {};
+  ['balance', 'oldRate', 'oldMonths', 'newRate', 'newMonths', 'fees', 'horizon'].forEach(function (id) { values[id] = document.getElementById(id).value; });
+  var read = readInput(values);
+  if (read.errors.length) {
+    err.textContent = 'Check ' + read.errors.join('; ') + '.';
+    document.getElementById('verdictFigure').textContent = '\u2014';
+    document.getElementById('verdictNote').textContent = 'The comparison appears here once both plans are in.';
+    document.getElementById('lines').innerHTML = '';
+    document.getElementById('caution').textContent = '';
+    document.getElementById('statement').value = '';
+    return;
+  }
+  err.textContent = '';
+  var result = refinance(read);
+  var rows = '';
+  ROWS.forEach(function (row) {
+    rows += '<tr><td>' + row[0] + '</td><td>' + row[1](result.oldPlan, result) + '</td><td>' + row[1](result.newPlan, result) + '</td></tr>';
+  });
+  document.getElementById('lines').innerHTML = rows;
+  var better = result.interestSavingPaise >= 0n;
+  document.getElementById('verdictLabel').textContent = better ? 'The switch pays for itself by month ' + result.horizon : 'The switch has not paid for itself by month ' + result.horizon;
+  document.getElementById('verdictFigure').textContent = formatMoney(better ? result.interestSavingPaise : -result.interestSavingPaise) + (better ? ' saved' : ' more');
+  document.getElementById('verdictNote').textContent = verdictText(result);
+  document.getElementById('caution').textContent = cautionText(result);
+  document.getElementById('statement').value = statementText(result);
+  grow(document.getElementById('statement'));
+}
+
+['balance', 'oldRate', 'oldMonths', 'newRate', 'newMonths', 'fees', 'horizon'].forEach(function (id) {
+  var el = document.getElementById(id);
+  el.addEventListener('input', paint);
+  el.addEventListener('change', paint);
+});
+
+paint();
+</script>
+</body></html>
