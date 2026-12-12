@@ -192,6 +192,51 @@ a visitor has no brand alternative and where the same hour buys reach.
   compute surcharge, while the rank-1 competitor computes above that line with no citation on the page. That
   sentence is stronger than any claim about accuracy, and it is already true here.
 
+## Do people actually ask these eleven questions? 12 December 2026
+
+"No brand answers it" has two readings: nobody has bothered, or nobody is asking. This is the check between
+them. For each of the eleven, the top three results for its query, and what the shape of those results says.
+Verdict vocabulary: **asked** means something other than a product is answering it - a newspaper explainer, a
+regulator's consumer guidance, a forum - which is evidence people type the question. **product-contested** means
+three small products and no explainer: commercial demand exists, and so does competition. **informational** means
+the results are reference documentation, so the query is someone learning rather than someone needing a tool.
+
+| tool | top three on 12 Dec | what that shape says |
+| --- | --- | --- |
+| payslip-deduction-check | epfindia passbook, livemint "Salary slip shows PF deduction, but is the full amount reaching your EPF account", salarytruth.in | **asked.** A national business newspaper wrote the explainer, the regulator holds the data, and one competitor serves the question. No brand tool does. |
+| hospital-bill-check | cms.gov, medlineplus (on the head query); on "check hospital bill errors India": indianexpress "Is your hospital overbilling you? 7 charges to check before you pay", billbodyguard.com, jaanch.app | **asked, and the head query was the wrong one.** The Indian Express explainer plus two dedicated Indian products. Demand is real and contested; the query to judge it on is "check hospital bill errors India", not "hospital bill check charges". |
+| electricity-bill-check | thediscombill "Check My Electricity Bill - Upload & Recompute It", ebbillcalc "for Every Indian State", utilityratecalc | **asked.** A direct Indian competitor doing the recompute, plus a state-by-state calculator. Same concept, already served. |
+| full-and-final-settlement | zimyo, fininvo, hrms.lumoslogic - all India HR vendors | **product-contested.** Three vendors built calculators for it, which is a demand signal from people who sell to the askers. |
+| rent-proration | domvio.in, seturent.com, tryledgermate.in - all Indian | **product-contested.** Three Indian calculators. |
+| xirr-cagr | dev3.tech, monkcapital.xyz, noemawealth.in | **product-contested.** Three small Indian tools, no authority among them. |
+| household-split | toolvito, myutilitysuite, crunchcalcs | **product-contested.** Three small global calculators. |
+| cron-next-runs | tick.clawhard, epochmill, cronjobpro | **product-contested.** Three developer tools, a query developers type constantly. |
+| csv-money-reconciliation | refinata, reconcileiq, bankreconciliationtool | **product-contested.** Three SaaS products, aimed at businesses rather than individuals. |
+| move-out-settlement | digitaltenant, rentpackage, landlordsoftware | **product-contested, wrong geography.** UK and US property SaaS. Nothing Indian. |
+| json-pointer | jsonic article, JSON P3 docs, hyperjump docs | **informational.** These are reference pages, not tools. Someone is learning the syntax, not solving a task. The weakest of the eleven as a tool. |
+
+### What this changes about the order
+
+The eleven are not eleven equal opportunities. Three carry evidence that people ask the question in a form a
+product can answer, and they are the ones to build first:
+
+1. **Payslip deduction check.** The strongest signal in the fleet: a Livemint explainer about exactly this
+   question, the EPFO passbook as the data source, one competitor, and no brand tool. It also shares an engine
+   with the salary slip work already built.
+2. **Hospital bill check**, judged on "check hospital bill errors India": a national newspaper explainer and two
+   dedicated Indian products. Contested, but the demand is documented rather than inferred.
+3. **Electricity bill check.** A direct Indian competitor already recomputes an uploaded bill, which validates the
+   concept and sets the bar.
+
+The remaining eight are product-contested with no explainer: demand is inferred from vendors having built things,
+which is weaker evidence than a newspaper writing about it. JSON pointer is informational and should probably not
+be counted as a tool opportunity at all.
+
+**One correction to the previous section, kept rather than quietly edited:** the earlier table called the hospital
+query open. On the head query it looked open because the results were US Medicare guidance; on the query people
+actually type it is contested by two Indian products. The lesson is the one this lane keeps relearning - the
+query is part of the measurement, and a page judged on the wrong query is judged on nothing.
+
 ## What this lane will keep measuring
 
 `tests/indexing.json` records, per page, whether the canonical URL is indexed and whether the page ranks for the
