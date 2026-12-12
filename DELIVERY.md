@@ -25,6 +25,57 @@ replay. The bundle sections below still describe how to make one, and they are w
 ancestry and naming discipline, but they are no longer the default way work leaves here.
 
 
+## A failing test is not wrong until you can say what the page did
+
+On 12 December four new tests failed in one day and three of the four times the test was what was wrong.
+That is a normal cost of writing tests, and it is also the universal escape hatch: "the test was wrong" is
+indistinguishable from "the page is wrong and I would rather change the expectation".
+
+So the rule: **when you conclude a test is wrong, state the behaviour that proves it - the figure, the
+message, the input - in the commit, in three sentences. If you cannot write those three sentences, the test
+is right and the page is wrong.** The four cases from that day, written to the rule:
+
+**Electricity bill case, "slab upper limits have to increase down the list".** The page seeds three slab rows
+on load (100 at 4.50, 300 at 6.20, and a last row at 7.40) and the harness appended three more rows below
+them, so the page read six slabs with a blank limit in the fourth position and refused. The refusal described
+the rows it was given, not the arithmetic: the seeded values were still in rows one to three while the case's
+values sat in four to six. The test was wrong because it assumed the page starts empty, and the page is right
+to refuse a blank limit that is not the last row.
+
+**Idempotence test, "nav wrote 3 of 36 pages".** The three pages are exactly the ones build, build-cc and
+build-dm write, and each builder writes its page without the suite footer while nav adds the footer back, so
+a pass that rebuilds those three rewrites them and lands on identical bytes. The html hashes after the second
+pass were equal, which is the property the test exists to assert. The test was wrong because it asserted a
+property the pipeline never had - nav writing nothing *inside* a pass that rebuilds - instead of the one it
+does have: the tree settling, and nav writing nothing when nothing is in front of it.
+
+**Hospital oracle, "a quantity must be a number above zero".** The oracle wrote quantities as Python
+`Fraction` strings ("3/1000") and the page refused the string, in a message naming the format, before any
+arithmetic ran. The same case passed once the oracle wrote "0.003". The test was wrong because the input was
+not a bill's notation, and the page's refusal was the correct answer to the string it was given.
+
+**Hospital oracle, "the printed total must be an amount".** The oracle generated a printed total of net minus
+5,000, which went below zero when the net was small. A bill's total is never negative and the page refuses
+one. The test was wrong because it emitted an invalid input, and an oracle that does that measures the
+validator rather than the arithmetic.
+
+## The go-live boundary: an extension is not a new kind
+
+A fix to a page that is already live ships on verification. A new tool going live is a new go-live and needs
+the bar: 9.5 overall with no axis below 9, or it is recorded and held for the owner's return.
+
+**An extension** is another instance of a kind the hub already does: the same shape, the same class of
+output, nothing leaving the device, nothing touching the owner's data, accounts, numbers or name. The tenth
+card - a hospital bill check among nine document checks - was treated as an extension, and shipped on
+verification for that reason. It still owed everything an extension owes: its predictions before the code, its
+own page gate, its oracle, its worked example, and the card and count moving in the same commit. Being an
+extension decides the bar, not the verification.
+
+**A new kind** is a new shape of thing - a calculator where the hub has checkers, a tool that takes an
+upload, a tool that pays or stores an account, anything that touches his data, accounts, numbers or name - and
+it waits for the bar or for his return. If every new card were called an extension the rule would be dead, so
+the test is the kind and the shape, not the fact that the hub is live.
+
 ## Two rules this lane earned the hard way on 12 December
 
 **Do not start a unit that touches every page without the time to verify it.** Three builders were found
