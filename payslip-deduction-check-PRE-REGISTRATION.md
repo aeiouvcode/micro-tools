@@ -140,6 +140,22 @@ agreement with the law or with what is in force.
 | P13 | PASS | every computed line prints its base and rate beside its amount, and the statement prints every entered rate, ceiling and rounding rule |
 | P14 | PASS | no verdict text claims correctness or legality; every MATCH names the entered figures as what it agreed with and says it is not a statement that they are in force |
 
+## Second build, 12 December 2026: the net-pay check and the EPS worked example
+
+Predictions, written before the code and not edited after the first measurement. The comparison with
+salarytruth.in said the work that would make this page clearly better is narrow: the net-pay check and a
+worked example of the EPS diversion. This is what each is predicted to do.
+
+| # | Prediction |
+| --- | --- |
+| P15 | With the gross left empty and the printed net pay and total deducted entered, the page names the gross those two figures imply, and says that net pay was not checked and what would check it. Before this build, a typed net pay with no gross produced no row, no sentence and no mention: it was dropped in silence. Measured as: of the five printed figures, the number that produce neither a row nor a sentence is 0. |
+| P16 | The payslip's own arithmetic is checked on its own figures: printed net pay plus printed total deducted against the gross. With gross 40,000, total 2,025 and net 37,000 the verdict is DIFFERS and carries a sentence saying the three figures do not agree and by how much; with net 37,975 the same figures agree and the verdict carries the agreeing sentence. Both directions are asserted, because a single case cannot catch a hardcoded direction word. |
+| P17 | The message cannot say every figure agrees while a typed figure was not checked. With the net pay unchecked, the match message names it as unchecked. Before this build, that case produced the sentence "every figure agrees", which is false: measured as 1 of 1 before, 0 of 1 after. |
+| P18 | The worked example carries no hand-typed figure. All five of its numbers are computed by the engine from rates.json, and a test recomputes them and fails on any difference; each rate carries its source title and date beside the figure it drives. Predicted value reaching the EPF account on the example's figures: 3,917.00 on wages of 40,000 with the 25,000 ceiling. |
+| P19 | Both pages name each other by the question the other answers, the href resolves to a file that exists, and the sentence is visible at 390 px measured in a browser rather than read from the DOM. Predicted to pass both directions on the first run. |
+| P20 | The aggregate run goes from 48 suites to 54: the payslip page's own rendered-page suite, its crosscheck and its statement hash have been outside the count, so a run reporting 48 green did not cover this page's rendering. Predicted: all three pass as they stand; if one fails, it has been failing inside a count that did not include it. |
+| P21 | The page grows and stays inside the working budget: local gzip -9 under 27,500 bytes against 26,535 before this build, with brotli reported beside it because brotli is what a reader downloads. Served bytes are not measurable while the Pages hold is in force, and are recorded as not measured rather than as passed. |
+
 ## Known gap, recorded while it is fresh
 
 This page and the electricity bill check both went live on 10 December 2026 without a real-touch run on
