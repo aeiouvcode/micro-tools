@@ -79,3 +79,12 @@ no word was cut to make it fit.
 One note on the screenshot: the demonstration script put the rate and the quantity into the wrong two fields,
 so the rendered bill reads "₹2.00 × 1200". The letter agrees with the statement it sits above, which is the
 property under test; the odd figure is the demo, not the page.
+
+### Correction, same day: the demo fixture, not just the note
+
+The screenshot's rate and quantity had gone into each other's fields, so the rendered bill read "₹2.00 × 1200".
+Recording that was not enough: the screenshot is the artefact a person judges, and an artefact that needs an
+explanation of why its numbers are absurd has already failed the read. The fixture is now a consultation at
+₹1,200 with a quantity of 1, tax at 5% and a printed total of ₹1,380, so the letter reads "The charges come to
+₹12,00.00, with tax of ₹60.00, leaving ₹12,60.00. The bill states ₹13,80.00, which is ₹1,20.00 above that
+figure." - plausible numbers, and the direction word correct against them.
