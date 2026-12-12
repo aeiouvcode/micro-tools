@@ -1,0 +1,146 @@
+{
+ "age-calculator.html": {
+  "content": "4aaf030d72fbedda8cfa080b3eebad1cdf636529d7e8ce30bb20a8cacc5d1285",
+  "date": "2026-12-12"
+ },
+ "base64-tool.html": {
+  "content": "8326b0fadc63832bcb51509a005c7fdf2a428350114604a639192b3e54dad1be",
+  "date": "2026-12-12"
+ },
+ "bmi-calculator.html": {
+  "content": "5128279684501df488421cc1cffb0dafb6a1d013d64f4d8baa6331e9aeb6d300",
+  "date": "2026-12-12"
+ },
+ "check-digit.html": {
+  "content": "e44786074d4298fc9a8056cb9d2479ba19796b8af9363b41dc9ceed6e40226af",
+  "date": "2026-12-12"
+ },
+ "compound-interest.html": {
+  "content": "ccd3795dbef5aff1cf4243bf672aed6b998f29e7ec19636355d1a7358c28923d",
+  "date": "2026-12-12"
+ },
+ "credit-card-interest-check.html": {
+  "content": "3f215ceb6dc1b6f6bab67add2ef880578db6e56d97237324f49b2252feaa55d0",
+  "date": "2026-12-12"
+ },
+ "cron-next-runs.html": {
+  "content": "4afb5c150e2e0212521655c60592225e24771ca31f435bd3a1abce260b484e21",
+  "date": "2026-12-12"
+ },
+ "csv-money-reconciliation.html": {
+  "content": "1cdc7e62c3cb42cbfe3837d101c99cd53e94a67f94df98e6773a140140decab1",
+  "date": "2026-12-12"
+ },
+ "deposit-maturity-check.html": {
+  "content": "77f87e2b11f1c225baeb7374af27aba21ce52f599cfe2adac1132ec47c882cac",
+  "date": "2026-12-12"
+ },
+ "electricity-bill-check.html": {
+  "content": "9c96574eace4b89861ce458d6881d7222a2d80637bb980ea98aa6951f8a7e81d",
+  "date": "2026-12-12"
+ },
+ "emi-calculator.html": {
+  "content": "50e149f4c23dad0ca89c45689366cdcb03d3a56a5bb80a9913e509fcee9fdee0",
+  "date": "2026-12-12"
+ },
+ "emi-prepayment.html": {
+  "content": "b48108073db1ba05164e3564ccf46eafd67778a14b9d963414900fa0f16abe33",
+  "date": "2026-12-12"
+ },
+ "full-and-final-settlement.html": {
+  "content": "1c1c786d3d187bfd9d8315d879faf634b71ff0a1b25544c4478d0803bbaa671e",
+  "date": "2026-12-12"
+ },
+ "gst-calculator.html": {
+  "content": "0f08621da56b3ca3aff1dd4d343287da7099f5deb29d0348f59e3ad8ce71c863",
+  "date": "2026-12-12"
+ },
+ "household-split.html": {
+  "content": "d8640c9441cf14b1ed829a2d1f462ded0f593491808f8aa0a825cee59bb9b738",
+  "date": "2026-12-12"
+ },
+ "hra-exemption.html": {
+  "content": "0774eeb9236563b3996202b6d25a7a7386eaa525a42c0674fda83d5f6d8d21a1",
+  "date": "2026-12-12"
+ },
+ "in-hand-salary-manual.html": {
+  "content": "6a31469c0961f8859aaef64c5e6edb44ad9baa35a344bda41249f8223e94d73d",
+  "date": "2026-12-12"
+ },
+ "india-income-tax-ay2026-27.html": {
+  "content": "c68a5b9b3c72824f5ce121ecff39e20d6ff463420b12ac2cb16b6ac08af83cf7",
+  "date": "2026-12-12"
+ },
+ "json-formatter.html": {
+  "content": "fa91ca741509a621bb33dc23f02897a8dba5e5c948ad75c09f22a4a4e93126f7",
+  "date": "2026-12-12"
+ },
+ "json-pointer.html": {
+  "content": "8c9dcc4903f90d38ae2cb4c14a30dc9b698db3914919b1ab6d3c7bde340e061b",
+  "date": "2026-12-12"
+ },
+ "json-schema-validator.html": {
+  "content": "0981eb7e6b7e608866c6f88a40cc0aa1f985f72ef1102c94a19933913d386bc5",
+  "date": "2026-12-12"
+ },
+ "loan-effective-rate.html": {
+  "content": "71685787cc7b82c989742e27998b20757219cc24c1a7662dea1c8ac184d3f865",
+  "date": "2026-12-12"
+ },
+ "loan-payoff-quote-check.html": {
+  "content": "db0221f648f32b1fd3c39d889f0eca6d3dd961c3e3118d82831453d7454666e7",
+  "date": "2026-12-12"
+ },
+ "move-out-settlement.html": {
+  "content": "ce389c2223258876efc6fd6f1b4a0c52e485445f1c93f4631a29972fdc6a11a9",
+  "date": "2026-12-12"
+ },
+ "myers-diff.html": {
+  "content": "4ba8a2b7ada11433e2431e9ad9594a912f7415beb59e110eff662735aca80886",
+  "date": "2026-12-12"
+ },
+ "password-generator.html": {
+  "content": "2ca94b7d69e99a51d4373ae33d0dfb7f02ac0ac2e1ee004b72dbe617fe593cee",
+  "date": "2026-12-12"
+ },
+ "payslip-deduction-check.html": {
+  "content": "f21c3bfa728484f990b41b50717fab570fcfe7bf0334a8620eaf06ed3709d9ff",
+  "date": "2026-12-12"
+ },
+ "percentage-calculator.html": {
+  "content": "db7d7ccee29c14e05cd257124edeee1c34bc24a27aab27070d738d13a1d46f15",
+  "date": "2026-12-12"
+ },
+ "recurring-deposit-maturity-check.html": {
+  "content": "a024718a36d8b5695b3582a82f396048f0f8b95eaa7a492b40e143fcff4821de",
+  "date": "2026-12-12"
+ },
+ "rent-proration.html": {
+  "content": "c21dc8446681df8cb47a2c49cb57a3dd642b19c7174d9a7d9495d1148b5d3e7f",
+  "date": "2026-12-12"
+ },
+ "sip-calculator.html": {
+  "date": "2026-12-12",
+  "content": "c58210ec23e46516ca57994e88d2fdd5bdb4a3eca62067cd3a4d192ffec2aa3f"
+ },
+ "swp-planner.html": {
+  "content": "abe37f71dd3560e2271e0406c91c7d0f8d50c92f2fb5166c19131e3aba2db920",
+  "date": "2026-12-12"
+ },
+ "unit-converter.html": {
+  "content": "5a034b808b557a3e1646c426edb3143aa19b526305313d48ceffe79a927d1918",
+  "date": "2026-12-12"
+ },
+ "word-counter.html": {
+  "content": "b9d49e8086860ebddf395cadfa4015137e7be6dd60acf29bfe7dd0b853e659bf",
+  "date": "2026-12-12"
+ },
+ "working-days-custom.html": {
+  "content": "6b5d86d4cba6b60b093ab6313c61c70da1417464b295784e4c46d98be217639c",
+  "date": "2026-12-12"
+ },
+ "xirr-cagr.html": {
+  "content": "3a4957b567bc09ad1295de0456889374614e9a1c20dd68e5b942e65a5e7e8584",
+  "date": "2026-12-12"
+ }
+}

@@ -7,7 +7,9 @@
 // one, so a page cannot drift. The block is inline markup rather than a shared script or stylesheet
 // because a second request per page is the one budget this lane protects; the pages stay
 // self-contained and the component still lives in one place.
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { applyRates, stampLine } from './rates.mjs';
@@ -17,25 +19,68 @@ const root = join(here, '..');
 
 const SUITE = 'Free calculators and tools';
 
-// The date in the footer is generated, per page, from the last commit that touched that page: it says
-// what the reader is being told (when this page last changed), it is stable between commits so
-// --check keeps meaning something, and it needs nobody to remember to bump it. A build-date stamp was
-// the alternative and it is worse: every rebuild would move every page's bytes, and --check would go
-// red every morning until someone rebuilt, which teaches people to ignore a red check.
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-// The footer no longer carries an "Updated <date>". It used to be the date of the last commit that
-// touched the page, which is a fixed point that cannot settle: the footer is part of the page, so
-// committing a re-stamped page moves the input to its own content and the page is stale again the moment
-// it is committed. It only looked stable because the date is day-granular and the re-stamp landed the
-// same day; the first page committed at 23:59 would have been wrong until tomorrow, and nothing on the
-// page would have said why. A build-time clock is the other obvious answer and it is worse: every
-// rebuild would move every page's bytes and --check would go red each morning until someone rebuilt,
-// which teaches people to ignore a red check.
+
+// The footer says when the page last changed, and that date is NOT derived from the page's own commit
+// history any more. Deriving it there was a fixed point that could not settle: the footer is part of the
+// page, so committing a re-stamped page moved the input to its own content, and the page was stale again
+// the moment it was committed. It only looked stable because the date is day-granular and the re-stamp
+// landed the same day; a page committed at 23:59 carried yesterday's date until the next morning, with
+// nothing on the page to explain it. A build-time clock is the other obvious answer and it is worse:
+// every rebuild would move every page's bytes and --check would go red each morning until someone
+// rebuilt, which teaches people to ignore a red check.
 //
-// So the derived value whose input was the thing it lived inside is gone. If a "last changed" date is
-// wanted back, it has to be keyed to the page's content with this footer removed, recorded in one
-// committed file, and bumped only when that content moves - then a re-stamp is a fixed point instead of
-// a loop. That is a small piece of work and it is described in DELIVERY.md rather than half-built here.
+// So the date lives in one committed file, tests/updated.json, keyed to the page's CONTENT with this
+// footer removed. nav bumps it only when that content moves. Writing the footer does not change the
+// input, so a re-stamp is a fixed point rather than a loop: write it, commit it, and the next run has
+// nothing to do. tests/generators-idempotent.mjs asserts exactly that, twice over.
+//
+// A page with no entry is seeded from the last commit that touched it, which is the honest date for a
+// page that has never been stamped, and it is read once rather than on every run.
+const MANIFEST_PATH = join(here, 'updated.json');
+const MANIFEST = existsSync(MANIFEST_PATH) ? JSON.parse(readFileSync(MANIFEST_PATH, 'utf8')) : {};
+let manifestDirty = false;
+
+const isoToday = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+const formatIso = (iso) => {
+  const [year, month, day] = iso.split('-').map(Number);
+  if (!year || !month || !day || !MONTHS[month - 1]) throw new Error(`nav: the recorded date "${iso}" is not yyyy-mm-dd`);
+  return `${day} ${MONTHS[month - 1]} ${year}`;
+};
+
+/** The page without its footer block or its style element: what nav writes, and so not the input. */
+const contentOf = (html) => html
+  .replace(new RegExp(`${START}[\\s\\S]*?${END}\\n?`, 'g'), '')
+  .replace(/<style id="suite-nav-style">[\s\S]*?<\/style>\n?/g, '');
+
+const contentHash = (html) => createHash('sha256').update(html).digest('hex');
+
+/**
+ * The date this page last changed: the manifest's, bumped to today when its content has moved. A page
+ * with no entry is seeded from the last commit that touched it, read once.
+ */
+function updatedDate(page, content) {
+  const hash = contentHash(content);
+  const entry = MANIFEST[page];
+  if (entry && entry.content === hash) return formatIso(entry.date);
+  let iso = isoToday();
+  if (!entry) {
+    try {
+      const committed = execFileSync('git', ['log', '-1', '--date=short', '--format=%ad', '--', page], { cwd: root, encoding: 'utf8' }).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(committed)) iso = committed;
+    } catch (error) {
+      // A tree with no git history still gets a date: today's, the day it was first stamped.
+    }
+  }
+  MANIFEST[page] = { date: iso, content: hash };
+  manifestDirty = true;
+  return formatIso(iso);
+}
+
 const START = '<!-- suite-nav -->';
 const END = '<!-- /suite-nav -->';
 
@@ -156,7 +201,7 @@ const TITLES = {
 
 const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-function block(page) {
+function block(page, updated) {
   const related = (RELATED[page] || []).filter((href) => LABELS[href]);
   const links = related.map((href) => `<a href="${href}">${escape(LABELS[href])}</a>`).join(' · ');
   // The rate line is generated from rates.json, never typed onto a page. The date a rate was last
@@ -168,7 +213,7 @@ function block(page) {
   return `${START}
 <footer class="suite">
 <p class="suite-next">Next: ${links}</p>
-<p class="suite-line"><a href="./">${escape(SUITE)}</a> · ${pages.length} tools</p>${rateLine}
+<p class="suite-line"><a href="./">${escape(SUITE)}</a> · ${pages.length} tools · Updated ${updated}</p>${rateLine}
 </footer>
 ${END}`;
 }
@@ -179,10 +224,12 @@ function apply(html, page) {
   // A page with no closing head tag silently loses the style element: the footer still lands, so the
   // page looks done and renders unstyled. That is how the recurring-deposit page shipped at 269c3376.
   if (!html.includes('</head>')) throw new Error(`nav: ${page} has no </head>, so the style element cannot be injected and the footer would render unstyled`);
-  let out = html.replace(new RegExp(`${START}[\\s\\S]*?${END}\n?`, 'g'), '');
-  out = out.replace(/<style id="suite-nav-style">[\s\S]*?<\/style>\n?/g, '');
+  let out = contentOf(html);
   const styleTag = STYLE;
-  const nav = block(page);
+  // Rates are substituted before the date is computed, so a rate change moves the date; the footer is
+  // written after it, so a footer re-stamp cannot.
+  out = applyRates(out);
+  const nav = block(page, updatedDate(page, out));
   // Prefer </main>; twelve live pages have no main element and take the </body> anchor instead. What is
   // not allowed is an anchor that is absent: the injection then does nothing, and a page with a footer
   // but no style (or no footer at all) reads as done. Both are asserted below rather than assumed.
@@ -270,4 +317,10 @@ if (check) {
 } else {
   console.log(`nav: wrote the block into ${written} of ${pages.length} pages (${pages.length - written} already current)`);
 }
+if (!check && manifestDirty) {
+  const ordered = {};
+  for (const key of Object.keys(MANIFEST).sort()) ordered[key] = MANIFEST[key];
+  writeFileSync(MANIFEST_PATH, JSON.stringify(ordered, null, 1) + '\n');
+}
+
 console.log(`nav: ${pages.length} of ${rootFiles.length} root html files carry the footer, ${[...CATEGORY_MEMBERS.values()].reduce((n, m) => n + m.length, 0)} categorised across ${CATEGORY_MEMBERS.size} categories`);
