@@ -170,6 +170,15 @@ worked example of the EPS diversion. This is what each is predicted to do.
 
 One finding recorded as a class: a verdict badge is part of the claim. The badge said MATCH while a typed figure had not been checked, which is the same defect as a stale verdict - the headline said more than the arithmetic did. The badge now has its own word for it, and the amber styling is not the only signal because the words carry it.
 
+## Correction to what I reported, 13 December 2026
+
+The sentence the shipped page carries is: "the only gross these figures give is the net pay plus the
+deductions again, **which restates the figure rather than checking it**". In the message that reported the
+build I quoted it as "restates the figure instead of checking it". The page was right and the quotation was
+wrong. Checked against the served bytes: the live page contains "rather than checking it" and contains
+"instead of checking" zero times. Recorded here because a quotation in a message is read once and a record
+is read later, and a record that misquotes its own artefact is worse than no record.
+
 ## Known gap, recorded while it is fresh
 
 This page and the electricity bill check both went live on 10 December 2026 without a real-touch run on
