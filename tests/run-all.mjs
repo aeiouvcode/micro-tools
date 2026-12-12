@@ -32,6 +32,7 @@ const SUITES = [
   ['hb-crosscheck.mjs', []],
   ['hb-gates.mjs', []],
   ['worked.mjs', ['--selftest'], 'oracle selftest'],
+  ['ps-ceiling.mjs', []],
   ['rates-drift.mjs', []],
   ['gst-page.mjs', []],
   ['states.mjs', []],

@@ -58,6 +58,7 @@ footer a{color:var(--accent)}
 <body><main>
 <h1>Payslip deduction check</h1>
 <p class="sub">Type the rates, ceilings and rounding rules your payslip uses, and the figures it printed. The page recomputes each PF and ESI line, marks it MATCH, DIFFERS by a stated amount, or UNVERIFIED, and hands you a statement that shows the basis it was checked on.</p>
+<p class="note" id="who"><strong>What this checks, and for whom.</strong> It checks the arithmetic of the figures you type against the rates, ceilings and rounding rules you enter. It does not decide which rate or ceiling applies to you, and it cannot see an establishment with its own exempted PF trust, a voluntary contribution on wages above the ceiling, or a payslip that covers part of a month. Where the figures do not settle which reading applies, the line is marked UNVERIFIED rather than DIFFERS. The PF wage ceiling changed on 17 September 2026, so a payslip whose PF is capped at the older ₹15,000 is named as that, with the date of the change and the question to ask payroll, rather than called an error.</p>
 
 <h2>The payslip</h2>
 <div class="row two">
@@ -224,12 +225,20 @@ footer a{color:var(--accent)}
 <footer class="suite">
 <p class="suite-next">Next: <a href="in-hand-salary-manual.html">In-hand salary calculator</a> · <a href="full-and-final-settlement.html">Full and final settlement statement</a> · <a href="hra-exemption.html">HRA exemption calculator</a></p>
 <p class="suite-line"><a href="./">Free calculators and tools</a> · 37 tools · Updated 12 December 2026</p>
-<p class="suite-rates">Rates checked 12 December 2026: PF 12 percent of basic + DA, PF wage ceiling ₹25,000 a month, EPS cap ₹2,083 a month, ESI employer rate 3.25%, EDLI 0.5% and EPF administrative charges 0.50%.</p>
+<p class="suite-rates">Rates checked 12 December 2026: PF 12 percent of basic + DA, PF wage ceiling ₹25,000 a month, by S.O. 5109(E) dated 17 September 2026, in supersession of S.O. 2702(E) dated 29 May 2026, EPS cap ₹2,083 a month, ESI employer rate 3.25%, EDLI 0.5% and EPF administrative charges 0.50%.</p>
 </footer>
 <!-- /suite-nav -->
 </main>
 <script>
 const MAX_OTHERS = 8;
+const CEILING_CHANGE = {
+    amountPaise: 2500000n,
+    previousPaise: 1500000n,
+    year: 2026,
+    month: 9,
+    day: 17,
+    instrument: 'S.O. 5109(E) dated 17 September 2026',
+};
 const VERDICTS = {
     match: 'MATCH',
     rounding: 'MATCH, ON THE OTHER ROUNDING RULE',
@@ -475,6 +484,25 @@ function checkPayslip(input) {
     pushCompare('Total deductions from your pay', employeeTotal, null, printed.total);
     pushCompare('Net pay', netPay, null, printed.net);
     const looksLikeEmployerShare = printed.pf != null && pfEmployee !== printed.pf && pfEmployer === printed.pf;
+    let ceilingNote = null;
+    let ceilingTransition = null;
+    if (printed.pf != null && pfCeiling != null && pfRate > 0n && printed.pf !== pfEmployee) {
+        const impliedBase = divRound(printed.pf * 10000n, pfRate); // paise the payslip applied the rate to
+        const wholeThousands = impliedBase % 100000n;
+        const nearRound = wholeThousands < 5000n || 100000n - wholeThousands < 5000n;
+        if (impliedBase < pfBase && nearRound) {
+            const change = CEILING_CHANGE;
+            const after = info.year > change.year || (info.year === change.year && info.month > change.month);
+            const sameMonth = info.year === change.year && info.month === change.month;
+            const when = after
+                ? 'That date is before the month this payslip covers, so the payslip has applied the older ceiling. Which ceiling your payroll owes for that month is a question for payroll, and this is that question rather than an arithmetic error.'
+                : sameMonth
+                    ? 'That date falls inside the month this payslip covers, so check which days the payslip covers before treating the difference as an error.'
+                    : 'That date is after the month this payslip covers, so the older ceiling is the one that applied to it and this is not an error.';
+            ceilingTransition = { impliedWage: impliedBase, enteredCeiling: pfCeiling, month: info.label };
+            ceilingNote = `The payslip's PF is what ${formatPercent(pfRate)} gives on a wage of ${formatMoney(impliedBase, currency)}, not on the ${formatMoney(pfCeiling, currency)} ceiling entered above. The ceiling for Chapter III of the Code on Social Security, 2020 became ${formatMoney(change.amountPaise, currency)} a month on 17 September 2026 by ${change.instrument}, and payrolls that still apply the ${formatMoney(change.previousPaise, currency)} ceiling are common. ${when}`;
+        }
+    }
     const differing = compares.filter((c) => c.status === 'differs');
     const roundingOnly = compares.filter((c) => c.status === 'rounding');
     const matchCount = compares.filter((c) => c.status === 'match').length;
@@ -498,6 +526,7 @@ function checkPayslip(input) {
         if (looksLikeEmployerShare) {
             verdictText += ` The figure the payslip printed as your own PF is the employer's share on these rates (${formatMoney(pfEmployer, c)}), so the two columns may be swapped.`;
         }
+        if (ceilingNote) verdictText += ` ${ceilingNote}`;
     }
     return {
         errors: [],
@@ -539,6 +568,8 @@ function checkPayslip(input) {
         roundingOnly,
         matchCount,
         looksLikeEmployerShare,
+        ceilingNote,
+        ceilingTransition,
         kind,
         verdict: kind === 'match' ? VERDICTS.match : kind === 'rounding' ? VERDICTS.rounding : VERDICTS.differs,
         verdictText,
@@ -582,6 +613,7 @@ function statementText(result, meta) {
     if (printedPairs.length) out.push(`The payslip printed: ${printedPairs.join(', ')}`);
     out.push('');
     out.push(`Verdict: ${result.verdict}. ${result.verdictText}`);
+    if (result.ceilingNote && result.kind !== 'differs') out.push(result.ceilingNote);
     if (result.kind === 'differs') out.push(CONVENTION_NOTE);
     out.push(BASIS_NOTE);
     if (meta && meta.date) out.push(`Produced ${meta.date}`);

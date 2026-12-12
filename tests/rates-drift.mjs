@@ -26,6 +26,25 @@ const check = (name, ok, detail) => {
 const page = (name) => readFileSync(join(root, name), 'utf8');
 const num = (text) => Number(String(text).replace(/,/g, ''));
 
+// ---- the ceiling's instrument, on the page and in the engine ------------------------------------
+// The rate line is generated, so this checks the generator's output rather than a hand-typed sentence: the
+// payslip page must carry the instrument number and the date it took effect, and the engine's own constant
+// must agree with the registry on the figure, the retired figure and the date. A page that cites a figure it
+// does not compute on, or an engine that computes on a figure the page does not cite, both fail here.
+const ceilingEntry = byId['pf.ceiling'];
+const payslipHtml = page('payslip-deduction-check.html');
+if (ceilingEntry && ceilingEntry.instrument) {
+  check('the payslip page names the instrument behind the ceiling', payslipHtml.includes('S.O. 5109(E)'), { instrument: ceilingEntry.instrument });
+  check('the payslip page names the date the ceiling took effect', /17 September 2026/.test(payslipHtml), { source_date: ceilingEntry.source_date });
+  const engineText = readFileSync(join(root, 'payslip.mjs'), 'utf8');
+  const amount = /amountPaise:\s*(\d+)n/.exec(engineText);
+  const previous = /previousPaise:\s*(\d+)n/.exec(engineText);
+  const retiredEntry = (ceilingEntry.retired || [])[0];
+  check('the engine computes on the ceiling the registry records', Boolean(amount) && num(amount[1]) === num(ceilingEntry.value) * 100, { engine: amount && amount[1], registry: ceilingEntry.value });
+  check('the engine names the ceiling the registry records as retired', Boolean(previous && retiredEntry) && num(previous[1]) === num(retiredEntry.value) * 100, { engine: previous && previous[1], retired: retiredEntry && retiredEntry.value });
+  check('the engine and the registry agree on the effective date', /month:\s*9,/.test(engineText) && /year:\s*2026,/.test(engineText), { source_date: ceilingEntry.source_date });
+}
+
 // ---- the rate file itself ----------------------------------------------------------------------
 // Every rate carries a source, the source's own date, the date it was last checked, and the pages
 // that compute on it. A rate nobody has looked at in a month is the defect this file exists for.

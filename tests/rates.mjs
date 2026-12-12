@@ -58,9 +58,17 @@ export function stampLine(page) {
   const headlines = entries.filter((entry) => entry.headline).map((entry) => entry.headline);
   if (!headlines.length) return null;
   const verified = entries.map((entry) => entry.verified).sort().pop();
-  const list = headlines.length === 1
-    ? headlines[0]
-    : `${headlines.slice(0, -1).join(', ')} and ${headlines[headlines.length - 1]}`;
+  // A rate whose value came from a dated instrument names that instrument in the same generated line as the
+  // value and the checked date, because "checked on 12 December 2026" says when someone looked and not what
+  // they looked at. S.O. 5109(E) is the difference between a figure a reader can verify and one they take on
+  // trust.
+  const withInstruments = headlines.map((headline) => {
+    const entry = entries.find((candidate) => candidate.headline === headline && candidate.instrument);
+    return entry ? `${headline}, by ${entry.instrument}` : headline;
+  });
+  const list = withInstruments.length === 1
+    ? withInstruments[0]
+    : `${withInstruments.slice(0, -1).join(', ')} and ${withInstruments[withInstruments.length - 1]}`;
   const secondary = entries.filter((entry) => entry.provenance === 'secondary').map((entry) => entry.short || entry.label);
   const caveat = secondary.length
     ? ` Not confirmed against a primary source: ${secondary.join('; ')}.`

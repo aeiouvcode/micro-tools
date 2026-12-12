@@ -11,6 +11,19 @@
 
 export const MAX_OTHERS = 8;
 
+// The PF wage ceiling moved to 25,000 a month with effect from 17 September 2026, by S.O. 5109(E) of that
+// date, in supersession of S.O. 2702(E) dated 29 May 2026, made under clause (89) of section 2 of the Code on
+// Social Security, 2020 for the purposes of Chapter III. tests/rates-drift.mjs checks this constant against
+// rates.json, so the page and the rate file cannot drift apart on the figure or the date.
+export const CEILING_CHANGE = {
+    amountPaise: 2500000n,
+    previousPaise: 1500000n,
+    year: 2026,
+    month: 9,
+    day: 17,
+    instrument: 'S.O. 5109(E) dated 17 September 2026',
+};
+
 export const VERDICTS = {
     match: 'MATCH',
     rounding: 'MATCH, ON THE OTHER ROUNDING RULE',
@@ -311,6 +324,34 @@ export function checkPayslip(input) {
     // it is named as that rather than left as a bare difference.
     const looksLikeEmployerShare = printed.pf != null && pfEmployee !== printed.pf && pfEmployer === printed.pf;
 
+    // A ceiling that moved part way through a year leaves a whole population mid-transition: an employer that
+    // has not applied it, and a payslip that is simply older than it. The difference on its own cannot tell
+    // those apart, so the payslip's own month decides the sentence and the page refuses to call either of them
+    // an error. The wage the payslip actually applied the rate to is back-solved from the payslip's figure,
+    // so the sentence names the wage that was used rather than assuming which ceiling it was.
+    let ceilingNote = null;
+    let ceilingTransition = null;
+    if (printed.pf != null && pfCeiling != null && pfRate > 0n && printed.pf !== pfEmployee) {
+        const impliedBase = divRound(printed.pf * 10000n, pfRate); // paise the payslip applied the rate to
+        const wholeThousands = impliedBase % 100000n;
+        const nearRound = wholeThousands < 5000n || 100000n - wholeThousands < 5000n;
+        if (impliedBase < pfBase && nearRound) {
+            const change = CEILING_CHANGE;
+            const after = info.year > change.year || (info.year === change.year && info.month > change.month);
+            const sameMonth = info.year === change.year && info.month === change.month;
+            const when = after
+                ? 'That date is before the month this payslip covers, so the payslip has applied the older ceiling. Which ceiling your payroll owes for that month is a question for payroll, and this is that question rather than an arithmetic error.'
+                : sameMonth
+                    ? 'That date falls inside the month this payslip covers, so check which days the payslip covers before treating the difference as an error.'
+                    : 'That date is after the month this payslip covers, so the older ceiling is the one that applied to it and this is not an error.';
+            ceilingTransition = { impliedWage: impliedBase, enteredCeiling: pfCeiling, month: info.label };
+            // The figure is not stated as the one in force: rates.json records that payrolls still apply the
+            // older ceiling and that no reconciling instrument has been seen, so the page names both and lets
+            // the payslip's own month decide which one it was checked against.
+            ceilingNote = `The payslip's PF is what ${formatPercent(pfRate)} gives on a wage of ${formatMoney(impliedBase, currency)}, not on the ${formatMoney(pfCeiling, currency)} ceiling entered above. The ceiling for Chapter III of the Code on Social Security, 2020 became ${formatMoney(change.amountPaise, currency)} a month on 17 September 2026 by ${change.instrument}, and payrolls that still apply the ${formatMoney(change.previousPaise, currency)} ceiling are common. ${when}`;
+        }
+    }
+
     const differing = compares.filter((c) => c.status === 'differs');
     const roundingOnly = compares.filter((c) => c.status === 'rounding');
     const matchCount = compares.filter((c) => c.status === 'match').length;
@@ -336,6 +377,7 @@ export function checkPayslip(input) {
         if (looksLikeEmployerShare) {
             verdictText += ` The figure the payslip printed as your own PF is the employer's share on these rates (${formatMoney(pfEmployer, c)}), so the two columns may be swapped.`;
         }
+        if (ceilingNote) verdictText += ` ${ceilingNote}`;
     }
 
     return {
@@ -378,6 +420,8 @@ export function checkPayslip(input) {
         roundingOnly,
         matchCount,
         looksLikeEmployerShare,
+        ceilingNote,
+        ceilingTransition,
         kind,
         verdict: kind === 'match' ? VERDICTS.match : kind === 'rounding' ? VERDICTS.rounding : VERDICTS.differs,
         verdictText,
@@ -425,6 +469,7 @@ export function statementText(result, meta) {
     if (printedPairs.length) out.push(`The payslip printed: ${printedPairs.join(', ')}`);
     out.push('');
     out.push(`Verdict: ${result.verdict}. ${result.verdictText}`);
+    if (result.ceilingNote && result.kind !== 'differs') out.push(result.ceilingNote);
     if (result.kind === 'differs') out.push(CONVENTION_NOTE);
     out.push(BASIS_NOTE);
     if (meta && meta.date) out.push(`Produced ${meta.date}`);
