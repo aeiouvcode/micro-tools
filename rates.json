@@ -23,7 +23,9 @@
       "headline": "PF 12 percent of basic + DA",
       "note": "No change date is recorded because the value has not changed since the cited document; reviewed_on records when it was last checked against the source.",
       "recheck_after": "2027-12-11",
-      "recheck_why": "moves by gazette notification, with no published date for the next one; a 12-month bound from the last confirmation keeps a superseded figure from standing while not demanding a monthly re-read of a figure that cannot have moved"
+      "recheck_why": "moves by gazette notification, with no published date for the next one; a 12-month bound from the last confirmation keeps a superseded figure from standing while not demanding a monthly re-read of a figure that cannot have moved",
+      "source_quote": "Contribution is rounded to the nearest rupee for each employee, for the employee share, pension contribution and EDLI contribution.",
+      "rounding_note": "EPFO states the rounding rule in the same table that states the rate: nearest rupee, for the employee share, the pension contribution and EDLI. The page defaults to that rule."
     },
     {
       "id": "pf.eps.rate",

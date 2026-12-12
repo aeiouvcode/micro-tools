@@ -101,6 +101,7 @@ td a{color:var(--accent)}
     <p class="err" id="err-pfCeiling" role="alert"></p>
   </div>
 </div>
+<p class="hint" id="pfRoundingNote">The convention is EPFO's own: the contribution is <strong>rounded to the nearest rupee</strong> for the employee share, the pension contribution and EDLI, which is the sentence in the same EPFO table that states the 12 per cent. This page starts there; choose another only if the payslip shows another.</p>
 <div class="row"><div><label for="pfRounding">How the payslip rounds the PF figure</label>
   <select id="pfRounding">
     <option value="nearest">Nearest rupee</option>
@@ -146,6 +147,7 @@ td a{color:var(--accent)}
     </select>
   </div>
 </div>
+<p class="hint" id="esiRoundingNote">ESIC's note on the scheme states the rates and the ceiling and says nothing about rounding, so this page asserts no convention for ESI: it starts at up to the next rupee, which is what payrolls commonly apply, and the payslip is the authority.</p>
 <p class="hint" id="esiCeilingNote">Above the ceiling the deduction is zero, not small. Leave the wages empty if the payslip has no ESI line. The ceiling is <strong>&#8377;21,000 a month, and &#8377;25,000 where the employee is a person with disability</strong>, which is the wording of ESIC's own note on the scheme as on 1 January 2026; the field above takes whichever applies to the payslip.</p>
 
 <h2>The employer's lines, if you want them checked too</h2>
@@ -629,7 +631,9 @@ function checkPayslip(input) {
         verdictText = `On ${first.label} the lines come to ${formatMoney(first.computed, c)} on the figures entered above, which is ${formatMoney(first.magnitude, c)} ${dir} the ${formatMoney(first.printed, c)} the payslip printed.`;
         verdictText += causeCount === 1 && differing.length > 1
             ? ` The other ${differing.length - 1} figures that do not agree follow from the same cause, because they are computed on the same ${formatMoney(first.base, c)} base: one difference with ${differing.length} consequences rather than ${differing.length} findings.`
-            : ` ${differing.length} of the ${compares.length} figures checked ${differing.length === 1 ? 'does' : 'do'} not agree${causeCount > 1 ? `, from ${causeCount} different causes` : ''}.`;
+            : compares.length === 1
+                ? ` The 1 figure checked does not agree.`
+                : ` ${differing.length} of the ${compares.length} figures checked ${differing.length === 1 ? 'does' : 'do'} not agree${causeCount > 1 ? `, from ${causeCount} different causes` : ''}.`;
         if (looksLikeEmployerShare) {
             verdictText += ` The figure the payslip printed as your own PF is the employer's share on these rates (${formatMoney(pfEmployer, c)}), so the two columns may be swapped.`;
         }

@@ -513,7 +513,11 @@ export function checkPayslip(input) {
         verdictText = `On ${first.label} the lines come to ${formatMoney(first.computed, c)} on the figures entered above, which is ${formatMoney(first.magnitude, c)} ${dir} the ${formatMoney(first.printed, c)} the payslip printed.`;
         verdictText += causeCount === 1 && differing.length > 1
             ? ` The other ${differing.length - 1} figures that do not agree follow from the same cause, because they are computed on the same ${formatMoney(first.base, c)} base: one difference with ${differing.length} consequences rather than ${differing.length} findings.`
-            : ` ${differing.length} of the ${compares.length} figures checked ${differing.length === 1 ? 'does' : 'do'} not agree${causeCount > 1 ? `, from ${causeCount} different causes` : ''}.`;
+            // One figure is not "1 of the 1": when there is a single figure checked the sentence names it without
+            // the ratio, because a ratio of one to one is a worse way of saying one.
+            : compares.length === 1
+                ? ` The 1 figure checked does not agree.`
+                : ` ${differing.length} of the ${compares.length} figures checked ${differing.length === 1 ? 'does' : 'do'} not agree${causeCount > 1 ? `, from ${causeCount} different causes` : ''}.`;
         if (looksLikeEmployerShare) {
             verdictText += ` The figure the payslip printed as your own PF is the employer's share on these rates (${formatMoney(pfEmployer, c)}), so the two columns may be swapped.`;
         }

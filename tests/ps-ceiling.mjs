@@ -103,7 +103,8 @@ check('the statement a reader forwards carries the note', statement.includes('S.
         printed: { pf: '3500' },
     });
     check('a difference with nothing explaining it is still DIFFERS, and says how many figures',
-        plain.verdict === 'DIFFERS' && plain.verdictKind === 'differs' && /1 of the 1 figures checked does not agree/.test(plain.verdictText),
+        plain.verdict === 'DIFFERS' && plain.verdictKind === 'differs'
+        && /The 1 figure checked does not agree/.test(plain.verdictText) && !/1 of the 1/.test(plain.verdictText),
         { verdict: plain.verdict, text: plain.verdictText.slice(0, 200) });
 }
 

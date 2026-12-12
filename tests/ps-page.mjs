@@ -269,6 +269,17 @@ check('P24 the ESI ceiling names its source and the second ceiling the note hold
     && /ESIC's own note on the scheme as on 1 January 2026/.test(ceilingNote),
     ceilingNote.slice(ceilingNote.indexOf('Above the ceiling'), ceilingNote.indexOf('Above the ceiling') + 260));
 
+// ---------------------------------------------------------------- P25, the rounding conventions
+// The critic found the defaults right and the conventions unstated, so a payslip that rounds PF up would be
+// marked MATCH against a rule the page never said was the statutory one. The page now states EPFO's own rule,
+// and says plainly that ESIC's note states none for ESI rather than inventing one.
+s = await state();
+const conventions = s.visible.replace(/\s+/g, ' ');
+check('P25 the rounding conventions are stated, and the one with no source is not invented',
+    /rounded to the nearest rupee/.test(conventions) && /EPFO/.test(conventions)
+    && /says nothing about rounding, so this page asserts no convention for ESI/.test(conventions),
+    conventions.slice(conventions.indexOf('The convention is'), conventions.indexOf('The convention is') + 240));
+
 // ---------------------------------------------------------------- P7, layout at five widths
 const wide = {
     month: '2026-11', base: '30000', gross: '40000', pfRate: '12', pfCeiling: '15000', pfRounding: 'nearest',
