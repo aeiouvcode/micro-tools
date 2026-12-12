@@ -81,8 +81,35 @@ decision left open rather than guessed.
 
 The tax page computes a year that has ended. Naming it honestly is not the same as making it useful:
 adding FY 2026-27 is a content change that needs a citation for that year's slabs and rebates, not a
-rename. It is recorded here and not done. He is away and asked not to be contacted, so nothing is
-asked of him; the option waits for his return.
+rename.
+
+**What changed on 12 December 2026, and what did not.** The page now states its year in a line above the
+result cards, in the place a reader looks for the answer, and states the gap in the same breath: it
+computes FY 2025-26 (1 April 2025 to 31 March 2026) and does not cover FY 2026-27, the year that began
+on 1 April 2026. No figure is shown for FY 2026-27. That is the whole change, and it is live.
+
+**What is blocking the FY 2026-27 figure, recorded exactly.** The rates for tax year 2026-27 are set by
+the Income-tax Act, 2025 (Act 30 of 2025, in force 1 April 2026) as amended by the Finance Act 2026, and
+the official text was not reachable from this sandbox:
+
+| Route tried | Result |
+| --- | --- |
+| `incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf` | HTTP 403 to curl, with and without a browser user agent (502-byte HTML error body); the page fetcher returned no text |
+| `egazette.gov.in/WriteReadData/2025/265620.pdf` (the Act as enacted) | the page fetcher returned no text |
+| `incometaxindia.gov.in/tax-rates` and `pages/acts/income-tax-act.aspx` | fetched, zero extractable text; the rate documents behind them open in a JavaScript viewer |
+| `incometax.gov.in` help pages (ITR-2 FAQs, Salaried individuals for AY 2026-27) | reachable per search excerpts and they do state slab tables, but for **assessment year 2026-27**, which is FY 2025-26 - the year the page already computes |
+
+**The thing not to do, written down so it is not done by accident.** Several secondary write-ups state
+that the FY 2026-27 slabs are unchanged from FY 2025-26, and the page's own note has said since it was
+built that the Income-tax Act 2025 carries the same seven new-regime slabs and the same rebate amounts.
+That may well be right. It is still a claim about tax law with money consequences, sourced from
+reproductions rather than from the Act, and the page does not ship a figure on it. The next session
+needs a route to the official text - a browser session that can read the department's viewer, or the
+consolidated Act from a government domain - and then the year selector is a small change, because the
+arithmetic is already written for exactly this shape of slab table.
+
+He is away and asked not to be contacted, so nothing is asked of him; the option waits for his return
+with the blocker named.
 
 ## The gate that keeps this true
 
