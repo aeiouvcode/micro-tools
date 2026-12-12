@@ -40,7 +40,7 @@ const message = (r) => payrollMessage(r, { monthLabel: r.info && r.info.label })
     const r = run({ printed: { pf: '1800', total: '1800', net: '38200' } });
     const st = statement(r);
     check('a net pay with no gross is named as not checked rather than left silent',
-        r.unchecked.length === 1 && r.unchecked[0].label === 'Net pay' && /Not checked: net pay/.test(r.verdictText),
+        r.unchecked.length === 1 && r.unchecked[0].label === 'Net pay' && /Not checked: Net pay/.test(r.verdictText),
         r.verdictText.slice(0, 200));
     check('the gross those two figures imply is stated, not left for the reader to add',
         r.ownArithmetic != null && r.ownArithmetic.sum === 4000000n && /imply a gross of ₹40,000\.00/.test(r.verdictText + ' ' + st),
@@ -108,7 +108,7 @@ const message = (r) => payrollMessage(r, { monthLabel: r.info && r.info.label })
     const r = run({ printed: { pf: '1800', net: '38200' } });
     check('a net pay with neither a gross nor a total says it is unchecked and implies no gross',
         r.unchecked.length === 1 && r.unchecked[0].impliedGross == null
-        && /Not checked: net pay/.test(r.verdictText) && !/imply a gross/.test(r.verdictText),
+        && /Not checked: Net pay/.test(r.verdictText) && !/imply a gross/.test(r.verdictText),
         r.verdictText.slice(0, 200));
     check('the statement does not invent a gross for it',
         /Not checked: Net pay/.test(statement(r)) && !/imply a gross/.test(statement(r)),

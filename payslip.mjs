@@ -473,7 +473,7 @@ export function checkPayslip(input) {
     const c = currency;
     const ownSentence = describeOwnArithmetic(ownArithmetic, c);
     const uncheckedSentence = unchecked.length
-        ? `Not checked: ${unchecked.map((u) => `${u.label.toLowerCase()}, because ${u.why}`).join('; ')}. Type ${unchecked[0].fix} and it is checked too.`
+        ? `Not checked: ${unchecked.map((u) => `${u.label} (${u.why})`).join('; ')}. Type ${unchecked[0].fix} and it is checked too.`
         : null;
     let verdictText;
     if (kind === 'match') {
@@ -590,7 +590,7 @@ export function payrollMessage(result, meta) {
     const pfLine = result.lines.find((l) => l.label === 'PF, your share') || null;
 
     if (result.kind === 'match') {
-        const notChecked = (result.unchecked || []).map((u) => u.label.toLowerCase());
+        const notChecked = (result.unchecked || []).map((u) => u.label);
         out.push(`I checked the deductions on my payslip for ${month}${of} against the rates, ceilings and rounding rules I believe apply, and every figure I could check agrees.${notChecked.length ? ` The ${notChecked.join(' and ')} is not one of them: without the gross wages I could not check it, so it is unchecked rather than agreed.` : ' Nothing to change.'}`);
         out.push('');
         out.push('Could you confirm the rounding rule payroll applies to PF, so I know I am checking against the same one next month?');

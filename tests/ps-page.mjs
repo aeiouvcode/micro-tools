@@ -147,7 +147,7 @@ const p15 = {
     noNetRow: !/Net pay on those figures/.test(s.rows),
     statement: /Not checked: Net pay/.test(s.statement) && /imply a gross of ₹40,000\.00/.test(s.statement),
     message: /every figure I could check agrees/.test(s.message) && /unchecked rather than agreed/.test(s.message) && !/every figure agrees/.test(s.message),
-    verdict: s.kind === 'partial' && /MATCH, WITH A FIGURE NOT CHECKED/.test(s.verdict) && /Not checked: net pay/.test(s.line),
+    verdict: s.kind === 'partial' && /MATCH, WITH A FIGURE NOT CHECKED/.test(s.verdict) && /Not checked: Net pay/.test(s.line),
 };
 check('P15 a typed net pay with no gross is named as unchecked, and the gross it implies is stated',
     Object.values(p15).every(Boolean), p15);
