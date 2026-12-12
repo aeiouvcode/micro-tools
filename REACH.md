@@ -174,7 +174,7 @@ all, which is where a link is worth having.
 | working-days-custom | working days calculator | timeanddate | yes |
 | xirr-cagr | XIRR CAGR calculator | noemawealth, financialcals, monkcapital | **open**, small sites only |
 
-**Where the link effort goes: 11 of 37.** cron next runs, CSV reconciliation, electricity bill check, full and
+**Where the link effort goes: 11 of 37, which became 9 after the demand check below removed two.** cron next runs, CSV reconciliation, electricity bill check, full and
 final settlement, hospital bill check, household split, JSON pointer, move-out settlement, payslip deduction
 check, rent proration for India, XIRR and CAGR. The other 26 are held by a bank, a regulator, a government body
 or an established utility, and a new site does not take those queries.
@@ -228,14 +228,77 @@ product can answer, and they are the ones to build first:
 3. **Electricity bill check.** A direct Indian competitor already recomputes an uploaded bill, which validates the
    concept and sets the bar.
 
-The remaining eight are product-contested with no explainer: demand is inferred from vendors having built things,
-which is weaker evidence than a newspaper writing about it. JSON pointer is informational and should probably not
-be counted as a tool opportunity at all.
+The remaining six are product-contested with no explainer, after removing move-out settlement on geography and JSON pointer as informational: demand is inferred from vendors having built things,
+which is weaker evidence than a newspaper writing about it. JSON pointer is informational and is not a tool opportunity at all, and move-out settlement is a UK and US
+question with no Indian askers, so neither belongs on the list: the eleven are nine.
 
 **One correction to the previous section, kept rather than quietly edited:** the earlier table called the hospital
 query open. On the head query it looked open because the results were US Medicare guidance; on the query people
 actually type it is contested by two Indian products. The lesson is the one this lane keeps relearning - the
 query is part of the measurement, and a page judged on the wrong query is judged on nothing.
+
+## The payslip page against salarytruth.in, 12 December 2026
+
+The query has one competitor and no brand, and a national business newspaper has already explained the question,
+so demand is established. That does not make our page better than the one that answers it. This is the
+comparison, read in a 390 px browser on the pages as served.
+
+### What the competitor does
+
+salarytruth.in/payslip.html, "Payslip Decoder: Check TDS, PF & HRA on Your Salary Slip". Nine fields: basic
+salary, HRA received, special allowance, LTA, PF deducted, TDS deducted, professional tax, net pay received, and
+a rent checkbox for HRA exemption. It checks that the components add up to net pay, checks the PF figure, checks
+HRA against rent, and checks TDS against tax. The page carries a worked example ("Reading a 1 lakh payslip"), a
+"what this checks" section, an "if something looks wrong" section and an FAQ. It sits inside a suite of about
+twenty salary tools, including a payslip comparison for month-to-month changes.
+
+### What ours does
+
+payslip-deduction-check.html. Fifteen fields, and they are statutory rather than descriptive: gross wages, the PF
+wage base, the PF rate, the PF ceiling if the payslip applies one, the rounding convention, the EPS rate and cap,
+ESI wages, the ESI ceiling and rounding, the employer's PF admin and EDLI rates, other deductions, employer name,
+month and currency. It recomputes the PF, the EPS share taken out of the employer's contribution, the ESI
+employee and employer figures, and the employer's own lines, and prints a statement of every figure with the rate
+it used.
+
+### The difference, stated precisely
+
+| | ours | theirs |
+| --- | --- | --- |
+| PF at the employee rate | yes, to the paisa, with a ceiling and a rounding choice | yes, at the rate on the slip |
+| **EPS split out of the employer's 12 per cent** | **yes, with the 8.33 per cent share and its cap** | no |
+| **ESI employee and employer, with the wage ceiling and the rounding rule** | **yes** | no |
+| **EDLI and PF administrative charges** | **yes** | no |
+| the employer's own lines | yes | no |
+| HRA exemption against rent | no | **yes** |
+| TDS against tax | no | **yes** |
+| does the slip's arithmetic add up to net pay | other deductions are taken, net pay is not | **yes** |
+| worked example | no | **yes** |
+| FAQ | no | **yes** |
+
+**Verdict: not a commodity, and the difference lands exactly on the question the newspaper explained.** The
+Livemint headline is "Salary slip shows PF deduction, but is the full amount reaching your EPF account" - that is
+a question about the employer's share and the diversion into EPS, and it is the one thing this comparison shows
+ours doing and theirs not doing. Theirs checks the employee's 12 per cent; ours checks where the employer's 12
+per cent went.
+
+**And the honest other half:** theirs does two things ours does not - HRA against rent, and TDS against tax - and
+it has a worked example and an FAQ that ours lacks. A reader whose question is "is my TDS right" is better served
+there today.
+
+### What that means for the build
+
+The page is worth having, and the work that would make it clearly better is narrow: add the net-pay check (the
+components against net pay, which needs one more field and is the same arithmetic we already do), and add a worked
+example of the EPS diversion, because that is the case the newspaper wrote about and the case the page is uniquely
+placed to answer. HRA and TDS belong to the salary slip page's engine, not this one, and the two pages should
+point at each other rather than one trying to do both.
+
+### The criterion this lane now uses
+
+**A newspaper explainer is stronger evidence of demand than three vendors having built something.** Vendors build
+on guesses about what people want; a national business paper writes an explainer about the questions its readers
+send in. Where a query has an explainer and a competitor, the comparison above is the test before building.
 
 ## What this lane will keep measuring
 
