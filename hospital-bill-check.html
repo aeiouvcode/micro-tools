@@ -95,9 +95,13 @@ footer{color:var(--muted);font-size:.85rem;margin-top:28px}
   <p class="sumcheck" id="sumcheck"></p>
 </div>
 
-<h2>Forward it</h2>
+<h2>The letter to send</h2>
+<p class="note">This is the whole letter. Every figure is written out in it, so the billing desk can check the numbers without opening this page.</p>
+<textarea id="message" readonly aria-label="The letter to the billing desk"></textarea>
+
+<h2>The statement, to keep</h2>
 <p class="note">The statement carries every line, every figure and the question to ask, so it makes sense without this page. Nothing has been sent anywhere.</p>
-<p class="note" id="copyHelp"><strong>Tap the box and the whole statement is selected; copy it.</strong> That path works on every phone and browser, whether or not the browser lets a page use the clipboard.</p>
+<p class="note" id="copyHelp"><strong>Tap a box and its whole text is selected; copy it.</strong> That path works on every phone and browser, whether or not the browser lets a page use the clipboard.</p>
 <textarea id="statement" readonly aria-label="The statement to forward"></textarea>
 <p><button type="button" class="ghost" id="copy">Copy it for me</button> <span class="note" id="copyMsg" role="status"></span></p>
 
@@ -292,7 +296,7 @@ function checkBill(input = {}) {
       verdictText = `The charges come to ${formatMoney(netPaise, currency)}, which is ${amount(differencePaise, currency)} away from the ${formatMoney(printedPaise, currency)} the bill states. A difference inside one rupee is the bill's rounding, not a difference in the charge.`;
     } else {
       verdict = 'differs';
-      verdictText = `The charges come to ${formatMoney(netPaise, currency)}, which is ${amount(differencePaise, currency)} ${differencePaise > 0n ? 'above' : 'below'} the ${formatMoney(printedPaise, currency)} the bill states. That is larger than the bill's rounding, so one of these is on the bill and not in the charges above, or the other way round: a charge, a discount, the tax base, or the deposit.`;
+      verdictText = `The charges come to ${formatMoney(netPaise, currency)}, which is ${amount(differencePaise, currency)} ${differencePaise > 0n ? 'below' : 'above'} the ${formatMoney(printedPaise, currency)} the bill states. That is larger than the bill's rounding, so one of these is on the bill and not in the charges above, or the other way round: a charge, a discount, the tax base, or the deposit.`;
     }
   }
 
@@ -308,6 +312,39 @@ function checkBill(input = {}) {
 }
 
 var TOOL_URL = 'https://aeiouvcode.github.io/micro-tools/hospital-bill-check.html';
+
+/**
+ * The letter to the hospital's billing desk. The statement is the record; this is the message, and the desk
+ * has not seen the page, so every figure is written out in it. Both are built from the same result with the
+ * same formatter, so a figure cannot appear in the letter that the statement does not carry - the standing
+ * tenth prediction - and a difference is stated as a difference to be explained, never as an overcharge.
+ */
+function hbMessage(result, meta = {}) {
+  if (!result || !result.ok || result.verdict === 'none') return '';
+  const c = result.currency || '\u20b9';
+  const out = [];
+  const bill = [meta.hospital, meta.billRef].filter(Boolean).join(', ');
+  out.push('Subject: the charges on my hospital bill' + (bill ? ' (' + bill + ')' : ''));
+  out.push('');
+  out.push('Hello,');
+  out.push('');
+  out.push('I have gone through the charges on my bill line by line, multiplying each quantity by its rate and applying the tax and the discount shown on it.');
+  out.push('');
+  out.push('The charges come to ' + formatMoney(result.subtotalPaise, c) + (result.taxPaise > 0n ? ', with tax of ' + formatMoney(result.taxPaise, c) : '') + (result.discountPaise > 0n ? ', less a discount of ' + formatMoney(result.discountPaise, c) : '') + (result.paidPaise > 0n ? ', less ' + formatMoney(result.paidPaise, c) + ' already paid' : '') + ', leaving ' + formatMoney(result.netPaise, c) + '.');
+  out.push('');
+  if (result.verdict === 'match') {
+    out.push('That is the figure the bill states, so the arithmetic on the bill holds as far as the rates on it go.');
+    out.push('');
+    out.push('Could you confirm that nothing further is outstanding on this bill?');
+  } else {
+    out.push('The bill states ' + formatMoney(result.printedPaise, c) + ', which is ' + formatMoney(result.differencePaise < 0n ? -result.differencePaise : result.differencePaise, c) + (result.differencePaise > 0n ? ' above' : ' below') + ' that figure.');
+    out.push('');
+    out.push('Could you tell me which line, discount, tax base or deposit accounts for the difference, so I can check it against the bill?');
+  }
+  out.push('');
+  out.push('Thank you,');
+  return out.join('\n');
+}
 
 /** The forwardable text: every line, every figure, and the question to ask, without the page. */
 function statementText(result, meta = {}) {
@@ -338,7 +375,13 @@ function statementText(result, meta = {}) {
 (function () {
   var MAX_LINES = 40;
   var byId = function (id) { return document.getElementById(id); };
-  var state = { statement: '' };
+  var state = { statement: '', letter: '' };
+
+  function grow(box) {
+    if (!box) return;
+    box.style.height = 'auto';
+    box.style.height = (box.scrollHeight + 6) + 'px';
+  }
 
   function lineRow(index) {
     var wrap = document.createElement('div');
@@ -420,6 +463,7 @@ function statementText(result, meta = {}) {
       sumcheck.textContent = '';
       state.statement = '';
       byId('statement').value = '';
+      byId('message').value = '';
       return;
     }
 
@@ -473,6 +517,11 @@ function statementText(result, meta = {}) {
 
     state.statement = result.statement;
     byId('statement').value = result.statement;
+    state.letter = hbMessage(result, { hospital: byId('hospital').value.trim(), billRef: byId('billRef').value.trim() });
+    byId('message').value = state.letter;
+    // Both boxes grow to their content: a box that scrolls hides its last line on a phone, and the point of
+    // showing them is that the reader reads the whole thing once before sending it.
+    grow(byId('message')); grow(byId('statement'));
     Array.prototype.forEach.call(byId('lines').children, function (row) {
       var amountCell = row.querySelector('[data-role=amount]');
       if (amountCell) amountCell.textContent = '';
@@ -526,6 +575,7 @@ function statementText(result, meta = {}) {
   // copying is one gesture on any phone or browser. The button is a convenience on top of that path: when it
   // cannot reach the clipboard it selects the text and says so, rather than promising a copy it did not make.
   byId('statement').addEventListener('click', function () { this.select(); });
+  byId('message').addEventListener('click', function () { this.select(); });
   byId('copy').addEventListener('click', function () {
     var text = byId('statement').value;
     var done = function () { byId('copyMsg').textContent = 'Copied.'; };

@@ -94,9 +94,13 @@ footer{color:var(--muted);font-size:.85rem;margin-top:28px}
   <p class="sumcheck" id="sumcheck"></p>
 </div>
 
-<h2>Forward it</h2>
+<h2>The letter to send</h2>
+<p class="note">This is the whole letter. Every figure is written out in it, so the billing desk can check the numbers without opening this page.</p>
+<textarea id="message" readonly aria-label="The letter to the billing desk"></textarea>
+
+<h2>The statement, to keep</h2>
 <p class="note">The statement carries every line, every figure and the question to ask, so it makes sense without this page. Nothing has been sent anywhere.</p>
-<p class="note" id="copyHelp"><strong>Tap the box and the whole statement is selected; copy it.</strong> That path works on every phone and browser, whether or not the browser lets a page use the clipboard.</p>
+<p class="note" id="copyHelp"><strong>Tap a box and its whole text is selected; copy it.</strong> That path works on every phone and browser, whether or not the browser lets a page use the clipboard.</p>
 <textarea id="statement" readonly aria-label="The statement to forward"></textarea>
 <p><button type="button" class="ghost" id="copy">Copy it for me</button> <span class="note" id="copyMsg" role="status"></span></p>
 
@@ -115,7 +119,13 @@ footer{color:var(--muted);font-size:.85rem;margin-top:28px}
 (function () {
   var MAX_LINES = 40;
   var byId = function (id) { return document.getElementById(id); };
-  var state = { statement: '' };
+  var state = { statement: '', letter: '' };
+
+  function grow(box) {
+    if (!box) return;
+    box.style.height = 'auto';
+    box.style.height = (box.scrollHeight + 6) + 'px';
+  }
 
   function lineRow(index) {
     var wrap = document.createElement('div');
@@ -197,6 +207,7 @@ footer{color:var(--muted);font-size:.85rem;margin-top:28px}
       sumcheck.textContent = '';
       state.statement = '';
       byId('statement').value = '';
+      byId('message').value = '';
       return;
     }
 
@@ -250,6 +261,11 @@ footer{color:var(--muted);font-size:.85rem;margin-top:28px}
 
     state.statement = result.statement;
     byId('statement').value = result.statement;
+    state.letter = hbMessage(result, { hospital: byId('hospital').value.trim(), billRef: byId('billRef').value.trim() });
+    byId('message').value = state.letter;
+    // Both boxes grow to their content: a box that scrolls hides its last line on a phone, and the point of
+    // showing them is that the reader reads the whole thing once before sending it.
+    grow(byId('message')); grow(byId('statement'));
     Array.prototype.forEach.call(byId('lines').children, function (row) {
       var amountCell = row.querySelector('[data-role=amount]');
       if (amountCell) amountCell.textContent = '';
@@ -303,6 +319,7 @@ footer{color:var(--muted);font-size:.85rem;margin-top:28px}
   // copying is one gesture on any phone or browser. The button is a convenience on top of that path: when it
   // cannot reach the clipboard it selects the text and says so, rather than promising a copy it did not make.
   byId('statement').addEventListener('click', function () { this.select(); });
+  byId('message').addEventListener('click', function () { this.select(); });
   byId('copy').addEventListener('click', function () {
     var text = byId('statement').value;
     var done = function () { byId('copyMsg').textContent = 'Copied.'; };

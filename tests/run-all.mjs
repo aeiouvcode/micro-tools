@@ -40,6 +40,7 @@ const SUITES = [
   ['eb-letter.mjs', []],
   ['cc-letter.mjs', []],
   ['rd-letter.mjs', []],
+  ['hb-letter.mjs', []],
   ['rates-drift.mjs', []],
   ['gst-page.mjs', []],
   ['states.mjs', []],

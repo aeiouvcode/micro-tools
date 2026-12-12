@@ -173,7 +173,7 @@ export function checkBill(input = {}) {
       verdictText = `The charges come to ${formatMoney(netPaise, currency)}, which is ${amount(differencePaise, currency)} away from the ${formatMoney(printedPaise, currency)} the bill states. A difference inside one rupee is the bill's rounding, not a difference in the charge.`;
     } else {
       verdict = 'differs';
-      verdictText = `The charges come to ${formatMoney(netPaise, currency)}, which is ${amount(differencePaise, currency)} ${differencePaise > 0n ? 'above' : 'below'} the ${formatMoney(printedPaise, currency)} the bill states. That is larger than the bill's rounding, so one of these is on the bill and not in the charges above, or the other way round: a charge, a discount, the tax base, or the deposit.`;
+      verdictText = `The charges come to ${formatMoney(netPaise, currency)}, which is ${amount(differencePaise, currency)} ${differencePaise > 0n ? 'below' : 'above'} the ${formatMoney(printedPaise, currency)} the bill states. That is larger than the bill's rounding, so one of these is on the bill and not in the charges above, or the other way round: a charge, a discount, the tax base, or the deposit.`;
     }
   }
 
@@ -189,6 +189,39 @@ export function checkBill(input = {}) {
 }
 
 export const TOOL_URL = 'https://aeiouvcode.github.io/micro-tools/hospital-bill-check.html';
+
+/**
+ * The letter to the hospital's billing desk. The statement is the record; this is the message, and the desk
+ * has not seen the page, so every figure is written out in it. Both are built from the same result with the
+ * same formatter, so a figure cannot appear in the letter that the statement does not carry - the standing
+ * tenth prediction - and a difference is stated as a difference to be explained, never as an overcharge.
+ */
+export function hbMessage(result, meta = {}) {
+  if (!result || !result.ok || result.verdict === 'none') return '';
+  const c = result.currency || '\u20b9';
+  const out = [];
+  const bill = [meta.hospital, meta.billRef].filter(Boolean).join(', ');
+  out.push('Subject: the charges on my hospital bill' + (bill ? ' (' + bill + ')' : ''));
+  out.push('');
+  out.push('Hello,');
+  out.push('');
+  out.push('I have gone through the charges on my bill line by line, multiplying each quantity by its rate and applying the tax and the discount shown on it.');
+  out.push('');
+  out.push('The charges come to ' + formatMoney(result.subtotalPaise, c) + (result.taxPaise > 0n ? ', with tax of ' + formatMoney(result.taxPaise, c) : '') + (result.discountPaise > 0n ? ', less a discount of ' + formatMoney(result.discountPaise, c) : '') + (result.paidPaise > 0n ? ', less ' + formatMoney(result.paidPaise, c) + ' already paid' : '') + ', leaving ' + formatMoney(result.netPaise, c) + '.');
+  out.push('');
+  if (result.verdict === 'match') {
+    out.push('That is the figure the bill states, so the arithmetic on the bill holds as far as the rates on it go.');
+    out.push('');
+    out.push('Could you confirm that nothing further is outstanding on this bill?');
+  } else {
+    out.push('The bill states ' + formatMoney(result.printedPaise, c) + ', which is ' + formatMoney(result.differencePaise < 0n ? -result.differencePaise : result.differencePaise, c) + (result.differencePaise > 0n ? ' above' : ' below') + ' that figure.');
+    out.push('');
+    out.push('Could you tell me which line, discount, tax base or deposit accounts for the difference, so I can check it against the bill?');
+  }
+  out.push('');
+  out.push('Thank you,');
+  return out.join('\n');
+}
 
 /** The forwardable text: every line, every figure, and the question to ask, without the page. */
 export function statementText(result, meta = {}) {
