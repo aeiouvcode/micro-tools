@@ -88,7 +88,21 @@ result cards, in the place a reader looks for the answer, and states the gap in 
 computes FY 2025-26 (1 April 2025 to 31 March 2026) and does not cover FY 2026-27, the year that began
 on 1 April 2026. No figure is shown for FY 2026-27. That is the whole change, and it is live.
 
-**What is blocking the FY 2026-27 figure, recorded exactly.** The rates for tax year 2026-27 are set by
+**The blocker was resolved on 12 December 2026, from the statute itself.** The Income-tax Act, 2025 (Act 30
+of 2025) as published in the Gazette of India was reachable at
+`https://thc.nic.in/Central%20Governmental%20Acts/Income%20Tax%20Act,%202025.pdf` (a nic.in government
+domain; the department's own viewer returned no extractable text). Read from it:
+- **section 202(1)**, the new-regime table for a tax year: nil to ₹4,00,000; 5% to ₹8,00,000; 10% to
+  ₹12,00,000; 15% to ₹16,00,000; 20% to ₹20,00,000; 25% to ₹24,00,000; 30% above - the same seven slabs
+  this page computes;
+- **section 156**, the rebates: 100% of the tax or ₹12,500 up to ₹5,00,000 of total income, and 100% or
+  ₹60,000 up to ₹12,00,000 for income chargeable under section 202(1), with marginal relief above
+  ₹12,00,000 - the same two rebates this page computes, including the marginal-relief formula.
+So the page's new-regime arithmetic holds for FY 2026-27 unchanged, and its year line now says so with the
+citation. What is still unverified is the **old-regime** slab table for that year: it is not in section 202,
+and the page's old-regime column remains FY 2025-26 only, which the year line now states.
+
+**What was blocking it, kept because the next gap will be found the same way.** The rates for tax year 2026-27 are set by
 the Income-tax Act, 2025 (Act 30 of 2025, in force 1 April 2026) as amended by the Finance Act 2026, and
 the official text was not reachable from this sandbox:
 
