@@ -40,6 +40,7 @@ legend{font-weight:600;font-size:16px;padding:0 6px}
 .verdict.match{color:#1f5a33}
 .verdict.differs{color:#8d2b2b}
 .verdict.cannot-check{color:#8a4b12}
+.verdict.absent{color:#3d3d3d}
 .verdict-note{margin:0;color:var(--ink)}
 ul.lines{list-style:none;margin:16px 0 0;padding:0}
 ul.lines li{display:flex;gap:12px;align-items:baseline;justify-content:space-between;padding:11px 0;border-top:1px solid var(--line)}
@@ -51,6 +52,7 @@ ul.lines li .amt em{display:block;font-style:normal;font-size:.78rem;font-weight
 ul.lines li .amt em.match{color:var(--ok)}
 ul.lines li .amt em.differs{color:var(--warn)}
 ul.lines li .amt em.cannot-check{color:var(--muted)}
+.amt em.absent{color:var(--muted)}
 ul.lines li.total{border-top:2px solid var(--ink);margin-top:4px;padding-top:12px}
 .sumcheck{color:var(--muted);font-size:.92rem;margin:14px 0 0}
 .basis{color:var(--muted);font-size:.92rem;margin:8px 0 0}
@@ -121,6 +123,7 @@ footer{margin:34px 0 0;color:var(--muted);font-size:.88rem;border-top:1px solid 
         <label for="tdsMode">The rate the bank applied</label>
         <select id="tdsMode" aria-describedby="err-tdsMode">
           <option value="">Choose one</option>
+          <option value="absent">Not stated on my receipt</option>
           <option value="0">Nil, 0%</option>
           <option value="10">10%</option>
           <option value="20">20%</option>
@@ -348,7 +351,7 @@ footer{margin:34px 0 0;color:var(--muted);font-size:.88rem;border-top:1px solid 
       principalPaise: principal.minor,
       rateMicro: rateMicro,
       quarters: quarters,
-      tdsPct: tdsPct === null ? 0 : tdsPct,
+      tdsPct: tdsPct,
       creditedPaise: credited.minor,
       quotedInterestPaise: qInterest.minor,
       quotedTdsPaise: qTds.minor,
@@ -372,13 +375,13 @@ footer{margin:34px 0 0;color:var(--muted);font-size:.88rem;border-top:1px solid 
       var amt = document.createElement('span');
       amt.className = 'amt';
       amt.setAttribute('data-verdict', item.verdict);
-      amt.textContent = item.quotedPaise === null ? (item.recomputedPaise === null ? 'not checked' : 'not on the receipt') : formatMoney(item.quotedPaise, '₹');
+      amt.textContent = item.quotedPaise === null ? (item.verdict === 'absent' ? 'not on the receipt' : 'not checked') : formatMoney(item.quotedPaise, '₹');
       var em = document.createElement('em');
       em.className = item.verdict;
       // The amount alone leaves the reader guessing the sign, so the line says which side is higher.
       em.textContent = item.verdict === 'match' ? 'MATCH' : item.verdict === 'differs'
         ? 'DIFFERS ' + formatMoney(item.diffPaise < 0n ? -item.diffPaise : item.diffPaise, '₹') + (item.diffPaise > 0n ? ', credit higher' : ', credit lower')
-        : 'UNVERIFIED';
+        : item.verdict === 'absent' ? 'NOT STATED' : 'UNVERIFIED';
       amt.appendChild(em);
       li.appendChild(what);
       li.appendChild(amt);
@@ -395,7 +398,7 @@ footer{margin:34px 0 0;color:var(--muted);font-size:.88rem;border-top:1px solid 
     basisNote.textContent = '';
 
     if (result.refused) {
-      word.textContent = 'UNVERIFIED: this deposit cannot be checked from these terms';
+      word.textContent = 'UNVERIFIED: ' + reasons[0];
       word.className = 'verdict cannot-check';
       note.textContent = 'No figure is offered on any line, because a rebuilt value here would be a guess and a guess would put a difference on a credit that may be right.';
       reasons.forEach(function (reason) {
@@ -406,13 +409,28 @@ footer{margin:34px 0 0;color:var(--muted);font-size:.88rem;border-top:1px solid 
     } else {
       // Worst line, not the total: a receipt can state a figure that differs while the credited total still
       // lands on the arithmetic, and a total-only headline then reports a match over a DIFFERS line.
-      var order = { differs: 0, 'cannot-check': 1, match: 2 };
+      var order = { differs: 0, 'cannot-check': 1, absent: 2, match: 3 };
       // result.total is the maturity line itself, so concatenating it would name the credit twice.
       var all = result.lines;
       var worst = all.reduce(function (acc, item) { return order[item.verdict] < order[acc] ? item.verdict : acc; }, 'match');
       var differingLines = all.filter(function (item) { return item.verdict === 'differs'; });
       var otherLines = differingLines.filter(function (item) { return item.key !== 'maturity'; });
-      word.textContent = worst === 'match' ? 'MATCH: the credited value matches the arithmetic' : worst === 'differs' ? (result.total.verdict === 'differs' ? 'DIFFERS: the credited value differs from the arithmetic' : 'DIFFERS: a line on this receipt differs from the arithmetic') : 'UNVERIFIED: the credited value cannot be checked';
+      var unverifiable = all.filter(function (item) { return item.verdict === 'cannot-check'; });
+      var absentLines = all.filter(function (item) { return item.verdict === 'absent'; });
+      // A verdict with no noun in it tells the reader something is wrong and leaves them to hunt for it.
+      var namedUnverifiable = unverifiable.length === 0 ? ''
+        : unverifiable[0].label.toLowerCase() + (unverifiable.length > 1 ? ' and ' + (unverifiable.length - 1) + ' other line' + (unverifiable.length > 2 ? 's' : '') : '');
+      var absentClause = absentLines.length === 0 ? ''
+        : ' Not stated on the receipt: ' + absentLines.map(function (item) { return item.label.toLowerCase(); }).join(', ') + '.';
+      word.textContent = worst === 'match'
+        ? 'MATCH: the credited value matches the arithmetic'
+        : worst === 'differs'
+          ? (result.total.verdict === 'differs' ? 'DIFFERS: the credited value differs from the arithmetic' : 'DIFFERS: a line on this receipt differs from the arithmetic')
+          : result.taxAbsent
+            ? 'UNVERIFIED: tax at source is not stated, so the maturity value cannot be rebuilt'
+            : worst === 'absent'
+              ? 'MATCH on what the receipt states: ' + absentLines.map(function (item) { return item.label.toLowerCase(); }).join(', ') + ' not stated'
+              : 'UNVERIFIED: the ' + namedUnverifiable + ' cannot be checked from these terms';
       word.className = 'verdict ' + worst;
       if (worst === 'differs') {
         var d = result.total.diffPaise;
@@ -423,11 +441,18 @@ footer{margin:34px 0 0;color:var(--muted);font-size:.88rem;border-top:1px solid 
           ? 'The credit is ' + formatMoney(d < 0n ? -d : d, '₹') + ' ' + (d > 0n ? 'above' : 'below') + ' the maturity value these terms give.'
           : 'The credit itself agrees within one rupee.')
           + (named ? (otherLines.length === 1 ? ' The line that does not: ' : ' The lines that do not: ') + named + ' than the arithmetic.' : '');
+      } else if (result.taxAbsent) {
+        var implied = result.impliedTaxPaise;
+        note.textContent = 'The credit implies tax of ' + formatMoney(implied < 0n ? -implied : implied, '₹') + ' ('
+          + (result.impliedShare === null ? 'no share of the interest' : result.impliedShare.toFixed(2) + '% of the interest')
+          + '). Name the rate on the receipt, or choose nil, and the maturity line can be rebuilt.';
       } else {
-        note.textContent = 'The credit agrees with these terms within one rupee.';
+        note.textContent = 'The credit agrees with these terms within one rupee.' + absentClause;
       }
       var sum = result.sumCheck;
-      byId('sumcheck').textContent = 'Principal plus interest less tax comes to ' + formatMoney(sum.componentSumPaise, '₹') + ', and the receipt says ' + formatMoney(sum.quotedTotalPaise, '₹') + ': ' + (sum.verdict === 'match' ? 'they agree within one rupee.' : 'they differ by ' + formatMoney(sum.diffPaise < 0n ? -sum.diffPaise : sum.diffPaise, '₹') + '.');
+      byId('sumcheck').textContent = sum.componentSumPaise === null
+        ? 'Principal plus interest less tax cannot be added up while the rate at source is not stated.'
+        : 'Principal plus interest less tax comes to ' + formatMoney(sum.componentSumPaise, '₹') + ', and the receipt says ' + formatMoney(sum.quotedTotalPaise, '₹') + ': ' + (sum.verdict === 'match' ? 'they agree within one rupee.' : 'they differ by ' + formatMoney(sum.diffPaise < 0n ? -sum.diffPaise : sum.diffPaise, '₹') + '.');
       var gap = result.basis.atMaturityPaise - result.basis.perQuarterPaise;
       basisNote.textContent = 'Rounded every quarter: ' + formatMoney(result.basis.perQuarterPaise, '₹') + '. Rounded only at maturity: ' + formatMoney(result.basis.atMaturityPaise, '₹') + '. The two conventions differ by ' + formatMoney(gap < 0n ? -gap : gap, '₹') + ' on these terms.';
 
@@ -448,7 +473,7 @@ footer{margin:34px 0 0;color:var(--muted);font-size:.88rem;border-top:1px solid 
     if (depositDate !== '' && depositDay !== null) {
       datesLine = 'Deposited ' + monthLabel(depositDate) + ', matures ' + monthLabel(addMonths(depositDate, term.value)) + '.';
     }
-    var tdsLabel = mode === 'custom' ? (tdsPct + '% of the interest, the rate you gave') : mode === '' || mode === 'amount' ? '' : (tdsPct + '% of the interest');
+    var tdsLabel = mode === 'absent' ? 'not stated on the receipt' : mode === 'custom' ? (tdsPct + '% of the interest, the rate you gave') : mode === '' || mode === 'amount' ? '' : (tdsPct + '% of the interest');
 
     state.text = statementText(result, { terms: termsLine, dates: datesLine, tdsLabel: tdsLabel });
     byId('statement').textContent = state.text;

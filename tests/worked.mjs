@@ -101,6 +101,32 @@ const runCase = async (c) => {
       el.dispatchEvent(new Event('input', { bubbles: true }));
       el.dispatchEvent(new Event('change', { bubbles: true }));
     }
+    if (spec.rows) {
+      // Pages that build their own rows: click the page's own add button once per row, then type
+      // into the row the page just created. Hand-building the DOM would test a page nobody sees.
+      for (const group of spec.rows) {
+        const add = document.getElementById(group.add);
+        const host = document.getElementById(group.host);
+        if (!add || !host) return { error: 'no row host or add button: ' + group.host + '/' + group.add };
+        // Some pages seed their own rows before the reader types anything (the electricity check seeds
+        // three slab rows and one other charge). Fill the rows that exist first and click the page's own
+        // add button only when a case needs more rows than the page has, so a seeded row is overwritten
+        // rather than left empty above the rows this case fills.
+        let index = 0;
+        for (const values of group.values) {
+          while (host.children.length <= index) add.click();
+          const row = host.children[index];
+          index += 1;
+          const inputs = row ? row.querySelectorAll('input') : [];
+          if (inputs.length < values.length) return { error: group.host + ': the page built ' + inputs.length + ' inputs for ' + values.length + ' values' };
+          values.forEach((value, position) => {
+            inputs[position].value = value;
+            inputs[position].dispatchEvent(new Event('input', { bubbles: true }));
+            inputs[position].dispatchEvent(new Event('change', { bubbles: true }));
+          });
+        }
+      }
+    }
     if (spec.clickText) {
       const target = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === spec.clickText);
       if (target) target.click();

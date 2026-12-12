@@ -70,6 +70,35 @@ export function checkDeposit(input) {
   }
 
   const perQuarter = valuePerQuarter(principalPaise, rateMicro, quarters);
+  const interestAtMaturity = perQuarter - principalPaise;
+  if (tdsPct === null) {
+    // The rate at source was declared absent rather than given. Nothing is assumed: the interest is
+    // still rebuilt, and the credit is read backwards to say what tax it implies.
+    const impliedTax = principalPaise + interestAtMaturity - creditedPaise;
+    const share = interestAtMaturity > 0n ? Number((impliedTax * 10000n) / interestAtMaturity) / 100 : null;
+    const named = impliedTax <= TOLERANCE_PAISE ? 'nil'
+      : share === null ? 'a share of the interest'
+      : Math.abs(share - 10) <= 0.1 ? '10% of the interest'
+      : Math.abs(share - 20) <= 0.1 ? '20% of the interest'
+      : 'no rate this page knows (' + share.toFixed(2) + '% of the interest)';
+    const interestDiff = quotedInterestPaise === null ? null : quotedInterestPaise - interestAtMaturity;
+    const linesAbsent = [
+      { key: 'principal', label: 'Principal', quotedPaise: principalPaise, recomputedPaise: principalPaise, diffPaise: 0n, verdict: 'match', note: 'The amount deposited.' },
+      { key: 'interest', label: 'Interest to maturity', quotedPaise: quotedInterestPaise, recomputedPaise: interestAtMaturity, diffPaise: interestDiff, verdict: quotedInterestPaise === null ? 'absent' : verdictFor(interestDiff), note: `${quarters} quarters, interest rounded to the paise each quarter.` },
+      { key: 'tds', label: 'Tax deducted at source', quotedPaise: quotedTdsPaise, recomputedPaise: null, diffPaise: null, verdict: quotedTdsPaise === null ? 'absent' : verdictFor(quotedTdsPaise - impliedTax), note: 'The rate at source is not on the receipt, so the page does not assume one.' },
+      { key: 'maturity', label: 'Maturity value', quotedPaise: creditedPaise, recomputedPaise: principalPaise + interestAtMaturity - impliedTax, diffPaise: 0n, verdict: 'cannot-check', note: 'The credit implies tax of ' + amount(impliedTax) + ', which is ' + named + '.' },
+    ];
+    return {
+      ok: true, refused: false, reasons: [], taxAbsent: true, impliedTaxPaise: impliedTax, impliedShare: share,
+      lines: linesAbsent,
+      total: linesAbsent[3],
+      sumCheck: { componentSumPaise: null, quotedTotalPaise: creditedPaise, diffPaise: null, verdict: 'cannot-check' },
+      basis: { perQuarterPaise: perQuarter, atMaturityPaise: valueAtMaturityOnly(principalPaise, rateMicro, quarters) },
+      interestPaise: interestAtMaturity,
+      tdsPaise: null,
+      maturityPaise: null,
+    };
+  }
   const atMaturity = valueAtMaturityOnly(principalPaise, rateMicro, quarters);
   const interest = perQuarter - principalPaise;
   const tax = tdsPaise(interest, tdsPct);
@@ -77,7 +106,9 @@ export function checkDeposit(input) {
 
   const line = (key, label, quoted, recomputed, note) => {
     const diff = quoted === null || recomputed === null ? null : quoted - recomputed;
-    return { key, label, quotedPaise: quoted, recomputedPaise: recomputed, diffPaise: diff, verdict: verdictFor(diff), note: note || '' };
+    // A line the document did not state is an absence, not a verdict: it has no figure to disagree with.
+    const verdict = quoted === null && recomputed !== null ? 'absent' : verdictFor(diff);
+    return { key, label, quotedPaise: quoted, recomputedPaise: recomputed, diffPaise: diff, verdict, note: note || '' };
   };
 
   const lines = [
@@ -127,10 +158,16 @@ export function statementText(result, meta = {}) {
   } else {
     for (const item of result.lines) {
       if (item.quotedPaise === null) {
-        out.push(`${item.label}: not shown on the receipt; the arithmetic gives ${formatMoney(item.recomputedPaise, '₹')}`);
+        out.push(item.recomputedPaise === null
+          ? `${item.label}: not stated on the receipt, and not assumed`
+          : `${item.label}: not shown on the receipt; the arithmetic gives ${formatMoney(item.recomputedPaise, '₹')}`);
         continue;
       }
-      const verdict = item.verdict === 'match' ? 'MATCH' : item.verdict === 'differs' ? 'DIFFERS ' + amount(item.diffPaise) : 'UNVERIFIED';
+      if (item.verdict === 'cannot-check' && result.taxAbsent) {
+        out.push(`${item.label}: not rebuilt. ${item.note}`);
+        continue;
+      }
+      const verdict = item.verdict === 'match' ? 'MATCH' : item.verdict === 'differs' ? 'DIFFERS ' + amount(item.diffPaise) : item.verdict === 'absent' ? 'NOT STATED' : 'UNVERIFIED';
       out.push(`${item.label}: receipt ${formatMoney(item.quotedPaise, '₹')}, arithmetic ${formatMoney(item.recomputedPaise, '₹')}, ${verdict}`);
     }
     out.push('');

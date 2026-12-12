@@ -12,6 +12,13 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const SUITES = [
   ['worked.mjs', []],
+  ['probe-calculators.mjs', []],
+  ['probe-calculators.mjs', ['--control'], 'probe control'],
+  ['index-cards.mjs', []],
+  ['nav.mjs', ['--check'], 'nav --check'],
+  ['build.mjs', ['--check'], 'build --check (move-out)'],
+  ['build-cc.mjs', ['--check'], 'build-cc --check (credit card)'],
+  ['build-dm.mjs', ['--check'], 'build-dm --check (deposit maturity)'],
   ['worked.mjs', ['--selftest'], 'oracle selftest'],
   ['rates-drift.mjs', []],
   ['gst-page.mjs', []],

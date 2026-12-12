@@ -1,6 +1,29 @@
-# How a bundle leaves this clone
+# How work leaves this clone
 
 Rules that came from a mistake, kept here so they outlive the unit that made them.
+
+## A lane's report is not a deliverable until the bytes are on the remote and read back from it
+
+Written 12 December 2026, after a session reported SESSION DONE with a bundle path, a sha256 and a tip
+commit, and the sandbox that held the bundle was gone before anything pushed it. Every fact in that
+report was true except the one that mattered: the work had never left the machine it was written on.
+A sha256 of a file that no longer exists is worse than no report, because it reads like proof.
+
+So the order is fixed, and it is the same order every time:
+
+1. commit in the clone;
+2. push to the remote;
+3. fetch the remote tip back and confirm it is the commit you just made;
+4. fetch the served URL and compare its bytes with the tree, per page that changed;
+5. only then write the report, and have it state the REMOTE tip and the served hashes, not the local
+   tip and an expectation.
+
+If any of 2 to 4 fails, the report says that instead, in its first line, and the work is described as
+unpushed. A bundle is a fallback for a machine with no push access, not the normal route: it is a file
+on a filesystem that may not outlive the run, and it asserts a history that a receiver then has to
+replay. The bundle sections below still describe how to make one, and they are worth reading for the
+ancestry and naming discipline, but they are no longer the default way work leaves here.
+
 
 ## Cut from origin/main after a fetch, and name the commit it lands on
 

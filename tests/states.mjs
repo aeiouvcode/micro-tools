@@ -8,8 +8,14 @@
 // Rendering only: whether each state is reachable from real inputs is proven by each page's
 // crosscheck and page gates, which drive the engine. This measures ink, ground, size and overflow.
 import puppeteer from 'puppeteer-core';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const R = '/tmp/fix/relay/';
+// The pages are read from this clone, resolved from this file's own location. The path used to be a
+// literal pointing at the machine the harness was written on, so the gate passed there and could not
+// find a page anywhere else - a gate that only runs on its author's disk is not a gate.
+const here = dirname(fileURLToPath(import.meta.url));
+const R = join(here, '..') + '/';
 const WIDTHS = [320, 360, 390, 412];
 
 // The longest string the engine can put in each state, taken from the templates' own literals.

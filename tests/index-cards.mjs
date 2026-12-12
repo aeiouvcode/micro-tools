@@ -1,15 +1,19 @@
-// The front door: every card's RENDERED title, not its source.
+// The front door: every card's and every plain-list entry's RENDERED text, not its source.
 //
 // Run:  node tests/index-cards.mjs
 // Needs puppeteer-core and a Chrome binary.
 //
-// Why rendered text: two cards carried a double-escaped ampersand and displayed the literal
-// characters "&amp;" to every reader. The source looked plausible, so a source-level assertion
-// would have passed on it exactly as it passes on the fixed version. This reads textContent.
+// Why rendered text: two cards once carried a double-escaped ampersand and displayed the literal
+// characters "&amp;" to every reader. The source looked plausible, so a source-level assertion would
+// have passed on it exactly as it passes on the fixed version. This reads textContent.
 //
-// The titles below are pinned on purpose. Changing a card's wording now means changing this
-// file in the same commit, which is the point: the table is the record of what the front door
-// is supposed to say, reviewed against a screenshot rather than copied out of the page.
+// The labels below are pinned on purpose. Changing a name on the front door now means changing this
+// file in the same commit, which is the point: the table is the record of what the front door is
+// supposed to say, reviewed against the page rather than copied out of it.
+//
+// Two lists, because the front door has two jobs. The nine cards are the product: pages that take a
+// document you were sent and check it. The plain list is everything else: utilities that are useful
+// and are not the reason someone comes back.
 import { readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,51 +24,54 @@ const root = join(here, '..');
 const PAGE = 'file://' + join(root, 'index.html');
 const CHROME = process.env.CHROME_BIN || '/usr/bin/google-chrome';
 
-const EXPECTED = [
-  ['age-calculator.html', 'Age Calculator'],
-  ['base64-tool.html', 'Base64 Encode & Decode'],
-  ['bmi-calculator.html', 'BMI Calculator'],
-  ['check-digit.html', 'Check digit calculator'],
-  ['compound-interest.html', 'Compound Interest Calculator'],
-  ['credit-card-interest-check.html', 'Credit card interest check'],
-  ['cron-next-runs.html', 'Cron next-run parser'],
-  ['deposit-maturity-check.html', 'Deposit maturity check'],
-  ['csv-money-reconciliation.html', 'CSV money reconciliation'],
-  ['emi-calculator.html', 'EMI Calculator'],
-  ['emi-prepayment.html', 'EMI prepayment calculator'],
-  ['full-and-final-settlement.html', 'Full and final settlement statement'],
-  ['household-split.html', 'Household split statement'],
-  ['payslip-deduction-check.html', 'Payslip deduction check'],
-  ['electricity-bill-check.html', 'Electricity bill check'],
-  ['gst-calculator.html', 'GST Calculator'],
-  ['hra-exemption.html', 'HRA exemption calculator'],
-  ['in-hand-salary-manual.html', 'In-hand salary calculator'],
-  ['india-income-tax-ay2026-27.html', 'Income tax: AY 2026-27'],
-  ['json-formatter.html', 'JSON Formatter & Validator'],
-  ['json-pointer.html', 'JSON Pointer resolver'],
-  ['json-schema-validator.html', 'JSON Schema validator'],
-  ['loan-effective-rate.html', 'Loan effective-rate calculator'],
-  ['loan-payoff-quote-check.html', 'Loan payoff quote check'],
-  ['move-out-settlement.html', 'Move-out settlement statement'],
-  ['myers-diff.html', 'Myers text diff'],
-  ['password-generator.html', 'Password Generator'],
-  ['percentage-calculator.html', 'Percentage Calculator'],
-  ['recurring-deposit-maturity-check.html', 'Recurring deposit maturity check'],
-  ['rent-proration.html', 'Rent proration calculator'],
-  ['sip-calculator.html', 'SIP Calculator'],
-  ['swp-planner.html', 'SWP withdrawal planner'],
-  ['unit-converter.html', 'Unit Converter'],
-  ['word-counter.html', 'Word Counter'],
-  ['working-days-custom.html', 'Working days calculator'],
-  ['xirr-cagr.html', 'XIRR & CAGR calculator'],
+// The nine, in the order they appear, with the document each one takes.
+const CARDS = [
+  ['credit-card-interest-check.html', 'Credit card interest check', 'Credit card statement'],
+  ['deposit-maturity-check.html', 'Deposit maturity check', 'Fixed deposit receipt'],
+  ['payslip-deduction-check.html', 'Payslip deduction check', 'The payslip your employer sent'],
+  ['electricity-bill-check.html', 'Electricity bill check', 'The bill your electricity company sent'],
+  ['loan-payoff-quote-check.html', 'Loan payoff quote check', 'Foreclosure quote'],
+  ['recurring-deposit-maturity-check.html', 'Recurring deposit maturity check', 'Recurring deposit passbook'],
+  ['full-and-final-settlement.html', 'Full and final settlement statement', 'Full and final settlement letter'],
+  ['move-out-settlement.html', 'Move-out settlement statement', 'Move-out statement from a landlord'],
+  ['csv-money-reconciliation.html', 'CSV money reconciliation', 'Two money exports, as CSV'],
 ];
 
-// Pages that exist in the repository but are not on the front door. Not a silent allow-list:
-// the harness prints each one, and fails if one of them ever gains a card without this list
-// being updated, so the exception cannot rot.
-// fleet.html is the fleet index: a page of the fifty-nine sites, generated by another lane's generator,
-// which links to this suite rather than being a tool in it. It carries its own footer and its own card
-// set, so it is named here rather than carded.
+// The plain list, in the order it appears.
+const PLAIN = [
+  ['compound-interest.html', 'Compound Interest Calculator'],
+  ['emi-calculator.html', 'EMI Calculator'],
+  ['emi-prepayment.html', 'EMI prepayment calculator'],
+  ['loan-effective-rate.html', 'Loan effective-rate calculator'],
+  ['sip-calculator.html', 'SIP Calculator'],
+  ['swp-planner.html', 'SWP withdrawal planner'],
+  ['xirr-cagr.html', 'XIRR & CAGR calculator'],
+  ['in-hand-salary-manual.html', 'In-hand salary calculator'],
+  ['hra-exemption.html', 'HRA exemption calculator'],
+  ['india-income-tax-ay2026-27.html', 'Income tax: FY 2025-26 (AY 2026-27)'],
+  ['gst-calculator.html', 'GST Calculator'],
+  ['household-split.html', 'Household split statement'],
+  ['rent-proration.html', 'Rent proration calculator'],
+  ['json-formatter.html', 'JSON Formatter & Validator'],
+  ['json-pointer.html', 'JSON Pointer resolver'],
+  ['json-schema-validator.html', 'JSON Schema validator (2020-12 subset)'],
+  ['base64-tool.html', 'Base64 Encode & Decode'],
+  ['myers-diff.html', 'Myers text diff'],
+  ['word-counter.html', 'Word Counter'],
+  ['age-calculator.html', 'Age Calculator'],
+  ['working-days-custom.html', 'Working days calculator'],
+  ['cron-next-runs.html', 'Cron next-run preview'],
+  ['bmi-calculator.html', 'BMI Calculator'],
+  ['percentage-calculator.html', 'Percentage Calculator'],
+  ['unit-converter.html', 'Unit Converter'],
+  ['check-digit.html', 'Check digit calculator'],
+  ['password-generator.html', 'Password Generator'],
+];
+
+// Pages that exist in the repository but are not on the front door. Not a silent allow-list: the
+// harness prints each one, and fails if one of them ever gains an entry without this list being
+// updated, so the exception cannot rot. fleet.html is the fleet index, a page of the other sites,
+// generated by its own generator, which links to this suite rather than being a tool in it.
 const KNOWN_UNLISTED = ['fleet.html'];
 
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new', args: ['--no-sandbox', '--disable-gpu'] });
@@ -78,86 +85,110 @@ const check = (name, ok, detail) => {
 
 await page.setViewport({ width: 393, height: 900 });
 await page.goto(PAGE, { waitUntil: 'load' });
-const cards = await page.evaluate(() => Array.from(document.querySelectorAll('a.card')).map((a) => {
-  const rect = a.getBoundingClientRect();
-  const style = getComputedStyle(a);
-  return {
-    href: a.getAttribute('href'),
-    title: (a.querySelector('strong') || {}).textContent || '',
-    text: a.textContent.replace(/\s+/g, ' ').trim(),
-    display: style.display,
-    width: Math.round(rect.width),
-    height: Math.round(rect.height),
-  };
-}));
 
-check('30 cards on the front door', cards.length === EXPECTED.length, { got: cards.length, want: EXPECTED.length });
+const read = await page.evaluate(() => {
+  const sections = [...document.querySelectorAll('section.cat')].map((section) => ({
+    id: section.id,
+    heading: section.querySelector('h2') ? section.querySelector('h2').textContent.trim() : '',
+    cards: [...section.querySelectorAll('a.card')].map((a) => {
+      const rect = a.getBoundingClientRect();
+      const style = getComputedStyle(a);
+      const span = a.querySelector('span');
+      return {
+        href: a.getAttribute('href'),
+        title: (a.querySelector('strong') || {}).textContent || '',
+        text: a.textContent.replace(/\s+/g, ' ').trim(),
+        description: span ? span.textContent.replace(/\s+/g, ' ').trim() : '',
+        display: style.display,
+        width: Math.round(rect.width),
+        height: Math.round(rect.height),
+      };
+    }),
+    plain: [...section.querySelectorAll('ul.plain li a')].map((a) => {
+      const rect = a.getBoundingClientRect();
+      return {
+        href: a.getAttribute('href'),
+        text: a.textContent.replace(/\s+/g, ' ').trim(),
+        height: Math.round(rect.height),
+        font: parseFloat(getComputedStyle(a).fontSize),
+      };
+    }),
+  }));
+  return { sections, intro: (document.querySelector('main > p') || {}).textContent || '' };
+});
 
-const hrefs = cards.map((card) => card.href);
-// The front door is grouped into categories now, so the order that matters is: the same set of
-// cards, alphabetical inside each category, and every category non-empty.
-check('every expected card is on the front door and no other', [...hrefs].sort().join() === EXPECTED.map(([href]) => href).sort().join(), { got: hrefs.length, want: EXPECTED.length });
-const groups = await page.evaluate(() => [...document.querySelectorAll('section.cat')].map((section) => ({
-  heading: section.querySelector('h2') ? section.querySelector('h2').textContent.trim() : '',
-  hrefs: [...section.querySelectorAll('.card')].map((card) => card.getAttribute('href')),
-})));
-check('the front door has five non-empty categories', groups.length === 5 && groups.every((group) => group.hrefs.length > 0), groups.map((group) => [group.heading, group.hrefs.length]));
-// Order inside a category is curated for adjacency (EMI, then prepayment, then the payoff check),
-// so the assertion is the category order and the heading text, not alphabetical order.
-check('the five categories appear in a fixed order', groups.map((g) => g.heading).join('|') === 'Money and loans|Pay, tax and settlements|Text and code|Dates and time|Everyday', groups.map((g) => g.heading));
+const checkSection = read.sections.find((s) => s.id === 'cat-check-the-document-you-were-sent');
+const otherSection = read.sections.find((s) => s.id === 'cat-other-tools');
+check('the front door has the check section and the other-tools section', Boolean(checkSection && otherSection), read.sections.map((s) => s.id));
+if (!checkSection || !otherSection) {
+  await browser.close();
+  console.log(`\n${fails} index checks failed`);
+  process.exit(1);
+}
 
-for (const [href, title] of EXPECTED) {
-  const card = cards.find((c) => c.href === href);
-  if (!card) { check(`card ${href} exists`, false, 'missing'); continue; }
+check('the check section is headed "Check the document you were sent"', checkSection.heading === 'Check the document you were sent', checkSection.heading);
+check('the other section is headed "Other tools"', otherSection.heading === 'Other tools', otherSection.heading);
+check('the intro sentence is present', /take a payslip, a statement, a bill or a settlement letter and check it against its own arithmetic/.test(read.intro), read.intro.slice(0, 80));
+
+check(`exactly ${CARDS.length} cards`, checkSection.cards.length === CARDS.length, { got: checkSection.cards.length, want: CARDS.length });
+check(`exactly ${PLAIN.length} plain-list entries`, otherSection.plain.length === PLAIN.length, { got: otherSection.plain.length, want: PLAIN.length });
+
+for (const [index, [href, title, description]] of CARDS.entries()) {
+  const card = checkSection.cards[index];
+  if (!card) { check(`card ${index + 1} (${href})`, false, 'missing'); continue; }
+  check(`card ${index + 1} is ${href}`, card.href === href, { got: card.href, want: href });
   check(`${href} renders its intended title`, card.title === title, { got: card.title, want: title });
+  check(`${href} names the document it takes`, card.description === description, { got: card.description, want: description });
+  check(`${href} is rendered with a size`, card.display !== 'none' && card.width > 0 && card.height > 0, { width: card.width, height: card.height });
+}
+
+for (const [index, [href, label]] of PLAIN.entries()) {
+  const item = otherSection.plain[index];
+  if (!item) { check(`plain entry ${index + 1} (${href})`, false, 'missing'); continue; }
+  check(`plain entry ${index + 1} is ${href}`, item.href === href, { got: item.href, want: href });
+  check(`${href} is listed as "${label}"`, item.text === label, { got: item.text, want: label });
+  check(`${href} is rendered at a tappable size`, item.height >= 18 && item.font >= 14, { height: item.height, font: item.font });
 }
 
 const entityPattern = /&(amp|lt|gt|quot|#\d+|#x[0-9a-f]+);/i;
-const withEntities = cards.filter((card) => entityPattern.test(card.text)).map((card) => ({ href: card.href, text: card.text.slice(0, 60) }));
-check('no card renders a literal entity sequence', withEntities.length === 0, withEntities);
+const withEntities = [...checkSection.cards.map((c) => c.text), ...otherSection.plain.map((p) => p.text)].filter((text) => entityPattern.test(text));
+check('no entry renders a literal entity sequence', withEntities.length === 0, withEntities.slice(0, 5));
 
-const broken = cards.filter((card) => card.display === 'none' || card.width === 0 || card.height === 0 || card.title.trim() === '' || card.text.length <= card.title.length);
-check('every card is rendered with a title and a description', broken.length === 0, broken.map((c) => c.href));
-
-const missingTarget = EXPECTED.map(([href]) => href).filter((href) => !existsSync(join(root, href)));
-check('every card points at a page that exists', missingTarget.length === 0, missingTarget);
+const allHrefs = [...checkSection.cards.map((c) => c.href), ...otherSection.plain.map((p) => p.href)];
+check('no page is listed twice', new Set(allHrefs).size === allHrefs.length, allHrefs.filter((h, i) => allHrefs.indexOf(h) !== i));
+const missingTarget = allHrefs.filter((href) => !existsSync(join(root, href)));
+check('every entry points at a page that exists', missingTarget.length === 0, missingTarget);
 
 const rootPages = readdirSync(root).filter((name) => name.endsWith('.html') && name !== 'index.html').sort();
-const carded = new Set(hrefs);
-const uncarded = rootPages.filter((name) => !carded.has(name));
-const unexpected = uncarded.filter((name) => !KNOWN_UNLISTED.includes(name));
+const listed = new Set(allHrefs);
+const unlisted = rootPages.filter((name) => !listed.has(name));
+const unexpected = unlisted.filter((name) => !KNOWN_UNLISTED.includes(name));
 check('no page is missing from the front door without being named here', unexpected.length === 0, unexpected);
-const staleException = KNOWN_UNLISTED.filter((name) => carded.has(name) || !rootPages.includes(name));
+const staleException = KNOWN_UNLISTED.filter((name) => listed.has(name) || !rootPages.includes(name));
 check('the unlisted list still describes the repository', staleException.length === 0, staleException);
-if (uncarded.length) console.log(`note: in the repository, not on the front door: ${uncarded.join(', ')} - needs the owner's decision`);
+if (unlisted.length) console.log(`note: in the repository, not on the front door: ${unlisted.join(', ')} - needs the owner's decision`);
 
-// The phone layout, where every description was clipped to one line mid-phrase. The review measured
-// "with upfro..." and "with yearly to..." on the front door of the money tools; these three checks
-// are the ones that can say it again.
+// The phone layout, where a card description was once clipped mid-phrase ("with upfro..."). These
+// checks are the ones that can say it again.
 await page.setViewport({ width: 412, height: 915 });
 await page.goto(PAGE, { waitUntil: 'load' });
-const bodyText = await page.evaluate(() => [...document.querySelectorAll('.card')].map((card) => {
-  const span = card.querySelector('span');
+const phone = await page.evaluate(() => [...document.querySelectorAll('a.card span')].map((span) => {
   const cs = getComputedStyle(span);
   const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.4;
   const text = span.textContent.trim().replace(/\s+/g, ' ');
   const lines = Math.max(1, Math.round(span.clientHeight / lh));
   return {
-    href: card.getAttribute('href'),
+    href: span.closest('a').getAttribute('href'),
     font: parseFloat(cs.fontSize),
     chars: text.length,
     lines,
     charsPerLine: Math.round(text.length / lines),
     clipped: span.scrollHeight > span.clientHeight + 1,
-    clamp: cs.webkitLineClamp,
   };
 }));
-const tooSmall = bodyText.filter((c) => c.font < 14);
-check('no card description is set below 14px at 412', tooSmall.length === 0, tooSmall.map((c) => [c.href, c.font]));
-const clippedCards = bodyText.filter((c) => c.clipped);
-check('no card description is clipped at 412', clippedCards.length === 0, clippedCards.map((c) => [c.href, c.chars, c.lines]));
-const denseCards = bodyText.filter((c) => c.charsPerLine > 70);
-check('no card description line exceeds 70 characters at 412', denseCards.length === 0, denseCards.map((c) => [c.href, c.charsPerLine]));
+check('no card description is set below 14px at 412', phone.every((c) => c.font >= 14), phone.filter((c) => c.font < 14).map((c) => [c.href, c.font]));
+check('no card description is clipped at 412', phone.every((c) => !c.clipped), phone.filter((c) => c.clipped).map((c) => [c.href, c.chars, c.lines]));
+check('no card description line exceeds 70 characters at 412', phone.every((c) => c.charsPerLine <= 70), phone.filter((c) => c.charsPerLine > 70).map((c) => [c.href, c.charsPerLine]));
 
 for (const width of [320, 393, 900]) {
   await page.setViewport({ width, height: 900 });
@@ -167,5 +198,5 @@ for (const width of [320, 393, 900]) {
 }
 
 await browser.close();
-console.log(fails === 0 ? `\nall index checks passed (${cards.length} cards)` : `\n${fails} index checks failed`);
+console.log(fails === 0 ? `\nall index checks passed (${CARDS.length} cards, ${PLAIN.length} in the plain list)` : `\n${fails} index checks failed`);
 process.exit(fails === 0 ? 0 : 1);

@@ -35,6 +35,7 @@ button.small{min-height:44px;padding:8px 12px;font-size:16px}
 .verdict{display:inline-block;border-radius:8px;padding:2px 8px;font-size:16px;font-weight:700;letter-spacing:.01em}
 .v-differs{background:#f7e4e2;color:var(--bad)}
 .v-cannot{background:#f8eeda;color:var(--warn)}
+.v-absent{background:#f2f2f2;color:#3d3d3d}
 .v-match{background:#e2f0e6;color:#1f5a33}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 16px}
 .headline{font-size:.95rem;font-weight:700;line-height:1.45;margin:0 0 4px}
@@ -50,7 +51,8 @@ table{border-collapse:collapse;width:100%;font-size:16px;table-layout:fixed}
 #lines th,#lines td{box-sizing:border-box}
 #lines th:nth-child(1){width:28%}#lines th:nth-child(2){width:26%}#lines th:nth-child(3){width:23%}#lines th:nth-child(4){width:23%}
 #lines tr.vrow>td:first-child{border-left:3px solid transparent}
-#lines tr.vrow.v-match>td:first-child{border-left-color:#1f5a33}
+#lines tr.vrow.v-absent>td:first-child{border-left-color:#8a8a8a}
+.v-match>td:first-child{border-left-color:#1f5a33}
 #lines tr.vrow.v-differs>td:first-child{border-left-color:#8d2b2b}
 #lines tr.vrow.v-cannot>td:first-child{border-left-color:#8a4b12}
 #lines tr.vband>td{padding:5px 6px 11px 8px;border-left:3px solid transparent;text-align:left}
@@ -272,6 +274,18 @@ ul{padding-left:20px}
     var perB = computeInterest(Object.assign({}, opts, { convention: b.convention, allocation: 'oldest' }));
     var per = perA;
 
+    // The statement's own total, when it is stated, settles which day-count the issuer used. A line
+    // whose figure sits between the two readings is then no longer an open question: it is measured
+    // against the reading the total picked, and a disagreement is a finding about the statement.
+    var chargedTotalValue = chargedTotalRaw === '' ? null : parseFloat(chargedTotalRaw);
+    if (chargedTotalValue !== null && !(chargedTotalValue >= 0)) return fail('The interest the statement charged must be zero or more.');
+    var settled = null;
+    if (chargedTotalValue !== null && !isNaN(chargedTotalValue)) {
+      var gapA = Math.abs(a.total - chargedTotalValue), gapB = Math.abs(b.total - chargedTotalValue);
+      if (gapA <= 1 && gapA <= gapB) settled = 'a';
+      else if (gapB <= 1) settled = 'b';
+    }
+
     var verdicts = [];
     var tbody = document.querySelector('#lines tbody');
     tbody.innerHTML = '';
@@ -287,9 +301,13 @@ ul{padding-left:20px}
       var computed = r.kind === 'purchase' ? (lineA ? lineA.interest : 0) : 0;
       var lineLow = lineA && lineB ? Math.min(lineA.interest, lineB.interest) : computed;
       var lineHigh = lineA && lineB ? Math.max(lineA.interest, lineB.interest) : computed;
+      if (settled) {
+        var settledLine = settled === 'a' ? lineA : lineB;
+        if (settledLine) { lineLow = settledLine.interest; lineHigh = settledLine.interest; computed = settledLine.interest; }
+      }
       var verdict, label;
       if (r.kind === 'charge') {
-        if (r.charged === null) { verdict = 'cannot'; label = 'UNVERIFIED: no figure entered'; }
+        if (r.charged === null) { verdict = 'absent'; label = 'NOT STATED'; }
         else if (r.charged <= 0.01) { verdict = 'match'; label = 'MATCH: not charged'; }
         else { verdict = 'differs'; label = 'DIFFERS: a charge was charged interest'; }
       } else if (r.kind !== 'purchase') {
@@ -297,7 +315,7 @@ ul{padding-left:20px}
       } else if (r.charged === null) {
         // nothing was charged and nothing was due: a match, not a line nobody can check
         if (lineHigh <= 0.01) { verdict = 'match'; label = 'MATCH: nothing to charge'; }
-        else { verdict = 'cannot'; label = 'UNVERIFIED: no figure entered'; }
+        else { verdict = 'absent'; label = 'NOT STATED'; }
       } else if (Math.abs(lineLow - r.charged) <= 1 || Math.abs(lineHigh - r.charged) <= 1) {
         verdict = 'match'; label = 'MATCH';
       } else if (r.charged > lineLow - 1 && r.charged < lineHigh + 1) {
@@ -305,7 +323,7 @@ ul{padding-left:20px}
       } else {
         verdict = 'differs'; label = 'DIFFERS';
       }
-      verdicts.push({ verdict: verdict, label: label, date: r.date, amount: r.amount, kind: r.kind });
+      verdicts.push({ verdict: verdict, label: label, date: r.date, amount: r.amount, kind: r.kind, charged: r.charged, computed: computed });
       var parts = label.split(': ');
       tr.innerHTML = '<td><span class="when">' + when(r.date) + '</span><small class="kind">' + KIND_NAME[r.kind] + '</small></td>' +
         '<td class="num">' + amount(r.amount) + '</td>' +
@@ -341,12 +359,26 @@ ul{padding-left:20px}
       tbody.appendChild(adjBand);
     }
 
+    // The statement's total is an input, so it can contradict the lines it is supposed to total. That
+    // disagreement is a finding about the statement, and it outranks every other verdict on the page.
+    var anyAbsent = verdicts.some(function (v) { return v.verdict === 'absent'; });
+    if (chargedTotalValue !== null && !anyAbsent) {
+      var lineSum = rows.reduce(function (acc, r) { return acc + (r.kind === 'purchase' || r.kind === 'charge' ? (r.charged || 0) : 0); }, 0);
+      if (Math.abs(lineSum - chargedTotalValue) > 1) {
+        verdicts.push({ verdict: 'differs', kind: 'sum', sum: lineSum, total: chargedTotalValue });
+      }
+    }
+
     // the statement's own total is a line in the same list, never a summary standing above it
     if (chargedTotalRaw !== '') {
       var chargedTotal = parseFloat(chargedTotalRaw);
       if (!(chargedTotal >= 0)) return fail('The interest the statement charged must be zero or more.');
       var v, lab;
-      if (Math.abs(a.total - chargedTotal) <= 1 || Math.abs(b.total - chargedTotal) <= 1) { v = 'match'; lab = 'MATCH'; }
+      // The total row is compared with the arithmetic. When the statement's own lines do not add to it,
+      // that is a different finding and the row must not wear MATCH under a DIFFERS headline.
+      var sumMismatch = verdicts.some(function (x) { return x.kind === 'sum'; });
+      if (sumMismatch) { v = 'differs'; lab = 'DIFFERS: does not equal its own lines'; }
+      else if (Math.abs(a.total - chargedTotal) <= 1 || Math.abs(b.total - chargedTotal) <= 1) { v = 'match'; lab = 'MATCH'; }
       else if (chargedTotal > low - 1 && chargedTotal < high + 1) { v = 'cannot'; lab = 'unverified: inside the two readings'; }
       else { v = 'differs'; lab = 'DIFFERS'; }
       verdicts.push({ verdict: v, label: lab, kind: 'total' });
@@ -377,7 +409,7 @@ ul{padding-left:20px}
     });
 
     var worst = verdicts.reduce(function (acc, v) {
-      var rank = { differs: 3, cannot: 2, match: 1 };
+      var rank = { differs: 3, cannot: 2, absent: 1, match: 0 };
       return rank[v.verdict] > rank[acc] ? v.verdict : acc;
     }, 'match');
 
@@ -388,18 +420,56 @@ ul{padding-left:20px}
     var note = document.getElementById('headlineNote');
     head.className = 'headline ' + worst;
     var named = verdicts.filter(function (v) { return v.verdict === worst; });
+    var nameOf = function (v) {
+      if (v.kind === 'sum') return 'the statement total of ' + money(v.total) + ' against its own lines, which add to ' + money(v.sum);
+      return v.kind === 'total' ? 'the statement total' : (when(v.date) + ' for ' + money(v.amount));
+    };
     if (worst === 'differs') {
-      head.textContent = named.length === 1
-        ? 'One line does not agree with the arithmetic.'
-        : named.length + ' lines do not agree with the arithmetic.';
-      note.textContent = 'Named: ' + named.map(function (v) { return v.kind === 'total' ? 'the statement total' : (when(v.date) + ' for ' + money(v.amount)); }).join('; ') + '. Each is outside both readings by more than \u20B91.';
+      var sumFinding = named.filter(function (v) { return v.kind === 'sum'; })[0];
+      var lineNamed = named.filter(function (v) { return v.kind !== 'sum'; });
+      var against = settled ? ('the ' + (settled === 'a' ? a.label : b.label) + ' reading, which the statement total settles on,') : 'both readings,';
+      head.textContent = sumFinding
+        ? 'DIFFERS: the statement total of ' + money(sumFinding.total) + ' does not equal its own lines, which add to ' + money(sumFinding.sum) + '.'
+        : lineNamed.length === 1
+          ? 'DIFFERS: ' + nameOf(lineNamed[0]) + ' is outside ' + against + ' by more than \u20B91.'
+          : 'DIFFERS: ' + lineNamed.length + ' lines are outside ' + against + ' by more than \u20B91, starting with ' + nameOf(lineNamed[0]) + '.';
+      // One plain sentence per finding, each figure named once. A semicolon chain built from a list
+      // reads as a machine assembling field names, and this is the most prominent paragraph on the page.
+      if (sumFinding) {
+        var offBy = lineNamed.length && lineNamed[0].charged != null
+          ? ' The line itself is ' + money(Math.abs(lineNamed[0].charged - lineNamed[0].computed)) + ' '
+            + (lineNamed[0].charged > lineNamed[0].computed ? 'above' : 'below') + ' the '
+            + (settled === 'a' ? a.label : b.label) + ' reading, which the statement total settles on.'
+          : '';
+        note.textContent = 'That is ' + money(Math.abs(sumFinding.total - sumFinding.sum)) + ' apart.'
+          + ' Either a line was transcribed wrong, or the issuer\u2019s total does not equal its own parts: ask which figure it stands behind.' + offBy;
+      } else if (lineNamed.length === 1) {
+        note.textContent = 'The line for ' + when(lineNamed[0].date) + ' says ' + money(lineNamed[0].charged)
+          + ' and the arithmetic under the ' + (settled === 'a' ? a.label : b.label) + ' reading gives ' + money(lineNamed[0].computed)
+          + ', a difference of ' + money(Math.abs(lineNamed[0].charged - lineNamed[0].computed)) + '.';
+      } else {
+        note.textContent = lineNamed.length + ' lines disagree with the arithmetic: '
+          + lineNamed.map(function (v) { return when(v.date) + ' says ' + money(v.charged) + ' against ' + money(v.computed); }).join(', ') + '.';
+      }
     } else if (worst === 'cannot') {
+      // The headline names the line. "One line cannot be checked" tells the reader something is wrong
+      // and leaves them to hunt for which line, which is the difference between a check and a nag.
       head.textContent = named.length === 1
-        ? 'One line cannot be checked from what is here.'
-        : named.length + ' lines cannot be checked from what is here.';
-      note.textContent = 'Named: ' + named.map(function (v) { return v.kind === 'total' ? 'the statement total' : (when(v.date) + ' for ' + money(v.amount)); }).join('; ') + '. Either no figure was entered for it, or the statement\u2019s figure falls between the two day-count readings, in which case the divisor is the open question and not the arithmetic.';
+        ? 'UNVERIFIED: ' + nameOf(named[0]) + ' falls between the two day-count readings, so the divisor is the open question.'
+        : 'UNVERIFIED: ' + named.length + ' lines fall between the two day-count readings, starting with ' + nameOf(named[0]) + '.';
+      // A line with no figure entered is NOT STATED and never reaches this branch, so the only
+      // reason left is a figure that sits between the two readings: the divisor is the open question.
+      note.textContent = (named.length === 1
+        ? 'The line for ' + when(named[0].date) + ' says ' + money(named[0].charged) + ', which sits between the two day-count readings'
+        : named.length + ' lines sit between the two day-count readings')
+        + '. With no statement total to settle it, the divisor the issuer used is the open question, not the arithmetic.';
+    } else if (worst === 'absent') {
+      var missing = verdicts.filter(function (v) { return v.verdict === 'absent'; });
+      head.textContent = 'MATCH on what the statement states: '
+        + (missing.length === 1 ? '1 line' : missing.length + ' lines') + ' not stated.';
+      note.textContent = 'Not on the statement: ' + missing.map(function (v) { return v.kind === 'total' ? 'the statement total' : (when(v.date) + ' for ' + money(v.amount)); }).join('; ') + '. Those lines are not checked, and nothing is assumed about them.';
     } else {
-      head.textContent = 'Every line agrees within \u20B91.';
+      head.textContent = 'MATCH: every line agrees within \u20B91.';
       note.textContent = 'Checked against ' + (chargedTotalRaw !== '' ? 'the figures you entered' : 'the arithmetic alone') + ' under both readings.';
     }
     document.getElementById('readingNote').textContent =
