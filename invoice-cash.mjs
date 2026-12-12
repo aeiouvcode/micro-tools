@@ -116,7 +116,7 @@ export function cashTodayText(result) {
 
 /** What the comparison does not cover. */
 export function cautionText() {
-    return 'Assumes the customer pays in full on the day entered, that funding and the reserve release happen on that day, and that fees come out of the reserve except the upfront fee. Not modelled: a fee charged on the advance rather than the invoice face, taxes, minimum-volume or tiered pricing, disputes, default, recourse buybacks, and any use the customer makes of the discount being optional.';
+    return 'Assumes the customer pays in full on the day entered, that funding and the reserve release happen on that day, and that fees come out of the reserve except the upfront fee. Not modelled: a fee charged on the advance rather than the invoice face, taxes, minimum-volume or tiered pricing, disputes, default, recourse buybacks, and whether the customer takes the discount at all.';
 }
 
 /** The statement to keep: every figure, and the collection-day table. */

@@ -118,7 +118,7 @@ const caseOf = (face, advancePct, days, ratePct, block, mode, upfront, discountP
     check('the cash-today sentence does not call the difference unpaid', !/unpaid/.test(c) && /short of it/.test(c), c);
     const caution = cautionText();
     check('the caution names the fee base it assumes and the discount being optional as things not modelled',
-        /a fee charged on the advance rather than the invoice face/.test(caution) && /discount being optional/.test(caution), caution);
+        /a fee charged on the advance rather than the invoice face/.test(caution) && /whether the customer takes the discount at all/.test(caution), caution);
     const s = statementText(r);
     const needs = ['Invoice face value', 'Factoring', 'Customer discount', 'Waiting', 'annualised equivalent'];
     check('the statement carries all three ways and the annualised figure', needs.every((n) => s.includes(n)), needs.filter((n) => !s.includes(n)));
@@ -127,6 +127,11 @@ const caseOf = (face, advancePct, days, ratePct, block, mode, upfront, discountP
         page.includes('At collection') && page.includes('Annualised cost') && page.includes('If the customer pays later'), null);
     check('the page states that a block-billed fee steps up at each boundary',
         /steps up at each block boundary/.test(page), null);
+    // The header row is hidden below 410px, so each of the delay table's three value columns must carry its own
+    // label there, or a phone reader sees four numbers and no idea which is the fee, the reserve or the rate.
+    const delayLabels = ['Factor fees', 'Reserve released', 'Annualised'].filter((l, i) => page.includes(`#delay td:nth-child(${i + 2})::before{content:'${l}`));
+    check('every delay column is labelled on a narrow screen, where the header row is hidden',
+        delayLabels.length === 3, delayLabels);
 }
 
 console.log(fails === 0 ? '\ninvoice-engine: the three ways, the fee base and the annualised cost, measured against independent arithmetic' : `\ninvoice-engine: ${fails} check(s) failed`);

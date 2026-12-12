@@ -37,7 +37,13 @@ footer{color:var(--muted);font-size:.77rem;margin-top:30px}
   #options td:nth-child(2)::before{content:'Cash today  ';color:var(--muted)}
   #options td:nth-child(3)::before{content:'At collection  ';color:var(--muted)}
   #options td:nth-child(4)::before{content:'Total  ';color:var(--muted)}
-  #options td:nth-child(5)::before{content:'Annualised  ';color:var(--muted)}}
+  #options td:nth-child(5)::before{content:'Annualised  ';color:var(--muted)}
+  #delay tr{display:grid;grid-template-columns:1fr;gap:2px;padding:10px 0;border-bottom:1px solid var(--line)}
+  #delay td{border:0;padding:0;text-align:left}
+  #delay td:first-child{font-weight:650;margin-bottom:2px}
+  #delay td:nth-child(2)::before{content:'Factor fees  ';color:var(--muted)}
+  #delay td:nth-child(3)::before{content:'Reserve released  ';color:var(--muted)}
+  #delay td:nth-child(4)::before{content:'Annualised  ';color:var(--muted)}}
 </style><style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.82rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}</style>
 </head><body><main class="wrap">
 <h1>Invoice cash now</h1>
@@ -209,7 +215,7 @@ function cashTodayText(result) {
 
 /** What the comparison does not cover. */
 function cautionText() {
-    return 'Assumes the customer pays in full on the day entered, that funding and the reserve release happen on that day, and that fees come out of the reserve except the upfront fee. Not modelled: a fee charged on the advance rather than the invoice face, taxes, minimum-volume or tiered pricing, disputes, default, recourse buybacks, and any use the customer makes of the discount being optional.';
+    return 'Assumes the customer pays in full on the day entered, that funding and the reserve release happen on that day, and that fees come out of the reserve except the upfront fee. Not modelled: a fee charged on the advance rather than the invoice face, taxes, minimum-volume or tiered pricing, disputes, default, recourse buybacks, and whether the customer takes the discount at all.';
 }
 
 /** The statement to keep: every figure, and the collection-day table. */
