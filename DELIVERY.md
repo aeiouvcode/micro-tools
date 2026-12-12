@@ -294,3 +294,22 @@ before they overwrite it.
   siblings). Branch `mirror/main` in the same repo is the mirror of micro-tools `main`; `main` there is
   the September source. They are different things under one remote, and overwriting `main` with a
   mirror would destroy the only copy of the September set.
+
+## The served bytes change between 30 and 41 seconds after a push
+
+Measured 13 December 2026 on micro-tools, seven deploys, every one polled from the first second with a
+cache-busted fetch, comparing the served sha256 with the built file's:
+
+    30s, 32s, 41s, 41s, 35s, 35s, 35s      mean 35.6s, min 30s, max 41s
+
+So a deploy check is not a sleep. A fetch at ten seconds will always say "differs", and that is the CDN
+working, not the deploy failing. The only correct check is to poll until the served sha matches the built
+sha, with a budget of at least 90 seconds, and to report the first poll at which it matched. A lane that
+"fixes" a deploy at ten seconds is fixing a CDN that is working correctly.
+
+Two things that make a read-back lie, both of which have bitten this lane:
+
+- A fetch that keeps the previous page because of caching. Always cache-bust, and always send no-store.
+- A population keyed on the diff against origin/main. That diff is empty the moment main is pushed, so a
+  read-back built on it reports "nothing to read back" and exits 0 without fetching a byte. Read back the
+  pages the last page-touching commit changed, and fail when there is nothing to read.
