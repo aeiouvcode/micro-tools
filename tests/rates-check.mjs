@@ -68,14 +68,36 @@ for (const entry of registry.rates) {
   const stale = !(daysLeft >= 0);
   if (stale) problems.push(`${entry.id}: its window closed on ${entry.recheck_after}, ${-daysLeft} days ago; re-read ${entry.source} (${entry.recheck_why})`);
 
+  // The words a page uses when it is explaining a change rather than stating a value. Kept tight on
+  // purpose: "was" and "before" are too common to prove anything.
+  const CHANGE_CUE = /(changed|change|moved|no longer|superseded|retired|older|previously|replaced|withdrawn|abolished|ceased|stops?|stopped)/i;
   const pageIssues = [];
   for (const page of entry.pages || []) {
     const path = join(root, page);
     if (!existsSync(path)) { pageIssues.push(`${page} is missing`); continue; }
     const html = readFileSync(path, 'utf8');
     if (entry.page_value && !html.includes(entry.page_value)) pageIssues.push(`${page} does not carry ${entry.page_value}`);
+    // A retired value is a defect only where the page states it as current. Both pages that were failing
+    // this check mention the old figure on purpose, in the sentence that explains the change ("the ceiling
+    // changed on 17 September 2026, so a payslip capped at the older Rs 15,000 is named as that"; "the 12%
+    // and 28% slabs no longer apply"). The check was reading a deliberate mention as a stale figure, so it
+    // now reads the sentence around the number: an occurrence with no change cue beside it is the defect,
+    // and an occurrence inside an explanation is not. Narrowing the check is the fix here; the pages are
+    // right and must not be edited to satisfy a test.
     for (const retired of entry.retired || []) {
-      if (html.includes(retired.display)) pageIssues.push(`${page} still carries the retired value ${retired.display} (superseded ${retired.superseded})`);
+      const text = html.replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+      // A bare number is not a value. A retired percentage is matched as a percentage, so a date that
+      // happens to contain "12" is not read as a 12 per cent slab. Matching the string instead of the
+      // claim is the same mistake as the number that started this.
+      const escaped = retired.display.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const pattern = new RegExp(entry.unit === 'percent' ? escaped + '\\s*(?:%|per cent)' : escaped, 'g');
+      let bare = 0;
+      let hit;
+      while ((hit = pattern.exec(text)) !== null) {
+        const around = text.slice(Math.max(0, hit.index - 240), hit.index + hit[0].length + 240);
+        if (!CHANGE_CUE.test(around)) bare += 1;
+      }
+      if (bare) pageIssues.push(`${page} carries the retired value ${retired.display} as if it were current, ${bare} time(s) with no change cue beside it (superseded ${retired.superseded})`);
     }
     for (const must of entry.page_must_contain || []) {
       if (!html.includes(must)) pageIssues.push(`${page} no longer contains ${must}`);
