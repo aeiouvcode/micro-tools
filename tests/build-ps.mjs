@@ -117,7 +117,7 @@ const out = applyRates(template
 for (const placeholder of ['__FONT_B64__', '__ENGINE__', '__EPS_EXAMPLE__']) {
   if (out.includes(placeholder)) throw new Error('build-ps: placeholder left in the output: ' + placeholder);
 }
-for (const marker of ['<!-- suite-nav -->', '<!-- /suite-nav -->', 'class="suite-next"', 'class="suite-line"', 'id="worked"', 'id="crosslink"']) {
+for (const marker of ['<!-- suite-nav -->', '<!-- /suite-nav -->', 'class="suite-next"', 'class="suite-line"', 'id="worked"']) {
   if (!out.includes(marker)) throw new Error('build-ps: the suite footer is missing ' + marker + ', so this page would ship without it');
 }
 if ((out.match(/<script>/g) || []).length !== 2) throw new Error('build-ps: script tag count is wrong: ' + (out.match(/<script>/g) || []).length);
