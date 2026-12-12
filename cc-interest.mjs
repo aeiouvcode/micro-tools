@@ -191,6 +191,85 @@ export function survey({ apr, statementDate, rows, priorCleared = false, dueDate
   return out;
 }
 
+/** Rupees in the Indian grouping the rest of the suite uses, to the paisa. */
+function rupees(value) {
+  const negative = value < 0;
+  const [whole, frac] = Math.abs(value).toFixed(2).split('.');
+  let grouped = whole;
+  if (whole.length > 3) {
+    const last3 = whole.slice(-3);
+    grouped = whole.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + last3;
+  }
+  return (negative ? '\u2212' : '') + '\u20b9' + grouped + '.' + frac;
+}
+
+/**
+ * The figures both artefacts are built from, formatted once. The statement and the letter read this and
+ * nothing else, so a figure cannot appear in the letter that the statement does not carry: that is the
+ * standing tenth prediction, and it is a property of the code rather than a promise in a comment.
+ */
+export function ccFigures({ readings, apr, statementDate, chargedTotal = null, excluded = 0 }) {
+  const two = readings.filter((s) => s.convention !== 'monthly30');
+  const a = two[0];
+  const b = two[1] || two[0];
+  let chosen = a;
+  if (chargedTotal !== null) {
+    const gapA = Math.abs(a.total - chargedTotal);
+    const gapB = Math.abs(b.total - chargedTotal);
+    if (gapB <= 1 && gapB < gapA) chosen = b;
+  }
+  const other = chosen === a ? b : a;
+  return {
+    date: statementDate,
+    apr: Number(apr).toFixed(2),
+    chosenLabel: chosen.label,
+    computed: rupees(chosen.total),
+    otherLabel: other.label,
+    other: rupees(other.total),
+    charged: chargedTotal === null ? null : rupees(Number(chargedTotal)),
+    excluded: rupees(Number(excluded) || 0),
+    divisors: '365 and 360',
+  };
+}
+
+/** The statement: the record of what was computed, on what figures, under which reading. */
+export function ccStatementText(ctx) {
+  const f = ccFigures(ctx);
+  const out = [];
+  out.push(`Credit card interest check, statement dated ${f.date}`);
+  out.push(`Annual rate: ${f.apr} per cent. Day-count divisors tried: ${f.divisors}.`);
+  out.push('');
+  out.push(`Reading used: ${f.chosenLabel}: interest ${f.computed}`);
+  out.push(`The other reading, ${f.otherLabel}: interest ${f.other}`);
+  if (f.charged !== null) out.push(`The statement charged: ${f.charged}`);
+  out.push(`Charges entered that are not capitalised: ${f.excluded}`);
+  return out.join('\n');
+}
+
+/** The letter to the issuer. Same figures, written out, and one question it can answer. */
+export function ccMessage(ctx) {
+  const f = ccFigures(ctx);
+  const out = [];
+  out.push(`Subject: the interest charged on my statement dated ${f.date}`);
+  out.push('');
+  out.push('Hello,');
+  out.push('');
+  out.push(`I am checking the interest on my credit card statement dated ${f.date}, at an annual rate of ${f.apr} per cent.`);
+  out.push('');
+  if (f.charged !== null) {
+    out.push(`Working the transactions through day by day, the interest comes to ${f.computed} on the ${f.chosenLabel} reading, and ${f.other} on the other. The statement charges ${f.charged}.`);
+    out.push('');
+    out.push(`Could you confirm which day-count divisor your terms use - ${f.divisors} - and the order in which a part payment is applied, so I can check the figure against them?`);
+  } else {
+    out.push(`Working the transactions through day by day, the interest comes to ${f.computed} on the ${f.chosenLabel} reading, and ${f.other} on the other.`);
+    out.push('');
+    out.push(`Could you tell me the interest the statement charges, which day-count divisor your terms use - ${f.divisors} - and the order in which a part payment is applied?`);
+  }
+  out.push('');
+  out.push('Thank you,');
+  return out.join('\n');
+}
+
 /** Charges entered by the reader, which RBI forbids capitalising: reported, never charged. */
 export function excludedCharges(rows) {
   return round2(rows.filter((r) => r.kind === 'charge').reduce((s, r) => s + (r.amount || 0), 0));
