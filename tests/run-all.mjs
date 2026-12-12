@@ -23,6 +23,7 @@ const SUITES = [
   ['build-dm.mjs', ['--check'], 'build-dm --check (deposit maturity)'],
   ['build-hb.mjs', ['--check'], 'build-hb --check (hospital bill)'],
   ['hb-page.mjs', []],
+  ['hb-crosscheck.mjs', []],
   ['worked.mjs', ['--selftest'], 'oracle selftest'],
   ['rates-drift.mjs', []],
   ['gst-page.mjs', []],
