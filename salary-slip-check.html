@@ -233,7 +233,7 @@ function statementText(result) {
   out.push(`Health and education cess at ${CESS_PCT} per cent: ${formatMoney(result.tax.cess)}`);
   out.push(`Tax computed from the slip's figures: ${formatMoney(result.tax.total)}`);
   out.push(`TDS printed on the slip, annualised: ${formatMoney(result.tdsAnnual)}`);
-  out.push(`Difference, computed tax less TDS printed: ${formatMoney(result.tdsDiff < 0n ? -result.tdsDiff : result.tdsDiff)}${result.tdsDiff === 0n ? ' (none)' : result.tdsDiff < 0n ? ' (tax is lower)' : ' (tax is higher)'}`);
+  out.push(`Difference, computed tax less TDS printed: ${formatMoney(result.tdsDiff < 0n ? -result.tdsDiff : result.tdsDiff)}${result.tdsDiff === 0n ? ' (none)' : result.tdsDiff < 0n ? ' (the tax is higher than the TDS)' : ' (the tax is lower than the TDS)'}`);
   out.push('');
   out.push(`PF employee contribution at ${PF_EMPLOYEE_PCT} per cent of ${formatMoney(result.pfWages)}: ${formatMoney(result.pfExpected)}`);
   out.push(`PF printed on the slip: ${formatMoney(result.pfPrinted)}`);
