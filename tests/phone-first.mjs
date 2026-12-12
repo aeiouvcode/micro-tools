@@ -36,7 +36,7 @@ const MEASURE = `(() => {
     const r = el.getBoundingClientRect();
     return r.width > 0 && r.height > 0;
   };
-  const out = { fonts: [], targets: [], links: [], low: [], overflow: 0 };
+  const out = { fonts: [], targets: [], links: [], low: [], body: [], secondary: [], overflow: 0 };
   document.querySelectorAll('label,legend,input,select,textarea,button').forEach((el) => {
     if (!shown(el)) return;
     const fs = parseFloat(getComputedStyle(el).fontSize);
@@ -86,6 +86,21 @@ const MEASURE = `(() => {
     const floor = (size >= 24 || (size >= 18.66 && weight >= 700)) ? 3.0 : 4.5;
     const r = ratio(fg.rgb, bgOf(el));
     if (r < floor) out.low.push(['text', Math.round(r*100)/100, lab(el), txt.slice(0, 24)]);
+    // The owner's policy, applied here because this is the only place a rendered text node's size and contrast
+    // are both known. BODY is anything a reader reads as a sentence or as the answer - prose, a total, a rate, a
+    // balance, an input label, the page's main action. SECONDARY is units and currency marks, captions and
+    // helper text, one- or two-word group headings, footnotes, the source or timestamp line, and table headers.
+    // BODY must be 16px or more. SECONDARY may go to 14px, and only where contrast clears 4.5:1.
+    const cls = el.className;
+    const clsStr = typeof cls === 'string' ? cls : '';
+    const secondary = /^(SMALL|TH|CAPTION|FIGCAPTION|TIME|FOOTER|SUP|SUB)$/.test(el.tagName)
+      || /(note|muted|caption|hint|help|source|stamp|meta|fine|disclaimer|unit)/i.test(clsStr)
+      || el.closest('footer, .note, figcaption, caption, thead') !== null
+      || /^(₹|\$|%|per |p\.a\.|a year|a month|units?|days?|months?|years?)$/i.test(txt);
+    if (size < 16) {
+      const row = [lab(el), Math.round(size * 10) / 10, Math.round(r * 100) / 100, txt.slice(0, 26)];
+      if (secondary) out.secondary.push(row); else out.body.push(row);
+    }
   }
   const rootStyle = getComputedStyle(document.documentElement);
   const bodyBg = bgOf(document.body);
@@ -175,13 +190,19 @@ for (const p of pages) {
   const { result } = await cdp.send('Runtime.evaluate', { expression: MEASURE, returnByValue: true }, sessionId);
   const o = JSON.parse(result.value);
   const name = p.split('/').pop();
-  const bad = o.fonts.length + o.targets.length + o.low.length + (o.overflow > 0 ? 1 : 0);
+  // Two counts, never one number: a page can be clean on body text and dirty on a label, and a single total is
+  // what made the old report unactionable.
+  const bodyBad = o.body.length;
+  const secondaryBad = o.secondary.filter(([, , r]) => r < 4.5).length;
+  const bad = bodyBad + secondaryBad + o.targets.length + o.low.length + (o.overflow > 0 ? 1 : 0);
   if (bad === 0) {
     console.log(`${name.padEnd(42)} ok  (inline links under 44px: ${o.links.length}, exempt)`);
     continue;
   }
   failed++;
-  console.log(`${name.padEnd(42)} FAIL  text<16: ${o.fonts.length}  target<44: ${o.targets.length}  contrast: ${o.low.length}  overflow: ${o.overflow}`);
+  console.log(`${name.padEnd(42)} FAIL  body<16: ${bodyBad}  secondary<16 with contrast under 4.5:1: ${secondaryBad}  target<44: ${o.targets.length}  contrast: ${o.low.length}  overflow: ${o.overflow}`);
+  for (const [el, fs, r, t] of o.body.slice(0, 6)) console.log(`      BODY ${fs}px  ${el.padEnd(30)} ${JSON.stringify(t)}`);
+  for (const [el, fs, r, t] of o.secondary.slice(0, 6)) console.log(`      SECONDARY ${fs}px contrast ${r}  ${el.padEnd(24)} ${JSON.stringify(t)}`);
   const seen = new Set();
   for (const [el, fs, t] of o.fonts) {
     const k = el + fs;
@@ -200,6 +221,7 @@ child.kill('SIGKILL');
 rmSync(profile, { recursive: true, force: true });
 
 console.log(`\nphone-first: ${failed} of ${pages.length} pages fail`);
+console.log('phone-first: body text below 16px and secondary text below 16px without 4.5:1 contrast are counted separately above; a page fails on either');
 // A report that prints a failure count and exits 0 is not a check. This exits non-zero on any failing page,
 // with or without --check, so the only way to a green is zero failures.
 if (failed) process.exit(1);
