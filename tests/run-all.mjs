@@ -47,6 +47,7 @@ const SUITES = [
   ['slip-engine.mjs', []],
   ['build-slip.mjs', ['--check'], 'build-slip --check (salary slip)'],
   ['slip-check.mjs', []],
+  ['slip-a11y.mjs', []],
   ['rates-drift.mjs', []],
   ['gst-page.mjs', []],
   ['states.mjs', []],

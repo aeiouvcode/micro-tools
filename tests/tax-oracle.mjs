@@ -155,7 +155,7 @@ for (let i = 0; i <= 2500000; i++) { check(i, 'old'); check(i, 'new'); }
 
 // ---------- 5. rejection cases the page must refuse ----------
 const rejections = [
-  ['income at 50 lakh', () => page.regimeTax(5000000, 'new')],
+  ['income just above 50 lakh', () => page.regimeTax(5000001, 'new')],
   ['income above 50 lakh', () => page.regimeTax(6000000, 'old')],
   ['negative income', () => page.regimeTax(-1, 'new')],
   ['not a number', () => page.regimeTax(NaN, 'new')],
@@ -169,6 +169,27 @@ for (const [label, fn] of rejections) {
   try { fn(); } catch { threw = true; }
   if (!threw) rejectFails++;
   console.log(`${threw ? 'reject ok  ' : 'REJECT FAIL'} ${label}`);
+}
+
+// ---------- 5b. the boundary itself ----------
+// Surcharge applies where total income EXCEEDS Rs 50,00,000 (Finance Act 2026, First Schedule
+// Part I-B, Paragraph F), so exactly Rs 50,00,000 is computable. This page refused it until
+// 12 December 2026, when the salary slip page - built the same night with the statute open - got
+// the boundary right and the two pages disagreed by one character.
+{
+  const at = page.regimeTax(5000000, 'new');
+  const boundaryFails = [];
+  if (at.total !== 1123200) boundaryFails.push(`exactly 50,00,000 computed ${at.total}, expected 1123200`);
+  const old = page.regimeTax(5000000, 'old');
+  if (old.total !== 1365000) boundaryFails.push(`exactly 50,00,000 old regime computed ${old.total}, expected 1365000 (13,12,500 slab tax plus 4 per cent cess)`);
+  let aboveRefused = false;
+  try { page.regimeTax(5000001, 'new'); } catch { aboveRefused = true; }
+  if (!aboveRefused) boundaryFails.push('one rupee above 50,00,000 was not refused');
+  let grossAboveRefused = false;
+  try { page.compareTax(5000001, 0, 0); } catch { grossAboveRefused = true; }
+  if (!grossAboveRefused) boundaryFails.push('compareTax did not refuse gross above 50,00,000');
+  for (const line of boundaryFails) { rejectFails++; console.log(`BOUNDARY FAIL ${line}`); }
+  if (boundaryFails.length === 0) console.log('boundary ok   exactly Rs 50,00,000 computed in both regimes, one rupee above refused');
 }
 
 // ---------- 6. compareTax plumbing: taxable income subtraction ----------
