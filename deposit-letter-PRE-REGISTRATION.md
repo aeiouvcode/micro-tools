@@ -52,3 +52,32 @@ reaches a phone and is the governing one; raw is reported because parse time and
 The share of real bank receipts that are wrong. I have no real receipts, and a rate invented for that row
 would read as evidence. The prediction is about what the page does with a receipt, not about how often banks
 get it wrong.
+
+## Results, written after the run (the predictions above are unchanged)
+
+Measured on the tree that carries the letter, 12 December 2026.
+
+| # | Result | Measured |
+|---|---|---|
+| P1 | pass | the gross credit recovers the receipt's rate within 0.01 percentage points on 1,000 of 1,000 generated deposits |
+| P2 | pass | a credit that matches the receipt disputes nothing, 0 of 1,000 |
+| P3 | pass | a credit short by tax at source is named as tax on 1,000 of 1,000, and blamed on the rate on 0 |
+| P4 | pass | the credited figure, the rebuilt figure, the rupee difference and both rate readings in every differing case |
+| P5 | pass | a question and a hedge in every branch, no accusatory vocabulary, gated |
+| P6 | pass | terms that cannot produce a figure produce no implied rate and no dispute |
+| P7 | pass | two boxes, two headings, tap-to-select, no copy button |
+| P8 | pass, fragile | brotli -q11 24,850 B under its 25 KB budget; raw 65,527 B against 65,536 B, which is three bytes of headroom |
+
+Three misses happened before P1-P7 passed, all of them mine rather than the page's:
+
+- The P3 assertion demanded the exact string "10.00% of the interest" and failed 389 letters that were correct,
+  because the share the letter prints is derived from a figure rounded to the paisa and moves a hundredth either
+  way. The assertion is numeric now: a share within a tenth of a point of ten.
+- The page gate read the clipboard through a copy button this page no longer has. It now measures what it can:
+  both boxes carry their artefact and a tap selects the whole of each.
+- The statement box was invisible on load, because the stylesheet hides an empty `.stmt` and a textarea is always
+  `:empty`. The page gate caught it as a click that could not land.
+
+The raw budget is the fragile number here. Three bytes of headroom means the next sentence added to this page
+fails P8, and the honest fix at that point is to raise the raw ceiling with its own arithmetic rather than to
+trim what the page says.
