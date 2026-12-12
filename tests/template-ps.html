@@ -207,7 +207,13 @@ footer a{color:var(--accent)}
   <thead><tr><th>Line and its basis</th><th>Amount</th></tr></thead>
   <tbody id="lines"><tr><td colspan="2" class="hint">Nothing to show yet.</td></tr></tbody>
 </table></div>
-<div class="row" style="margin-top:18px"><button type="button" id="copy">Copy the statement</button></div>
+<h2>The message to send</h2>
+<p class="note" id="msgHelp"><strong>Tap the box and the whole message is selected; copy it.</strong> That path works on every phone and browser, whether or not the browser lets a page use the clipboard.</p>
+<textarea id="message" readonly style="min-height:380px" placeholder="The message appears here once there is a payslip to check."></textarea>
+<div class="row" style="margin-top:12px"><button type="button" class="ghost" id="copyMessage">Copy it for me</button></div>
+<p class="hint" id="messageMsg" role="status"></p>
+<h2>The full statement, to keep</h2>
+<div class="row" style="margin-top:12px"><button type="button" class="ghost" id="copy">Copy the statement</button></div>
 <p class="hint" id="copyMsg" role="status"></p>
 <label for="statement" class="lbl" style="margin-top:10px">The statement, as text</label>
 <textarea id="statement" readonly placeholder="The statement appears here, ready to paste into a message to payroll."></textarea>
@@ -354,6 +360,9 @@ __ENGINE__
       metaEl.textContent = '';
       tbody.innerHTML = '<tr><td colspan="2" class="hint">Nothing to show yet.</td></tr>';
       statement.value = '';
+      // Even with no figures there is a message worth sending: it says what stopped the check and asks the one
+      // question that would settle it, rather than leaving the reader with nothing.
+      byId('message').value = payrollMessage({ errors: res.errors, info: monthInfo(input.month) }, { monthLabel: (monthInfo(input.month) || {}).label, employer: input.employer });
       return;
     }
     clearErrors();
@@ -384,6 +393,7 @@ __ENGINE__
     var today = new Date();
     var date = today.getDate() + ' ' + ['January','February','March','April','May','June','July','August','September','October','November','December'][today.getMonth()] + ' ' + today.getFullYear();
     statement.value = statementText(res, { date: date, url: 'https://aeiouvcode.github.io/micro-tools/payslip-deduction-check.html' });
+    byId('message').value = payrollMessage(res, { monthLabel: res.info.label, employer: res.employer });
   }
 
   byId('addOther').addEventListener('click', function(){ touched = true; addOther(); render(); });
@@ -391,14 +401,26 @@ __ENGINE__
     el.addEventListener('input', function(){ touched = true; render(); });
     el.addEventListener('change', function(){ touched = true; render(); });
   });
-  byId('copy').addEventListener('click', function(){
-    var ta = byId('statement');
-    if (!ta.value) { byId('copyMsg').textContent = 'There is no statement to copy yet.'; return; }
-    var done = function(){ byId('copyMsg').textContent = 'Copied. Paste it into a message to payroll.'; };
-    var fail = function(){ ta.focus(); ta.select(); byId('copyMsg').textContent = 'Select all and copy, or press Ctrl or Cmd and C.'; };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(done, fail);
-    else fail();
+  // Both boxes take the tap-to-select path, which is the one that always works: a tap selects the whole text
+  // and copying is one gesture. The buttons are conveniences that say plainly when they could not copy.
+  ['message', 'statement'].forEach(function(id){
+    byId(id).addEventListener('click', function(){ this.select(); });
   });
+
+  function wireCopy(buttonId, boxId, msgId){
+    byId(buttonId).addEventListener('click', function(){
+      var ta = byId(boxId);
+      if (!ta.value) { byId(msgId).textContent = 'There is nothing to copy yet.'; return; }
+      var done = function(){ byId(msgId).textContent = 'Copied.'; };
+      var fail = function(){ ta.focus(); ta.select(); byId(msgId).textContent = 'Selected the text - copy it now.'; };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(done, fail);
+      else { ta.select(); try { document.execCommand('copy'); done(); } catch (error) { fail(); } }
+    });
+  }
+  wireCopy('copyMessage', 'message', 'messageMsg');
+  wireCopy('copy', 'statement', 'copyMsg');
+
+
 
   render();
 })();

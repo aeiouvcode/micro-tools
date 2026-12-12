@@ -429,6 +429,102 @@ export function checkPayslip(input) {
     };
 }
 
+/**
+ * The message to send, as opposed to the statement to keep. One document, one figure the payslip applied,
+ * one figure the rule gives, the difference in rupees, the instrument by name and date, and a question the
+ * payroll team can answer. Plain words and no accusation: the reader may have the basis wrong, and the page
+ * has already said what it cannot see, so the message asks rather than asserts.
+ *
+ * When the page could not settle a reading, the message says what is unclear and asks the question that
+ * would settle it. A checker that asserts an error it cannot prove costs the reader the argument.
+ */
+export function payrollMessage(result, meta) {
+    const m = meta || {};
+    const c = result.currency || '₹';
+    const month = m.monthLabel || (result.info && result.info.label) || 'this month';
+    const employer = String(m.employer || result.employer || '').trim();
+    const of = employer ? ` from ${employer}` : '';
+    const out = [];
+    out.push(`Subject: my payslip for ${month}`);
+    out.push('');
+    out.push('Hello,');
+    out.push('');
+
+    if (result.errors && result.errors.length) {
+        // No figures at all: say what stopped the check and ask for the one thing that would settle it.
+        out.push(`I am going through my payslip for ${month}${of} and I could not work one thing out myself: ${result.errors[0]}`);
+        out.push('');
+        out.push('Could you tell me which wage base and which rounding rule payroll applied for that month? That would let me check the figures against the right ones.');
+        out.push('');
+        out.push('Thank you,');
+        return out.join('\n');
+    }
+
+    const first = result.differing[0] || result.roundingOnly[0] || null;
+    const pfLine = result.lines.find((l) => l.label === 'PF, your share') || null;
+
+    if (result.kind === 'match') {
+        out.push(`I checked the deductions on my payslip for ${month}${of} against the rates, ceilings and rounding rules I believe apply, and every figure agrees. Nothing to change.`);
+        out.push('');
+        out.push('Could you confirm the rounding rule payroll applies to PF, so I know I am checking against the same one next month?');
+        out.push('');
+        out.push('Thank you,');
+        return out.join('\n');
+    }
+
+    if (result.kind === 'rounding' && first) {
+        const other = first.printed > first.computed ? 'rounded up to the next rupee' : 'rounded to the nearest rupee';
+        out.push(`I checked the deductions on my payslip for ${month}${of}. On ${first.label.toLowerCase()} the payslip shows ${formatMoney(first.printed, c)}, and the same rate on the same base gives ${formatMoney(first.computed, c)} on the rounding rule I assumed.`);
+        out.push('');
+        out.push(`The gap is ${formatMoney(first.magnitude, c)} and it looks like a rounding rule rather than an amount: the figure the payslip shows is what the same base gives when it is ${other}.`);
+        out.push('');
+        out.push('Could you confirm which rounding rule payroll applies to PF, so I can check against the same one?');
+        out.push('');
+        out.push('Thank you,');
+        return out.join('\n');
+    }
+
+    // The ceiling case first, because it is the one where a difference is most likely to be legitimate and the
+    // message can name the rule, the date and both figures.
+    if (result.ceilingTransition) {
+        const t = result.ceilingTransition;
+        const change = CEILING_CHANGE;
+        const applied = pfLine && pfLine.printed != null ? pfLine.printed : 0n;
+        const required = pfLine ? pfLine.amount : 0n;
+        const gap = applied - required;
+        out.push(`I am checking the PF deduction on my payslip for ${month}${of}. The payslip deducts ${formatMoney(applied, c)} as my share, which is ${formatPercent(result.pfRate)} of ${formatMoney(t.impliedWage, c)}.`);
+        out.push('');
+        out.push(`The wage ceiling for Chapter III of the Code on Social Security, 2020 is ${formatMoney(change.amountPaise, c)} a month from 17 September 2026, by ${change.instrument}. On the ${formatMoney(result.pfBase, c)} wage base on this payslip that comes to ${formatMoney(required, c)}, a difference of ${formatMoney(gap < 0n ? -gap : gap, c)} for the month.`);
+        out.push('');
+        out.push(`I may be applying the change to the wrong month, and I know payrolls differ on this. Could you confirm which ceiling payroll applied for ${month}, and whether the ${formatMoney(change.amountPaise, c)} ceiling applies to my payslip?`);
+        out.push('');
+        out.push('Thank you,');
+        return out.join('\n');
+    }
+
+    if (first) {
+        // The compare record carries the two figures; the base and the rate live on the line it came from, so
+        // the sentence reads "12.00% of Rs 30,000.00" rather than a percentage of nothing.
+        const sourceLine = result.lines.find((l) => l.label === first.label) || null;
+        const basis = sourceLine && sourceLine.base != null && sourceLine.rate != null
+            ? `${formatPercent(sourceLine.rate)} of ${formatMoney(sourceLine.base, c)}`
+            : 'the wage base and rate I believe apply';
+        out.push(`I am checking the deductions on my payslip for ${month}${of}. On ${first.label} the payslip shows ${formatMoney(first.printed, c)}; on ${basis} I make it ${formatMoney(first.computed, c)}, a difference of ${formatMoney(first.magnitude, c)}.`);
+        out.push('');
+        out.push('I may have the basis wrong. Could you tell me which wage base and which rounding rule payroll applied for that month, so I can check my figures against the right ones?');
+        out.push('');
+        out.push('Thank you,');
+        return out.join('\n');
+    }
+
+    out.push(`I am checking the deductions on my payslip for ${month}${of} and have not found a difference on the figures I could check.`);
+    out.push('');
+    out.push('Could you confirm the wage base and rounding rule payroll applied, so I can check against the same ones?');
+    out.push('');
+    out.push('Thank you,');
+    return out.join('\n');
+}
+
 /** The basis block: every figure the reader entered, printed beside the arithmetic it drives. */
 export function basisLines(result) {
     const c = result.currency;
