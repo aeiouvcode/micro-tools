@@ -6,6 +6,8 @@
 // averaged away by the others. The floor is a count of suites that must have run: a run where nothing
 // executed is a failure, not a pass.
 import { execFileSync } from 'node:child_process';
+import { writeFileSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -54,23 +56,51 @@ const SUITES = [
   ['no-external.mjs', []],
   ['dm-page.mjs', []],
   ['cc-page.mjs', []],
+  ['run-all.mjs', ['--selftest'], 'runner self-test'],
 ];
 const EXPECTED = Number(process.env.EXPECTED_SUITES || SUITES.length);
+
+// One judge, used by the run and by the self-test: a suite passes on its exit code alone, never on
+// what it printed. A suite that fails while printing nothing is still a failure.
+function judge(file, args) {
+  try {
+    const out = execFileSync('node', [file.startsWith('/') ? file : join(here, file), ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    return { ok: true, last: out.trim().split('\n').filter(Boolean).pop() || '' };
+  } catch (error) {
+    const out = String(error.stdout || '') + String(error.stderr || '');
+    return { ok: false, last: out.trim().split('\n').filter(Boolean).slice(-2).join(' / ') };
+  }
+}
+
+// The positive control for the number that says "all pass". A failure count that can silently read
+// zero is the least trustworthy number here, so the judge is run against cases that must fail before
+// the run is allowed to report a clean sweep.
+if (process.argv.includes('--selftest')) {
+  const dir = tmpdir();
+  const cases = [
+    ['selftest-pass.mjs', 'process.exit(0);', true],
+    ['selftest-fail-loud.mjs', 'console.log("boom"); process.exit(1);', false],
+    ['selftest-fail-quiet.mjs', 'process.exit(1);', false],
+    ['selftest-throws.mjs', 'throw new Error("boom");', false],
+  ];
+  let wrong = 0;
+  for (const [name, source, wantOk] of cases) {
+    const path = join(dir, name);
+    writeFileSync(path, source);
+    if (readFileSync(path, 'utf8') !== source) throw new Error(`runner self-test: ${name} did not land`);
+    const got = judge(path, []);
+    if (got.ok !== wantOk) { wrong += 1; console.log(`FAIL  ${name}: judged ${got.ok ? 'pass' : 'fail'}, expected ${wantOk ? 'pass' : 'fail'}`); }
+  }
+  if (wrong) { console.log(`\nrunner self-test: ${wrong} of ${cases.length} cases judged wrongly`); process.exit(1); }
+  console.log(`runner self-test: ${cases.length} cases, a quiet failure and a thrown failure are both counted`);
+  process.exit(0);
+}
 
 let failed = 0;
 let ran = 0;
 for (const [file, args, label] of SUITES) {
   const name = label || (args.length ? `${file} ${args.join(' ')}` : file);
-  let ok = true;
-  let last = '';
-  try {
-    const out = execFileSync('node', [join(here, file), ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-    last = out.trim().split('\n').filter(Boolean).pop() || '';
-  } catch (error) {
-    ok = false;
-    const out = String(error.stdout || '') + String(error.stderr || '');
-    last = out.trim().split('\n').filter(Boolean).slice(-2).join(' / ');
-  }
+  const { ok, last } = judge(file, args);
   ran += 1;
   if (!ok) failed += 1;
   console.log(`${ok ? 'pass' : 'FAIL'}  ${name}${last ? ' — ' + last.slice(0, 160) : ''}`);

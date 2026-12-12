@@ -127,3 +127,19 @@ recorded as misses rather than revised.
 The page is built, pushed and served byte-identical, and it is **not on the front door**: listing a new tool is a
 new go-live, and the decision to list it is the owner's, recorded here for his return rather than taken in his
 absence. Until it is listed the footer count stays at the hub's 37, which is the number a reader can count.
+
+### Added after the verdict, not a revision of it
+
+P10 stays a miss at 41 against 43. Two things happened after the results table was written, both recorded here
+rather than folded back into the prediction:
+
+1. **The runner now has a positive control.** `node tests/run-all.mjs --selftest` runs the same judge against four
+   synthetic suites: one that exits 0, one that prints and fails, one that fails silently, one that throws. It
+   requires the first to pass and the other three to be counted as failures. The reason is that the failure count
+   in this lane is the number that says "all pass", and my own report of it read zero because the count was taken
+   with a case-blind matcher. A number that can silently read zero needs to be shown non-zero on a case that must
+   fail. The self-test caught its own first bug: the judge joined a temp path onto the tests directory, so the
+   passing case was judged a failure.
+2. **The suite count is 44, not 43**, with the self-test as the forty-fourth. No single process has printed
+   "44 of 44" yet: the last full run reached 40 of 43 in one process and the rest ran individually. That sentence
+   is earned by the next full run in a longer window, and not before.
