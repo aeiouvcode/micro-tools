@@ -601,10 +601,16 @@ export function payrollMessage(result, meta) {
     const pfLine = result.lines.find((l) => l.label === 'PF, your share') || null;
 
     if (result.kind === 'match') {
-        const notChecked = (result.unchecked || []).map((u) => u.label);
-        out.push(`I checked the deductions on my payslip for ${month}${of} against the rates, ceilings and rounding rules I believe apply, and every figure I could check agrees.${notChecked.length ? ` The ${notChecked.join(' and ')} is not one of them: without the gross wages I could not check it, so it is unchecked rather than agreed.` : ' Nothing to change.'}`);
+        // The unchecked sentence comes from each figure's own reason. Hardcoding one reason here is how the message
+        // came to tell a reader their employer PF rate was missing because of the gross wages.
+        const notChecked = (result.unchecked || []).map((u) => `${u.label} (${u.why})`);
+        out.push(`I checked the deductions on my payslip for ${month}${of} against the rates, ceilings and rounding rules I believe apply, and every figure I could check agrees.${notChecked.length ? ` Not checked, so not agreed: ${notChecked.join('; ')}.` : ' Nothing to change.'}`);
         out.push('');
-        out.push('Could you confirm the rounding rule payroll applies to PF, so I know I am checking against the same one next month?');
+        // The closing question follows what is actually open, the same rule the difference cases follow: a reader
+        // with a blank rate needs the rate, not a question about a rounding rule they already entered.
+        out.push(notChecked.length
+            ? `Could you confirm ${result.unchecked[0].fix}, so I can check that figure too?`
+            : 'Could you confirm the rounding rule payroll applies to PF, so I know I am checking against the same one next month?');
         out.push('');
         out.push('Thank you,');
         return out.join('\n');

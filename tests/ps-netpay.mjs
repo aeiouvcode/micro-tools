@@ -64,7 +64,7 @@ const message = (r) => payrollMessage(r, { monthLabel: r.info && r.info.label })
     const r = run({ printed: { pf: '1800', total: '1800', net: '38200' } });
     const msg = message(r);
     check('the match message names the unchecked figure instead of saying every figure agrees',
-        /every figure I could check agrees/.test(msg) && /unchecked rather than agreed/.test(msg) && !/every figure agrees/.test(msg),
+        /every figure I could check agrees/.test(msg) && /Not checked, so not agreed: Net pay/.test(msg) && !/every figure agrees/.test(msg),
         msg.split('\n')[0]);
     const r2 = run({ gross: '40000', printed: { pf: '1800', total: '1800', net: '38200' } });
     check('with nothing left unchecked the match message still says there is nothing to change',

@@ -382,7 +382,7 @@ __ENGINE__
     var rows = '';
     res.lines.forEach(function(l){
       if (l.notChecked) {
-        rows += '<tr><td>' + l.label + ' <small>' + (l.kind === 'employer' ? 'employer' : 'your pay') + '</small><small>not checked: ' + l.notChecked + '</small>'
+        rows += '<tr><td>' + l.label + ' <small>not checked: ' + l.notChecked + ' · ' + (l.kind === 'employer' ? 'employer' : 'your pay') + '</small>'
           + (l.printed == null ? '' : '<small>Payslip printed ' + money(l.printed, c) + '</small>') + '</td><td>—</td></tr>';
         return;
       }
@@ -397,6 +397,13 @@ __ENGINE__
     });
     rows += '<tr><td><strong>Total deducted from your pay</strong><small>PF and ESI of yours, plus the other deductions</small></td><td><strong>' + money(res.employeeTotal, c) + '</strong></td></tr>';
     if (res.netPay != null) rows += '<tr><td>Net pay on those figures<small>' + money(res.gross, c) + ' gross less ' + money(res.employeeTotal, c) + '</small></td><td>' + money(res.netPay, c) + '</td></tr>';
+    // A figure that was typed and not checked, where the figure has no line of its own - net pay is the case: it
+    // comes after the total, so its row belongs after the total too. A figure whose line does exist is rendered in
+    // place there, and is not repeated here.
+    (res.unchecked || []).forEach(function(u){
+      if (res.lines.some(function(l){ return l.label === u.label; })) return;
+      rows += '<tr><td>' + u.label + '<small>not checked: ' + u.why + '</small></td><td>—</td></tr>';
+    });
     // The payslip's own three figures, added up. No rate on this page is involved, so this row is the one a
     // reader can act on before they know which rate applies to them.
     if (res.ownArithmetic) {
@@ -409,10 +416,7 @@ __ENGINE__
       var oaLabel = oa.agrees == null ? 'The gross the payslip implies' : 'Net pay plus the total deducted';
       rows += '<tr><td>' + oaLabel + '<small>its net pay plus the total deducted, added</small>' + oaMark + '</td><td>' + money(oa.sum, c) + '</td></tr>';
     }
-    // A figure that was typed and not checked says so in the table, where the figure it belongs to is.
-    (res.unchecked || []).forEach(function(u){
-      rows += '<tr><td>' + u.label + '<small>not checked: ' + u.why + '</small></td><td>—</td></tr>';
-    });
+
     tbody.innerHTML = rows;
 
     var today = new Date();
