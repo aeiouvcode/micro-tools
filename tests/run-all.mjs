@@ -26,6 +26,7 @@ const SUITES = [
   ['fleet-count.mjs', []],
   ['sitemap.mjs', ['--check'], 'sitemap --check'],
   ['indexing.mjs', []],
+  ['readme.mjs', ['--check'], 'readme --check'],
   ['generators-idempotent.mjs', []],
   ['nav.mjs', ['--check'], 'nav --check'],
   ['build.mjs', ['--check'], 'build --check (move-out)'],
