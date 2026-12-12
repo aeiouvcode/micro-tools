@@ -94,6 +94,25 @@ tell was the same - the failure described the harness's own assumption rather th
 page. So: when a new test fails, read what it is asserting before believing it, and record the miss in
 the test file so the next person does not re-litigate it.
 
+## Assert the rule, not the string
+
+A deposit-letter test demanded the exact string "10.00% of the interest" and failed 389 letters that were
+correct, because the share the letter prints is derived from a figure rounded to the paisa and moves a hundredth
+either way. The letter was right and the assertion was wrong.
+
+So: where a string is genuinely the contract - a statutory citation, a fixed sentence that must appear word for
+word - freeze it in a table with the reason it is frozen. Where the string is derived from arithmetic, assert the
+arithmetic that produces it, not the characters it lands on. An assertion on a derived string is a test of
+rounding dressed up as a test of meaning.
+
+## A commit message describing work not done is the same defect as a test passing on the wrong object
+
+One commit said the results table had been appended to the pre-registration. It had not, and the table was added
+in its own commit afterwards so the message became true of the tree rather than only of the message. This lane's
+record lives in commit messages, so a message that describes an intended state rather than the state is a
+record that cannot be trusted in exactly the place trust is needed. Write the message after the work, and check
+the specific claim it makes.
+
 ## An empty match set passes every assertion you make about its members
 
 The contrast check in `tests/hb-gates.mjs` used `.v-differs` as a selector. That class exists only once the

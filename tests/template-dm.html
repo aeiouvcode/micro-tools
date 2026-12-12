@@ -60,7 +60,7 @@ ul.lines li.total{border-top:2px solid var(--ink);margin-top:4px;padding-top:12p
 .why li{margin:0 0 6px}
 .stmt{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:16px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.5;margin:0 0 14px;max-width:100%}
 .stmt:empty:not(textarea){display:none}
-textarea.stmt,#message{width:100%;min-height:300px;display:block;box-sizing:border-box}
+textarea.stmt,#message{width:100%;min-height:300px;display:block;box-sizing:border-box;overflow:hidden;resize:none}
 #message{min-height:380px}
 .buttons{display:grid;gap:10px}
 @media(min-width:560px){.buttons{grid-template-columns:1fr 1fr}}
@@ -483,6 +483,13 @@ footer{margin:34px 0 0;color:var(--muted);font-size:.88rem;border-top:1px solid 
     state.text = statementText(result, { terms: termsLine, dates: datesLine, tdsLabel: tdsLabel });
     byId('statement').value = state.text;
     byId('message').value = depositMessage(result, { principalPaise: principal.minor, rateMicro: rateMicro, quarters: quarters, tdsPct: tdsPct });
+    // Both boxes grow to their content, because the point of showing them is that the reader reads the letter
+    // once before sending it. A ten-line scroll box cannot be reviewed, only copied.
+    ['message', 'statement'].forEach(function (id) {
+      var box = byId(id);
+      box.style.height = 'auto';
+      box.style.height = (box.scrollHeight + 6) + 'px';
+    });
     byId('copy').disabled = false;
     byId('printBtn').disabled = false;
     byId('said').textContent = '';
