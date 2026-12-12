@@ -62,3 +62,26 @@ parsed separately, and its value is the 26AS tie-out, which needs data this page
    than a rate carried over from the repealed Act.
 3. **If a state PT schedule is added without a source and a verified date.** Not added at all.
 4. **If the tool lands below the go-live bar.** Recorded and held, not shipped and not asked about: he is away.
+
+
+## Sourcing finding, before any code: where HRA lives in the Act, and why it is still out of v1
+
+Searched 12 December 2026 in the Income-tax Act, 2025 gazette text (CG-DL-E-22082025-265620). The exemption is
+**Schedule III (see section 11), Sl. No. 11 - "Any special allowance from employer"**. Its conditions: the
+allowance is granted to meet expenditure actually incurred on payment of rent for residential accommodation;
+the accommodation is not owned by the assessee; the rent is actually incurred; and the exemption runs **"to such
+extent as may be prescribed having regard to the area or place in which such accommodation is situated and other
+relevant considerations"**.
+
+So the Act grants the exemption and does not state the formula. The 50 / 40 / rent-less-10-per-cent arithmetic
+is **prescribed**, not enacted: the lane's registered entries cite rule 10(13A) of the Income-tax Rules, 1962,
+made under the repealed Act. Using those numbers for FY 2026-27 would be using a rule made under an Act that no
+longer governs the year.
+
+**HRA is therefore out of v1** - abandon condition 2, as written. It comes back the day the prescribing rule for
+the Act in force is read and registered with its own source and verified date. The page says in one line that it
+does not check the HRA exemption, rather than checking it against a rule from the repealed Act.
+
+This is a better outcome than the one the pre-registration anticipated: the provision is not missing, it is
+delegated, and the difference between "the Act does not say" and "the Act says it is prescribed" is exactly what
+a plausible number papers over.
