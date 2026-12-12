@@ -15,6 +15,12 @@ await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const origin = `http://127.0.0.1:${server.address().port}`;
 const browser = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox'] });
 const page = await browser.newPage();
+// A throw inside the repaint leaves the previous verdict, table and statement on screen, so a state that
+// throws looks exactly like a state that rendered. The page must not throw in any state this suite
+// exercises: that is the general form of the defect the net-pay check found, and it is cheap to assert here
+// because every case already runs through the same page.
+const pageErrors = [];
+page.on('pageerror', (error) => pageErrors.push(error.message));
 
 const FORBIDDEN = ['overcharged', 'overcharge', 'cheated', 'cheat', 'shortfall', 'must', 'shall', 'illegal',
     'recover', 'penalty', 'sue', 'lawsuit', 'legal', 'entitled', 'guarantee', 'dishonest', 'stole', 'theft',
@@ -272,6 +278,9 @@ for (const width of [320, 393, 430, 431, 900]) {
 }
 check(`P7 eight deduction lines at five widths: every condition passes, zero fail (${conditionsRun} conditions run)`,
     layout.every((x) => x[1]), layout.filter((x) => !x[1]).map((x) => `${x[0]}: ${x[2].join(', ')}`).join('; ') || `${conditionsRun} conditions, all passing`);
+
+check(`P22 no page error was thrown in any state this suite exercised (${pageErrors.length} thrown)`,
+    pageErrors.length === 0, pageErrors.slice(0, 3));
 
 await browser.close();
 server.close();
