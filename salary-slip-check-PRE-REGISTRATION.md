@@ -1,0 +1,64 @@
+# Pre-registration: the salary slip check and the letter to payroll
+
+Written 12 December 2026, before any engine code and before the page exists. A new tool at a new URL, so it
+goes through the go-live bar: if it lands below it, the artefact is recorded and held rather than shipped.
+
+## Scope, decided before the checks are written
+
+Four checks, all decidable from the slip itself. The fifth the order named - professional tax against the
+state's schedule - is **refused rather than defaulted**: PT is a state levy under Article 276(2) with
+twenty-odd schedules, there is no national rate, and a default would be a wrong number wearing a checkmark.
+In v1 professional tax is treated only as the deduction the Act says it is, and the page says in one line that
+it does not check the state's rate.
+
+1. **Standard deduction** - computed, never asked. Two statutory figures, regime-dependent (below).
+2. **PF employee contribution** - 12 per cent of the PF wages on the slip, against the figure printed.
+3. **Tax against the declared regime** - the slabs, rebate and cess the tax page already carries, against the
+   TDS on the slip, with the payroll caveat stated: payroll computes TDS on the declarations it holds, so a
+   difference is a question about the declaration before it is a question about the arithmetic.
+4. **HRA exemption** - only if the rule is re-sourced to the Income-tax Act, 2025 before the code is written.
+   The three rates the lane has registered (50 metro, 40 non-metro, 10 of salary) are sourced to the 1961-Act
+   rule 10(13A) and Schedule, which is the wrong Act for FY 2026-27. **If the current provision cannot be
+   read, HRA is out of v1 and the page says so** rather than carrying a rule from the repealed Act.
+
+Form 16 reconciliation is a second tool, not a second tab: it arrives months later, needs Part A and Part B
+parsed separately, and its value is the 26AS tie-out, which needs data this page does not have.
+
+## Sources read on 12 December 2026, before this was written
+
+- **Income-tax Act, 2025 (Act 30 of 2025)**, gazette CG-DL-E-22082025-265620,
+  https://egazette.gov.in/WriteReadData/2025/265620.pdf. Schedule II, table of sums deductible from salary:
+  Sl. No. 1, tax on employment under Article 276(2) - the entire amount; Sl. No. 2, standard deduction -
+  **Rs 75,000 or the salary, whichever is less, where income-tax is computed under section 202(1); Rs 50,000
+  or the salary, whichever is less, in any other case**.
+- **Finance Act, 2026 (No. 4 of 2026)**, gazette CG-DL-E-31032026-271439: the old-regime table for the tax
+  year beginning 1 April 2026 (Part I-B, Paragraph A(I)) and the 4 per cent cess (s.3(15)) - the figures the
+  tax page already carries, registered in rates.json with the gazette as their source.
+- **PF employee rate 12 per cent**, registered in rates.json against the EPFO contribution-rate document
+  (source date 2018-06-01, verified 2026-12-11).
+
+## Predictions
+
+| # | Claim | Predicted value |
+| --- | --- | --- |
+| P1 | Standard deduction is computed from the Act for both regimes, never asked of the reader | 2 of 2 figures, 0 fields asking for it |
+| P2 | PF employee contribution equals 12 per cent of the PF wages on the slip, to the paisa, over generated slips | 100% |
+| P3 | The tax check names the payroll-declaration caveat in every letter where TDS differs | 100% |
+| P4 | PT is never checked against a rate the page has not sourced, and the page says so in one line | 0 unsourced comparisons |
+| P5 | The letter carries exactly one question and no tool URL | 100% |
+| P6 | Every numeral in the letter also appears on the statement below it (standing) | 0 stray numerals |
+| P7 | Flipping the sign of the difference changes the letter's direction word (standing) | the sentence must differ |
+| P8 | Both boxes filled, whole and at least 80 per cent of the viewport wide at 320 and 390 px | 0 failures |
+| P9 | Brotli under 25 KB | under 25 KB |
+| P10 | 40 suites become 41, all passing; served bytes identical | 41 of 41 |
+| P11 | Deterministic | identical |
+| P12 | The demo fixture is a plausible slip - a real basic, HRA, PF, PT for a named state, a TDS figure - from the first screenshot, not a stub | 0 fixtures needing an explanation |
+
+## Abandon conditions
+
+1. **If the TDS check cannot be stated without assuming a declaration.** Payroll's figure depends on what the
+   employee declared; if the page has to assume a declaration to compare, it stops comparing and asks instead.
+2. **If the HRA provision cannot be read in the Income-tax Act, 2025.** Out of v1, stated on the page, rather
+   than a rate carried over from the repealed Act.
+3. **If a state PT schedule is added without a source and a verified date.** Not added at all.
+4. **If the tool lands below the go-live bar.** Recorded and held, not shipped and not asked about: he is away.
