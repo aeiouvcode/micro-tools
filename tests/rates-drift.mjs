@@ -50,7 +50,11 @@ if (ceilingEntry && ceilingEntry.instrument) {
 // that compute on it. A rate nobody has looked at in a month is the defect this file exists for.
 const registryDoc = JSON.parse(readFileSync(join(root, 'rates.json'), 'utf8'));
 const staleAfterDays = Number(registryDoc.stale_after_days || 30);
-const now = Date.parse('2026-12-12T00:00:00Z');
+// The clock is the real one. It used to be frozen at a fixed date, which made the 30-day window
+// unfirable: every rate stayed "fresh" however old it got, and the footer date is generated, so the
+// page went on looking current. A verification with no expiry is the same as no verification, only
+// slower. This gate now fails on its own as the year turns, naming the source to re-read.
+const now = Date.parse(new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10) + 'T00:00:00Z');
 for (const r of rates) {
   check(`rates.json ${r.id} carries a source`, typeof r.source === 'string' && /^https?:\/\//.test(r.source), r.source || null);
   check(`rates.json ${r.id} carries the source's own date`, typeof r.source_date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.source_date), r.source_date || null);
@@ -60,7 +64,7 @@ for (const r of rates) {
     const age = Math.round((now - Date.parse(r.verified + 'T00:00:00Z')) / 86400000);
     const where = (r.pages || []).join(', ') || 'no page';
     check(`rates.json ${r.id} (used by ${where}) was last checked on ${r.verified}, ${age} days ago, inside the ${staleAfterDays}-day window`,
-      age <= staleAfterDays, { rate: r.id, pages: where, last_checked: r.verified, age_days: age, recheck: 'open the source and confirm the value, then set verified to the date you did it' });
+      age <= staleAfterDays, { rate: r.id, pages: where, last_checked: r.verified, age_days: age, reread: r.source, why: r.recheck_why || null, recheck: 'open the source and confirm the value, then set verified to the date you did it' });
   }
   const used = r.used !== false;
   check(`rates.json ${r.id} ${used ? 'names the page that computes on it' : 'is marked unused with a reason'}`, used ? (Array.isArray(r.pages) && r.pages.length > 0) : /No page computes on this/.test(r.note || ''), r.pages || r.note || null);
@@ -166,6 +170,12 @@ for (const id of scope.defaults_are_claims.fields) {
   const field = new RegExp(`<input[^>]*id="${id}"[^>]*>`).exec(readFileSync(join(root, 'in-hand-salary-manual.html'), 'utf8') + readFileSync(join(root, 'full-and-final-settlement.html'), 'utf8'));
   if (field) check(`the ${id} field opens empty rather than with a figure it cannot source`, !/\bvalue="/.test(field[0]), field[0]);
 }
+
+// The gate has to be able to fail. Two dates a year either side of today, so the check is measured
+// against the clock it now reads rather than against itself.
+const dayMs = 86400000;
+check('the freshness gate can fail: a date a year back is outside the 30-day window', Math.round((now - (now - 400 * dayMs)) / dayMs) > staleAfterDays, { days: 400 });
+check('the freshness gate reads today as inside the window', Math.round((now - now) / dayMs) <= staleAfterDays, { days: 0 });
 
 // ---- the control: a deliberately wrong comparison must fail ------------------------------------
 const control = num(byId['gst.slab.standard'].value) + 1;

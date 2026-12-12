@@ -333,6 +333,7 @@
       "verified": "2026-12-12",
       "provenance": "primary",
       "instrument": "the Finance Act, 2026",
+      "recheck_why": "a new Finance Act is assented each February or March; read the current one, not the copy this figure was first taken from",
       "check": {
         "kind": "unfingerprintable",
         "why": "egazette.gov.in serves the gazette PDF over a certificate chain curl rejects; read with curl -k and pdftotext on 12 December 2026"
@@ -386,6 +387,7 @@
       "verified": "2026-12-12",
       "provenance": "primary",
       "instrument": "the Income-tax Act, 2025",
+      "recheck_why": "a new Finance Act is assented each February or March; read the current one, not the copy this figure was first taken from",
       "check": {
         "kind": "unfingerprintable",
         "why": "egazette.gov.in serves the gazette PDF over a certificate chain curl rejects; read with curl -k and pdftotext, page 227 of the gazette, on 12 December 2026"
@@ -415,6 +417,7 @@
       "verified": "2026-12-12",
       "provenance": "primary",
       "instrument": "the Income-tax Act, 2025",
+      "recheck_why": "a new Finance Act is assented each February or March; read the current one, not the copy this figure was first taken from",
       "check": {
         "kind": "unfingerprintable",
         "why": "egazette.gov.in serves the gazette PDF over a certificate chain curl rejects; read with curl -k and pdftotext on 12 December 2026"
@@ -443,6 +446,7 @@
       "verified": "2026-12-12",
       "provenance": "primary",
       "instrument": "the Income-tax Act, 2025",
+      "recheck_why": "a new Finance Act is assented each February or March; read the current one, not the copy this figure was first taken from",
       "check": {
         "kind": "unfingerprintable",
         "why": "egazette.gov.in serves the gazette PDF over a certificate chain curl rejects; read with curl -k and pdftotext on 12 December 2026"
@@ -469,6 +473,7 @@
       "verified": "2026-12-12",
       "provenance": "primary",
       "instrument": "the Finance Act, 2026",
+      "recheck_why": "a new Finance Act is assented each February or March; read the current one, not the copy this figure was first taken from",
       "check": {
         "kind": "unfingerprintable",
         "why": "egazette.gov.in serves the gazette PDF over a certificate chain curl rejects; read with curl -k and pdftotext on 12 December 2026"

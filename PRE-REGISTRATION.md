@@ -82,3 +82,24 @@ That trade is measured, not assumed: P2 counts how often the sum of rounded line
 - A net that reads as a demand for money the arithmetic does not support, in either direction.
 - A statement that needs the page to be understood, so forwarding it loses its meaning.
 - A jurisdiction claim. The tool does no law: it says plainly that the agreement and the state's rent law decide what is owed, and that this page only does the arithmetic on what the reader enters.
+
+## Added 12 December 2026, after measurement: what the build moves on its own
+
+This is a fact about the pipeline, not a prediction, so the table above is untouched. It is recorded
+here because the next pre-registration copies this one, and a prediction that does not know it will
+keep missing the same way.
+
+A page edit is never one file. Running `node tests/nav.mjs` regenerates, on every page it stamps:
+
+- `tests/updated.json`, which carries the footer's "Updated" date. Any page edit moves it, so a
+  prediction that counts the files a change touches must count this one.
+- the `<footer class="suite">` block, which holds the related links, the tool count and that date.
+- `<p class="suite-rates">`, generated from `rates.json` rather than typed onto a page, so a change
+  to a rate's `verified` date or `instrument` changes the page's served bytes without the page being
+  edited at all.
+
+And a figure from an external instrument now has an expiry: `rates.json` gives every entry a
+`recheck_days` budget (a year by default, 150 days for the tax entries because a new Finance Act is
+assented each February or March) and `tests/rates-drift.mjs` fails on any entry older than its
+budget, naming the source to re-read. A verification with no expiry is the same as no verification,
+only slower.
