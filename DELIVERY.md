@@ -276,6 +276,11 @@ long enough to make a verification wrong. On the salary-slip repair the push rep
 at sha256 1f93ee9f... across three cache-busted fetches, then 21,839 bytes at the hash the commit
 predicted, c0684de7..., on the fourth.
 
+Measured again on the next deploy, the payslip repair, the same way: the old page for **40 seconds**
+(69,167 bytes, a4dc3482... twice) and the new one on the third fetch (78,965 bytes, 5e8a609d..., the hash
+the commit predicted). Two deploys, 18 and 40 seconds. The rule stands and the number to expect is tens of
+seconds, not zero.
+
 So a verification script polls until the hash matches; it does not fetch once. A single fetch that returns
 200 with the old bytes is the same output as a failed deploy, and the difference matters: one means the
 fix is live, the other means it is not. The instrument is the hash of the served bytes compared with
