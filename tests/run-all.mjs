@@ -6,7 +6,7 @@
 // averaged away by the others. The floor is a count of suites that must have run: a run where nothing
 // executed is a failure, not a pass.
 import { execFileSync } from 'node:child_process';
-import { writeFileSync, readFileSync } from 'node:fs';
+import { writeFileSync, readFileSync, readdirSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -82,6 +82,28 @@ const SLICE = SUITES.slice(from - 1, from - 1 + count);
 const EXPECTED = Number(process.env.EXPECTED_SUITES || SLICE.length);
 if (SLICE.length !== SUITES.length) console.log(`slice ${from}..${from + SLICE.length - 1} of ${SUITES.length} suites`);
 if (SLICE.length === 0) { console.log('slice is empty: nothing to run, which is a failure rather than a pass'); process.exit(1); }
+
+// Every script in this directory is either a suite, a helper a suite loads, or explicitly retired. A script
+// that is none of those looks runnable and is not run, and nothing in the suite says so: index-nav.mjs rewrote
+// the deployed front door into a design the other tests reject, and nav-measure.mjs crashed on every run.
+// Both were deleted rather than repaired, and this is the check that stops the next one arriving quietly.
+{
+  const retiredPath = join(here, 'retired.json');
+  const file = existsSync(retiredPath) ? JSON.parse(readFileSync(retiredPath, 'utf8')) : { retired: [] };
+  const retired = file.retired || [];
+  const pending = (file.pending_decision && file.pending_decision.scripts) || [];
+  const suiteFiles = new Set(SUITES.map(([file]) => file));
+  const suiteSources = [...suiteFiles].filter((f) => f !== 'run-all.mjs').map((f) => [f, readFileSync(join(here, f), 'utf8')]);
+  const scripts = readdirSync(here).filter((n) => /\.(mjs|py)$/.test(n) && n !== 'run-all.mjs');
+  if (pending.length) console.log(`run-all: ${pending.length} script(s) in tests/ are run by no suite and are listed in tests/retired.json as pending a decision`);
+  const unaccounted = scripts.filter((n) => !suiteFiles.has(n) && !retired.includes(n) && !pending.includes(n)
+    && !suiteSources.some(([f, src]) => f !== n && src.includes(n)));
+  if (unaccounted.length) {
+    console.error(`run-all: ${unaccounted.length} script(s) are neither run by this suite, loaded by a suite, nor listed in tests/retired.json: ${unaccounted.join(', ')}`);
+    console.error('run-all: a script that is not run must be visibly retired rather than quietly present');
+    process.exit(1);
+  }
+}
 
 // One judge, used by the run and by the self-test: a suite passes on its exit code alone, never on
 // what it printed. A suite that fails while printing nothing is still a failure.

@@ -280,3 +280,17 @@ So a verification script polls until the hash matches; it does not fetch once. A
 200 with the old bytes is the same output as a failed deploy, and the difference matters: one means the
 fix is live, the other means it is not. The instrument is the hash of the served bytes compared with
 `git show <commit>:<page> | sha256sum`, with a cache-buster on every attempt.
+
+## Which repository is the primary copy, per project
+
+Written 13 December 2026. A backup that is silently also the primary copy is a fact someone needs
+before they overwrite it.
+
+- **micro-tools** (`aeiouvcode/micro-tools`, public) is primary for every page served at
+  https://aeiouvcode.github.io/micro-tools/. The live site is built from its `main`.
+- **money-tools-backup** (`aeiouvcode/money-tools-backup`, private) is PRIMARY, not a mirror, for the
+  five September tools. Those five exist nowhere else: they were built in September, never published,
+  and survive only as a directory per tool in that repo (`invoice-cash-now/index.html` and its four
+  siblings). Branch `mirror/main` in the same repo is the mirror of micro-tools `main`; `main` there is
+  the September source. They are different things under one remote, and overwriting `main` with a
+  mirror would destroy the only copy of the September set.
