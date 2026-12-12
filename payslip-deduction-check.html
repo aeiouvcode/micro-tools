@@ -51,7 +51,7 @@ footer a{color:var(--accent)}
 .verdict[data-kind=differs]{color:#8d2b2b;border-color:#8d2b2b;background:#f7e4e2}
 .crosslink{border-left:3px solid var(--accent);padding:10px 0 10px 14px;margin:16px 0}
 .crosslink a{color:var(--accent)}
-.verdict[data-kind=cannot],.verdict[data-kind=partial]{color:#8a4b12;border-color:#8a4b12;background:#f8eeda}
+.verdict[data-kind=cannot],.verdict[data-kind=partial],.verdict[data-kind=ceiling]{color:#8a4b12;border-color:#8a4b12;background:#f8eeda}
 td a{color:var(--accent)}
 .status-match{color:var(--accent)}
 .status-differs{color:var(--warn)}
@@ -266,6 +266,7 @@ const VERDICTS = {
     rounding: 'MATCH, ON THE OTHER ROUNDING RULE',
     differs: 'DIFFERS',
     cannot: 'UNVERIFIED',
+    ceiling: 'ASK PAYROLL ABOUT THE CEILING',
     partial: 'MATCH, WITH A FIGURE NOT CHECKED',
 };
 const ROUNDINGS = {
@@ -549,9 +550,9 @@ function checkPayslip(input) {
         const diff = printedValue - computed;
         compares.push({ label, computed, printed: printedValue, status, diff, magnitude: diff < 0n ? -diff : diff, ...(extra || {}) });
     };
-    pushCompare('PF, your share', pfEmployee, pfEmployeeAlt, printed.pf);
-    if (esiWages > 0n && esiEmployee != null) pushCompare('ESI, your share', esiEmployee, esiEmployeeAlt, printed.esi);
-    pushCompare('PF, employer share', pfEmployer, pfEmployerAlt, printed.empPf);
+    pushCompare('PF, your share', pfEmployee, pfEmployeeAlt, printed.pf, { base: pfBase, rule: pfRounding });
+    if (esiWages > 0n && esiEmployee != null) pushCompare('ESI, your share', esiEmployee, esiEmployeeAlt, printed.esi, { base: esiWages, rule: esiRounding });
+    pushCompare('PF, employer share', pfEmployer, pfEmployerAlt, printed.empPf, { base: pfBase, rule: pfRounding });
     pushCompare('Total deductions from your pay', employeeTotal, null, printed.total);
     pushCompare('Net pay', netPay, null, printed.net);
     const looksLikeEmployerShare = printed.pf != null && pfEmployee !== printed.pf && pfEmployer === printed.pf;
@@ -620,10 +621,15 @@ function checkPayslip(input) {
     } else if (!differing.length) {
         verdictText = ownSentence;
     } else {
-        const total = differing.reduce((s, d) => s + d.diff, 0n);
         const first = differing[0];
         const dir = first.diff > 0n ? 'below' : 'above';
-        verdictText = `On ${first.label} the lines come to ${formatMoney(first.computed, c)} on the figures entered above, which is ${formatMoney(first.magnitude, c)} ${dir} the ${formatMoney(first.printed, c)} the payslip printed, and ${differing.length} of the ${compares.length} figures checked ${differing.length === 1n ? 'does' : 'do'} not agree.`;
+        const rateLines = differing.filter((d) => d.base != null);
+        const causes = [...new Set(rateLines.map((d) => `${String(d.base)}|${d.rule || ''}`))];
+        const causeCount = causes.length || differing.length;
+        verdictText = `On ${first.label} the lines come to ${formatMoney(first.computed, c)} on the figures entered above, which is ${formatMoney(first.magnitude, c)} ${dir} the ${formatMoney(first.printed, c)} the payslip printed.`;
+        verdictText += causeCount === 1 && differing.length > 1
+            ? ` The other ${differing.length - 1} figures that do not agree follow from the same cause, because they are computed on the same ${formatMoney(first.base, c)} base: one difference with ${differing.length} consequences rather than ${differing.length} findings.`
+            : ` ${differing.length} of the ${compares.length} figures checked ${differing.length === 1 ? 'does' : 'do'} not agree${causeCount > 1 ? `, from ${causeCount} different causes` : ''}.`;
         if (looksLikeEmployerShare) {
             verdictText += ` The figure the payslip printed as your own PF is the employer's share on these rates (${formatMoney(pfEmployer, c)}), so the two columns may be swapped.`;
         }
@@ -678,10 +684,12 @@ function checkPayslip(input) {
         ceilingNote,
         ceilingTransition,
         kind,
-        verdictKind: kind !== 'differs' && unchecked.length ? 'partial' : kind,
-        verdict: kind !== 'differs' && unchecked.length
-            ? VERDICTS.partial
-            : kind === 'match' ? VERDICTS.match : kind === 'rounding' ? VERDICTS.rounding : VERDICTS.differs,
+        verdictKind: ceilingTransition != null && kind === 'differs' ? 'ceiling' : (kind !== 'differs' && unchecked.length ? 'partial' : kind),
+        verdict: ceilingTransition != null && kind === 'differs'
+            ? VERDICTS.ceiling
+            : kind !== 'differs' && unchecked.length
+                ? VERDICTS.partial
+                : kind === 'match' ? VERDICTS.match : kind === 'rounding' ? VERDICTS.rounding : VERDICTS.differs,
         verdictText,
         describeLine: (l) => describeLine(l, c),
     };

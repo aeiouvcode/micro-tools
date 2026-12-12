@@ -73,5 +73,39 @@ check('a payslip at the new ceiling is a match and carries no note', matching.ki
 const statement = statementText(after, { date: '12 December 2026', url: 'https://aeiouvcode.github.io/micro-tools/payslip-deduction-check.html' });
 check('the statement a reader forwards carries the note', statement.includes('S.O. 5109(E)'), statement.slice(-400));
 
+
+// ---------------------------------------------------------------- the pill and the count
+// The body says a ceiling difference is a question for payroll rather than an arithmetic error, and the badge
+// above it said DIFFERS with a count of lines. These assert that the headline agrees with the paragraph, and
+// that a difference with one cause is not reported as several findings.
+{
+    const oldCeiling = checkPayslip({
+        month: '2026-11', currency: '₹', base: '30000', pfRate: '12', pfCeiling: '25000', pfRounding: 'nearest',
+        epsRate: '8.33', epsCap: '2083', esiWages: '', esiRate: '0.75', esiCeiling: '21000', esiRounding: 'up',
+        empPfRate: '12', edliRate: '0.5', adminRate: '0.5', empEsiRate: '3.25', others: [],
+        printed: { pf: '1800', empPf: '1800', total: '1800' },
+    });
+    check('a difference the ceiling explains is not badged as a finding against the payslip',
+        oldCeiling.verdict === 'ASK PAYROLL ABOUT THE CEILING' && oldCeiling.verdictKind === 'ceiling',
+        { verdict: oldCeiling.verdict, verdictKind: oldCeiling.verdictKind });
+    check('the paragraph and the badge say the same thing about it',
+        /a question for payroll, and this is that question rather than an arithmetic error/.test(oldCeiling.verdictText),
+        oldCeiling.verdictText.slice(-160));
+    check('one cause with several consequences is counted as one difference',
+        /one difference with 3 consequences rather than 3 findings/.test(oldCeiling.verdictText)
+        && !/3 of the \d+ figures checked do not agree/.test(oldCeiling.verdictText),
+        oldCeiling.verdictText.slice(0, 300));
+
+    const plain = checkPayslip({
+        month: '2026-11', currency: '₹', base: '30000', pfRate: '12', pfCeiling: '', pfRounding: 'nearest',
+        epsRate: '8.33', epsCap: '2083', esiWages: '', esiRate: '0.75', esiCeiling: '21000', esiRounding: 'up',
+        empPfRate: '12', edliRate: '0.5', adminRate: '0.5', empEsiRate: '3.25', others: [],
+        printed: { pf: '3500' },
+    });
+    check('a difference with nothing explaining it is still DIFFERS, and says how many figures',
+        plain.verdict === 'DIFFERS' && plain.verdictKind === 'differs' && /1 of the 1 figures checked does not agree/.test(plain.verdictText),
+        { verdict: plain.verdict, text: plain.verdictText.slice(0, 200) });
+}
+
 console.log(fails === 0 ? '\nps-ceiling: the ceiling change is named for every part of the population, and not named where it does not apply' : `\nps-ceiling: ${fails} check(s) failed`);
 process.exit(fails === 0 ? 0 : 1);
