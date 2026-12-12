@@ -143,3 +143,26 @@ rather than folded back into the prediction:
 2. **The suite count is 44, not 43**, with the self-test as the forty-fourth. No single process has printed
    "44 of 44" yet: the last full run reached 40 of 43 in one process and the rest ran individually. That sentence
    is earned by the next full run in a longer window, and not before.
+
+## The PT question, read from the Act on 12 December 2026
+
+The critic named s.19 Sl. 1 and s.202(2). Both read in the Income-tax Act, 2025 gazette text
+(CG-DL-E-22082025-265620, https://egazette.gov.in/WriteReadData/2025/265620.pdf), text extracted at 16:36 IST
+today, read again 18:23 IST.
+
+**s.19(1), Table Sl. No. 1** - the sum paid as a tax on employment under Article 276(2) is deductible from
+salaries, "Entire amount". Unconditional in s.19.
+
+**s.202(2)(a)(iv)** - where tax is computed under s.202(1), the total income "shall be computed ... without any
+exemption or deduction under ... section 19(1) (Table: Sl. No. 1)". Standard deduction is Sl. No. 2 of the same
+Table and is not in that list, which is why the Act gives it its own regime split.
+
+**So professional tax is NOT deductible under the new regime.** The page currently deducts it in both regimes,
+which understates the tax in its own default configuration: taxable should be 17,25,000, not 17,22,500, and the
+tax 1,50,800, not 1,50,280. The 520 the critic found is real, and it is the arithmetic, not only the sentence.
+
+Not implemented in the run that found it, deliberately: this changes the tax computation on a money page and
+deserves its own predictions and its own suite run rather than the last minutes of a session. The next run:
+condition the deduction on the regime in the engine, state it with the section on the page, register the
+regime rule where the other statutory figures live, and measure the 1,50,800 against the tax page's worked
+figures as the external oracle.
