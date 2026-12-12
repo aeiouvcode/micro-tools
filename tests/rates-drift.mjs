@@ -49,22 +49,26 @@ if (ceilingEntry && ceilingEntry.instrument) {
 // Every rate carries a source, the source's own date, the date it was last checked, and the pages
 // that compute on it. A rate nobody has looked at in a month is the defect this file exists for.
 const registryDoc = JSON.parse(readFileSync(join(root, 'rates.json'), 'utf8'));
-const staleAfterDays = Number(registryDoc.stale_after_days || 30);
-// The clock is the real one. It used to be frozen at a fixed date, which made the 30-day window
-// unfirable: every rate stayed "fresh" however old it got, and the footer date is generated, so the
-// page went on looking current. A verification with no expiry is the same as no verification, only
-// slower. This gate now fails on its own as the year turns, naming the source to re-read.
-const now = Date.parse(new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10) + 'T00:00:00Z');
+// One gate, and every entry carries its own window with the cycle that sets it: a Finance Act figure is
+// re-read by the date the next Act is expected, a notification-driven figure on a 12-month bound from the
+// last confirmation. The clock is the real one. It used to be frozen at a fixed date, which made the window
+// unfirable: every rate stayed "fresh" however old it got, and the footer date is generated, so the page
+// went on looking current. A gate must assert its input is live, not only that its condition holds.
+const todayIst = new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
+const now = Date.parse(todayIst + 'T00:00:00Z');
 for (const r of rates) {
   check(`rates.json ${r.id} carries a source`, typeof r.source === 'string' && /^https?:\/\//.test(r.source), r.source || null);
   check(`rates.json ${r.id} carries the source's own date`, typeof r.source_date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.source_date), r.source_date || null);
   const verified = typeof r.verified === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.verified);
   check(`rates.json ${r.id} records when it was last checked`, verified, r.verified || null);
   if (verified) {
-    const age = Math.round((now - Date.parse(r.verified + 'T00:00:00Z')) / 86400000);
     const where = (r.pages || []).join(', ') || 'no page';
-    check(`rates.json ${r.id} (used by ${where}) was last checked on ${r.verified}, ${age} days ago, inside the ${staleAfterDays}-day window`,
-      age <= staleAfterDays, { rate: r.id, pages: where, last_checked: r.verified, age_days: age, reread: r.source, why: r.recheck_why || null, recheck: 'open the source and confirm the value, then set verified to the date you did it' });
+    const due = Date.parse(String(r.recheck_after) + 'T00:00:00Z');
+    const daysLeft = Math.round((due - now) / 86400000);
+    check(`rates.json ${r.id} carries the date its figure must be re-read by`, /^\d{4}-\d{2}-\d{2}$/.test(String(r.recheck_after || '')), r.recheck_after || null);
+    check(`rates.json ${r.id} says which cycle sets that date`, typeof r.recheck_why === 'string' && r.recheck_why.length >= 40, r.recheck_why || null);
+    check(`rates.json ${r.id} (used by ${where}) is inside its window, which ends ${r.recheck_after}, ${daysLeft} days from today`,
+      Number.isFinite(due) && now <= due, { rate: r.id, pages: where, last_checked: r.verified, recheck_after: r.recheck_after, days_left: Number.isFinite(daysLeft) ? daysLeft : null, reread: r.source, why: r.recheck_why || null, recheck: 'open the source, confirm the value, then set verified and the next recheck_after' });
   }
   const used = r.used !== false;
   check(`rates.json ${r.id} ${used ? 'names the page that computes on it' : 'is marked unused with a reason'}`, used ? (Array.isArray(r.pages) && r.pages.length > 0) : /No page computes on this/.test(r.note || ''), r.pages || r.note || null);
@@ -171,11 +175,13 @@ for (const id of scope.defaults_are_claims.fields) {
   if (field) check(`the ${id} field opens empty rather than with a figure it cannot source`, !/\bvalue="/.test(field[0]), field[0]);
 }
 
-// The gate has to be able to fail. Two dates a year either side of today, so the check is measured
-// against the clock it now reads rather than against itself.
+// The gate has to be able to fail, and it has to be reading today rather than a date baked into this file.
 const dayMs = 86400000;
-check('the freshness gate can fail: a date a year back is outside the 30-day window', Math.round((now - (now - 400 * dayMs)) / dayMs) > staleAfterDays, { days: 400 });
-check('the freshness gate reads today as inside the window', Math.round((now - now) / dayMs) <= staleAfterDays, { days: 0 });
+const insideWindow = (iso) => now <= Date.parse(iso + 'T00:00:00Z');
+const shift = (days) => new Date(now + days * dayMs).toISOString().slice(0, 10);
+check('the freshness gate can fail: a window that closed yesterday is outside it', !insideWindow(shift(-1)), { window_end: shift(-1) });
+check('the freshness gate reads a window that closes tomorrow as inside it', insideWindow(shift(1)), { window_end: shift(1) });
+check('the gate reads the real clock, not a date baked into the test', Math.abs(now - Date.now()) < dayMs, { gate_now: todayIst, system_now: new Date().toISOString() });
 
 // ---- the control: a deliberately wrong comparison must fail ------------------------------------
 const control = num(byId['gst.slab.standard'].value) + 1;

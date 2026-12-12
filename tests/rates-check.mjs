@@ -62,9 +62,11 @@ for (const entry of registry.rates) {
     unverified.push(`${entry.id}: source unreachable (${source.detail})`);
   }
 
-  const ageDays = Math.floor((today - new Date(`${entry.verified}T00:00:00`)) / dayMs);
-  const stale = ageDays > registry.stale_after_days;
-  if (stale) problems.push(`${entry.id}: verified ${entry.verified}, ${ageDays} days ago, threshold ${registry.stale_after_days}`);
+  // One window per entry, set by the cycle of the instrument it came from and carried in rates.json.
+  const due = new Date(`${entry.recheck_after}T00:00:00`);
+  const daysLeft = Math.floor((due - today) / dayMs);
+  const stale = !(daysLeft >= 0);
+  if (stale) problems.push(`${entry.id}: its window closed on ${entry.recheck_after}, ${-daysLeft} days ago; re-read ${entry.source} (${entry.recheck_why})`);
 
   const pageIssues = [];
   for (const page of entry.pages || []) {
@@ -86,7 +88,8 @@ for (const entry of registry.rates) {
     value: entry.display,
     provenance: entry.provenance,
     verified: entry.verified,
-    ageDays,
+    recheckAfter: entry.recheck_after,
+    daysLeft,
     stale,
     source: sourceState,
     sourceDetail,
@@ -105,7 +108,7 @@ const summary = {
   problems: problems.length,
   unverified: unverified.length,
   asOf: `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`,
-  thresholdDays: registry.stale_after_days,
+  windowsClosed: rows.filter((row) => row.stale).length,
 };
 
 if (asJson) {
@@ -113,7 +116,7 @@ if (asJson) {
 } else {
   for (const row of rows) {
     const mark = row.source === 'changed' || row.pageIssues.length || row.stale ? 'FAIL' : row.source === 'unreachable' || row.source === 'unfingerprintable' ? 'UNVERIFIED' : 'ok';
-    console.log(`${mark.padEnd(10)} ${row.id.padEnd(22)} ${String(row.value).slice(0, 44).padEnd(46)} verified ${row.verified} (${row.ageDays}d) source ${row.source}`);
+    console.log(`${mark.padEnd(10)} ${row.id.padEnd(22)} ${String(row.value).slice(0, 44).padEnd(46)} verified ${row.verified}, window ends ${row.recheckAfter} (${row.daysLeft}d) source ${row.source}`);
     if (row.pageIssues.length) for (const issue of row.pageIssues) console.log(`           ${issue}`);
   }
   console.log('');

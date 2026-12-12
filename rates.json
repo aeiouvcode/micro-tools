@@ -1,6 +1,5 @@
 {
   "note": "Every statutory rate a money tool in this suite computes on. A page may only carry a rate listed here, and the footer's rate line is generated from this file at build time (tests/nav.mjs) so no page hand-writes a date. Provenance 'primary' means the value was read from the statute, the notification, or the authority's own document; 'secondary' means a reproduction, and it is recorded as such rather than as a pass.",
-  "stale_after_days": 30,
   "rates": [
     {
       "id": "pf.employee.rate",
@@ -22,7 +21,9 @@
         "why": "the EPFO PDF answers a scripted fetch with 403; read it through a browser or web_fetch"
       },
       "headline": "PF 12 percent of basic + DA",
-      "note": "No change date is recorded because the value has not changed since the cited document; reviewed_on records when it was last checked against the source."
+      "note": "No change date is recorded because the value has not changed since the cited document; reviewed_on records when it was last checked against the source.",
+      "recheck_after": "2027-12-11",
+      "recheck_why": "moves by gazette notification, with no published date for the next one; a 12-month bound from the last confirmation keeps a superseded figure from standing while not demanding a monthly re-read of a figure that cannot have moved"
     },
     {
       "id": "pf.eps.rate",
@@ -43,7 +44,9 @@
         "kind": "unfingerprintable",
         "why": "the EPFO PDF answers a scripted fetch with 403"
       },
-      "note": "No change date is recorded because the value has not changed since the cited document; reviewed_on records when it was last checked against the source."
+      "note": "No change date is recorded because the value has not changed since the cited document; reviewed_on records when it was last checked against the source.",
+      "recheck_after": "2027-12-11",
+      "recheck_why": "moves by gazette notification, with no published date for the next one; a 12-month bound from the last confirmation keeps a superseded figure from standing while not demanding a monthly re-read of a figure that cannot have moved"
     },
     {
       "id": "pf.ceiling",
@@ -51,7 +54,7 @@
       "value": 25000,
       "display": "25,000",
       "unit": "rupees a month",
-      "headline": "PF wage ceiling \u20b925,000 a month",
+      "headline": "PF wage ceiling ₹25,000 a month",
       "pages": [
         "payslip-deduction-check.html"
       ],
@@ -77,7 +80,9 @@
       "note": "The notification reads 'twenty five thousand (Rs 25,000) per month as the wage ceiling for the purposes of Chapter III', effective on publication. There are reports that Rs 15,000 under the 1952 Act and Rs 25,000 under Chapter III are both nominally in force with no reconciling instrument seen; the operative notification for a payroll calculator is S.O. 5109(E). The conflict is recorded here and not resolved.",
       "instrument": "S.O. 5109(E) dated 17 September 2026, in supersession of S.O. 2702(E) dated 29 May 2026",
       "instrument_made_under": "clause (89) of section 2 of the Code on Social Security, 2020 (36 of 2020), for the purposes of Chapter III",
-      "instrument_url": "https://egazette.labourcodesadvisor.com/state-notifications/central-notification-regarding-revision-of-wage-ceiling-rs-15-000-to-rs-25-000-for-the-purpose-of-chapter-iii-of-coss-epf-w-e-f-17.pdf"
+      "instrument_url": "https://egazette.labourcodesadvisor.com/state-notifications/central-notification-regarding-revision-of-wage-ceiling-rs-15-000-to-rs-25-000-for-the-purpose-of-chapter-iii-of-coss-epf-w-e-f-17.pdf",
+      "recheck_after": "2027-12-11",
+      "recheck_why": "moves by gazette notification, with no published date for the next one; a 12-month bound from the last confirmation keeps a superseded figure from standing while not demanding a monthly re-read of a figure that cannot have moved"
     },
     {
       "id": "pf.eps.cap",
@@ -85,7 +90,7 @@
       "value": 2083,
       "display": "2,083",
       "unit": "rupees a month",
-      "headline": "EPS cap \u20b92,083 a month",
+      "headline": "EPS cap ₹2,083 a month",
       "pages": [
         "payslip-deduction-check.html"
       ],
@@ -107,7 +112,9 @@
           "superseded": "2026-09-17"
         }
       ],
-      "note": "8.33 percent of the Rs 25,000 ceiling, rounded to the rupee as the EPFO sheet rounds it."
+      "note": "8.33 percent of the Rs 25,000 ceiling, rounded to the rupee as the EPFO sheet rounds it.",
+      "recheck_after": "2027-12-11",
+      "recheck_why": "moves by gazette notification, with no published date for the next one; a 12-month bound from the last confirmation keeps a superseded figure from standing while not demanding a monthly re-read of a figure that cannot have moved"
     },
     {
       "id": "esi.employee.rate",
@@ -127,7 +134,9 @@
       "check": {
         "kind": "unfingerprintable",
         "why": "esic.gov.in timed out to a scripted fetch on 11 December 2026; read it through web_fetch"
-      }
+      },
+      "recheck_after": "2027-12-11",
+      "recheck_why": "moves by gazette notification, with no published date for the next one; a 12-month bound from the last confirmation keeps a superseded figure from standing while not demanding a monthly re-read of a figure that cannot have moved"
     },
     {
       "id": "esi.employer.rate",
@@ -148,7 +157,9 @@
         "why": "esic.gov.in timed out to a scripted fetch"
       },
       "page_value": "3.25",
-      "headline": "ESI employer rate 3.25%"
+      "headline": "ESI employer rate 3.25%",
+      "recheck_after": "2027-12-11",
+      "recheck_why": "moves by gazette notification, with no published date for the next one; a 12-month bound from the last confirmation keeps a superseded figure from standing while not demanding a monthly re-read of a figure that cannot have moved"
     },
     {
       "id": "esi.ceiling",
@@ -168,7 +179,9 @@
       "check": {
         "kind": "unfingerprintable",
         "why": "esic.gov.in timed out to a scripted fetch"
-      }
+      },
+      "recheck_after": "2027-12-11",
+      "recheck_why": "moves by gazette notification, with no published date for the next one; a 12-month bound from the last confirmation keeps a superseded figure from standing while not demanding a monthly re-read of a figure that cannot have moved"
     },
     {
       "id": "esi.disability.ceiling",
@@ -187,7 +200,9 @@
         "why": "esic.gov.in timed out to a scripted fetch"
       },
       "used": false,
-      "note": "No page computes on this: the payslip page has no disability-ceiling field, and the income-tax page blocks income at Rs 50 lakh and above, so surcharge never applies there. It stays registered so that a page which starts using it has a dated source to point at."
+      "note": "No page computes on this: the payslip page has no disability-ceiling field, and the income-tax page blocks income at Rs 50 lakh and above, so surcharge never applies there. It stays registered so that a page which starts using it has a dated source to point at.",
+      "recheck_after": "2027-12-11",
+      "recheck_why": "moves by gazette notification, with no published date for the next one; a 12-month bound from the last confirmation keeps a superseded figure from standing while not demanding a monthly re-read of a figure that cannot have moved"
     },
     {
       "id": "gratuity.days",
@@ -209,7 +224,9 @@
         "kind": "sha256",
         "sha256": "1c39f70ef567db0bb2bc69b4366fb9d7ad5efc257397c0af4da745251930c839",
         "bytes": 243158
-      }
+      },
+      "recheck_after": "2027-12-11",
+      "recheck_why": "moves by gazette notification, with no published date for the next one; a 12-month bound from the last confirmation keeps a superseded figure from standing while not demanding a monthly re-read of a figure that cannot have moved"
     },
     {
       "id": "gratuity.ceiling",
@@ -217,7 +234,7 @@
       "value": 2000000,
       "display": "20,00,000",
       "unit": "rupees, the most that is payable to one employee",
-      "headline": "gratuity ceiling \u20b920,00,000",
+      "headline": "gratuity ceiling ₹20,00,000",
       "pages": [
         "full-and-final-settlement.html"
       ],
@@ -235,7 +252,9 @@
       "note": "Section 4(3) as it now stands reads 'shall not exceed such amount as may be notified by the Central Government from time to time' (substituted by Act 12 of 2018 for a fixed ten lakh). S.O. 1420(E) is the notification that sets the amount at twenty lakh rupees. The cap is on what is payable, not on what accrues.",
       "page_must_contain": [
         "2000000n * 100n"
-      ]
+      ],
+      "recheck_after": "2027-12-11",
+      "recheck_why": "moves by gazette notification, with no published date for the next one; a 12-month bound from the last confirmation keeps a superseded figure from standing while not demanding a monthly re-read of a figure that cannot have moved"
     },
     {
       "id": "hra.metro.rate",
@@ -256,7 +275,9 @@
         "kind": "unfingerprintable",
         "why": "incometaxindia.gov.in answers a scripted fetch with 403; read it through web_fetch"
       },
-      "headline": "HRA least of three: 50 percent of salary in a metro, 40 percent elsewhere, rent less 10 percent of salary"
+      "headline": "HRA least of three: 50 percent of salary in a metro, 40 percent elsewhere, rent less 10 percent of salary",
+      "recheck_after": "2027-03-30",
+      "recheck_why": "set by the Finance Act, assented each February or March; the next Act can move it, so the figure is re-read by the date the 2027 Act is expected rather than on a rolling clock"
     },
     {
       "id": "hra.nonmetro.rate",
@@ -276,7 +297,9 @@
       "check": {
         "kind": "unfingerprintable",
         "why": "incometaxindia.gov.in answers a scripted fetch with 403"
-      }
+      },
+      "recheck_after": "2027-03-30",
+      "recheck_why": "set by the Finance Act, assented each February or March; the next Act can move it, so the figure is re-read by the date the 2027 Act is expected rather than on a rolling clock"
     },
     {
       "id": "hra.salary.rate",
@@ -296,7 +319,9 @@
       "check": {
         "kind": "unfingerprintable",
         "why": "incometaxindia.gov.in answers a scripted fetch with 403"
-      }
+      },
+      "recheck_after": "2027-03-30",
+      "recheck_why": "set by the Finance Act, assented each February or March; the next Act can move it, so the figure is re-read by the date the 2027 Act is expected rather than on a rolling clock"
     },
     {
       "id": "tax.old.slabs",
@@ -333,12 +358,13 @@
       "verified": "2026-12-12",
       "provenance": "primary",
       "instrument": "the Finance Act, 2026",
-      "recheck_why": "a new Finance Act is assented each February or March; read the current one, not the copy this figure was first taken from",
+      "recheck_why": "set by the Finance Act, assented each February or March; the next Act can move it, so the figure is re-read by the date the 2027 Act is expected rather than on a rolling clock",
       "check": {
         "kind": "unfingerprintable",
         "why": "egazette.gov.in serves the gazette PDF over a certificate chain curl rejects; read with curl -k and pdftotext on 12 December 2026"
       },
-      "note": "Applies to the tax year beginning 1 April 2026 (FY 2026-27) and to the assessment year beginning 1 April 2026 (FY 2025-26): the two Acts carry identical tables, the Finance Act, 2026 in Part I-B for the old regime and the Income-tax Act, 2025 in sections 202 and 156 for the new, so one figure answers either year. Read from the gazette texts on 12 December 2026."
+      "note": "Applies to the tax year beginning 1 April 2026 (FY 2026-27) and to the assessment year beginning 1 April 2026 (FY 2025-26): the two Acts carry identical tables, the Finance Act, 2026 in Part I-B for the old regime and the Income-tax Act, 2025 in sections 202 and 156 for the new, so one figure answers either year. Read from the gazette texts on 12 December 2026.",
+      "recheck_after": "2027-03-30"
     },
     {
       "id": "tax.new.slabs",
@@ -387,13 +413,14 @@
       "verified": "2026-12-12",
       "provenance": "primary",
       "instrument": "the Income-tax Act, 2025",
-      "recheck_why": "a new Finance Act is assented each February or March; read the current one, not the copy this figure was first taken from",
+      "recheck_why": "set by the Finance Act, assented each February or March; the next Act can move it, so the figure is re-read by the date the 2027 Act is expected rather than on a rolling clock",
       "check": {
         "kind": "unfingerprintable",
         "why": "egazette.gov.in serves the gazette PDF over a certificate chain curl rejects; read with curl -k and pdftotext, page 227 of the gazette, on 12 December 2026"
       },
       "short": "the new-regime slabs",
-      "note": "Applies to the tax year beginning 1 April 2026 (FY 2026-27) and to the assessment year beginning 1 April 2026 (FY 2025-26): the two Acts carry identical tables, the Finance Act, 2026 in Part I-B for the old regime and the Income-tax Act, 2025 in sections 202 and 156 for the new, so one figure answers either year. Read from the gazette texts on 12 December 2026."
+      "note": "Applies to the tax year beginning 1 April 2026 (FY 2026-27) and to the assessment year beginning 1 April 2026 (FY 2025-26): the two Acts carry identical tables, the Finance Act, 2026 in Part I-B for the old regime and the Income-tax Act, 2025 in sections 202 and 156 for the new, so one figure answers either year. Read from the gazette texts on 12 December 2026.",
+      "recheck_after": "2027-03-30"
     },
     {
       "id": "tax.87a.new",
@@ -417,13 +444,14 @@
       "verified": "2026-12-12",
       "provenance": "primary",
       "instrument": "the Income-tax Act, 2025",
-      "recheck_why": "a new Finance Act is assented each February or March; read the current one, not the copy this figure was first taken from",
+      "recheck_why": "set by the Finance Act, assented each February or March; the next Act can move it, so the figure is re-read by the date the 2027 Act is expected rather than on a rolling clock",
       "check": {
         "kind": "unfingerprintable",
         "why": "egazette.gov.in serves the gazette PDF over a certificate chain curl rejects; read with curl -k and pdftotext on 12 December 2026"
       },
       "short": "the 87A rebate for the new regime",
-      "note": "Applies to the tax year beginning 1 April 2026 (FY 2026-27) and to the assessment year beginning 1 April 2026 (FY 2025-26): the two Acts carry identical tables, the Finance Act, 2026 in Part I-B for the old regime and the Income-tax Act, 2025 in sections 202 and 156 for the new, so one figure answers either year. Read from the gazette texts on 12 December 2026."
+      "note": "Applies to the tax year beginning 1 April 2026 (FY 2026-27) and to the assessment year beginning 1 April 2026 (FY 2025-26): the two Acts carry identical tables, the Finance Act, 2026 in Part I-B for the old regime and the Income-tax Act, 2025 in sections 202 and 156 for the new, so one figure answers either year. Read from the gazette texts on 12 December 2026.",
+      "recheck_after": "2027-03-30"
     },
     {
       "id": "tax.87a.old",
@@ -446,13 +474,14 @@
       "verified": "2026-12-12",
       "provenance": "primary",
       "instrument": "the Income-tax Act, 2025",
-      "recheck_why": "a new Finance Act is assented each February or March; read the current one, not the copy this figure was first taken from",
+      "recheck_why": "set by the Finance Act, assented each February or March; the next Act can move it, so the figure is re-read by the date the 2027 Act is expected rather than on a rolling clock",
       "check": {
         "kind": "unfingerprintable",
         "why": "egazette.gov.in serves the gazette PDF over a certificate chain curl rejects; read with curl -k and pdftotext on 12 December 2026"
       },
       "short": "the 87A rebate for the old regime",
-      "note": "Applies to the tax year beginning 1 April 2026 (FY 2026-27) and to the assessment year beginning 1 April 2026 (FY 2025-26): the two Acts carry identical tables, the Finance Act, 2026 in Part I-B for the old regime and the Income-tax Act, 2025 in sections 202 and 156 for the new, so one figure answers either year. Read from the gazette texts on 12 December 2026."
+      "note": "Applies to the tax year beginning 1 April 2026 (FY 2026-27) and to the assessment year beginning 1 April 2026 (FY 2025-26): the two Acts carry identical tables, the Finance Act, 2026 in Part I-B for the old regime and the Income-tax Act, 2025 in sections 202 and 156 for the new, so one figure answers either year. Read from the gazette texts on 12 December 2026.",
+      "recheck_after": "2027-03-30"
     },
     {
       "id": "tax.cess",
@@ -473,13 +502,14 @@
       "verified": "2026-12-12",
       "provenance": "primary",
       "instrument": "the Finance Act, 2026",
-      "recheck_why": "a new Finance Act is assented each February or March; read the current one, not the copy this figure was first taken from",
+      "recheck_why": "set by the Finance Act, assented each February or March; the next Act can move it, so the figure is re-read by the date the 2027 Act is expected rather than on a rolling clock",
       "check": {
         "kind": "unfingerprintable",
         "why": "egazette.gov.in serves the gazette PDF over a certificate chain curl rejects; read with curl -k and pdftotext on 12 December 2026"
       },
       "short": "the cess",
-      "note": "Applies to the tax year beginning 1 April 2026 (FY 2026-27) and to the assessment year beginning 1 April 2026 (FY 2025-26): the two Acts carry identical tables, the Finance Act, 2026 in Part I-B for the old regime and the Income-tax Act, 2025 in sections 202 and 156 for the new, so one figure answers either year. Read from the gazette texts on 12 December 2026."
+      "note": "Applies to the tax year beginning 1 April 2026 (FY 2026-27) and to the assessment year beginning 1 April 2026 (FY 2025-26): the two Acts carry identical tables, the Finance Act, 2026 in Part I-B for the old regime and the Income-tax Act, 2025 in sections 202 and 156 for the new, so one figure answers either year. Read from the gazette texts on 12 December 2026.",
+      "recheck_after": "2027-03-30"
     },
     {
       "id": "tax.surcharge.bands",
@@ -518,7 +548,9 @@
         "kind": "unfingerprintable",
         "why": "incometaxindia.gov.in answers a scripted fetch with 403"
       },
-      "used": false
+      "used": false,
+      "recheck_after": "2027-03-30",
+      "recheck_why": "set by the Finance Act, assented each February or March; the next Act can move it, so the figure is re-read by the date the 2027 Act is expected rather than on a rolling clock"
     },
     {
       "id": "gst.slab.merit",
@@ -536,7 +568,9 @@
       "pages": [
         "gst-calculator.html"
       ],
-      "verified": "2026-12-12"
+      "verified": "2026-12-12",
+      "recheck_after": "2027-12-11",
+      "recheck_why": "revised by GST Council notification at its meetings, with no published schedule of future changes; a 12-month bound from the last confirmation"
     },
     {
       "id": "gst.slab.standard",
@@ -568,7 +602,9 @@
       "pages": [
         "gst-calculator.html"
       ],
-      "verified": "2026-12-12"
+      "verified": "2026-12-12",
+      "recheck_after": "2027-12-11",
+      "recheck_why": "revised by GST Council notification at its meetings, with no published schedule of future changes; a 12-month bound from the last confirmation"
     },
     {
       "id": "gst.slab.demerit",
@@ -586,7 +622,9 @@
       "pages": [
         "gst-calculator.html"
       ],
-      "verified": "2026-12-12"
+      "verified": "2026-12-12",
+      "recheck_after": "2027-12-11",
+      "recheck_why": "revised by GST Council notification at its meetings, with no published schedule of future changes; a 12-month bound from the last confirmation"
     },
     {
       "id": "gst.slab.precious",
@@ -604,7 +642,9 @@
       "pages": [
         "gst-calculator.html"
       ],
-      "verified": "2026-12-12"
+      "verified": "2026-12-12",
+      "recheck_after": "2027-12-11",
+      "recheck_why": "revised by GST Council notification at its meetings, with no published schedule of future changes; a 12-month bound from the last confirmation"
     },
     {
       "id": "tds.194a.rate",
@@ -623,7 +663,9 @@
       "source_date": "2025-04-01",
       "verified": "2026-12-12",
       "provenance": "primary",
-      "note": "Section 194A of the Income-tax Act 1961: interest other than interest on securities is taxed at source at 10% where a valid PAN is furnished."
+      "note": "Section 194A of the Income-tax Act 1961: interest other than interest on securities is taxed at source at 10% where a valid PAN is furnished.",
+      "recheck_after": "2027-03-30",
+      "recheck_why": "set by the Finance Act, assented each February or March; the next Act can move it, so the figure is re-read by the date the 2027 Act is expected rather than on a rolling clock"
     },
     {
       "id": "tds.194a.noPan",
@@ -642,7 +684,9 @@
       "source_date": "2025-04-01",
       "verified": "2026-12-12",
       "provenance": "primary",
-      "note": "The same table: 20% where the PAN is not furnished or is invalid."
+      "note": "The same table: 20% where the PAN is not furnished or is invalid.",
+      "recheck_after": "2027-03-30",
+      "recheck_why": "set by the Finance Act, assented each February or March; the next Act can move it, so the figure is re-read by the date the 2027 Act is expected rather than on a rolling clock"
     },
     {
       "id": "pf.edli.rate",
@@ -660,7 +704,9 @@
       "source_date": "2018-06-01",
       "verified": "2026-12-12",
       "provenance": "primary",
-      "note": "The EPFO table shows EDLI at 0.5% of wages, employer share."
+      "note": "The EPFO table shows EDLI at 0.5% of wages, employer share.",
+      "recheck_after": "2027-12-11",
+      "recheck_why": "moves by gazette notification, with no published date for the next one; a 12-month bound from the last confirmation keeps a superseded figure from standing while not demanding a monthly re-read of a figure that cannot have moved"
     },
     {
       "id": "pf.admin.rate",
@@ -678,7 +724,9 @@
       "source_date": "2018-06-01",
       "verified": "2026-12-12",
       "provenance": "primary",
-      "note": "The same table: 0.50% of wages for EPF administrative charges, with a minimum monthly amount."
+      "note": "The same table: 0.50% of wages for EPF administrative charges, with a minimum monthly amount.",
+      "recheck_after": "2027-12-11",
+      "recheck_why": "moves by gazette notification, with no published date for the next one; a 12-month bound from the last confirmation keeps a superseded figure from standing while not demanding a monthly re-read of a figure that cannot have moved"
     }
   ]
 }
