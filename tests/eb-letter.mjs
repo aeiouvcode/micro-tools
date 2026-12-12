@@ -26,7 +26,7 @@ const check = (name, ok, detail) => {
 };
 
 const rng = (seed) => () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
-const numerals = (text) => (String(text).match(/\d[\d,]*(?:\.\d+)?/g) || []);
+const numerals = (text) => (String(text).match(/\d+(?:,\d+)*(?:\.\d+)?/g) || []);
 const PAGE_RELATIVE = /\bentered above\b|\bthe rate I gave\b|\bthis page\b|\bas typed above\b|\bthe recheck\b|\byou entered\b|\bthe calculator\b|\bthe fields above\b/gi;
 const LAW_ACCUSE = /\blegal(ly)?\b|\blaw\b|\bentitled\b|\brights\b|\billegal\b|\bovercharg|\bfraud\b|\bcheat|\bmust pay\b|\bliable\b|\bcomplaint\b|\bsue\b|\badvise\b|\byou should\b/gi;
 
@@ -105,7 +105,7 @@ check('the generator reached every verdict class the letter has a sentence for',
   for (const c of CASES) {
     const r = c.result;
     const known = new Set([formatMoney(r.total, r.currency), formatMoney(r.printed, r.currency), formatMoney(r.magnitude, r.currency), formatMoney(r.duty, r.currency), formatMoney(r.fixedCharged, r.currency), ...r.slabLines.map((l) => formatMoney(l.amount, r.currency)), ...r.others.map((o) => formatMoney(o.amount, r.currency))]);
-    const figures = c.letter.match(/[₹]\d[\d,]*(?:\.\d+)?/g) || [];
+    const figures = c.letter.match(/[₹]\d+(?:,\d+)*(?:\.\d+)?/g) || [];
     const stray = figures.filter((f) => !known.has(f));
     if (stray.length === 0) clean += 1;
     else if (bad.length < 3) bad.push({ stray });

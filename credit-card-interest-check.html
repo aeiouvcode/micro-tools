@@ -16,6 +16,9 @@ h2{font-size:1.08rem;margin:28px 0 10px}
 h3{font-size:1rem;margin:18px 0 6px}
 label,.lbl{display:block;font-weight:600;font-size:16px;margin:0 0 6px}
 input,select,textarea,button{font:inherit}
+/* The two boxes span the column and hold their own text: a textarea sized by the browser's default
+   column count wraps a letter at twenty characters on a phone, which reads as a broken page. */
+#message,#record{display:block;width:100%;box-sizing:border-box;min-height:160px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto;resize:vertical}
 input[type=text],input[type=number],input[type=date],select{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:16px}
 legend{font-weight:600;font-size:16px;padding:0 6px}
 fieldset{border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 16px;background:var(--card)}
@@ -142,6 +145,16 @@ ul{padding-left:20px}
   <h2>The two readings</h2>
   <div class="scroll"><table id="readings"><thead><tr><th>Reading</th><th>Interest</th><th>Daily rate</th><th>Line rounding</th></tr></thead><tbody></tbody></table></div>
   <p class="note" id="readingNote"></p>
+
+  <h2>The letter to send</h2>
+  <label for="message" class="lbl">The letter, as text</label>
+  <textarea id="message" readonly placeholder="The letter appears here once the statement's figures are in."></textarea>
+  <p class="note">This is the whole letter. Both figures are written out in it, so the issuer can check them without opening this page.</p>
+
+  <h2>The statement, to keep</h2>
+  <button type="button" id="copy">Copy the letter</button>
+  <p class="note" id="copyMsg" role="status"></p>
+  <textarea id="record" readonly placeholder="The statement appears here once the figures are in."></textarea>
 </section>
 
 <h2>What this page cannot know</h2>
@@ -364,6 +377,85 @@ function survey({ apr, statementDate, rows, priorCleared = false, dueDate = null
   return out;
 }
 
+/** Rupees in the Indian grouping the rest of the suite uses, to the paisa. */
+function rupees(value) {
+  const negative = value < 0;
+  const [whole, frac] = Math.abs(value).toFixed(2).split('.');
+  let grouped = whole;
+  if (whole.length > 3) {
+    const last3 = whole.slice(-3);
+    grouped = whole.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + last3;
+  }
+  return (negative ? '\u2212' : '') + '\u20b9' + grouped + '.' + frac;
+}
+
+/**
+ * The figures both artefacts are built from, formatted once. The statement and the letter read this and
+ * nothing else, so a figure cannot appear in the letter that the statement does not carry: that is the
+ * standing tenth prediction, and it is a property of the code rather than a promise in a comment.
+ */
+function ccFigures({ readings, apr, statementDate, chargedTotal = null, excluded = 0 }) {
+  const two = readings.filter((s) => s.convention !== 'monthly30');
+  const a = two[0];
+  const b = two[1] || two[0];
+  let chosen = a;
+  if (chargedTotal !== null) {
+    const gapA = Math.abs(a.total - chargedTotal);
+    const gapB = Math.abs(b.total - chargedTotal);
+    if (gapB <= 1 && gapB < gapA) chosen = b;
+  }
+  const other = chosen === a ? b : a;
+  return {
+    date: statementDate,
+    apr: Number(apr).toFixed(2),
+    chosenLabel: chosen.label,
+    computed: rupees(chosen.total),
+    otherLabel: other.label,
+    other: rupees(other.total),
+    charged: chargedTotal === null ? null : rupees(Number(chargedTotal)),
+    excluded: rupees(Number(excluded) || 0),
+    divisors: '365 or 360',
+  };
+}
+
+/** The statement: the record of what was computed, on what figures, under which reading. */
+function ccStatementText(ctx) {
+  const f = ccFigures(ctx);
+  const out = [];
+  out.push(`Credit card interest check, statement dated ${f.date}`);
+  out.push(`Annual rate: ${f.apr} per cent. Day-count divisors tried: ${f.divisors}.`);
+  out.push('');
+  out.push(`Reading used: ${f.chosenLabel}: interest ${f.computed}`);
+  out.push(`The other reading, ${f.otherLabel}: interest ${f.other}`);
+  if (f.charged !== null) out.push(`The statement charged: ${f.charged}`);
+  out.push(`Charges entered that are not capitalised: ${f.excluded}`);
+  return out.join('\n');
+}
+
+/** The letter to the issuer. Same figures, written out, and one question it can answer. */
+function ccMessage(ctx) {
+  const f = ccFigures(ctx);
+  const out = [];
+  out.push(`Subject: the interest charged on my statement dated ${f.date}`);
+  out.push('');
+  out.push('Hello,');
+  out.push('');
+  out.push(`I am checking the interest on my credit card statement dated ${f.date}, at an annual rate of ${f.apr} per cent.`);
+  out.push('');
+  if (f.charged !== null) {
+    out.push(`Working the transactions through day by day, the interest comes to ${f.computed} on the ${f.chosenLabel} reading, and ${f.other} on the other. The statement charges ${f.charged}.`);
+    out.push('');
+    out.push(`Could you confirm whether your terms divide by ${f.divisors} and the order in which a part payment is applied, so I can check the figure against them?`);
+  } else {
+    out.push(`Working the transactions through day by day, the interest comes to ${f.computed} on the ${f.chosenLabel} reading, and ${f.other} on the other.`);
+    out.push('');
+    out.push(`Could you tell me the interest the statement charges, whether your terms divide by ${f.divisors} and the order in which a part payment is applied?`);
+  }
+  out.push('');
+  out.push('Thank you,');
+  return out.join('\n');
+}
+
 /** Charges entered by the reader, which RBI forbids capitalising: reported, never charged. */
 function excludedCharges(rows) {
   return round2(rows.filter((r) => r.kind === 'charge').reduce((s, r) => s + (r.amount || 0), 0));
@@ -435,6 +527,12 @@ function excludedCharges(rows) {
   function fail(msg) {
     errEl.textContent = msg;
     outEl.classList.add('hidden');
+  }
+
+  function grow(box) {
+    if (!box) return;
+    box.style.height = 'auto';
+    box.style.height = (box.scrollHeight + 6) + 'px';
   }
 
   document.getElementById('run').addEventListener('click', function () {
@@ -610,6 +708,19 @@ function excludedCharges(rows) {
       return rank[v.verdict] > rank[acc] ? v.verdict : acc;
     }, 'match');
 
+    var ccCtx = {
+      readings: readings,
+      apr: apr,
+      statementDate: statement,
+      chargedTotal: (chargedTotalValue !== null && !isNaN(chargedTotalValue)) ? chargedTotalValue : null,
+      excluded: excludedCharges(rows)
+    };
+    var letterBox = document.getElementById('message');
+    var recordBox = document.getElementById('record');
+    letterBox.value = ccMessage(ccCtx);
+    recordBox.value = ccStatementText(ccCtx);
+    grow(letterBox); grow(recordBox);
+
     document.getElementById('answerLabel').textContent = 'Interest charged, ' + a.label;
     document.getElementById('answerFigure').textContent = money(perA.total);
     document.getElementById('answerSub').textContent = 'The other reading, ' + b.label + ', gives ' + money(perB.total) + '.';
@@ -673,10 +784,31 @@ function excludedCharges(rows) {
       'APR \u00F7 365 per day and APR \u00F7 360 per day differ by ' + money(high - low) +
       ' on this cycle. A monthly rate divided by 30 is the same daily rate as APR \u00F7 360, so it is not a third answer.';
     outEl.classList.remove('hidden');
+    // Both boxes grow after the section is visible: a hidden element has no scrollHeight, so growing them
+    // while the section was still hidden would leave a box six pixels tall holding a full letter.
+    grow(document.getElementById('message'));
+    grow(document.getElementById('record'));
     // the answer the reader came for is below two fieldsets of inputs, so bring it into view
     if (outEl.scrollIntoView) outEl.scrollIntoView({ block: 'start', behavior: 'auto' });
   });
 })();
+  document.getElementById('copy').addEventListener('click', function () {
+    var text = document.getElementById('message').value;
+    var msg = document.getElementById('copyMsg');
+    if (!text) { msg.textContent = 'There is nothing to copy yet.'; return; }
+    var done = function () { msg.textContent = 'Copied. Paste it into a message to the card issuer.'; };
+    var fallback = function () {
+      var area = document.getElementById('message');
+      area.removeAttribute('readonly');
+      area.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      area.setAttribute('readonly', 'readonly');
+      msg.textContent = ok ? 'Copied. Paste it into a message to the card issuer.' : 'Select the text above and copy it.';
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
 </script>
 <!-- suite-nav -->
 <footer class="suite">

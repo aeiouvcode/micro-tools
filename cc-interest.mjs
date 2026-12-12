@@ -228,7 +228,7 @@ export function ccFigures({ readings, apr, statementDate, chargedTotal = null, e
     other: rupees(other.total),
     charged: chargedTotal === null ? null : rupees(Number(chargedTotal)),
     excluded: rupees(Number(excluded) || 0),
-    divisors: '365 and 360',
+    divisors: '365 or 360',
   };
 }
 
@@ -259,11 +259,11 @@ export function ccMessage(ctx) {
   if (f.charged !== null) {
     out.push(`Working the transactions through day by day, the interest comes to ${f.computed} on the ${f.chosenLabel} reading, and ${f.other} on the other. The statement charges ${f.charged}.`);
     out.push('');
-    out.push(`Could you confirm which day-count divisor your terms use - ${f.divisors} - and the order in which a part payment is applied, so I can check the figure against them?`);
+    out.push(`Could you confirm whether your terms divide by ${f.divisors} and the order in which a part payment is applied, so I can check the figure against them?`);
   } else {
     out.push(`Working the transactions through day by day, the interest comes to ${f.computed} on the ${f.chosenLabel} reading, and ${f.other} on the other.`);
     out.push('');
-    out.push(`Could you tell me the interest the statement charges, which day-count divisor your terms use - ${f.divisors} - and the order in which a part payment is applied?`);
+    out.push(`Could you tell me the interest the statement charges, whether your terms divide by ${f.divisors} and the order in which a part payment is applied?`);
   }
   out.push('');
   out.push('Thank you,');

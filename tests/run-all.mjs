@@ -38,6 +38,7 @@ const SUITES = [
   ['dm-letter.mjs', []],
   ['mo-letter.mjs', []],
   ['eb-letter.mjs', []],
+  ['cc-letter.mjs', []],
   ['rates-drift.mjs', []],
   ['gst-page.mjs', []],
   ['states.mjs', []],

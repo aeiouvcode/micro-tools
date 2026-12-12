@@ -33,7 +33,7 @@ const pick = (next, list) => list[Math.floor(next() * list.length)];
 const PAGE_RELATIVE = /\bentered above\b|\bthe rate I gave\b|\bthis page\b|\bas typed above\b|\bthe recheck\b|\byou entered\b|\bthe calculator\b|\bthe fields above\b/gi;
 // The tool does no law: it does the arithmetic on what the reader typed.
 const LAW_ADVICE = /\blegal(ly)?\b|\blaw\b|\bentitled\b|\bentitlement\b|\brights\b|\billegal\b|\bcourt\b|\bmust pay\b|\bliable\b|\bsue\b|\badvise\b|\byou should\b/gi;
-const numerals = (text) => (String(text).match(/\d[\d,]*(?:\.\d+)?/g) || []);
+const numerals = (text) => (String(text).match(/\d+(?:,\d+)*(?:\.\d+)?/g) || []);
 
 const CASES = [];
 {
