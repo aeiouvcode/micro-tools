@@ -147,7 +147,12 @@ footer a{color:var(--accent)}
   <p class="hint">Zero is a valid answer if nothing came back. Leave the date empty if you would rather not give it.</p>
 </div>
 
-<h2>The statement</h2>
+<h2>The letter to send</h2>
+<label for="message" class="lbl">The letter, as text</label>
+<textarea id="message" readonly placeholder="The letter appears here once the figures are filled in."></textarea>
+<p class="hint">This is the whole letter. Every figure is written out in it, so whoever reads it can check the numbers without opening this page.</p>
+
+<h2>The statement, to keep</h2>
 <div class="card" aria-live="polite">
   <p class="lbl" id="netLabel">Net</p>
   <p class="net" id="net">—</p>
@@ -166,7 +171,7 @@ footer a{color:var(--accent)}
   <tbody id="lines"><tr><td colspan="3" class="hint">Nothing to show yet.</td></tr></tbody>
   <tfoot id="foot"></tfoot>
 </table></div>
-<div class="row" style="margin-top:18px"><button type="button" id="copy">Copy the statement</button></div>
+<div class="row" style="margin-top:18px"><button type="button" id="copy">Copy the letter</button></div>
 <p class="hint" id="copyMsg" role="status"></p>
 <label for="statement" class="lbl" style="margin-top:10px">The statement, as text</label>
 <textarea id="statement" readonly placeholder="The statement appears here, ready to paste into a message."></textarea>
@@ -312,7 +317,7 @@ footer a{color:var(--accent)}
         errors[cf]=comp.error;
       }
     }
-    return {errors:errors,result:res,statement:statementText(res,{claim:claim,today:claim?localToday():''}),claim:claim};
+    return {errors:errors,result:res,statement:statementText(res,{claim:claim,today:claim?localToday():''}),message:settlementMessage(res),claim:claim};
   }
 
   // The reader's own date, so a statement says when it was produced without asking a server.
@@ -323,6 +328,12 @@ footer a{color:var(--accent)}
   }
 
   var ERROR_IDS=['rent','lastDay','rentPaid','deposit','method','noticeRequired','noticeGiven','deductions','credits','returned','returnedOn'];
+
+  function grow(box){
+    if(!box) return;
+    box.style.height='auto';
+    box.style.height=(box.scrollHeight+6)+'px';
+  }
 
   function paint(state){
     ERROR_IDS.forEach(function(key){
@@ -339,6 +350,8 @@ footer a{color:var(--accent)}
       byId('lines').innerHTML='<tr><td colspan="3" class="hint">Nothing to show yet.</td></tr>';
       byId('foot').innerHTML='';
       byId('statement').value='';
+      byId('message').value='';
+      grow(byId('statement')); grow(byId('message'));
       byId('claimCard').hidden=true;
       byId('claimNet').textContent='\u2014';
       byId('claimVerdict').textContent='';
@@ -366,6 +379,10 @@ footer a{color:var(--accent)}
     byId('lines').innerHTML=html;
     byId('foot').innerHTML='<tr><td>Net<small>the sum of the lines above</small></td><td></td><td><span class="amt">'+res.netText+'</span></td></tr>';
     byId('statement').value=state.statement;
+    byId('message').value=state.message;
+    // Both boxes grow to their content, because the point of showing them is that the reader reads the whole
+    // thing once before sending it. A box that scrolls hides its last line on a phone.
+    grow(byId('message')); grow(byId('statement'));
     var card=byId('claimCard');
     if(state.claim){
       card.hidden=false;
@@ -423,12 +440,12 @@ footer a{color:var(--accent)}
     update();
   });
   byId('copy').addEventListener('click',function(){
-    var text=byId('statement').value;
+    var text=byId('message').value;
     var msg=byId('copyMsg');
     if(!text){ msg.textContent='There is nothing to copy yet.'; return; }
     var done=function(){ msg.textContent='Copied. Paste it into a message to the landlord.'; };
     var fallback=function(){
-      var area=byId('statement');
+      var area=byId('message');
       area.removeAttribute('readonly');
       area.select();
       var ok=false;

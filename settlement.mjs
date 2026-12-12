@@ -358,7 +358,12 @@ export function statementText(result, options = {}) {
     const currency = result.currency;
     const width = 46;
     const rows = result.lines.map((line) => {
-        const label = line.detail && line.key === 'partMonth' ? `${line.label} (${line.detail})` : line.label;
+        // Every line's basis goes into the statement, not only the part month's. The letter repeats these
+        // lines, and a letter that carries a basis the statement below it does not is the two artefacts
+        // disagreeing about what the evidence is. The generic class word on a deduction or a credit row is
+        // left out because the row's own label already says it.
+        const detail = line.detail && !['deduction', 'credit'].includes(line.detail);
+        const label = detail ? `${line.label} (${line.detail})` : line.label;
         return { label, amount: line.text };
     });
     const labelWidth = Math.max(...rows.map((r) => r.label.length), 12);
@@ -393,6 +398,41 @@ export function statementText(result, options = {}) {
     ];
     const claim = options.claim ? claimStatementText(options.claim, options) : '';
     return lines.join('\n') + claim;
+}
+
+/**
+ * The letter the tenant sends. The statement is the evidence; this is the thing that gets pasted into a
+ * chat app, and the landlord has never seen the page, so every figure is written out in the text and
+ * nothing points back at the page. The numbers are the statement's own: both read result.lines and
+ * result.netText, so the two cannot disagree without this function being wrong.
+ */
+export function settlementMessage(result) {
+    if (!result || !result.ok) return '';
+    const currency = result.currency;
+    const out = [];
+    out.push(`Subject: the settlement for my move-out on ${result.lastDayText}`);
+    out.push('');
+    out.push('Hello,');
+    out.push('');
+    out.push(`I am writing about the settlement on my move-out, with ${result.lastDayText} as my last day of stay. The rent was ${result.rentText} a month, charged on the ${result.methodName.toLowerCase()} basis (${result.convention}). I have worked the figures out myself and would like to check them against yours.`);
+    out.push('');
+    out.push('The figures I have are:');
+    for (const line of result.lines) {
+        out.push(`- ${line.label}${line.detail ? ` (${line.detail})` : ''}: ${line.text}`);
+    }
+    out.push('');
+    if (result.netIsCredit) {
+        out.push(`That leaves ${result.netText} due back to me.`);
+    } else if (result.netMinor === 0n) {
+        out.push('That leaves nothing due either way.');
+    } else {
+        out.push(`That leaves ${formatMoney(-result.netMinor, currency)} due from me.`);
+    }
+    out.push('');
+    out.push('Could you confirm whether this agrees with your calculation, and if a line differs, tell me which line and on what basis?');
+    out.push('');
+    out.push('Thank you,');
+    return out.join('\n');
 }
 
 /** One rupee, the same tolerance the deposit pages use, in paise. */

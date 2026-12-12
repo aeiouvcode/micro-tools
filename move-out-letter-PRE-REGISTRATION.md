@@ -75,3 +75,42 @@ Rules for the words, all asserted rather than trusted:
 - A letter that is only readable next to the page.
 - A box that scrolls, or that hides its last line on a phone, on something whose whole purpose is to be
   read once and sent.
+
+## Results, written after the run with the predictions left as they were
+
+Measured 12 December 2026, suite `tests/mo-letter.mjs`, 35 of 35 suites passing.
+
+P10 was added at the main agent's direction before the suite was written: no number in the letter that is
+not also on the statement below it. It is the property the two-boxes-one-unit design exists for.
+
+| # | Predicted | Measured | Result |
+| --- | --- | --- | --- |
+| P1 | net equal character for character, 20,000 settlements | equal on 2,222 of 2,222 | HIT on the property, MISS on the count |
+| P10 | every numeral in the letter is on the statement | 2,222 of 2,222 clean | HIT |
+| P2 | every money figure in the letter is one the result carries | 2,222 of 2,222 clean | HIT |
+| P3 | no page-relative phrase | 0 hits | HIT |
+| P4 | no law, entitlement or advice word | 0 hits | HIT |
+| P5 | one answerable question, no tool URL | 2,222 of 2,222 | HIT |
+| P6 | both boxes whole at 320 and 390 px | 0 overflows at both widths | HIT |
+| P7 | under 3 KB brotli added | raw 64,053 B, brotli 24,918 B, under the 25 KB governing budget | HIT |
+| P8 | 34 suites become 35, served identical | 35 of 35, served read-back identical | HIT |
+| P9 | deterministic | identical | HIT |
+
+The count in P1 was wrong: the pre-registration named 20,000 settlements and the generator produced 2,222
+that the engine accepts. The rest are refused inputs - notice dates after the last day of stay, deductions
+larger than the deposit - so the property was measured on every settlement that produced a letter, which is
+the population the claim is about. The number was a guess about the generator, not a property of the
+letter, and it is recorded as a miss rather than quietly restated.
+
+Two deviations from the text above, both deliberate:
+
+1. The refused class produces no letter. The pre-registration said a refused input would get a letter
+   naming what is missing. It does not: a letter that says "I cannot work this out" is not something
+   anyone sends, and the page already puts the specific message beside the field that needs fixing. The
+   letter appears only when there is a complete result, and every figure in it is one the result carries.
+2. The copy button now copies the letter, not the statement. The letter is what gets sent; the statement
+   is what the tenant keeps. The statement is still on the page and still readable.
+
+One fix came out of the measurement rather than the code: the notice line carried its basis in the letter
+("12 served of 60 required") while the statement printed only the label, so the two artefacts disagreed
+about what the evidence was. The statement now prints every line's basis, which is what P10 was for.

@@ -36,6 +36,7 @@ const SUITES = [
   ['ps-message.mjs', []],
   ['lq-letter.mjs', []],
   ['dm-letter.mjs', []],
+  ['mo-letter.mjs', []],
   ['rates-drift.mjs', []],
   ['gst-page.mjs', []],
   ['states.mjs', []],
