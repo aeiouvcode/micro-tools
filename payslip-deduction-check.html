@@ -49,7 +49,8 @@ footer a{color:var(--accent)}
 .verdict{display:inline-block;font-weight:700;letter-spacing:.03em;font-size:.9rem;padding:6px 12px;border:1px solid var(--accent);border-radius:999px;color:var(--accent);margin:0 0 10px;max-width:100%}
 .verdict[data-kind=match]{color:#1f5a33;border-color:#1f5a33;background:#e2f0e6}
 .verdict[data-kind=differs]{color:#8d2b2b;border-color:#8d2b2b;background:#f7e4e2}
-.verdict[data-kind=cannot]{color:#8a4b12;border-color:#8a4b12;background:#f8eeda}
+.verdict[data-kind=cannot],.verdict[data-kind=partial]{color:#8a4b12;border-color:#8a4b12;background:#f8eeda}
+td a{color:var(--accent)}
 .status-match{color:var(--accent)}
 .status-differs{color:var(--warn)}
 </style>
@@ -58,7 +59,9 @@ footer a{color:var(--accent)}
 <body><main>
 <h1>Payslip deduction check</h1>
 <p class="sub">Type the rates, ceilings and rounding rules your payslip uses, and the figures it printed. The page recomputes each PF and ESI line, marks it MATCH, DIFFERS by a stated amount, or UNVERIFIED, and hands you a statement that shows the basis it was checked on.</p>
-<p class="note" id="who"><strong>What this checks, and for whom.</strong> It checks the arithmetic of the figures you type against the rates, ceilings and rounding rules you enter. It does not decide which rate or ceiling applies to you, and it cannot see an establishment with its own exempted PF trust, a voluntary contribution on wages above the ceiling, or a payslip that covers part of a month. Where the figures do not settle which reading applies, the line is marked UNVERIFIED rather than DIFFERS. The PF wage ceiling changed on 17 September 2026, so a payslip whose PF is capped at the older ₹15,000 is named as that, with the date of the change and the question to ask payroll, rather than called an error.</p>
+<p class="note" id="who"><strong>What this checks, and for whom.</strong> It checks the arithmetic of the figures you type against the rates, ceilings and rounding rules you enter. It does not decide which rate or ceiling applies to you, and it cannot see an establishment with its own exempted PF trust, a voluntary contribution on wages above the ceiling, or a payslip that covers part of a month. Where the figures do not settle which reading applies, the line is marked UNVERIFIED rather than DIFFERS. The PF wage ceiling changed on 17 September 2026, so a payslip whose PF is capped at the older ₹15,000 is named as that, with the date of the change and the question to ask payroll, instead of being reported as a figure that is incorrect.</p>
+
+<p class="note" id="crosslink"><strong>This page answers where the employer's PF share went. It does not answer whether the TDS is right.</strong> If your question is whether the TDS on the slip is right, or how the standard deduction applies to your salary, the <a href="salary-slip-check.html">salary slip check</a> recomputes the tax the declared regime implies and compares it with the TDS on the slip. Two pages, two questions, and neither pretends to answer the other.</p>
 
 <h2>The payslip</h2>
 <div class="row two">
@@ -216,6 +219,20 @@ footer a{color:var(--accent)}
 <textarea id="statement" readonly placeholder="The statement appears here, ready to paste into a message to payroll."></textarea>
 
 
+<h2 id="worked">Worked example: where the employer's 12 per cent goes</h2>
+<p class="note">Take PF wages of ₹40,000.00 a month, which is above the ceiling, and the rates this page carries. You are deducted 12 per cent and the employer pays 12 per cent, and the two columns on a payslip add to ₹6,000.00. What reaches the provident fund account is ₹3,917.00 of it, because the pension share comes out of the employer's half before it gets there. That gap is the question a payslip raises and does not answer, and nothing about it is incorrect.</p>
+<div class="scroll"><table class="pstable">
+<thead><tr><th>Line and where its rate comes from</th><th>Amount</th></tr></thead>
+<tbody>
+<tr><td>PF wages the contribution is worked on<small>the ceiling of ₹25,000.00 a month, not the ₹40,000.00 paid, by <a href="https://www.labour.gov.in/static/uploads/2026/09/2b0f1dbbd3769fc388416186ec145328.pdf">S.O. 5109(E), Ministry of Labour and Employment, 17 September 2026</a></small></td><td>₹25,000.00</td></tr>
+<tr><td>Your share, at 12 per cent<small>12 per cent of ₹25,000.00, rounded to the nearest rupee, by <a href="https://www.epfo.gov.in/wp-content/themes/epfo-child/assets/pdfs/ContributionRate.pdf">EPFO, Present rates of contribution under EPF, EPS and EDLI, 1 June 2018</a></small></td><td>₹3,000.00</td></tr>
+<tr><td>The employer's share, at 12 per cent<small>the employer's provident fund contribution is the difference between this and the pension share, by <a href="https://www.epfo.gov.in/wp-content/themes/epfo-child/assets/pdfs/ContributionRate.pdf">EPFO, Present rates of contribution under EPF, EPS and EDLI, 1 June 2018</a></small></td><td>₹3,000.00</td></tr>
+<tr><td>Of which the pension share, at 8.33 per cent<small>8.33 per cent of ₹25,000.00 is ₹2,082.50 exactly, which is ₹2,083.00 rounded to the nearest rupee, and that is the published maximum of ₹2,083.00 a month, by <a href="https://www.epfo.gov.in/wp-content/themes/epfo-child/assets/pdfs/ContributionRate.pdf">EPFO, Present rates of contribution under EPF, EPS and EDLI, 1 June 2018</a> and <a href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2313829&lang=2&reg=3">PIB release, 23 September 2026, on the EPS maximum moving to Rs 2,083</a></small></td><td>₹2,083.00</td></tr>
+<tr><td>Into the provident fund from the employer<small>₹3,000.00 less the pension share of ₹2,083.00</small></td><td>₹917.00</td></tr>
+<tr><td><strong>Reaching your EPF account</strong><small>₹3,000.00 of yours plus ₹917.00 of the employer's, not the ₹6,000.00 the two 12 per cent columns add to</small></td><td><strong>₹3,917.00</strong></td></tr>
+</tbody></table></div>
+<p class="note">The other mistake this example makes visible: a payslip that deducts ₹4,800.00 is applying 12 per cent to the ₹40,000.00 paid instead of to the ₹25,000.00 ceiling. Type ₹40,000.00 as the wage base with ₹25,000.00 as the ceiling into the check above, and the PF line is named as that difference rather than left as a number the reader has to notice.</p>
+
 <h2>How the check is worked out</h2>
 <div class="about">
 <p>PF is applied to basic plus DA, and only up to the ceiling you type: above it the contribution stops rising. The EPS share is a rate on the same base with its own cap, so above the ceiling it stops being a fixed fraction of the employer's contribution. ESI is applied to the ESI wages only while they are at or under the ceiling; above it the line is zero. Each figure is rounded by the rule you pick and named with it.</p>
@@ -226,7 +243,7 @@ footer a{color:var(--accent)}
 <!-- suite-nav -->
 <footer class="suite">
 <p class="suite-next">Next: <a href="in-hand-salary-manual.html">In-hand salary calculator</a> · <a href="full-and-final-settlement.html">Full and final settlement statement</a> · <a href="hra-exemption.html">HRA exemption calculator</a></p>
-<p class="suite-line"><a href="./">Free calculators and tools</a> · 37 tools · Updated 12 December 2026</p>
+<p class="suite-line"><a href="./">Free calculators and tools</a> · 37 tools · Updated 13 December 2026</p>
 <p class="suite-rates">Rates checked 12 December 2026: PF 12 percent of basic + DA, PF wage ceiling ₹25,000 a month, by S.O. 5109(E) dated 17 September 2026, in supersession of S.O. 2702(E) dated 29 May 2026, EPS cap ₹2,083 a month, ESI employer rate 3.25%, EDLI 0.5% and EPF administrative charges 0.50%.</p>
 </footer>
 <!-- /suite-nav -->
@@ -246,6 +263,7 @@ const VERDICTS = {
     rounding: 'MATCH, ON THE OTHER ROUNDING RULE',
     differs: 'DIFFERS',
     cannot: 'UNVERIFIED',
+    partial: 'MATCH, WITH A FIGURE NOT CHECKED',
 };
 const ROUNDINGS = {
     nearest: 'rounded to the nearest rupee',
@@ -358,6 +376,25 @@ function alternate(base, rate, rule) {
     if (rule === 'up') return applyRate(base, rate, 'nearest');
     return null;
 }
+function epsSplit(input) {
+    const i = input || {};
+    const wages = i.wages;
+    const ceiling = i.ceiling == null ? null : i.ceiling;
+    const rounding = ['nearest', 'up', 'none'].includes(i.rounding) ? i.rounding : 'nearest';
+    const pfWages = ceiling != null && wages > ceiling ? ceiling : wages;
+    const yourShare = applyRate(pfWages, i.employeeRate, rounding);
+    const employerShare = applyRate(pfWages, i.employerRate, rounding);
+    const epsRaw = applyRate(pfWages, i.epsRate, rounding);
+    const eps = i.epsCap != null && epsRaw > i.epsCap ? i.epsCap : epsRaw;
+    const epsExact = divRound(pfWages * i.epsRate, 10000n);
+    const employerEpf = employerShare - eps;
+    const uncappedYourShare = ceiling != null && wages > ceiling ? applyRate(wages, i.employeeRate, rounding) : null;
+    return {
+        wages, ceiling, pfWages, rounding,
+        yourShare, employerShare, eps, epsRaw, epsExact, capped: epsRaw > eps, employerEpf,
+        toEpfAccount: yourShare + employerEpf, uncappedYourShare,
+    };
+}
 function line(label, kind, base, rate, rule, amount, extra) {
     return { label, kind, base, rate, rule, amount, ...(extra || {}) };
 }
@@ -367,6 +404,19 @@ function describeLine(l, currency) {
         ? (l.capKind === 'ceiling' ? ` limited to the ${formatMoney(l.cappedAt, currency)} ceiling` : `, capped at ${formatMoney(l.cappedAt, currency)}`)
         : '';
     return `${formatPercent(l.rate)} of ${formatMoney(l.base, currency)}${cap}${rule}`;
+}
+function describeOwnArithmetic(own, c) {
+    if (!own) return null;
+    if (own.agrees === true) {
+        return `The payslip's own figures agree with each other: the net pay of ${formatMoney(own.net, c)} plus the total deducted of ${formatMoney(own.total, c)} is the ${formatMoney(own.gross, c)} gross.`;
+    }
+    if (own.agrees === false) {
+        const diff = own.gross - own.sum;
+        const magnitude = diff < 0n ? -diff : diff;
+        const dir = diff > 0n ? 'below' : 'above';
+        return `The payslip's own figures do not agree with each other: the net pay of ${formatMoney(own.net, c)} plus the total deducted of ${formatMoney(own.total, c)} is ${formatMoney(own.sum, c)}, which is ${formatMoney(magnitude, c)} ${dir} the ${formatMoney(own.gross, c)} gross. That disagreement is between the payslip's own figures, before any rate on this page is applied.`;
+    }
+    return `The payslip's own figures imply a gross of ${formatMoney(own.sum, c)}: the net pay plus the total deducted.`;
 }
 function checkPayslip(input) {
     const errors = [];
@@ -473,6 +523,7 @@ function checkPayslip(input) {
     const compares = [];
     const pushCompare = (label, computed, alt, printedValue, extra) => {
         if (printedValue == null) return;
+        if (computed == null) return;
         let status;
         if (computed === printedValue) status = 'match';
         else if (alt != null && alt === printedValue) status = 'rounding';
@@ -505,14 +556,34 @@ function checkPayslip(input) {
             ceilingNote = `The payslip's PF is what ${formatPercent(pfRate)} gives on a wage of ${formatMoney(impliedBase, currency)}, not on the ${formatMoney(pfCeiling, currency)} ceiling in force. The ceiling for Chapter III of the Code on Social Security, 2020 became ${formatMoney(change.amountPaise, currency)} a month on 17 September 2026 by ${change.instrument}, and payrolls that still apply the ${formatMoney(change.previousPaise, currency)} ceiling are common. ${when}`;
         }
     }
+    const ownArithmetic = printed.total != null && printed.net != null
+        ? (() => {
+            const sum = printed.net + printed.total;
+            return { net: printed.net, total: printed.total, sum, gross, agrees: gross == null ? null : gross === sum };
+        })()
+        : null;
+    const unchecked = [];
+    if (printed.net != null && gross == null) {
+        unchecked.push({
+            label: 'Net pay',
+            why: 'net pay is the gross less the deductions, and no gross is entered, so there is nothing to check the figure against',
+            fix: 'the gross wages the payslip shows',
+            impliedGross: printed.total != null ? printed.net + printed.total : null,
+        });
+    }
     const differing = compares.filter((c) => c.status === 'differs');
     const roundingOnly = compares.filter((c) => c.status === 'rounding');
     const matchCount = compares.filter((c) => c.status === 'match').length;
+    const ownDisagrees = ownArithmetic != null && ownArithmetic.agrees === false;
     let kind;
-    if (differing.length) kind = 'differs';
+    if (differing.length || ownDisagrees) kind = 'differs';
     else if (roundingOnly.length) kind = 'rounding';
     else kind = 'match';
     const c = currency;
+    const ownSentence = describeOwnArithmetic(ownArithmetic, c);
+    const uncheckedSentence = unchecked.length
+        ? `Not checked: ${unchecked.map((u) => `${u.label.toLowerCase()}, because ${u.why}`).join('; ')}. Type ${unchecked[0].fix} and it is checked too.`
+        : null;
     let verdictText;
     if (kind === 'match') {
         verdictText = `Every figure checked agrees with the rates, ceilings and rounding rules entered above: ${matchCount} of ${compares.length} agree to the paisa. That is agreement with your figures, not a statement that they are the ones in force.`;
@@ -520,6 +591,8 @@ function checkPayslip(input) {
         const first = roundingOnly[0];
         const dir = first.diff > 0n ? 'below' : 'above';
         verdictText = `On ${first.label} the lines come to ${formatMoney(first.computed, c)} on the rounding rule entered, which is ${formatMoney(first.magnitude, c)} ${dir} the ${formatMoney(first.printed, c)} the payslip printed. The payslip used the other rounding rule: the same rate on the same base lands on that figure when it is ${first.printed > first.computed ? 'rounded up to the next rupee' : 'rounded to the nearest rupee'}.`;
+    } else if (!differing.length) {
+        verdictText = ownSentence;
     } else {
         const total = differing.reduce((s, d) => s + d.diff, 0n);
         const first = differing[0];
@@ -529,7 +602,10 @@ function checkPayslip(input) {
             verdictText += ` The figure the payslip printed as your own PF is the employer's share on these rates (${formatMoney(pfEmployer, c)}), so the two columns may be swapped.`;
         }
         if (ceilingNote) verdictText += ` ${ceilingNote}`;
+        if (ownDisagrees && ownSentence) verdictText += ` ${ownSentence}`;
     }
+    if (ownSentence && kind !== 'differs') verdictText += ` ${ownSentence}`;
+    if (uncheckedSentence) verdictText += ` ${uncheckedSentence}`;
     return {
         errors: [],
         info,
@@ -570,10 +646,16 @@ function checkPayslip(input) {
         roundingOnly,
         matchCount,
         looksLikeEmployerShare,
+        ownArithmetic,
+        ownSentence,
+        unchecked,
         ceilingNote,
         ceilingTransition,
         kind,
-        verdict: kind === 'match' ? VERDICTS.match : kind === 'rounding' ? VERDICTS.rounding : VERDICTS.differs,
+        verdictKind: kind !== 'differs' && unchecked.length ? 'partial' : kind,
+        verdict: kind !== 'differs' && unchecked.length
+            ? VERDICTS.partial
+            : kind === 'match' ? VERDICTS.match : kind === 'rounding' ? VERDICTS.rounding : VERDICTS.differs,
         verdictText,
         describeLine: (l) => describeLine(l, c),
     };
@@ -600,7 +682,8 @@ function payrollMessage(result, meta) {
     const first = result.differing[0] || result.roundingOnly[0] || null;
     const pfLine = result.lines.find((l) => l.label === 'PF, your share') || null;
     if (result.kind === 'match') {
-        out.push(`I checked the deductions on my payslip for ${month}${of} against the rates, ceilings and rounding rules I believe apply, and every figure agrees. Nothing to change.`);
+        const notChecked = (result.unchecked || []).map((u) => u.label.toLowerCase());
+        out.push(`I checked the deductions on my payslip for ${month}${of} against the rates, ceilings and rounding rules I believe apply, and every figure I could check agrees.${notChecked.length ? ` The ${notChecked.join(' and ')} is not one of them: without the gross wages I could not check it, so it is unchecked rather than agreed.` : ' Nothing to change.'}`);
         out.push('');
         out.push('Could you confirm the rounding rule payroll applies to PF, so I know I am checking against the same one next month?');
         out.push('');
@@ -614,6 +697,17 @@ function payrollMessage(result, meta) {
         out.push(`The gap is ${formatMoney(first.magnitude, c)} and it looks like a rounding rule rather than an amount: the figure the payslip shows is what the same base gives when it is ${other}.`);
         out.push('');
         out.push('Could you confirm which rounding rule payroll applies to PF, so I can check against the same one?');
+        out.push('');
+        out.push('Thank you,');
+        return out.join('\n');
+    }
+    if (result.ownArithmetic && result.ownArithmetic.agrees === false) {
+        const oa = result.ownArithmetic;
+        const diff = oa.gross - oa.sum;
+        const magnitude = diff < 0n ? -diff : diff;
+        out.push(`I am checking my payslip for ${month}${of}. The figures on it do not add up: the net pay of ${formatMoney(oa.net, c)} plus the total deducted of ${formatMoney(oa.total, c)} is ${formatMoney(oa.sum, c)}, and the gross shown is ${formatMoney(oa.gross, c)}, a difference of ${formatMoney(magnitude, c)}.`);
+        out.push('');
+        out.push('Could you tell me which of the three figures is the one to correct, or whether there is an earning or a deduction that is on the slip but not in the total?');
         out.push('');
         out.push('Thank you,');
         return out.join('\n');
@@ -687,6 +781,14 @@ function statementText(result, meta) {
     if (result.printed.total != null) printedPairs.push(`total deductions ${formatMoney(result.printed.total, c)}`);
     if (result.printed.net != null) printedPairs.push(`net pay ${formatMoney(result.printed.net, c)}`);
     if (printedPairs.length) out.push(`The payslip printed: ${printedPairs.join(', ')}`);
+    if (result.ownArithmetic) {
+        const own = result.ownArithmetic;
+        const against = own.gross == null ? ' (no gross entered, so this is not compared with one)' : `, against the ${formatMoney(own.gross, c)} gross`;
+        out.push(`The payslip's own figures: net pay ${formatMoney(own.net, c)} plus total deducted ${formatMoney(own.total, c)} = ${formatMoney(own.sum, c)}${against}`);
+    }
+    for (const u of result.unchecked || []) {
+        out.push(`Not checked: ${u.label} (${u.why})${u.impliedGross != null ? `; those figures imply a gross of ${formatMoney(u.impliedGross, c)}` : ''}`);
+    }
     out.push('');
     out.push(`Verdict: ${result.verdict}. ${result.verdictText}`);
     if (result.ceilingNote && result.kind !== 'differs') out.push(result.ceilingNote);
@@ -829,7 +931,7 @@ function statementText(result, meta) {
     clearErrors();
 
     verdictEl.textContent = res.verdict;
-    verdictEl.setAttribute('data-kind', res.kind);
+    verdictEl.setAttribute('data-kind', res.verdictKind || res.kind);
     lineEl.textContent = res.verdictText;
     var c = res.currency;
     metaEl.textContent = res.info.label + (res.employer ? ' · ' + res.employer : '') +
@@ -849,6 +951,21 @@ function statementText(result, meta) {
     });
     rows += '<tr><td><strong>Total deducted from your pay</strong><small>PF and ESI of yours, plus the other deductions</small></td><td><strong>' + money(res.employeeTotal, c) + '</strong></td></tr>';
     if (res.netPay != null) rows += '<tr><td>Net pay on those figures<small>' + money(res.gross, c) + ' gross less ' + money(res.employeeTotal, c) + '</small></td><td>' + money(res.netPay, c) + '</td></tr>';
+    // The payslip's own three figures, added up. No rate on this page is involved, so this row is the one a
+    // reader can act on before they know which rate applies to them.
+    if (res.ownArithmetic) {
+      var oa = res.ownArithmetic;
+      var oaMark = oa.agrees === true
+        ? '<small class="status-match">agrees with the ' + money(oa.gross, c) + ' gross</small>'
+        : oa.agrees === false
+          ? '<small class="status-differs">does not agree with the ' + money(oa.gross, c) + ' gross</small>'
+          : '<small>no gross entered, so this is not compared with one</small>';
+      rows += '<tr><td>Net pay plus the total deducted<small>the payslip\'s own two figures, added</small>' + oaMark + '</td><td>' + money(oa.sum, c) + '</td></tr>';
+    }
+    // A figure that was typed and not checked says so in the table, where the figure it belongs to is.
+    (res.unchecked || []).forEach(function(u){
+      rows += '<tr><td>' + u.label + '<small>not checked: ' + u.why + '</small></td><td>—</td></tr>';
+    });
     tbody.innerHTML = rows;
 
     var today = new Date();

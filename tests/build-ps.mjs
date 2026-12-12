@@ -10,7 +10,8 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { applyRates } from './rates.mjs';
+import { applyRates, rate, stampDate } from './rates.mjs';
+import { epsSplit, formatMoney } from '../payslip.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
@@ -24,6 +25,68 @@ for (const path of [templatePath, enginePath]) {
 }
 
 const template = readFileSync(templatePath, 'utf8');
+
+// The worked example is rendered from the engine on the registry's own rates, not typed into the page. A
+// paragraph with the figures written into it would drift from the arithmetic the first time a rate moved, and
+// naming its rates is the one thing this page does that the competitor does not. tests/ps-example.mjs
+// recomputes every figure here and fails on a difference, so a hand-edited number cannot survive a run.
+function workedExample() {
+  const paise = (rupees) => BigInt(Math.round(Number(rupees) * 100));
+  const hundredths = (pct) => BigInt(Math.round(Number(pct) * 100));
+  const ceilingEntry = rate('pf.ceiling');
+  const employeeEntry = rate('pf.employee.rate');
+  const epsEntry = rate('pf.eps.rate');
+  const capEntry = rate('pf.eps.cap');
+  const WAGES = 4000000n; // the example's premise: wages above the ceiling, typed as 40,000 below
+  const split = epsSplit({
+    wages: WAGES,
+    ceiling: paise(ceilingEntry.value),
+    employeeRate: hundredths(employeeEntry.value),
+    employerRate: hundredths(employeeEntry.value),
+    epsRate: hundredths(epsEntry.value),
+    epsCap: paise(capEntry.value),
+    rounding: 'nearest',
+  });
+  const m = (value) => formatMoney(value);
+  const cite = (entry) => {
+    const year = String(entry.source_date || '').slice(0, 4);
+    const title = year && !entry.source_title.includes(year) ? `${entry.source_title}, ${stampDate(entry.source_date)}` : entry.source_title;
+    return entry.source ? `<a href="${entry.source}">${title}</a>` : title;
+  };
+  const rows = [
+    ['PF wages the contribution is worked on',
+      m(split.pfWages),
+      `the ceiling of ${m(split.ceiling)} a month, not the ${m(split.wages)} paid, by ${cite(ceilingEntry)}`],
+    ['Your share, at ' + employeeEntry.display + ' per cent',
+      m(split.yourShare),
+      `${employeeEntry.display} per cent of ${m(split.pfWages)}, rounded to the nearest rupee, by ${cite(employeeEntry)}`],
+    ["The employer's share, at " + employeeEntry.display + ' per cent',
+      m(split.employerShare),
+      `the employer's provident fund contribution is the difference between this and the pension share, by ${cite(employeeEntry)}`],
+    ['Of which the pension share, at ' + epsEntry.display + ' per cent',
+      m(split.eps),
+      `${epsEntry.display} per cent of ${m(split.pfWages)} is ${m(split.epsExact)} exactly, which is ${m(split.eps)} rounded to the nearest rupee, and that is the published maximum of ${m(paise(capEntry.value))} a month, by ${cite(epsEntry)} and ${cite(capEntry)}`],
+    ['Into the provident fund from the employer',
+      m(split.employerEpf),
+      `${m(split.employerShare)} less the pension share of ${m(split.eps)}`],
+    ['Reaching your EPF account',
+      m(split.toEpfAccount),
+      `${m(split.yourShare)} of yours plus ${m(split.employerEpf)} of the employer's, not the ${m(split.yourShare + split.employerShare)} the two ${employeeEntry.display} per cent columns add to`],
+  ];
+  const body = rows.map(([label, amount, basis], index) => {
+    const strong = index === rows.length - 1;
+    const name = strong ? `<strong>${label}</strong>` : label;
+    return `<tr><td>${name}<small>${basis}</small></td><td>${strong ? `<strong>${amount}</strong>` : amount}</td></tr>`;
+  }).join('\n');
+  return `<h2 id="worked">Worked example: where the employer's ${employeeEntry.display} per cent goes</h2>
+<p class="note">Take PF wages of ${m(WAGES)} a month, which is above the ceiling, and the rates this page carries. You are deducted ${employeeEntry.display} per cent and the employer pays ${employeeEntry.display} per cent, and the two columns on a payslip add to ${m(split.yourShare + split.employerShare)}. What reaches the provident fund account is ${m(split.toEpfAccount)} of it, because the pension share comes out of the employer's half before it gets there. That gap is the question a payslip raises and does not answer, and nothing about it is incorrect.</p>
+<div class="scroll"><table class="pstable">
+<thead><tr><th>Line and where its rate comes from</th><th>Amount</th></tr></thead>
+<tbody>
+${body}
+</tbody></table></div>
+<p class="note">The other mistake this example makes visible: a payslip that deducts ${m(split.uncappedYourShare)} is applying ${employeeEntry.display} per cent to the ${m(split.wages)} paid instead of to the ${m(split.ceiling)} ceiling. Type ${m(split.wages)} as the wage base with ${m(split.ceiling)} as the ceiling into the check above, and the PF line is named as that difference rather than left as a number the reader has to notice.</p>`;
+}
 
 let font;
 const fontPath = join(here, 'fonts', 'aime-400.woff2');
@@ -47,13 +110,18 @@ const engine = readFileSync(enginePath, 'utf8')
 
 if (/export /.test(engine)) throw new Error('build-ps: an export survived');
 
-const out = applyRates(template.replace('__FONT_B64__', () => font).replace('__ENGINE__', () => engine));
-if (out.includes('__FONT_B64__') || out.includes('__ENGINE__')) throw new Error('build-ps: placeholder left in the output');
-for (const marker of ['<!-- suite-nav -->', '<!-- /suite-nav -->', 'class="suite-next"', 'class="suite-line"']) {
+const out = applyRates(template
+  .replace('__FONT_B64__', () => font)
+  .replace('__ENGINE__', () => engine)
+  .replace('__EPS_EXAMPLE__', () => workedExample()));
+for (const placeholder of ['__FONT_B64__', '__ENGINE__', '__EPS_EXAMPLE__']) {
+  if (out.includes(placeholder)) throw new Error('build-ps: placeholder left in the output: ' + placeholder);
+}
+for (const marker of ['<!-- suite-nav -->', '<!-- /suite-nav -->', 'class="suite-next"', 'class="suite-line"', 'id="worked"', 'id="crosslink"']) {
   if (!out.includes(marker)) throw new Error('build-ps: the suite footer is missing ' + marker + ', so this page would ship without it');
 }
 if ((out.match(/<script>/g) || []).length !== 2) throw new Error('build-ps: script tag count is wrong: ' + (out.match(/<script>/g) || []).length);
-for (const fn of ['function checkPayslip(', 'function statementText(', 'function formatMoney(', 'function formatPercent(', 'function applyRate(', 'function basisLines(', 'function parsePercent(']) {
+for (const fn of ['function checkPayslip(', 'function statementText(', 'function formatMoney(', 'function formatPercent(', 'function applyRate(', 'function basisLines(', 'function parsePercent(', 'function epsSplit(', 'function describeOwnArithmetic(']) {
   if (!out.includes(fn)) throw new Error('build-ps: engine incomplete, missing ' + fn);
 }
 
