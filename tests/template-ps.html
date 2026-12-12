@@ -145,7 +145,7 @@ td a{color:var(--accent)}
     </select>
   </div>
 </div>
-<p class="hint">Above the ceiling the deduction is zero, not small. Leave the wages empty if the payslip has no ESI line.</p>
+<p class="hint" id="esiCeilingNote">Above the ceiling the deduction is zero, not small. Leave the wages empty if the payslip has no ESI line. The ceiling is <strong>&#8377;21,000 a month, and &#8377;25,000 where the employee is a person with disability</strong>, which is the wording of ESIC's own note on the scheme as on 1 January 2026; the field above takes whichever applies to the payslip.</p>
 
 <h2>The employer's lines, if you want them checked too</h2>
 <div class="row two">
@@ -381,6 +381,11 @@ __ENGINE__
 
     var rows = '';
     res.lines.forEach(function(l){
+      if (l.notChecked) {
+        rows += '<tr><td>' + l.label + ' <small>' + (l.kind === 'employer' ? 'employer' : 'your pay') + '</small><small>not checked: ' + l.notChecked + '</small>'
+          + (l.printed == null ? '' : '<small>Payslip printed ' + money(l.printed, c) + '</small>') + '</td><td>—</td></tr>';
+        return;
+      }
       var basis = l.other ? 'entered from the payslip' : res.describeLine(l);
       // The copy promises the direction, so the printed figure says which side it is on rather than
       // leaving the reader to compare two numbers.

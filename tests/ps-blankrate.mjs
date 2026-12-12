@@ -33,7 +33,7 @@ const labelOf = (lines) => lines.map((l) => l.label);
 
 // ---------------------------------------------------------------- the critic's case, exactly
 {
-    const r = run({ empPfRate: '', printed: { empPf: '3000' } });
+    const r = run({ empPfRate: '', printed: { pf: '1800', empPf: '3000' } });
     const st = statement(r);
     check('a blank employer PF rate with the printed figure does not accuse the payslip',
         r.verdict !== 'DIFFERS' && !/below the ₹3,000\.00 the payslip printed/.test(r.verdictText) && r.kind === 'match',
@@ -45,9 +45,18 @@ const labelOf = (lines) => lines.map((l) => l.label);
         r.unchecked.some((u) => u.label === 'PF, employer share')
         && !r.compares.some((c) => c.label === 'PF, employer share'),
         { unchecked: r.unchecked.map((u) => u.label), compared: r.compares.map((c) => c.label) });
-    check('no employer PF line is drawn at zero per cent',
-        !labelOf(r.lines).includes('PF, employer share') && !r.lines.some((l) => l.rate === 0n),
-        labelOf(r.lines));
+    check('the employer PF line keeps its place in the table, with a dash and its reason',
+        labelOf(r.lines)[1] === 'PF, employer share'
+        && r.lines[1].amount === null && !!r.lines[1].notChecked
+        && !r.lines.some((l) => l.rate === 0n),
+        { lines: labelOf(r.lines), second: r.lines[1] && { amount: String(r.lines[1].amount), notChecked: !!r.lines[1].notChecked } });
+    const none = run({ empPfRate: '', printed: { empPf: '3000' } });
+    check('nothing compared is not reported as agreement',
+        none.compares.length === 0 && !/agree to the paisa/.test(none.verdictText) && /No figure was checked/.test(none.verdictText),
+        none.verdictText.slice(0, 160));
+    check('one figure agreeing reads as one figure agreeing',
+        /1 of 1 agrees to the paisa/.test(r.verdictText) && !/1 of 1 agree to the paisa/.test(r.verdictText),
+        r.verdictText.slice(0, 160));
     check('the statement carries the unchecked figure and the rate that would check it',
         /Not checked: PF, employer share/.test(st) && /employer PF rate/.test(st),
         st.split('\n').filter((l) => /Not checked/.test(l)));

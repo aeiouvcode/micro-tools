@@ -353,6 +353,9 @@ export function checkPayslip(input) {
         printed: printed.pf,
         note: pfCeiling != null && base > pfCeiling ? `the ceiling of ${formatMoney(pfCeiling, currency)} applied, not the ${formatMoney(base, currency)} base` : null,
     }));
+    if (esiWages > 0n && esiEmployee == null && printed.esi != null) {
+        lines.push(line('ESI, your share', 'employee', null, null, null, null, { printed: printed.esi, notChecked: 'the ESI rate is not entered, so this figure cannot be recomputed' }));
+    }
     if (esiWages > 0n && esiEmployee != null) {
         lines.push(line('ESI, your share', 'employee', esiWages, esiRate, esiRounding, esiEmployee, {
             alt: esiEmployeeAlt,
@@ -363,7 +366,11 @@ export function checkPayslip(input) {
     for (const o of others) {
         lines.push(line(o.name, 'employee', null, null, null, o.amount, { printed: null, other: true }));
     }
+    // A line whose rate was not entered keeps its position in the table rather than being dropped and listed as a
+    // footnote after the total: the employer lines below it are derived from it, so the reader has to meet it in
+    // the order the arithmetic runs.
     if (pfEmployer != null) lines.push(line('PF, employer share', 'employer', pfBase, empPfRate, pfRounding, pfEmployer, { printed: printed.empPf, alt: pfEmployerAlt }));
+    else if (printed.empPf != null) lines.push(line('PF, employer share', 'employer', null, null, null, null, { printed: printed.empPf, notChecked: 'the employer PF rate is not entered, so this figure cannot be recomputed' }));
     if (eps != null) lines.push(line('EPS out of the employer share', 'employer', pfBase, epsRate, pfRounding, eps, {
         cappedAt: epsCapped ? epsCap : null,
         capKind: 'cap',
@@ -477,7 +484,11 @@ export function checkPayslip(input) {
         : null;
     let verdictText;
     if (kind === 'match') {
-        verdictText = `Every figure checked agrees with the rates, ceilings and rounding rules entered above: ${matchCount} of ${compares.length} agree to the paisa. That is agreement with your figures, not a statement that they are the ones in force.`;
+        // Nothing compared is not agreement. A page that says "0 of 0 agree" has checked nothing and said so in
+        // the grammar of a pass.
+        verdictText = compares.length === 0
+            ? 'No figure was checked: nothing entered here could be compared with a rate, so this says nothing about the payslip either way.'
+            : `Every figure checked agrees with the rates, ceilings and rounding rules entered above: ${matchCount} of ${compares.length} ${matchCount === 1 ? 'agrees' : 'agree'} to the paisa. That is agreement with your figures, not a statement that they are the ones in force.`;
     } else if (kind === 'rounding') {
         const first = roundingOnly[0];
         const dir = first.diff > 0n ? 'below' : 'above';
@@ -692,6 +703,10 @@ export function statementText(result, meta) {
     out.push('The lines on that basis:');
     for (const l of result.lines) {
         const which = l.kind === 'employer' ? 'employer' : 'your pay';
+        if (l.notChecked) {
+            out.push(`  ${l.label} (${which}): not checked, ${l.notChecked}${l.printed == null ? '' : `; the payslip printed ${formatMoney(l.printed, c)}`}`);
+            continue;
+        }
         const working = l.other ? 'entered from the payslip' : describeLine(l, c);
         const printed = l.printed == null ? '' : `; the payslip printed ${formatMoney(l.printed, c)}`;
         const note = l.note ? ` (${l.note})` : '';
