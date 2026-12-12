@@ -69,6 +69,23 @@ const PLAIN = [
   ['password-generator.html', 'Password Generator'],
 ];
 
+// The money tools, in the order they appear, each with the one question it answers. Pinned for the same
+// reason as the lists above: the front door is a record of what these pages are for, reviewed against the
+// page, not copied out of it. A row with no answer line, or an answer that has drifted into a feature
+// list, fails here.
+const MONEY = [
+  ['salary-slip-check.html', 'Salary slip check',
+    'Does the net pay on this slip follow from its gross, its deductions and the PF and tax rules?'],
+  ['loan-offer-comparison.html', 'Loan offer comparison',
+    'Which of two loan offers is cheaper once the fee withheld at disbursal is counted?'],
+  ['loan-refinance-break-even.html', 'Loan refinance break-even',
+    'Does refinancing save more than the switch costs, and by which month?'],
+  ['refinance-fee-financing.html', 'Refinance costs: cash or financed',
+    'Pay the refinance costs in cash, add them to the new loan, or stay: which costs least by the month you choose?'],
+  ['invoice-cash-now.html', 'Invoice cash now',
+    'Factor an invoice, discount it for the customer, or wait: which leaves the most money, and what does the early money cost?'],
+];
+
 // Pages that exist in the repository but are not on the front door. Not a silent allow-list: the
 // harness prints each one, and fails if one of them ever gains an entry without this list being
 // updated, so the exception cannot rot. fleet.html is the fleet index, a page of the other sites,
@@ -76,7 +93,7 @@ const PLAIN = [
 // Pages in the repository that are deliberately not on the front door. salary-slip-check.html is
 // complete and passing its pre-registered checks, but a new tool going live is a new go-live and the
 // owner is away: it stays unlisted until he decides.
-const KNOWN_UNLISTED = ['fleet.html', 'salary-slip-check.html'];
+const KNOWN_UNLISTED = ['fleet.html'];
 
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new', args: ['--no-sandbox', '--disable-gpu'] });
 const page = await browser.newPage();
@@ -115,6 +132,7 @@ const read = await page.evaluate(() => {
         text: a.textContent.replace(/\s+/g, ' ').trim(),
         height: Math.round(rect.height),
         font: parseFloat(getComputedStyle(a).fontSize),
+        answer: (a.parentElement.querySelector('.answers') || { textContent: '' }).textContent.trim(),
       };
     }),
   }));
@@ -123,8 +141,9 @@ const read = await page.evaluate(() => {
 
 const checkSection = read.sections.find((s) => s.id === 'cat-check-the-document-you-were-sent');
 const otherSection = read.sections.find((s) => s.id === 'cat-other-tools');
-check('the front door has the check section and the other-tools section', Boolean(checkSection && otherSection), read.sections.map((s) => s.id));
-if (!checkSection || !otherSection) {
+const moneySection = read.sections.find((s) => s.id === 'cat-the-money-tools');
+check('the front door has the check section, the money tools and the other-tools section', Boolean(checkSection && otherSection && moneySection), read.sections.map((s) => s.id));
+if (!checkSection || !otherSection || !moneySection) {
   await browser.close();
   console.log(`\n${fails} index checks failed`);
   process.exit(1);
@@ -160,11 +179,23 @@ for (const [index, [href, label]] of PLAIN.entries()) {
   check(`${href} is rendered at a tappable size`, item.height >= 18 && item.font >= 14, { height: item.height, font: item.font });
 }
 
+check('the money tools are headed by what they are', moneySection.heading === 'The money tools', moneySection.heading);
+check(`exactly ${MONEY.length} money tools`, moneySection.plain.length === MONEY.length, { got: moneySection.plain.length, want: MONEY.length });
+for (const [index, [href, name, answer]] of MONEY.entries()) {
+  const item = moneySection.plain[index];
+  if (!item) { check(`money tool ${index + 1} (${href})`, false, 'missing'); continue; }
+  check(`money tool ${index + 1} is ${href}`, item.href === href, { got: item.href, want: href });
+  check(`${href} is named "${name}"`, item.text === name, { got: item.text, want: name });
+  // The answer line is the row's other half: read it from the page, not from the table above.
+  check(`${href} carries its one-line answer`, item.answer === answer, { got: item.answer, want: answer });
+  check(`${href} is rendered at a tappable size`, item.height >= 18 && item.font >= 14, { height: item.height, font: item.font });
+}
+
 const entityPattern = /&(amp|lt|gt|quot|#\d+|#x[0-9a-f]+);/i;
-const withEntities = [...checkSection.cards.map((c) => c.text), ...otherSection.plain.map((p) => p.text)].filter((text) => entityPattern.test(text));
+const withEntities = [...checkSection.cards.map((c) => c.text), ...moneySection.plain.map((p) => p.text + ' ' + p.answer), ...otherSection.plain.map((p) => p.text)].filter((text) => entityPattern.test(text));
 check('no entry renders a literal entity sequence', withEntities.length === 0, withEntities.slice(0, 5));
 
-const allHrefs = [...checkSection.cards.map((c) => c.href), ...otherSection.plain.map((p) => p.href)];
+const allHrefs = [...checkSection.cards.map((c) => c.href), ...moneySection.plain.map((p) => p.href), ...otherSection.plain.map((p) => p.href)];
 check('no page is listed twice', new Set(allHrefs).size === allHrefs.length, allHrefs.filter((h, i) => allHrefs.indexOf(h) !== i));
 const missingTarget = allHrefs.filter((href) => !existsSync(join(root, href)));
 check('every entry points at a page that exists', missingTarget.length === 0, missingTarget);
@@ -208,5 +239,5 @@ for (const width of [320, 393, 900]) {
 }
 
 await browser.close();
-console.log(fails === 0 ? `\nall index checks passed (${CARDS.length} cards, ${PLAIN.length} in the plain list)` : `\n${fails} index checks failed`);
+console.log(fails === 0 ? `\nall index checks passed (${CARDS.length} cards, ${MONEY.length} money tools, ${PLAIN.length} in the plain list)` : `\n${fails} index checks failed`);
 process.exit(fails === 0 ? 0 : 1);
