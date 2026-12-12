@@ -135,7 +135,13 @@ check('P2 the lines add to the printed total, and a one-rupee shift breaks it', 
 // A net pay typed with no gross used to throw inside the repaint and leave the previous verdict standing, which
 // on this page means a reader could see MATCH over a figure that was never checked. These three checks are the
 // page's answer to that: the figure is named as unchecked, and the gross it implies is stated.
+// The named guard: typing a figure whose check needs another must not raise an uncaught error. P22 catches a
+// throw anywhere in the run; this one names the move that used to throw, so a regression reads as itself.
+const errorsBeforeNet = pageErrors.length;
 s = await fill({ ...base, gross: '', printedTotal: '1800', printedNet: '38200' }); s = await state();
+check('a printed net pay with no gross raises no uncaught error on the page',
+    pageErrors.length === errorsBeforeNet, pageErrors.slice(errorsBeforeNet));
+
 const p15 = {
     row: /not checked: net pay is the gross less the deductions/.test(s.rows),
     noNetRow: !/Net pay on those figures/.test(s.rows),
@@ -145,6 +151,39 @@ const p15 = {
 };
 check('P15 a typed net pay with no gross is named as unchecked, and the gross it implies is stated',
     Object.values(p15).every(Boolean), p15);
+
+// The amber badge, as numbers rather than as an impression. Contrast is arithmetic on the colours the
+// browser actually computed, not on the stylesheet: opacity, a filter or a composited background all change
+// what a reader sees, and none of them show up in the CSS.
+// Both widths, because a badge that fits at one and wraps at the other is a different reading.
+for (const badgeWidth of [390, 1280]) {
+await page.setViewport({ width: badgeWidth, height: 1600 });
+await new Promise((r) => setTimeout(r, 120));
+const badgeColours = await page.evaluate(() => {
+  const v = document.getElementById('verdict');
+  const cs = getComputedStyle(v);
+  const card = getComputedStyle(v.closest('.card'));
+  return { text: cs.color, border: cs.borderTopColor, bg: cs.backgroundColor, cardBg: card.backgroundColor, kind: v.getAttribute('data-kind') };
+});
+const lum = (colour) => {
+  const [r, g, b] = (colour.match(/[\d.]+/g) || []).slice(0, 3).map((n) => {
+    const c = Number(n) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const ratio = (a, b) => {
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return Math.round(((hi + 0.05) / (lo + 0.05)) * 100) / 100;
+};
+const badgeText = ratio(badgeColours.text, badgeColours.bg);
+const badgeOnCard = ratio(badgeColours.text, badgeColours.cardBg);
+const badgeBorder = ratio(badgeColours.border, badgeColours.cardBg);
+check(`P23 the amber badge at ${badgeWidth}px is legible by arithmetic: text on its own fill ${badgeText}:1, text on the card ${badgeOnCard}:1, border on the card ${badgeBorder}:1`,
+    badgeColours.kind === 'partial' && badgeText >= 4.5 && badgeOnCard >= 4.5 && badgeBorder >= 3,
+    badgeColours);
+}
+await page.setViewport({ width: 390, height: 1600 });
 
 s = await fill({ ...base, printedTotal: '1800', printedNet: '37000' }); s = await state();
 const p16below = /does not agree with the ₹40,000\.00 gross/.test(s.rows) && /do not agree with each other/.test(s.line)

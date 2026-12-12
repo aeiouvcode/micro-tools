@@ -227,7 +227,7 @@ function describeOwnArithmetic(own, c) {
         const dir = diff > 0n ? 'below' : 'above';
         return `The payslip's own figures do not agree with each other: the net pay of ${formatMoney(own.net, c)} plus the total deducted of ${formatMoney(own.total, c)} is ${formatMoney(own.sum, c)}, which is ${formatMoney(magnitude, c)} ${dir} the ${formatMoney(own.gross, c)} gross. That disagreement is between the payslip's own figures, before any rate on this page is applied.`;
     }
-    return `The payslip's own figures imply a gross of ${formatMoney(own.sum, c)}: the net pay plus the total deducted.`;
+    return `The payslip's own figures imply a gross of ${formatMoney(own.sum, c)}: its net pay plus the total deducted. That is the payslip's arithmetic restated, so it cannot check the net pay - only a gross the payslip prints can, because a gross you type is the one figure here that the net pay has not already been derived from.`;
 }
 
 /**
@@ -425,8 +425,8 @@ export function checkPayslip(input) {
     if (printed.net != null && gross == null) {
         unchecked.push({
             label: 'Net pay',
-            why: 'net pay is the gross less the deductions, and no gross is entered, so there is nothing to check the figure against',
-            fix: 'the gross wages the payslip shows',
+            why: 'net pay is the gross less the deductions, and the only gross these figures give is the net pay plus the deductions again, which restates the figure rather than checking it',
+            fix: 'the gross wages the payslip prints',
             impliedGross: printed.total != null ? printed.net + printed.total : null,
         });
     }
