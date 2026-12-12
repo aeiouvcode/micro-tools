@@ -27,18 +27,21 @@ th,td{padding:8px 5px;border-bottom:1px solid var(--line);text-align:right;font-
 th:first-child,td:first-child{text-align:left}
 #message,#statement{display:block;width:100%;min-height:170px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto;resize:vertical}
 footer{color:var(--muted);font-size:.77rem;margin-top:30px}
-.about{font-size:.91rem;margin-top:30px}
+.about{font-size:1rem;margin-top:30px}
 @media(max-width:430px){.grid{grid-template-columns:1fr}}
-@media(max-width:410px){.grid{gap:7px}.card{padding:10px}.card strong{font-size:1.05rem}
+/* Below 480px the line table is a stacked definition list, the same pattern as the invoice page: the line name as a
+   sentence-case heading, each figure under its own 14px label at 18px, and the verdict as a caption. A four-column
+   table at 390px forces the figures to 12.8px, and the figures are the product. */
+@media(max-width:480px){.grid{gap:7px}.card{padding:10px}.card strong{font-size:1.5rem}.card small{font-size:14px}
   .grid>div:first-child{grid-column:1/-1}
-  table{font-size:.8rem}th,td{padding:7px 3px;overflow-wrap:anywhere}
+  table{font-size:1rem}th,td{padding:7px 3px;overflow-wrap:anywhere}
   thead{display:none}
-  #lines tr{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;padding:9px 0;border-bottom:1px solid var(--line)}
-  #lines td{border:0;padding:0;text-align:right}
-  #lines td:first-child{grid-column:1/-1;text-align:left;font-weight:650}
-  #lines td:nth-child(2)::before{content:'Slip ';color:var(--muted)}
-  #lines td:nth-child(3)::before{content:'Computed ';color:var(--muted)}
-  #lines td:nth-child(4){grid-column:1/-1;text-align:left}}
+  #lines tr{display:grid;grid-template-columns:1fr;gap:3px;padding:12px 0;border-bottom:1px solid var(--line)}
+  #lines td{border:0;padding:0;text-align:left;font-size:18px;font-variant-numeric:tabular-nums}
+  #lines td:first-child{grid-column:auto;text-align:left;font-weight:600;font-size:15px;color:var(--ink);margin-bottom:2px}
+  #lines td:nth-child(2)::before{content:'Slip';display:block;font-size:14px;color:var(--muted);font-weight:400}
+  #lines td:nth-child(3)::before{content:'Computed';display:block;font-size:14px;color:var(--muted);font-weight:400}
+  #lines td:nth-child(4){grid-column:auto;text-align:left;font-size:14px;color:var(--muted)}}
 </style><style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.82rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}</style>
 </head><body><main class="wrap">
 <h1>Salary slip check</h1>
