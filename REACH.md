@@ -127,6 +127,72 @@ letter to payroll, the move-out settlement with its pre-registration, the hospit
 printed total. Those are the pages where a search visitor has no brand alternative, and the GST gap above is the
 clearest case of a page that should not be sent traffic until it can handle an invoice with more than one line.
 
+## Which tools answer a question no brand answers, 12 December 2026
+
+Method: for each tool, the question it answers, searched on 12 December 2026, top three domains recorded.
+"Brand holds it" means the top three are banks, regulators, government bodies or established calculator
+utilities. "Open" means the top three are small sites, SaaS vendors or pages that do not answer the question at
+all, which is where a link is worth having.
+
+| tool | query | top three | brand holds it |
+| --- | --- | --- | --- |
+| age-calculator | age calculator | rapidtables, calculatorsoup, almanac | yes |
+| base64-tool | base64 encode decode | freeformatter, base64.run | yes |
+| bmi-calculator | BMI calculator | cdc.gov, nhlbi.nih.gov, nhs.uk | yes |
+| check-digit | check digit calculator GTIN ISBN | gs1.org, barcodez | yes |
+| compound-interest | compound interest calculator | investor.gov, nerdwallet | yes |
+| credit-card-interest-check | credit card interest calculation statement | consumerfinance.gov, usbank, nerdwallet | yes, US |
+| cron-next-runs | cron expression next run times | tick.clawhard, cronjobpro, epochmill | **open** |
+| csv-money-reconciliation | reconcile bank statement CSV | refinata, reconcileiq, bankreconciliationtool | **open**, SaaS vendors, no calculator |
+| deposit-maturity-check | fixed deposit maturity calculator | hdfc, icici, mahindrafinance | yes |
+| electricity-bill-check | electricity bill calculation check | thediscombill, ebbillcalc | **open** |
+| emi-calculator | EMI calculator | icicidirect, groww, axis | yes |
+| emi-prepayment | EMI prepayment calculator | groww, kotak, icici | yes |
+| full-and-final-settlement | full and final settlement calculation | zimyo, fininvo, hrms | **open** |
+| gst-calculator | GST calculator India | razorpay, bajajfinserv, gstcalc | yes |
+| hospital-bill-check | hospital bill check charges | cms.gov, medlineplus | **open**, no page answers "check my bill's arithmetic" |
+| household-split | split household expenses calculator | toolvito, myutilitysuite, crunchcalcs | **open** |
+| hra-exemption | HRA exemption calculator | cleartax, taxguru, zoho | yes |
+| in-hand-salary-manual | in hand salary calculator | cleartax, etmoney, taxguru | yes |
+| india-income-tax-ay2026-27 | income tax calculator FY 2026-27 | cleartax, incometax.gov.in, moneycontrol | yes |
+| json-formatter | JSON formatter validator | json-formatter.org, jsonformat | yes |
+| json-pointer | JSON pointer resolver | jsonic, jg-rp, hyperjump | **open** |
+| json-schema-validator | JSON schema validator | jsonschemavalidator.net, ajv | yes |
+| loan-effective-rate | loan effective interest rate calculator | bsp.gov.ph, omnicalculator | yes |
+| loan-payoff-quote-check | loan payoff quote check | helpwithmybank.gov, usbank, chase | yes, US |
+| move-out-settlement | move out settlement calculation rent | rentpackage, digitaltenant, landlordsoftware | **open** |
+| myers-diff | text diff tool | diffchecker, rapidtables | yes |
+| password-generator | password generator | bitwarden, 1password | yes |
+| payslip-deduction-check | payslip deduction check PF | epfindia, livemint, salarytruth.in | **open**, a competitor does this and no brand does |
+| percentage-calculator | percentage calculator | calculatorsoup, mathsisfun | yes |
+| recurring-deposit-maturity-check | recurring deposit maturity calculator | icici, hdfc, bankofbaroda | yes |
+| rent-proration | rent proration calculator | zillow, proratecalculator | yes, US; open for India |
+| sip-calculator | SIP calculator | sebi, etmoney, moneycontrol | yes |
+| swp-planner | SWP calculator | hdfcfund, kotakmf, zerodha | yes |
+| unit-converter | unit converter | convertunits, unitconverters | yes |
+| word-counter | word counter | grammarly, rapidtables, quillbot | yes |
+| working-days-custom | working days calculator | timeanddate | yes |
+| xirr-cagr | XIRR CAGR calculator | noemawealth, financialcals, monkcapital | **open**, small sites only |
+
+**Where the link effort goes: 11 of 37.** cron next runs, CSV reconciliation, electricity bill check, full and
+final settlement, hospital bill check, household split, JSON pointer, move-out settlement, payslip deduction
+check, rent proration for India, XIRR and CAGR. The other 26 are held by a bank, a regulator, a government body
+or an established utility, and a new site does not take those queries.
+
+**What that means for the build order:** the GST page is the one page compared tonight that is worse than what
+ranks for a brand-held query, so it is the lowest-value place to spend the next hour. The eleven above are where
+a visitor has no brand alternative and where the same hour buys reach.
+
+### Two differentiators worth one line each on the pages
+
+- **No mobile number, no consent checkboxes, no account.** The page that ranks first for the EMI query puts a
+  number capture and two consent checkboxes beside the result. Stating that ours asks for nothing is a fact about
+  this page, not a claim about theirs.
+- **"We will not compute what we cannot cite."** The income tax page refuses above Rs 50 lakh because it does not
+  compute surcharge, while the rank-1 competitor computes above that line with no citation on the page. That
+  sentence is stronger than any claim about accuracy, and it is already true here.
+
+## What this lane will keep measuring
 
 `tests/indexing.json` records, per page, whether the canonical URL is indexed and whether the page ranks for the
 question it answers, with the evidence and the date. `tests/indexing.mjs` fails if the record is incomplete,
