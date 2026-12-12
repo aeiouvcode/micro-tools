@@ -100,5 +100,46 @@ const caseOf = (balance, oldPct, oldMonths, newPct, newMonths, fees, horizon) =>
         page.includes('Balance you owe then') && page.includes('Principal repaid by then') && page.includes('Monthly payment'), null);
 }
 
+// ---- The page itself: the headline month, and the cash row that closes the picture --------------------
+{
+    const { createServer } = await import('node:http');
+    const { join, dirname } = await import('node:path');
+    const { fileURLToPath } = await import('node:url');
+    const puppeteer = (await import('puppeteer-core')).default;
+    const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+    const server = createServer((q, r) => {
+        const name = String(q.url || '/').split('?')[0].replace(/^\//, '') || 'loan-refinance-break-even.html';
+        try { r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); r.end(readFileSync(join(root, name))); }
+        catch { r.writeHead(404); r.end('no'); }
+    });
+    await new Promise((res) => server.listen(0, '127.0.0.1', res));
+    const browser = await puppeteer.launch({ executablePath: process.env.CHROME_BIN || '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox'] });
+    const page = await browser.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(String(e).slice(0, 120)));
+    await page.goto('http://127.0.0.1:' + server.address().port + '/loan-refinance-break-even.html', { waitUntil: 'load' });
+    const read = async (vals) => page.evaluate((v) => {
+        const put = (id, val) => { const el = document.getElementById(id); el.value = val; el.dispatchEvent(new Event('input', { bubbles: true })); };
+        Object.entries(v).forEach(([k, x]) => put(k, x));
+        return {
+            label: document.getElementById('verdictLabel').textContent.trim(),
+            note: document.getElementById('verdictNote').textContent.trim(),
+            rows: [...document.querySelectorAll('#lines tr')].map((tr) => tr.children[0].textContent),
+        };
+    }, vals);
+    const longer = await read({ oldRate: '9.5', oldMonths: '180', newRate: '8.5', newMonths: '240', fees: '0', horizon: '36' });
+    check('the headline carries the computed break-even month, not the comparison month',
+        longer.label === 'The switch pays for itself by month 1' && /(pays|has paid) for itself by month 1/.test(longer.note),
+        { label: longer.label, note: longer.note.slice(-90) });
+    check('the headline month and the sentence agree', (longer.label.match(/month (\d+)/) || [])[1] === (longer.note.match(/by month (\d+)/) || [])[1], longer);
+    check('the page shows the cash paid by then, so the extra principal is visible as money spent',
+        longer.rows.includes('Cash paid by then, costs included') && /taken ₹[0-9,]+\.\d\d (more|less) out of your pocket/.test(longer.note), longer.rows);
+    const never = await read({ oldRate: '9.5', oldMonths: '180', newRate: '9.5', newMonths: '180', fees: '100000', horizon: '36' });
+    check('costs that never pay back say so in the headline', never.label === 'The switch does not pay for itself within either term', never.label);
+    check('the page throws nothing while repainting', errors.length === 0, errors);
+    await browser.close();
+    server.close();
+}
+
 console.log(fails === 0 ? '\nrefinance-engine: the two schedules, the three comparisons and the break-even month, measured against independent arithmetic' : `\nrefinance-engine: ${fails} check(s) failed`);
 process.exit(fails === 0 ? 0 : 1);

@@ -94,6 +94,7 @@ var ROWS = [
   ['Interest and fees to that month', function (p, r) { return formatMoney(p.interestToHorizonPaise + (p === r.newPlan ? r.feesPaise : 0n)); }],
   ['Principal repaid by then', function (p) { return formatMoney(p.repaidToHorizonPaise); }],
   ['Balance you owe then', function (p) { return formatMoney(p.balanceAtHorizonPaise); }],
+  ['Cash paid by then, costs included', function (p, r) { return formatMoney(p.cashToHorizonPaise + (p === r.newPlan ? r.feesPaise : 0n)); }],
   ['Interest over the whole term', function (p) { return formatMoney(p.fullInterestPaise); }]
 ];
 
@@ -119,7 +120,11 @@ function paint() {
   });
   document.getElementById('lines').innerHTML = rows;
   var better = result.interestSavingPaise >= 0n;
-  document.getElementById('verdictLabel').textContent = better ? 'The switch pays for itself by month ' + result.horizon : 'The switch has not paid for itself by month ' + result.horizon;
+  // The headline carries the month the switch actually pays for itself, which is not the month the reader chose
+  // to compare at: those two numbers must agree with the sentence beneath them.
+  document.getElementById('verdictLabel').textContent = result.breakEvenMonth
+    ? 'The switch pays for itself by month ' + result.breakEvenMonth
+    : 'The switch does not pay for itself within either term';
   document.getElementById('verdictFigure').textContent = formatMoney(better ? result.interestSavingPaise : -result.interestSavingPaise) + (better ? ' saved' : ' more');
   document.getElementById('verdictNote').textContent = verdictText(result);
   document.getElementById('caution').textContent = cautionText(result);

@@ -108,6 +108,9 @@ export function refinance(input) {
     const fullTermSavingPaise = oldPlan.fullInterestPaise - newPlan.fullInterestPaise - feesPaise;
     const balanceDifferencePaise = oldPlan.balanceAtHorizonPaise - newPlan.balanceAtHorizonPaise;
     const monthlyDifferencePaise = newPlan.emiPaise - oldPlan.emiPaise;
+    // What each plan has taken out of the reader's pocket by the horizon, switch costs included. This is the
+    // figure that shows the extra principal was bought with the reader's own money, not conjured by the rate.
+    const cashDifferencePaise = newPlan.cashToHorizonPaise + feesPaise - oldPlan.cashToHorizonPaise;
 
     // The break-even month is the first month at which the interest saving, net of the switch costs, is not
     // negative. Each plan is clamped at its own term, so the search runs to the longer of the two.
@@ -119,14 +122,14 @@ export function refinance(input) {
         if (o.interestToHorizonPaise - n.interestToHorizonPaise - feesPaise >= 0n) { breakEvenMonth = month; break; }
     }
 
-    return { oldPlan, newPlan, feesPaise, interestSavingPaise, fullTermSavingPaise, balanceDifferencePaise, monthlyDifferencePaise, breakEvenMonth, horizon };
+    return { oldPlan, newPlan, feesPaise, cashDifferencePaise, interestSavingPaise, fullTermSavingPaise, balanceDifferencePaise, monthlyDifferencePaise, breakEvenMonth, horizon };
 }
 
 const pct = (x) => x.toFixed(2) + '%';
 
 /** The sentence a reader acts on: the interest difference, the balance difference, and the cash it costs. */
 export function verdictText(result) {
-    const { oldPlan, newPlan, interestSavingPaise, balanceDifferencePaise, monthlyDifferencePaise, horizon, breakEvenMonth } = result;
+    const { oldPlan, newPlan, interestSavingPaise, balanceDifferencePaise, monthlyDifferencePaise, cashDifferencePaise, horizon, breakEvenMonth } = result;
     const cash = monthlyDifferencePaise === 0n
         ? 'at the same monthly payment'
         : monthlyDifferencePaise > 0n
@@ -143,10 +146,17 @@ export function verdictText(result) {
         : newPlan.annualPct > oldPlan.annualPct
             ? `The rate rises from ${pct(oldPlan.annualPct)} to ${pct(newPlan.annualPct)}`
             : `The rate is unchanged at ${pct(oldPlan.annualPct)}`;
+    // The cash each plan has taken so far, switch costs included, so the extra principal is visible as money the
+    // reader paid rather than a gain the rate produced.
+    const pocket = cashDifferencePaise === 0n
+        ? 'and both have taken the same cash from you by then'
+        : cashDifferencePaise > 0n
+            ? `and it has taken ${formatMoney(cashDifferencePaise)} more out of your pocket by then, switch costs included`
+            : `and it has taken ${formatMoney(-cashDifferencePaise)} less out of your pocket by then, switch costs included`;
     if (interestSavingPaise >= 0n) {
-        return `By month ${horizon} the new plan has cost ${formatMoney(interestSavingPaise)} less in interest and fees, ${balance}, ${cash}. ${rateClause}${breakEvenMonth ? `, and the switch has paid for itself by month ${breakEvenMonth}` : ''}.`;
+        return `By month ${horizon} the new plan has cost ${formatMoney(interestSavingPaise)} less in interest and fees, ${balance}, ${cash}, ${pocket}. ${rateClause}${breakEvenMonth ? `, and the switch has paid for itself by month ${breakEvenMonth}` : ''}.`;
     }
-    return `By month ${horizon} the new plan has cost ${formatMoney(-interestSavingPaise)} more in interest and fees, ${balance}, ${cash}.${breakEvenMonth ? ` The switch pays for itself by month ${breakEvenMonth}.` : ' It does not pay for itself within either term on these figures.'}`;
+    return `By month ${horizon} the new plan has cost ${formatMoney(-interestSavingPaise)} more in interest and fees, ${balance}, ${cash}, ${pocket}.${breakEvenMonth ? ` The switch pays for itself by month ${breakEvenMonth}.` : ' It does not pay for itself within either term on these figures.'}`;
 }
 
 /** What would make this comparison meaningless, said beside the verdict rather than instead of it. */
@@ -171,6 +181,7 @@ export function statementText(result) {
         out.push(`  interest to month ${result.horizon}: ${formatMoney(p.interestToHorizonPaise)}`);
         out.push(`  principal repaid to month ${result.horizon}: ${formatMoney(p.repaidToHorizonPaise)}`);
         out.push(`  balance at month ${result.horizon}: ${formatMoney(p.balanceAtHorizonPaise)}`);
+        out.push(`  cash paid by month ${result.horizon}: ${formatMoney(p.cashToHorizonPaise + (p === newPlan ? result.feesPaise : 0n))}`);
         out.push(`  interest over the whole term: ${formatMoney(p.fullInterestPaise)}`);
     };
     line(oldPlan, 'The plan you have');
