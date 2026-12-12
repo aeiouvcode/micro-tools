@@ -104,6 +104,10 @@
     "tax.87a.old",
     "tax.cess"
    ]
+  },
+  "loan-offer-comparison.html": {
+   "out_of_scope": true,
+   "note": "Nothing on this page comes from a statute or a regulator's table. It compares two loan offers the reader types in: the payment is the ordinary annuity on the rate the reader gives, and the effective rate is the internal rate of return of those cash flows. The page names the limits it does not model (a variable rate, a fee charged separately, insurance bundled in) rather than computing on any of them."
   }
  },
  "defaults_are_claims": {

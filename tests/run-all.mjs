@@ -51,6 +51,8 @@ const SUITES = [
   ['rd-letter.mjs', []],
   ['hb-letter.mjs', []],
   ['numerals.mjs', []],
+  ['loan-engine.mjs', []],
+  ['build-loan.mjs', ['--check'], 'build-loan --check (loan offer comparison)'],
   ['slip-engine.mjs', []],
   ['build-slip.mjs', ['--check'], 'build-slip --check (salary slip)'],
   ['slip-check.mjs', []],

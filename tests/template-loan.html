@@ -1,0 +1,144 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="nav" content="Money and loans">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loan offer comparison: what a withheld fee really costs</title>
+<meta name="description" content="Compare two fixed-rate loan offers by the rate that accounts for a fee withheld at disbursal: cash received, monthly EMI, total cost and effective annual rate. Private, no sign-up.">
+<link rel="canonical" href="https://aeiouvcode.github.io/micro-tools/loan-offer-comparison.html">
+<style>
+:root{--bg:#f6f5ef;--ink:#2d3227;--muted:#69705f;--accent:#746a38;--line:#e1e0cf;--card:#fff;--bad:#8d2b2b}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:680px;margin:auto;padding:28px 18px 56px}
+h1{font-size:1.5rem;line-height:1.2;margin:0}
+.sub{color:var(--muted);margin:6px 0 20px}
+h2{font-size:1.06rem;margin:26px 0 8px}
+label{display:block;font-size:16px;font-weight:650;margin:14px 0 5px}
+input,textarea,button{font:inherit;min-height:48px;border-radius:10px}
+input{width:100%;background:#fff;border:1px solid var(--line);color:var(--ink);padding:11px 12px;font-size:16px}
+button{border:0;background:var(--accent);color:#fff;padding:9px 15px;font-weight:650;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{padding:14px;border:1px solid var(--line);border-radius:13px;background:#fff}
+.card small{display:block;color:var(--muted);font-size:.79rem}
+.card strong{display:block;font-size:1.2rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.note{color:var(--muted);font-size:.88rem}
+.err{color:var(--bad);min-height:20px;font-size:.9rem;margin:6px 0}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{padding:8px 5px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+#statement{display:block;width:100%;min-height:170px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto;resize:vertical}
+footer{color:var(--muted);font-size:.77rem;margin-top:30px}
+.about{font-size:.91rem;margin-top:30px}
+@media(max-width:430px){.grid{grid-template-columns:1fr}}
+@media(max-width:410px){.grid{gap:7px}.card{padding:10px}.card strong{font-size:1.05rem}
+  table{font-size:.8rem}th,td{padding:7px 3px;overflow-wrap:anywhere}
+  thead{display:none}
+  #lines tr{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;padding:9px 0;border-bottom:1px solid var(--line)}
+  #lines td{border:0;padding:0;text-align:right}
+  #lines td:first-child{grid-column:1/-1;text-align:left;font-weight:650}
+  #lines td:nth-child(2)::before{content:'A ';color:var(--muted)}
+  #lines td:nth-child(3)::before{content:'B ';color:var(--muted)}}
+</style></head><body><main class="wrap">
+<h1>Loan offer comparison</h1>
+<p class="sub">Two fixed-rate offers, compared by what they actually cost once a fee is withheld at disbursal. The quoted rate is not that number.</p>
+<h2>The two offers</h2>
+<p class="note">These figures are a worked example. Replace them with the offers in front of you. The fee is the amount the lender keeps from the disbursal, not a charge paid separately.</p>
+<div class="grid">
+  <div class="card"><small>Offer A</small>
+    <label for="ap">Principal (&#8377;)</label><input id="ap" inputmode="decimal" value="1000000">
+    <label for="ar">Yearly rate, per cent</label><input id="ar" inputmode="decimal" value="9">
+    <label for="an">Term, months</label><input id="an" inputmode="numeric" value="60">
+    <label for="af">Fee withheld (&#8377;)</label><input id="af" inputmode="decimal" value="20000">
+  </div>
+  <div class="card"><small>Offer B</small>
+    <label for="bp">Principal (&#8377;)</label><input id="bp" inputmode="decimal" value="1000000">
+    <label for="br">Yearly rate, per cent</label><input id="br" inputmode="decimal" value="8.6">
+    <label for="bn">Term, months</label><input id="bn" inputmode="numeric" value="60">
+    <label for="bf">Fee withheld (&#8377;)</label><input id="bf" inputmode="decimal" value="40000">
+  </div>
+</div>
+<p class="err" id="err" role="status"></p>
+
+<h2>What each offer costs</h2>
+<div class="card" aria-live="polite">
+  <small id="verdictLabel">Compared on the cash each offer puts in hand</small>
+  <strong id="verdictFigure">&#8212;</strong>
+  <small id="verdictNote">Fill both offers and the comparison appears here.</small>
+</div>
+<table><thead><tr><th>Measure</th><th>Offer A</th><th>Offer B</th></tr></thead><tbody id="lines"></tbody></table>
+<p class="note" id="caution"></p>
+
+<h2>The figures, to keep</h2>
+<textarea id="statement" readonly placeholder="The figures appear here once both offers are in."></textarea>
+
+<section class="about">
+<h2>How the effective rate is worked out</h2>
+<p>The monthly payment is the ordinary reducing-balance annuity: <strong>EMI = P &#215; r / (1 &#8722; (1 + r)<sup>&#8722;n</sup>)</strong>, where r is the yearly rate divided by twelve hundred and n is the term in months. With a fee withheld you receive <strong>P &#8722; fee</strong> and still pay the EMI computed on P, which is why the quoted rate understates the cost.</p>
+<p>The <strong>effective annual rate</strong> is the rate that makes the present value of those n payments equal the cash you actually receive, compounded over twelve months: the monthly rate m solves <strong>P &#8722; fee = EMI &#215; (1 &#8722; (1 + m)<sup>&#8722;n</sup>) / m</strong>, and the yearly figure is <strong>(1 + m)<sup>12</sup> &#8722; 1</strong>. Two checks pin it: discounting the payments at the quoted monthly rate returns the principal to the paisa, and at the solved rate the loan balance reaches exactly zero on the last payment. With no fee the effective rate must equal the compounding of the quoted monthly rate, so 9 per cent a year shows as 9.38 per cent effective rather than 9.00.</p>
+<p><strong>Not modelled, and said plainly:</strong> a variable or reset rate, a processing fee charged separately rather than withheld, insurance bundled into the loan, prepayment charges, and any change in the term. A lower rate over a longer term can cost more in money, so where the terms differ this page states both the rate and the total cost and, when they disagree, says that they disagree rather than choosing for you.</p>
+<style>.crosslink{border-left:3px solid var(--accent);padding:10px 0 10px 14px;margin:16px 0}.crosslink a{color:var(--accent)}</style>
+<p class="crosslink" id="crosslink"><strong>Checking a payslip instead?</strong> The <a href="payslip-deduction-check.html">payslip deduction check</a> answers where the employer's PF share went, and the <a href="salary-slip-check.html">salary slip check</a> whether the TDS matches the tax your regime implies.</p>
+<p>Nothing you type leaves the page.</p>
+</section>
+<footer>Runs entirely on your device &middot; No uploads &middot; No tracking</footer>
+</main>
+<script>
+__ENGINE__
+
+function grow(box) {
+  if (!box) return;
+  box.style.height = 'auto';
+  box.style.height = (box.scrollHeight + 6) + 'px';
+}
+
+var ROWS = [
+  ['Cash received', function (o) { return formatMoney(o.netPaise); }],
+  ['Monthly payment', function (o) { return formatMoney(o.emiPaise); }],
+  ['Total paid over the term', function (o) { return formatMoney(o.totalPaidPaise); }],
+  ['Interest and fee', function (o) { return formatMoney(o.costOfCreditPaise); }],
+  ['Effective annual rate', function (o) { return (o.effective * 100).toFixed(2) + '%'; }]
+];
+
+function paint() {
+  var err = document.getElementById('err');
+  var fields = {};
+  ['ap', 'ar', 'an', 'af', 'bp', 'br', 'bn', 'bf'].forEach(function (id) { fields[id] = document.getElementById(id).value; });
+  var read = readOffers(fields);
+  if (read.errors.length) {
+    err.textContent = 'Check ' + read.errors.join('; ') + '.';
+    document.getElementById('verdictFigure').textContent = '\u2014';
+    document.getElementById('verdictNote').textContent = 'The comparison appears here once both offers are in.';
+    document.getElementById('verdictLabel').textContent = 'Compared on the cash each offer puts in hand';
+    document.getElementById('lines').innerHTML = '';
+    document.getElementById('caution').textContent = '';
+    document.getElementById('statement').value = '';
+    return;
+  }
+  err.textContent = '';
+  var result = compare(read.a, read.b);
+  var rows = '';
+  ROWS.forEach(function (row) {
+    rows += '<tr><td>' + row[0] + '</td><td>' + row[1](result.first) + '</td><td>' + row[1](result.second) + '</td></tr>';
+  });
+  document.getElementById('lines').innerHTML = rows;
+  document.getElementById('verdictLabel').textContent = result.rateWinner === 'tie'
+    ? 'The two offers cost the same'
+    : 'Offer ' + result.rateWinner + ' costs less';
+  var cheap = result.rateWinner === 'tie' ? null : (result.rateWinner === 'A' ? result.first : result.second);
+  document.getElementById('verdictFigure').textContent = cheap
+    ? (cheap.effective * 100).toFixed(2) + '% a year effective'
+    : (result.first.effective * 100).toFixed(2) + '% a year effective, each';
+  document.getElementById('verdictNote').textContent = verdictText(result);
+  document.getElementById('caution').textContent = cautionText(result);
+  document.getElementById('statement').value = statementText(result);
+  grow(document.getElementById('statement'));
+}
+
+['ap', 'ar', 'an', 'af', 'bp', 'br', 'bn', 'bf'].forEach(function (id) {
+  var el = document.getElementById(id);
+  el.addEventListener('input', paint);
+  el.addEventListener('change', paint);
+});
+
+paint();
+</script>
+</body></html>
