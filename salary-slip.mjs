@@ -100,7 +100,13 @@ export const checkSlip = (input = {}) => {
   const pfDiff = pfPrinted - pfExpected;
 
   // 3. Tax on the annual taxable income the slip's own figures give, against the TDS.
-  const taxable = annualGross > standard + ptAnnual ? annualGross - standard - ptAnnual : 0n;
+  // Professional tax is deductible from salary under s.19(1), Table Sl. No. 1, but s.202(2)(a)(iv)
+  // excludes that same entry where tax is computed under s.202(1). So it is deducted in the old
+  // regime and not in the new one. Source: Income-tax Act, 2025, gazette CG-DL-E-22082025-265620,
+  // s.19 at gazette page 41 and s.202 at pages 227-228, read 12 December 2026.
+  const ptDeductible = regime === 'old';
+  const deducted = standard + (ptDeductible ? ptAnnual : 0n);
+  const taxable = annualGross > deducted ? annualGross - deducted : 0n;
   const tax = taxOn(taxable, regime);
   const tdsDiff = tdsAnnual - tax.total;
 
@@ -111,7 +117,7 @@ export const checkSlip = (input = {}) => {
   ];
   const verdict = (diff) => (diff === null ? 'computed' : diff === 0n ? 'match' : 'differs');
   for (const line of lines) line.verdict = verdict(line.diffPaise);
-  return { ok: true, errors: [], regime, annualGross, ptAnnual, pfWages, pfPrinted, tdsAnnual, standard, pfExpected, pfDiff, taxable, tax, tdsDiff, lines };
+  return { ok: true, errors: [], regime, annualGross, ptAnnual, ptDeductible, pfWages, pfPrinted, tdsAnnual, standard, pfExpected, pfDiff, taxable, tax, tdsDiff, lines };
 };
 
 /** The statement: every figure, on the slip's own numbers. */
@@ -123,7 +129,9 @@ export function statementText(result) {
   out.push('');
   out.push(`Annual gross: ${formatMoney(result.annualGross)}`);
   out.push(`Standard deduction: ${formatMoney(result.standard)}`);
-  out.push(`Professional tax: ${formatMoney(result.ptAnnual)} (taken as a deduction on this page; its rate and its availability under your regime are not checked here)`);
+  out.push(result.ptDeductible
+    ? `Professional tax: ${formatMoney(result.ptAnnual)} (deducted from salary under section 19(1), Table Sl. No. 1; the rate is your state's and is not checked here)`
+    : `Professional tax: ${formatMoney(result.ptAnnual)} on the slip, and not deducted: section 202(2)(a)(iv) excludes section 19(1) Table Sl. No. 1 where tax is computed under section 202(1). The rate is your state's and is not checked here.`);
   out.push(`Taxable income: ${formatMoney(result.taxable)}`);
   out.push('');
   out.push(`Tax before rebate: ${formatMoney(result.tax.raw)}`);
@@ -154,7 +162,9 @@ export function slipMessage(result) {
   out.push('');
   out.push(`On the slip's own figures the taxable income is ${formatMoney(result.taxable)}, and the tax comes to ${formatMoney(result.tax.total)}. The TDS on the slip, annualised, is ${formatMoney(result.tdsAnnual)}.`);
   // Every figure the letter relies on, so payroll can rebuild the taxable figure without the page.
-  out.push(`That taxable figure is the gross salary of ${formatMoney(result.annualGross)}, less the standard deduction of ${formatMoney(result.standard)} and the professional tax of ${formatMoney(result.ptAnnual)}.`);
+  out.push(result.ptDeductible
+    ? `That taxable figure is the gross salary of ${formatMoney(result.annualGross)}, less the standard deduction of ${formatMoney(result.standard)} and the professional tax of ${formatMoney(result.ptAnnual)}.`
+    : `That taxable figure is the gross salary of ${formatMoney(result.annualGross)}, less the standard deduction of ${formatMoney(result.standard)}. The professional tax of ${formatMoney(result.ptAnnual)} is not deducted from it, because section 202(2)(a)(iv) excludes that deduction where tax is computed under section 202(1).`);
   out.push(`The PF employee contribution at ${PF_EMPLOYEE_PCT} per cent of ${formatMoney(result.pfWages)} is ${formatMoney(result.pfExpected)}, against ${formatMoney(result.pfPrinted)} on the slip.`);
   out.push('');
   out.push('I understand TDS is worked out on the investment declaration payroll holds, so a difference may be about the declaration rather than the arithmetic. Could you confirm which declaration is on record for this year?');

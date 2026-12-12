@@ -5,7 +5,7 @@
 // The three checks are measured against figures computed by hand from the statute rather than against the
 // engine's own output, and the tax function is checked against the two figures the tax page already proves
 // (old regime 2,73,000 and new regime 52,000 on 15,00,000 taxable with the 2026-27 tables).
-import { checkSlip, taxOn, formatMoney, STANDARD_DEDUCTION_PAISE, PF_EMPLOYEE_PCT } from '../salary-slip.mjs';
+import { checkSlip, taxOn, formatMoney, slipMessage, STANDARD_DEDUCTION_PAISE, PF_EMPLOYEE_PCT } from '../salary-slip.mjs';
 
 let fails = 0;
 const check = (name, ok, detail) => {
@@ -55,10 +55,30 @@ const check = (name, ok, detail) => {
 {
   const r = checkSlip({ regime: 'old', annualGross: '1200000', ptAnnual: '2500', pfWages: '600000', pfPrinted: '72000', tdsAnnual: '0' });
   const statement = (await import('../salary-slip.mjs')).statementText(r);
-  check('P4: the statement says the state rate and the regime question are not checked', /its rate and its availability under your regime are not checked here/.test(statement), null);
+  check('P4: the statement says the state rate is not checked', /rate is your state's and is not checked here/.test(statement), null);
   check('P4: the statement never asserts PT is deductible', !/\bdeductible\b/.test(statement), (statement.match(/.{0,40}deductible.{0,40}/) || [null])[0]);
+  check('P4: the old-regime statement says PT is deducted under s.19(1)', /deducted from salary under section 19\(1\), Table Sl. No. 1/.test(statement), null);
   check('P4: no line compares PT with anything', !r.lines.some((l) => /professional/i.test(l.label)), r.lines.map((l) => l.label));
   check('P4: the page-level "not checked" line names HRA and PT', /Not checked: the HRA exemption/.test(statement) && /professional tax against any state schedule/.test(statement), null);
+}
+
+// ---- P14: professional tax is deducted in the old regime and NOT in the new one ----
+// s.19(1) Table Sl. No. 1 allows the deduction; s.202(2)(a)(iv) excludes that same entry where tax
+// is computed under s.202(1). The two figures below are worked independently of the engine, from the
+// slabs and the 4 per cent cess: 17,25,000 gives 1,45,000 + 5,800; 17,47,500 gives 3,36,750 + 13,470.
+{
+  const { statementText: statementOf } = await import('../salary-slip.mjs');
+  const base = { annualGross: '1800000', ptAnnual: '2500', pfWages: '900000', pfPrinted: '108000', tdsAnnual: '90000' };
+  const fresh = checkSlip({ ...base, regime: 'new' });
+  const old = checkSlip({ ...base, regime: 'old' });
+  check('P14: the new regime does NOT deduct professional tax', fresh.ptDeductible === false, fresh.ptDeductible);
+  check('P14: new-regime taxable income is 17,25,000', fresh.taxable === 172500000n, formatMoney(fresh.taxable));
+  check('P14: new-regime tax is 1,50,800, worked from the slabs and cess', fresh.tax.total === 15080000n, formatMoney(fresh.tax.total));
+  check('P14: the old regime STILL deducts professional tax', old.ptDeductible === true, old.ptDeductible);
+  check('P14: old-regime taxable income is 17,47,500', old.taxable === 174750000n, formatMoney(old.taxable));
+  check('P14: old-regime tax is 3,50,220, worked from the slabs and cess', old.tax.total === 35022000n, formatMoney(old.tax.total));
+  check('P14: the new-regime statement cites s.202(2)(a)(iv) where it says PT is not deducted', /section 202\(2\)\(a\)\(iv\) excludes section 19\(1\) Table Sl. No. 1/.test(statementOf(fresh)), null);
+  check('P14: the letter carries the same reason, not just the outcome', /section 202\(2\)\(a\)\(iv\)/.test(slipMessage(fresh)), null);
 }
 
 // ---- P11: determinism ----

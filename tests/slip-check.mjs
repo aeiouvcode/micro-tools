@@ -11,7 +11,7 @@ import { brotliCompressSync, constants } from 'node:zlib';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer-core';
-import { checkSlip, slipMessage, statementText } from '../salary-slip.mjs';
+import { checkSlip, slipMessage, statementText, formatMoney } from '../salary-slip.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
@@ -83,6 +83,19 @@ check('P13: and that slip still gets its statement', AGREE.every((c) => statemen
     else if (bad.length < 3) bad.push({ stray, letter: c.letter.slice(0, 220) });
   }
   check(`P6: every numeral in the letter also appears on the statement, on ${CASES.length} slips`, clean === CASES.length, { clean, bad });
+}
+
+// ---- P15: the letter carries the three figures the taxable income is built from ----
+{
+  const missing = CASES.filter((c) => {
+    const want = [formatMoney(c.result.annualGross), formatMoney(c.result.standard)];
+    return want.some((figure) => !c.letter.includes(figure));
+  });
+  check(`P15: every letter carries the gross and the standard deduction it used, on ${CASES.length} slips`, missing.length === 0, missing.length);
+  const ptMissing = CASES.filter((c) => !c.letter.includes(formatMoney(c.result.ptAnnual)));
+  check('P15: and the professional tax figure, deducted or explicitly not', ptMissing.length === 0, ptMissing.length);
+  const wrongWay = CASES.filter((c) => (c.result.ptDeductible ? !/less the standard deduction of .* and the professional tax of/.test(c.letter) : !/not deducted from it, because section 202\(2\)\(a\)\(iv\)/.test(c.letter)));
+  check('P15: the letter states PT as deducted in the old regime and as excluded in the new one', wrongWay.length === 0, wrongWay.slice(0, 2).map((c) => c.result.regime));
 }
 
 // ---- P3: the payroll caveat appears in every letter ----
@@ -165,6 +178,36 @@ for (const width of [320, 390]) {
   }
 }
 check('P8: both boxes are filled, whole and at least 80 per cent of the viewport wide at 320 and 390 px', problems.length === 0, problems);
+
+// ---- P13 through the page: a clean slip must show the reader that there is nothing to send ----
+// The engine refuses to produce a letter; this is the check that the refusal reaches a person.
+{
+  await page.evaluate(() => {
+    const set = (id, value) => {
+      const el = document.getElementById(id);
+      el.value = value;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    set('regime', 'new');
+    set('annualGross', '1800000');
+    set('ptAnnual', '2500');
+    set('pfWages', '900000');
+    set('pfPrinted', '108000');
+    set('tdsAnnual', '150800');
+  });
+  const clean = await page.evaluate(() => ({
+    letter: document.getElementById('message').value,
+    note: document.getElementById('sendNote').textContent,
+    copyDisabled: document.getElementById('copy').disabled,
+    statement: document.getElementById('statement').value,
+  }));
+  check('P13 in the page: a clean slip leaves the letter box empty', clean.letter === '', clean.letter.slice(0, 80));
+  check('P13 in the page: and says there is nothing to send', /Nothing to send/.test(clean.note), clean.note);
+  check('P13 in the page: Copy is disabled, so a clean slip cannot be sent', clean.copyDisabled === true, clean.copyDisabled);
+  check('P13 in the page: the statement is still written, with the new-regime figures', clean.statement.includes('17,25,000.00') && clean.statement.includes('1,50,800.00'), clean.statement.split('\n').filter((l) => /Taxable|Tax on the slip/.test(l)));
+  check('P14 in the page: the statement shows the PT reason, not just the outcome', /section 202\(2\)\(a\)\(iv\)/.test(clean.statement), null);
+}
+
 await browser.close();
 server.close();
 
