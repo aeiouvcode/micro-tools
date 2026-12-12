@@ -15,6 +15,7 @@ const SUITES = [
   ['probe-calculators.mjs', []],
   ['probe-calculators.mjs', ['--control'], 'probe control'],
   ['index-cards.mjs', []],
+  ['fleet-count.mjs', []],
   ['nav.mjs', ['--check'], 'nav --check'],
   ['build.mjs', ['--check'], 'build --check (move-out)'],
   ['build-cc.mjs', ['--check'], 'build-cc --check (credit card)'],
