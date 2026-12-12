@@ -1,0 +1,157 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="nav" content="Pay, tax and settlements">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salary slip check: standard deduction, PF and TDS on your own slip</title>
+<meta name="description" content="Recheck a salary slip against the standard deduction in the Income-tax Act 2025, the 12 per cent PF rate and the tax your regime implies, then send payroll a letter naming the figure. Private, no sign-up.">
+<link rel="canonical" href="https://aeiouvcode.github.io/micro-tools/salary-slip-check.html">
+<style>
+:root{--bg:#f6f5ef;--ink:#2d3227;--muted:#69705f;--accent:#746a38;--line:#e1e0cf;--card:#fff;--bad:#8d2b2b}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:680px;margin:auto;padding:28px 18px 56px}
+h1{font-size:1.5rem;line-height:1.2;margin:0}
+.sub{color:var(--muted);margin:6px 0 20px}
+h2{font-size:1.06rem;margin:26px 0 8px}
+label{display:block;font-size:16px;font-weight:650;margin:14px 0 5px}
+input,select,textarea,button{font:inherit;min-height:48px;border-radius:10px}
+input,select{width:100%;background:#fff;border:1px solid var(--line);color:var(--ink);padding:11px 12px;font-size:16px}
+button{border:0;background:var(--accent);color:#fff;padding:9px 15px;font-weight:650;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{padding:14px;border:1px solid var(--line);border-radius:13px;background:#fff}
+.card small{display:block;color:var(--muted);font-size:.79rem}
+.card strong{display:block;font-size:1.2rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.note{color:var(--muted);font-size:.88rem}
+.err{color:var(--bad);min-height:20px;font-size:.9rem;margin:6px 0}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{padding:8px 5px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+#message,#statement{display:block;width:100%;min-height:170px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto;resize:vertical}
+footer{color:var(--muted);font-size:.77rem;margin-top:30px}
+.about{font-size:.91rem;margin-top:30px}
+@media(max-width:410px){.grid{gap:7px}.card{padding:10px}.card strong{font-size:1.05rem}
+  table{font-size:.8rem}th,td{padding:7px 3px;overflow-wrap:anywhere}
+  thead{display:none}
+  #lines tr{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;padding:9px 0;border-bottom:1px solid var(--line)}
+  #lines td{border:0;padding:0;text-align:right}
+  #lines td:first-child{grid-column:1/-1;text-align:left;font-weight:650}
+  #lines td:nth-child(2)::before{content:'Slip ';color:var(--muted)}
+  #lines td:nth-child(3)::before{content:'Computed ';color:var(--muted)}
+  #lines td:nth-child(4){grid-column:1/-1;text-align:left}}
+</style></head><body><main class="wrap">
+<h1>Salary slip check</h1>
+<p class="sub">Three figures on your slip, checked against the Act: the standard deduction, the PF rate, and the tax your regime implies. Then a letter to payroll naming the one that differs.</p>
+<h2>The slip</h2>
+<div class="grid">
+  <div><label for="regime">Regime</label>
+    <select id="regime"><option value="new">New, section 202(1)</option><option value="old">Old</option></select></div>
+  <div><label for="annualGross">Annual gross salary (₹)</label><input id="annualGross" inputmode="decimal" value="1800000"></div>
+  <div><label for="ptAnnual">Professional tax for the year (₹)</label><input id="ptAnnual" inputmode="decimal" value="2500"></div>
+  <div><label for="pfWages">PF wages, basic plus DA for the year (₹)</label><input id="pfWages" inputmode="decimal" value="900000"></div>
+  <div><label for="pfPrinted">PF employee contribution on the slip, annual (₹)</label><input id="pfPrinted" inputmode="decimal" value="108000"></div>
+  <div><label for="tdsAnnual">TDS on the slip, annualised (₹)</label><input id="tdsAnnual" inputmode="decimal" value="90000"></div>
+</div>
+<p class="note">The standard deduction is not asked for: it is computed from Schedule II of the Income-tax Act, 2025 for the regime you pick. Professional tax is taken as a deduction, and its rate is your state's - this page does not check it.</p>
+<p class="err" id="err" role="status"></p>
+
+<h2>The three checks</h2>
+<div class="card" aria-live="polite">
+  <small id="verdictLabel">Checked on the figures above</small>
+  <strong id="verdictFigure">—</strong>
+  <small id="verdictNote">Fill the slip's figures and the checks build here.</small>
+</div>
+<table><thead><tr><th>Line</th><th>Slip</th><th>Computed</th><th>Verdict</th></tr></thead><tbody id="lines"></tbody></table>
+<h2>The letter to send</h2>
+<label for="message">The letter, as text</label>
+<textarea id="message" readonly placeholder="The letter appears here once the figures are in."></textarea>
+<p class="note">This is the whole letter. Every figure is written out in it, so payroll can check them without opening this page.</p>
+
+<h2>The statement, to keep</h2>
+<button type="button" id="copy">Copy the letter</button>
+<p class="note" id="copyMsg" role="status"></p>
+<label for="statement">The statement, as text</label>
+<textarea id="statement" readonly placeholder="The statement appears here once the figures are in."></textarea>
+<section class="about">
+<h2>What this checks, and what it does not</h2>
+<p>Three things, all from the slip's own figures. The <strong>standard deduction</strong> is computed, not asked for: Rs 75,000 or the salary, whichever is less, where tax is computed under section 202(1), and Rs 50,000 or the salary, whichever is less, otherwise (Income-tax Act, 2025, Schedule II, Sl. No. 2). The <strong>PF employee contribution</strong> is 12 per cent of the PF wages you type. The <strong>tax</strong> is computed on the slip's taxable income with the section 156 rebates and the 4 per cent cess, and set against the TDS on the slip.</p>
+<p><strong>Not checked, and said plainly:</strong> the HRA exemption - the Act grants it in Schedule III, Sl. No. 11 but delegates its quantum to rules this page has not read - and professional tax against any state's schedule, because there is no national rate to check it against. A difference in TDS is a question about the investment declaration payroll holds before it is a question about arithmetic, and the letter says so.</p>
+<p>Nothing you type leaves the page.</p>
+</section>
+<footer>Runs entirely on your device &middot; No uploads &middot; No tracking</footer>
+</main>
+<script>
+__ENGINE__
+
+function grow(box) {
+  if (!box) return;
+  box.style.height = 'auto';
+  box.style.height = (box.scrollHeight + 6) + 'px';
+}
+
+function paint() {
+  var err = document.getElementById('err');
+  var result = checkSlip({
+    regime: document.getElementById('regime').value,
+    annualGross: document.getElementById('annualGross').value,
+    ptAnnual: document.getElementById('ptAnnual').value,
+    pfWages: document.getElementById('pfWages').value,
+    pfPrinted: document.getElementById('pfPrinted').value,
+    tdsAnnual: document.getElementById('tdsAnnual').value,
+  });
+  if (!result.ok) {
+    err.textContent = 'Type a number in every field: the checks need all six figures from the slip.';
+    document.getElementById('message').value = '';
+    document.getElementById('statement').value = '';
+    document.getElementById('lines').innerHTML = '';
+    document.getElementById('verdictFigure').textContent = '\u2014';
+    return;
+  }
+  err.textContent = '';
+  var differing = result.lines.filter(function (l) { return l.verdict === 'differs'; });
+  document.getElementById('verdictLabel').textContent = differing.length
+    ? (differing.length === 1 ? 'One figure differs' : differing.length + ' figures differ')
+    : 'Every figure agrees';
+  document.getElementById('verdictFigure').textContent = differing.length
+    ? differing.map(function (l) { return l.label; }).join(', ')
+    : formatMoney(result.tax.total) + ' of tax';
+  document.getElementById('verdictNote').textContent = differing.length
+    ? 'The letter below names each one, and says the TDS question may be about the declaration payroll holds.'
+    : 'The standard deduction, the PF rate and the tax all agree with the slip.';
+  var rows = '';
+  result.lines.forEach(function (l) {
+    var printed = l.printedPaise === null ? '\u2014' : formatMoney(l.printedPaise);
+    var verdict = l.verdict === 'match' ? 'MATCH' : l.verdict === 'differs' ? 'DIFFERS ' + formatMoney(l.diffPaise < 0n ? -l.diffPaise : l.diffPaise) : 'computed';
+    rows += '<tr><td>' + l.label + '</td><td>' + printed + '</td><td>' + formatMoney(l.expectedPaise) + '</td><td>' + verdict + '</td></tr>';
+  });
+  document.getElementById('lines').innerHTML = rows;
+  document.getElementById('message').value = slipMessage(result);
+  document.getElementById('statement').value = statementText(result);
+  grow(document.getElementById('message'));
+  grow(document.getElementById('statement'));
+}
+
+['regime', 'annualGross', 'ptAnnual', 'pfWages', 'pfPrinted', 'tdsAnnual'].forEach(function (id) {
+  var el = document.getElementById(id);
+  el.addEventListener('input', paint);
+  el.addEventListener('change', paint);
+});
+
+document.getElementById('copy').addEventListener('click', function () {
+  var text = document.getElementById('message').value;
+  var msg = document.getElementById('copyMsg');
+  if (!text) { msg.textContent = 'There is nothing to copy yet.'; return; }
+  var done = function () { msg.textContent = 'Copied. Paste it into a message to payroll.'; };
+  var fallback = function () {
+    var area = document.getElementById('message');
+    area.removeAttribute('readonly'); area.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    area.setAttribute('readonly', 'readonly');
+    msg.textContent = ok ? 'Copied. Paste it into a message to payroll.' : 'Select the text above and copy it.';
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+  else fallback();
+});
+
+paint();
+</script>
+</body></html>

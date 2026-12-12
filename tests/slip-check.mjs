@@ -1,0 +1,167 @@
+// The salary slip page: predictions P3, P5-P10 and P12 from salary-slip-check-PRE-REGISTRATION.md.
+//
+// Run:  node tests/slip-check.mjs
+//
+// P1, P2, P4 and P11 are measured in slip-engine.mjs against the statute and the tax page's worked figures.
+// This suite covers what only the page can be asked: the letter's properties, the two boxes, the weight, and
+// whether the fixture a reader sees first is a plausible slip.
+import { createServer } from 'node:http';
+import { readFileSync } from 'node:fs';
+import { brotliCompressSync, constants } from 'node:zlib';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import puppeteer from 'puppeteer-core';
+import { checkSlip, slipMessage, statementText } from '../salary-slip.mjs';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = join(here, '..');
+const PAGE = 'salary-slip-check.html';
+const CHROME = process.env.CHROME_BIN || '/usr/bin/google-chrome';
+
+let fails = 0;
+const check = (name, ok, detail) => {
+  if (ok) { console.log(`ok   ${name}`); return; }
+  fails += 1;
+  console.log(`FAIL ${name}: ${JSON.stringify(detail)}`);
+};
+const numerals = (text) => (String(text).match(/\d+(?:,\d+)*(?:\.\d+)?/g) || []);
+const PAGE_RELATIVE = /\bentered above\b|\bthe rate I gave\b|\bthis page\b|\bas typed above\b|\bthe recheck\b|\byou entered\b|\bthe calculator\b|\bthe fields above\b/gi;
+const LAW_ACCUSE = /\blegal(ly)?\b|\blaw\b|\bentitled\b|\brights\b|\billegal\b|\bovercharg|\bfraud\b|\bcheat|\bmust pay\b|\bliable\b|\bcomplaint\b|\bsue\b|\badvise\b|\byou should\b|\bis wrong\b/gi;
+
+const rng = (seed) => () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+const CASES = [];
+{
+  const next = rng(20261218);
+  for (let i = 0; i < 600; i += 1) {
+    const annualGross = String(300000 + Math.floor(next() * 3000000));
+    const pfWages = String(Math.floor(Number(annualGross) * (0.3 + next() * 0.4)));
+    const pfExpected = Math.round(Number(pfWages) * 0.12);
+    const agree = next() < 0.34;
+    const base = {
+      regime: next() < 0.5 ? 'new' : 'old',
+      annualGross,
+      ptAnnual: ['0', '2500', '2400'][Math.floor(next() * 3)],
+      pfWages,
+      pfPrinted: String(pfExpected + [0, 0, 1200, -1200][Math.floor(next() * 4)]),
+      tdsAnnual: '0',
+    };
+    // A slip that agrees on every line is a class the suite must reach: the agreeing letter is what the
+    // sign-flip rows are compared against, so it cannot be assumed rather than produced.
+    if (agree) {
+      const probe = checkSlip(base);
+      if (probe.ok) {
+        const total = probe.tax.total;
+        base.pfPrinted = String(pfExpected);
+        base.tdsAnnual = total % 100n === 0n ? String(total / 100n) : `${total / 100n}.${String(total % 100n).padStart(2, '0')}`;
+      }
+    } else {
+      base.tdsAnnual = String(Math.floor(next() * 400000));
+    }
+    const input = base;
+    const result = checkSlip(input);
+    if (!result.ok) continue;
+    CASES.push({ input, result, letter: slipMessage(result), statement: statementText(result) });
+  }
+}
+const classes = CASES.reduce((acc, c) => { const k = c.result.lines.filter((l) => l.verdict === 'differs').length; acc[k] = (acc[k] || 0) + 1; return acc; }, {});
+console.log(`     ${CASES.length} slips produced a letter, by number of differing lines: ${JSON.stringify(classes)}`);
+check('the generator reached both agreeing and differing slips', (classes[0] || 0) > 0 && (classes[1] || 0) > 0, classes);
+
+// ---- P6, standing: no numeral in the letter that is not on the statement ----
+{
+  let clean = 0;
+  const bad = [];
+  for (const c of CASES) {
+    const inStatement = new Set(numerals(c.statement));
+    const stray = numerals(c.letter).filter((n) => !inStatement.has(n));
+    if (stray.length === 0) clean += 1;
+    else if (bad.length < 3) bad.push({ stray, letter: c.letter.slice(0, 220) });
+  }
+  check(`P6: every numeral in the letter also appears on the statement, on ${CASES.length} slips`, clean === CASES.length, { clean, bad });
+}
+
+// ---- P3: the payroll caveat appears in every letter ----
+{
+  const withCaveat = CASES.filter((c) => /investment declaration payroll holds/.test(c.letter));
+  check('P3: every letter says a TDS difference may be about the declaration', withCaveat.length === CASES.length, { with: withCaveat.length, total: CASES.length });
+}
+
+// ---- P5: one question, no URL ----
+{
+  const one = CASES.filter((c) => (c.letter.match(/\?/g) || []).length === 1);
+  check('P5: every letter carries exactly one question', one.length === CASES.length, { withOne: one.length });
+  const url = CASES.filter((c) => /https?:\/\//.test(c.letter));
+  check('P5: the letter carries no tool URL, unlike the statement', url.length === 0, url.length);
+  const pointed = CASES.filter((c) => { PAGE_RELATIVE.lastIndex = 0; return PAGE_RELATIVE.test(c.letter); });
+  PAGE_RELATIVE.lastIndex = 0;
+  check('P5: no letter points at the page', pointed.length === 0, pointed.length);
+  const accused = CASES.filter((c) => { LAW_ACCUSE.lastIndex = 0; return LAW_ACCUSE.test(c.letter); });
+  LAW_ACCUSE.lastIndex = 0;
+  check('P5: no letter states a right, a law, or accuses payroll', accused.length === 0, accused.length);
+}
+
+// ---- P7, standing: flipping the sign changes the letter ----
+{
+  const base = { regime: 'new', annualGross: '1800000', ptAnnual: '2500', pfWages: '900000', pfPrinted: '108000' };
+  const short = checkSlip({ ...base, tdsAnnual: '60000' });
+  const over = checkSlip({ ...base, tdsAnnual: '140000' });
+  check('P7: the two letters differ when the TDS crosses the computed tax', slipMessage(short) !== slipMessage(over), null);
+  const pfLow = checkSlip({ ...base, pfPrinted: '90000', tdsAnnual: '100000' });
+  const pfHigh = checkSlip({ ...base, pfPrinted: '126000', tdsAnnual: '100000' });
+  check('P7: and when the PF figure moves either way', slipMessage(pfLow) !== slipMessage(pfHigh), null);
+  check('P7: both PF figures appear in their own statement', statementText(pfLow).includes('\u20b990,000.00') && statementText(pfHigh).includes('\u20b91,26,000.00'), null);
+}
+
+// ---- P9: weight, brotli governing ----
+{
+  const bytes = readFileSync(join(root, PAGE));
+  const brotli = brotliCompressSync(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }).length;
+  console.log(`weight: raw ${bytes.length} B, brotli -q11 ${brotli} B`);
+  check('P9: brotli -q11 is under 25 KB, the number that governs what a reader downloads', brotli < 25 * 1024, { brotli });
+  check('P9: raw is under the 80 KB bloat guard', bytes.length < 80 * 1024, { raw: bytes.length });
+}
+
+// ---- P8 and P12: the boxes, and the fixture a reader sees first ----
+const built = readFileSync(join(root, PAGE), 'utf8');
+check('P8: the page fills the letter from the engine rather than from a hand-typed string', /slipMessage\(result\)/.test(built), null);
+const server = createServer((request, response) => {
+  const name = String(request.url || '/').split('?')[0].replace(/^\//, '') || PAGE;
+  try {
+    response.writeHead(200, { 'content-type': name.endsWith('.html') ? 'text/html; charset=utf-8' : 'application/octet-stream' });
+    response.end(readFileSync(join(root, name)));
+  } catch { response.writeHead(404); response.end('not here'); }
+});
+await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+const origin = `http://127.0.0.1:${server.address().port}`;
+const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new', args: ['--no-sandbox', '--disable-gpu'] });
+const page = await browser.newPage();
+const problems = [];
+for (const width of [320, 390]) {
+  await page.setViewport({ width, height: 1000, deviceScaleFactor: 2, isMobile: true });
+  await page.goto(`${origin}/${PAGE}`, { waitUntil: 'load' });
+  const shape = await page.evaluate(() => {
+    const boxes = ['message', 'statement'].map((id) => document.getElementById(id));
+    return {
+      lengths: boxes.map((b) => b.value.length),
+      widths: boxes.map((b) => Math.round(b.getBoundingClientRect().width)),
+      viewport: window.innerWidth,
+      overflow: boxes.map((b) => b.scrollHeight - b.clientHeight),
+      headings: [...document.querySelectorAll('h2')].map((h) => h.textContent.trim()).filter((t) => /letter|statement/i.test(t)),
+      defaults: ['annualGross', 'ptAnnual', 'pfWages', 'pfPrinted', 'tdsAnnual'].map((id) => document.getElementById(id).value),
+    };
+  });
+  if (shape.lengths.some((n) => n === 0)) problems.push({ width, empty: shape.lengths });
+  if (shape.widths.some((w) => w < shape.viewport * 0.8)) problems.push({ width, narrow: shape.widths, viewport: shape.viewport });
+  if (shape.overflow.some((n) => n > 1)) problems.push({ width, overflow: shape.overflow });
+  if (width === 390) {
+    check('P8: the two headings name the two artefacts', shape.headings.join(' | ') === 'The letter to send | The statement, to keep', shape.headings);
+    const plausible = Number(shape.defaults[0]) >= 300000 && Number(shape.defaults[1]) > 0 && Number(shape.defaults[3]) > 0 && Number(shape.defaults[4]) > 0;
+    check('P12: the fixture a reader sees first is a plausible slip', plausible, shape.defaults);
+  }
+}
+check('P8: both boxes are filled, whole and at least 80 per cent of the viewport wide at 320 and 390 px', problems.length === 0, problems);
+await browser.close();
+server.close();
+
+console.log(fails === 0 ? '\nslip-check: the page, the letter and the boxes, measured against the pre-registration' : `\nslip-check: ${fails} check(s) failed`);
+process.exit(fails === 0 ? 0 : 1);
