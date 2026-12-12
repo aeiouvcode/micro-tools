@@ -198,3 +198,26 @@ so the statement now carries a PF difference line. Every numeral in the letter i
 **Runner:** `--from N --count M` slices the same ordered list for a shell window that cannot hold all of it, and an
 empty slice now fails rather than passing with nothing run. Full coverage measured in two slices, 22 + 22, both
 clean: 44 of 44 suites pass. That is not the same sentence as "44 of 44 in one process", which is still unearned.
+
+## Open defect found while covering the critic's gaps: no surcharge above Rs 50 lakh
+
+The page computes tax from the slabs and the 4 per cent cess and carries no surcharge at all. Surcharge starts at
+Rs 50,00,000 of total income, which is inside the range a salary slip can reach.
+
+Measured 12 December 2026 on a slip with taxable income of Rs 60,25,000 in the new regime:
+
+- Page: tax before cess Rs 13,87,500, cess Rs 55,500, **Rs 14,43,000**.
+- With the 10 per cent surcharge that applies in that band, then cess on the surcharged amount: Rs 15,26,250 plus
+  Rs 61,050 cess = **Rs 15,87,300**.
+- **Understated by Rs 1,44,300**, and carried into the letter as the computed tax against the TDS.
+
+Not fixed in the run that found it, for one reason worth recording: the critic is reading the staged branch, and
+editing the branch while it is being read makes the read describe bytes that no longer exist. It is the next unit
+after that read.
+
+The shape of the fix is the tax page's own precedent rather than new arithmetic: the tax page blocks at Rs 50 lakh
+and says why, because that is where surcharge starts. This page should do the same, refusing the tax comparison
+above that line with the reason stated, rather than computing a figure that is wrong by a lakh and a half. The
+refusal is also the honest one, because the surcharge bands in rates.json still cite a First Schedule PDF dated
+2025-12-26 rather than the Finance Act 2026, so the numbers a surcharge computation would need are not sourced to
+the instrument that governs the year.
