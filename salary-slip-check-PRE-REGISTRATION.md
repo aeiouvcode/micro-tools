@@ -282,3 +282,22 @@ Finance Act 2026.
 notifications or circulars made under them, and it does not cover anything the Finance Act 2027 may change. Any
 surcharge computation should carry that scope on its face, and the recheck window already set on the entry
 (2027-03-30) is the right one.
+
+## Three things this page taught that belong in the lane record
+
+**1. The lowest contrast on the page is 4.71:1 on body text.** That is above the 4.5:1 standard and it is the
+floor, not a comfortable margin. The two muted greys (`.sub`, `.note`, `footer`) all sit at 4.71. No muted colour
+may be lightened without re-running `tests/slip-a11y.mjs`, which computes contrast from the painted colours and
+fails below 4.5:1 for body text and 3:1 for large or bold text.
+
+**2. A described change hides the regression it causes.** The column labels in the stacked phone layout were CSS
+`::before` content, which a screen reader may not announce. Described on its own, replacing them with a
+visually-hidden span reads as a straight improvement. Making the change showed it also removed the labels from
+sighted readers, leaving two bare numbers side by side. The answer is one real span per cell, hidden on desktop
+where the header row is visible and shown above each number on the phone, so both readers get the label from one
+element. Filing the fix instead of making it would have shipped the description and missed the regression.
+
+**3. A claim about absence has to be measured, and the first one here was wrong.** The phone layout hid the
+header row with `display:none`, which is exactly the case where readers drop headers from the tree, so "the
+headers stay in the accessibility tree" was construction and would have been false. The row is clipped now, and
+the suite reads four `columnheader` nodes out of the tree at 390 px and fails if that reverts.

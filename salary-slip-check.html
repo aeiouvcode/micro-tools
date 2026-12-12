@@ -342,7 +342,7 @@ function paint() {
   var rows = '';
   result.lines.forEach(function (l) {
     var printed = l.printedPaise === null ? '\u2014' : formatMoney(l.printedPaise);
-    var verdict = l.verdict === 'match' ? 'MATCH' : l.verdict === 'differs' ? 'DIFFERS ' + formatMoney(l.diffPaise < 0n ? -l.diffPaise : l.diffPaise) : l.verdict === 'not checked' ? 'not checked' : 'computed';
+    var verdict = l.verdict === 'match' ? 'MATCH' : l.verdict === 'differs' ? 'DIFFERS ' + formatMoney(l.diffPaise < 0n ? -l.diffPaise : l.diffPaise) : l.verdict === 'not checked' ? 'not checked' : 'no figure to compare';
     var expected = l.expectedPaise === null ? '\u2014' : formatMoney(l.expectedPaise);
     rows += '<tr><td>' + l.label + '</td><td><span class="col">Slip</span>' + printed + '</td><td><span class="col">Computed</span>' + expected + '</td><td><span class="col">Verdict</span>' + verdict + '</td></tr>';
   });
