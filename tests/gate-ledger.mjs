@@ -147,9 +147,10 @@ const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8' }).tr
 // Reproduced 4 of 4 with a zero wait, a 150ms wait, and an explicit scrollIntoView before the tap. So a control that
 // shows no response to a dispatched tap may be unreachable by the harness rather than dead on the page, and a claim
 // made through this gate has to say which controls it verified by tap and which by scripted click.
-const TOUCH_LIMIT = 'limit: a dispatched tap on a control far below the current scroll position can land on the page '
-  + 'background and raise nothing, so a control that shows no response may be unreachable by the harness rather than '
-  + 'dead; say which controls were verified by tap and which by scripted click';
+const TOUCH_LIMIT = 'limit: a dispatched tap can reach a control and still not click it - focus moves off the field '
+  + 'typed into, the page scrolls under the point between touchend and click, and the click lands elsewhere with no '
+  + 'error - so a control that shows no response may be unreachable by the harness rather than dead on the page; say '
+  + 'which controls were verified by tap and which by scripted click';
 {
   const frame = list('touch-frame');
   if (!touchLoop || touchLoop === true) record('G5', 'real-touch core loop at Pixel portrait', 'unrun', `no --touch-loop claim given; ${TOUCH_LIMIT}`);

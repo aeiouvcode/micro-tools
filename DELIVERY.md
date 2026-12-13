@@ -377,3 +377,24 @@ Two lessons, both already in this file for other reasons:
   the page was fine, and the page's sha256 was confirmed equal to the deployed one so nothing was left behind.
 - A gate that reports a defect the code does not have costs more than a gate that reports nothing, because the next
   person trusts it and fixes a page that was right.
+
+### The mechanism, five minutes later
+
+The same sequence with three listeners and a scroll reading on each event:
+
+    touchstart  (78,457)  element at that point #copy       scrollY 3303  focus #printed
+    touchend    (78,457)  element at that point #copy       scrollY 3303  focus #printed
+    click       (78,457)  element at that point #statement  scrollY 2975  focus #copy
+
+The tap reaches the button. The click does not. Between touchend and click, focus moves off the text input onto the
+button, and the page scrolls 328px as it does. The click is then dispatched at the same viewport coordinates, which
+now sit over the statement box, and because the touch's original target relationship is broken the click is retargeted
+to `main`. The button's handler never runs, so there is no clipboard call and no status message: the page did nothing
+wrong, the click went somewhere else.
+
+So the rect was right and the dispatch was right; the document moved underneath them. That is why `scrollIntoView`
+before the tap did not help - the scroll that matters happens after the touch, not before it.
+
+For a harness: after typing into a field, do not tap a control that follows it in the same interaction; blur the field
+first or use a scripted click. For the page: this is the platform's focus-scroll behaviour, not a defect in it, and the
+always-works path (tap the box, its text is selected) is documented on the page for exactly this reason.
