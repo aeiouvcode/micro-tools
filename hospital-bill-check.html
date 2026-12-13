@@ -46,7 +46,7 @@ ul.lines li .lbl{min-width:0}
 ul.lines li .lbl small{display:block;color:var(--muted);font-size:.84rem}
 ul.lines li .num{font-variant-numeric:tabular-nums;white-space:nowrap}
 ul.lines li.total{border-top:2px solid var(--ink);margin-top:4px;padding-top:10px;font-weight:700}
-.sumcheck{color:var(--muted);font-size:.9rem;margin:12px 0 0}
+.sumcheck{color:var(--muted);font-size:1rem;margin:12px 0 0}
 .note{color:var(--muted);font-size:.9rem}
 textarea{width:100%;min-height:120px;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
 .about{font-size:1rem}
@@ -612,9 +612,15 @@ function statementText(result, meta = {}) {
 
   addLine();
   // The first row is a worked example, so the first phone screen shows a filled line and a verdict rather than an
-  // empty form. The arithmetic is one a reader can check by hand - three days at 4,500 - and the note above the row
-  // says it is an example. salary-slip-check has carried the same pattern since it was built.
-  (function seedExample() {
+  // empty form. The arithmetic is one a reader can check by hand - three days at 4,500.
+  //
+  // The example must never be counted with a real entry. A note asking the reader to replace it is not a safeguard:
+  // adding a second line while the example stayed in place reported the seed's 13,500 plus the new line as the bill's
+  // charges, which is a wrong answer about money that the reader could not see. So the seed clears itself the moment
+  // the reader touches any field it filled - on focus, before the first keystroke, and again on beforeinput for a
+  // browser that focuses without firing it. The note stays, because it explains what the reader is looking at.
+  var seeded = false;
+  function seedExample() {
     var row = byId('lines').children[0];
     if (!row) return;
     var inputs = row.querySelectorAll('input[type=text]');
@@ -623,7 +629,23 @@ function statementText(result, meta = {}) {
     inputs[1].value = '3';
     inputs[2].value = '4500';
     byId('printed').value = '13,500';
-  })();
+    seeded = true;
+  }
+  function clearSeed() {
+    if (!seeded) return;
+    seeded = false;
+    var row = byId('lines').children[0];
+    if (row) {
+      Array.prototype.forEach.call(row.querySelectorAll('input[type=text]'), function (input) { input.value = ''; });
+      var box = row.querySelector('input[type=checkbox]');
+      if (box) box.checked = false;
+    }
+    if (byId('printed').value === '13,500') byId('printed').value = '';
+  }
+  seedExample();
+  byId('lines').addEventListener('focusin', clearSeed, true);
+  byId('lines').addEventListener('beforeinput', clearSeed, true);
+  byId('printed').addEventListener('focus', clearSeed);
   render();
 })();
 </script>

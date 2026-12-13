@@ -152,9 +152,15 @@ function paint() {
     // reading DIFFERS with a figure would state a verdict the letter immediately qualifies, and the pill is the part
     // a person reads, so in that state it says what is actually known: the figures differ, and the comparison is
     // before surcharge. The figure moves to the letter, which carries the caveat with it.
-    var verdict = l.verdict === 'match' ? 'MATCH'
+    // The qualifier belongs to both answers, not only to the bad one. Above the threshold the tax figure is the tax
+    // before surcharge, so a slip whose TDS equals it agrees with a figure that is itself incomplete: MATCH without
+    // the qualifier would be the page being more careful about bad news than good news, which is backwards for a tool
+    // whose value is that it does not flatter.
+    var qualified = result.surchargeApplies && l.key === 'tax';
+    var verdict = l.verdict === 'match'
+      ? (qualified ? 'MATCH, BEFORE SURCHARGE' : 'MATCH')
       : l.verdict === 'differs'
-        ? (result.surchargeApplies && l.key === 'tax'
+        ? (qualified
           ? 'DIFFERS, BEFORE SURCHARGE'
           : 'DIFFERS ' + formatMoney(l.diffPaise < 0n ? -l.diffPaise : l.diffPaise))
         : 'NOT ON SLIP';

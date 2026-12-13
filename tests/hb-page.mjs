@@ -147,6 +147,50 @@ for (const width of [320, 390]) {
   check(`no sideways scroll at ${width}px`, scroll.doc <= scroll.inner + 1, scroll);
 }
 
+// 7. The worked example is never counted with a real entry. This is the case that caught the defect: the page seeded
+// a room charge of 13,500, a reader added a second line of 800, and the page reported 14,300 as the charges on their
+// bill. The quiet version is worse than the loud one - a real total near 13,500 would MATCH on a total carrying a
+// phantom charge the person never incurred - so the example has to clear itself, not rely on a note.
+{
+  await page.setViewport({ width: 390, height: 900, deviceScaleFactor: 2, isMobile: true });
+  await page.goto(origin + '/hospital-bill-check.html', { waitUntil: 'load' });
+  const seeded = await page.evaluate(() => {
+    const row = document.querySelector('#lines .line');
+    const inputs = row.querySelectorAll('input[type=text]');
+    return { description: inputs[0].value, quantity: inputs[1].value, rate: inputs[2].value, printed: document.getElementById('printed').value };
+  });
+  check('the page opens with the worked example in the first line', seeded.description === 'Room, private' && seeded.quantity === '3' && seeded.rate === '4500', seeded);
+
+  // A reader adds a line and types into it, which is exactly what the defect needed.
+  const after = await page.evaluate(() => {
+    document.getElementById('addLine').click();
+    const rows = [...document.querySelectorAll('#lines .line')];
+    const second = rows[1];
+    const inputs = second.querySelectorAll('input[type=text]');
+    inputs[0].focus();
+    inputs[0].value = 'Dressing';
+    inputs[0].dispatchEvent(new Event('input', { bubbles: true }));
+    inputs[1].focus();
+    inputs[1].value = '4';
+    inputs[1].dispatchEvent(new Event('input', { bubbles: true }));
+    inputs[2].focus();
+    inputs[2].value = '200';
+    inputs[2].dispatchEvent(new Event('input', { bubbles: true }));
+    const first = rows[0].querySelectorAll('input[type=text]');
+    const breakdown = [...document.querySelectorAll('#breakdown li')].map((li) => li.textContent.replace(/\s+/g, ' ').trim());
+    return {
+      firstLineAfterTyping: [first[0].value, first[1].value, first[2].value],
+      printed: document.getElementById('printed').value,
+      charges: (breakdown.find((row) => row.startsWith('Charges')) || ''),
+      verdict: document.getElementById('verdictLine').textContent.trim(),
+    };
+  });
+  check('typing in a line clears the worked example out of the first line', after.firstLineAfterTyping.every((v) => v === ''), after.firstLineAfterTyping);
+  check('and clears the worked example total, so no example figure can be compared with a real one', after.printed === '', after.printed);
+  check("the charges are the reader's line alone, 800.00, and not 14,300.00 with the example in it", /₹800\.00/.test(after.charges) && !/14,300/.test(after.charges), after.charges);
+  check('with no total stated the page asks for one rather than reporting a difference against the example', /NO TOTAL|states no total/i.test(after.verdict) || after.verdict === '', after.verdict);
+}
+
 await browser.close();
 server.close();
 console.log(fails === 0 ? '\nhb-page: every check passed' : `\nhb-page: ${fails} check(s) failed`);

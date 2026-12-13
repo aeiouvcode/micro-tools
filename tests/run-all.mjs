@@ -112,9 +112,17 @@ const SUITES = [
 // reported as slices; the number for the whole fleet is the sum of the slices, never one process.
 const from = Math.max(1, Number(process.argv.includes('--from') ? process.argv[process.argv.indexOf('--from') + 1] : 1) || 1);
 const count = process.argv.includes('--count') ? Number(process.argv[process.argv.indexOf('--count') + 1]) : SUITES.length;
-const SLICE = SUITES.slice(from - 1, from - 1 + count);
+// A suite that reads the deployed site cannot pass before a push, so a gate built on the full run would refuse
+// every push that changes a served byte - a gate that can never open is one the operator learns to route around.
+// --pre-push runs everything that can be established from the build and the repository, and names what it left out
+// rather than quietly running a smaller list.
+const LIVE_DEPENDENT = new Set(['served.mjs']);
+const prePush = process.argv.includes('--pre-push');
+const pool = prePush ? SUITES.filter(([file]) => !LIVE_DEPENDENT.has(file)) : SUITES;
+if (prePush) console.log(`pre-push: ${LIVE_DEPENDENT.size} suite(s) left out because they read the deployed site and cannot pass before a push: ${[...LIVE_DEPENDENT].join(', ')}`);
+const SLICE = pool.slice(from - 1, from - 1 + count);
 const EXPECTED = Number(process.env.EXPECTED_SUITES || SLICE.length);
-if (SLICE.length !== SUITES.length) console.log(`slice ${from}..${from + SLICE.length - 1} of ${SUITES.length} suites`);
+if (SLICE.length !== pool.length) console.log(`slice ${from}..${from + SLICE.length - 1} of ${pool.length} suites`);
 if (SLICE.length === 0) { console.log('slice is empty: nothing to run, which is a failure rather than a pass'); process.exit(1); }
 
 // Every script in this directory is either a suite, a helper a suite loads, or explicitly retired. A script

@@ -250,7 +250,15 @@ for (const p of pages) {
   }
 }
 child.kill('SIGKILL');
-rmSync(profile, { recursive: true, force: true });
+// Removing the throwaway profile can lose a race with Chrome still writing into it, and rmSync then raises ENOTEMPTY
+// from the directory removal even with force. A cleanup that loses that race is not a measurement failure: it crashed
+// a whole run once, inside a deploy gate, and reported the page as failing. Retried once, then reported as a note.
+for (let attempt = 1; attempt <= 2; attempt += 1) {
+  try { rmSync(profile, { recursive: true, force: true }); break; }
+  catch (e) {
+    if (attempt === 2) console.log(`phone-first: could not remove the throwaway profile ${profile} (${e.code || e.message}); it is in /tmp and harmless`);
+  }
+}
 
 console.log(`\nphone-first: ${failed} of ${pages.length} pages fail`);
 console.log('phone-first: body text below 16px and secondary text below 16px without 4.5:1 contrast are counted separately above; a page fails on either');
