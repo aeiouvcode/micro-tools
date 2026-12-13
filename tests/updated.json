@@ -37,7 +37,7 @@
  },
  "electricity-bill-check.html": {
   "date": "2026-12-13",
-  "content": "54a2ab435b525ef24f45e9968c2e4cb8c2f6b04f304553ee50c466173d29051d"
+  "content": "5a113724923a282c2bf182044436060b74e7bc66242b585ed04867597372fa82"
  },
  "emi-calculator.html": {
   "content": "50e149f4c23dad0ca89c45689366cdcb03d3a56a5bb80a9913e509fcee9fdee0",
@@ -57,15 +57,11 @@
  },
  "hospital-bill-check.html": {
   "date": "2026-12-13",
-<<<<<<< Updated upstream
-  "content": "624edbd0879922ac71673f69ac0f5a99966e0518875c18d3031c987ea0377c61"
-=======
-  "content": "9d8735899389d021cf3ecb44fdab63a900b1089a6be3bbd484509cda98a07e37"
->>>>>>> Stashed changes
+  "content": "76bdeb552cbcb766914f81888ce782e71b57515289a28284db47e4327bd1e617"
  },
  "household-split.html": {
   "date": "2026-12-13",
-  "content": "c095330ee1c21e6fde4d4a7f55879e9c1fccdf6bb95b4076123093a7e3b394bc"
+  "content": "ad8a698a33235b1bdd2baafd533da38a9cae850211bdf1ea742a7ed17bbc4bf9"
  },
  "hra-exemption.html": {
   "content": "0774eeb9236563b3996202b6d25a7a7386eaa525a42c0674fda83d5f6d8d21a1",
@@ -125,7 +121,7 @@
  },
  "payslip-deduction-check.html": {
   "date": "2026-12-13",
-  "content": "66673e674dddf99b1df885ad685477eeb000ade11148eda9f8bbf79607ea018b"
+  "content": "70c85eefd918fcd6b3a68af258417f915fb962370b4c3bf9250d7831fc2e074e"
  },
  "percentage-calculator.html": {
   "content": "db7d7ccee29c14e05cd257124edeee1c34bc24a27aab27070d738d13a1d46f15",

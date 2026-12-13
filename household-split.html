@@ -79,7 +79,8 @@ footer a{color:var(--accent)}
  .billtable td:nth-child(2),.ptable td:nth-child(2){display:table-cell}
  .billtable th:nth-child(2),.ptable th:nth-child(2){display:table-cell}
 }
-</style></head>
+</style><style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.82rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}</style>
+</head>
 <body><main>
 <h1>Household split</h1>
 <p class="sub">One month's rent and shared bills, split by the days each person was actually in the household, ending in a statement per person that says what to transfer.</p>
@@ -153,6 +154,12 @@ footer a{color:var(--accent)}
 <p>Each share is rounded to the paisa, and rounding does not always add back to the bill: three people over unequal days can come to a paisa more or a paisa less. This page prints that difference instead of hiding it in someone's share, and if you name a person to cover it, it shows their total before and after and says which way the paisa moved.</p>
 <p>The arithmetic is in <a href="household.mjs">household.mjs</a>, readable in the browser, and every figure is held in exact paise rather than floating point. Nothing is sent anywhere: the page runs entirely in your browser and keeps no record of what you type.</p>
 </div>
+<!-- suite-nav -->
+<footer class="suite">
+<p class="suite-next">Next: <a href="move-out-settlement.html">Move-out settlement statement</a> · <a href="rent-proration.html">Rent proration calculator</a> · <a href="csv-money-reconciliation.html">CSV money reconciliation</a></p>
+<p class="suite-line"><a href="./">Free calculators and tools</a> · 42 tools · Updated 13 December 2026</p>
+</footer>
+<!-- /suite-nav -->
 </main>
 <script>
 const SCALE = 2;
@@ -693,11 +700,5 @@ function formatRupees(rupees, currency = '₹') {
   window.__householdPage = { readValues: readValues, update: update, paint: paint, paintStatements: paintStatements, addRow: addRow };
 })();
 </script>
-<!-- suite-nav -->
-<footer class="suite">
-<p class="suite-next">Next: <a href="move-out-settlement.html">Move-out settlement statement</a> · <a href="rent-proration.html">Rent proration</a> · <a href="csv-money-reconciliation.html">CSV money reconciliation</a></p>
-<p class="suite-line"><a href="./">Free calculators and tools</a> · 33 tools · Updated 10 December 2026</p>
-</footer>
-<!-- /suite-nav -->
 </body>
 </html>
