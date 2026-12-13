@@ -19,7 +19,9 @@ button{border:0;background:var(--accent);color:#fff;padding:9px 15px;font-weight
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .card{padding:14px;border:1px solid var(--line);border-radius:13px;background:#fff}
 .card small{display:block;color:var(--muted);font-size:.79rem}
-.card strong{display:block;font-size:1.2rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+/* The headline is the delta in one line at body weight, not the largest type in the card: the badge carries the
+   verdict and the row label carries the name. */
+.card strong{display:block;font-size:1rem;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .note{color:var(--muted);font-size:.88rem}
 /* A label under a section heading is the heading's label, not a second heading: same words, visibly subordinate. */
 .sub-label{font-size:14px;font-weight:400;color:var(--muted);margin:2px 0 6px}
@@ -39,7 +41,7 @@ footer{color:var(--muted);font-size:.77rem;margin-top:30px}
 /* Below 480px the line table is a stacked definition list, the same pattern as the invoice page: the line name as a
    sentence-case heading, each figure under its own 14px label at 18px, and the verdict as a caption. A four-column
    table at 390px forces the figures to 12.8px, and the figures are the product. */
-@media(max-width:480px){.grid{gap:7px}.card{padding:10px}.card strong{font-size:1.5rem}.card small{font-size:14px}
+@media(max-width:480px){.grid{gap:7px}.card{padding:10px}.card strong{font-size:1.05rem}.card small{font-size:14px}
   .grid>div:first-child{grid-column:1/-1}
   table{font-size:1rem}th,td{padding:7px 3px;overflow-wrap:anywhere}
   thead{display:none}
@@ -395,8 +397,21 @@ function paint() {
   document.getElementById('verdictLabel').textContent = differing.length
     ? (differing.length === 1 ? 'One figure differs' : differing.length + ' figures differ')
     : (result.surchargeApplies ? 'Every figure compared agrees, before surcharge' : 'Every figure compared agrees');
+  // The head is three parts: the badge carries the verdict, the headline carries the delta, and the note under it
+  // carries the diagnosis. The headline used to name the row - "Tax computed from the slip's figures" - in the
+  // largest bold type in the card, and the same seven words appear again as that row's label in the breakdown below.
+  // The row keeps its name in the breakdown, once, and the headline says what changed: which figure differs and by how
+  // much. With more than one difference the badge carries the count and the headline carries the largest, because the
+  // note under it already names each one.
+  var shortName = { tax: 'The tax', pf: 'The PF contribution', standard: 'The standard deduction' };
+  var deltaOf = function (l) { return formatMoney(l.diffPaise < 0n ? -l.diffPaise : l.diffPaise); };
+  var biggest = differing.slice().sort(function (a, b) {
+    var x = a.diffPaise < 0n ? -a.diffPaise : a.diffPaise;
+    var y = b.diffPaise < 0n ? -b.diffPaise : b.diffPaise;
+    return x > y ? -1 : x < y ? 1 : 0;
+  })[0];
   document.getElementById('verdictFigure').textContent = differing.length
-    ? differing.map(function (l) { return l.label; }).join(', ')
+    ? (shortName[biggest.key] || biggest.label) + ' differs by ' + deltaOf(biggest) + '.'
     : formatMoney(result.tax.total) + ' of tax';
   var reasons = differing.map(function (l) {
     return l.key === 'pf' ? 'the PF contribution differs, and the letter asks which PF wages payroll applied'
@@ -411,9 +426,8 @@ function paint() {
   // is restated here in one line. It carries the same qualifier the headline carries: above the surcharge threshold
   // the tax figure is the tax before surcharge, and a line here saying the figures agree without that qualifier would
   // be the page being less careful where it is read last.
-  var shortName = { tax: 'The tax', pf: 'The PF contribution', standard: 'The standard deduction' };
   var statusText = differing.length === 1
-    ? (shortName[differing[0].key] || differing[0].label) + ' differs by ' + formatMoney(differing[0].diffPaise < 0n ? -differing[0].diffPaise : differing[0].diffPaise) + '.'
+    ? (shortName[differing[0].key] || differing[0].label) + ' differs by ' + deltaOf(differing[0]) + '.'
     : differing.length
       ? differing.length + ' figures differ.'
       : (result.surchargeApplies ? 'Every figure compared agrees, before surcharge.' : 'Every figure compared agrees.');

@@ -109,13 +109,19 @@ check('no field is in an error state on a valid bill', match.errors.length === 0
 // 2. A printed total 48.95 above the arithmetic is DIFFERS, and names both figures.
 const differs = await drive('15200.00');
 check('the verdict is DIFFERS when the printed total is 48.95 out', differs.word === 'DIFFERS', { word: differs.word, line: differs.line });
-check('DIFFERS names both figures and the difference', /15,151\.05/.test(differs.line) && /15,200\.00/.test(differs.line) && /48\.95/.test(differs.line), differs.line);
-check('DIFFERS says the gap is larger than rounding', /larger than the bill's rounding/.test(differs.line), differs.line);
+// The head is three parts: badge verdict, headline delta, meta diagnosis. The headline carries the gap and the
+// bill's figure with its direction and is one sentence; the computed total is in the breakdown, where the rows have
+// to show it; the diagnosis is the sentence that used to trail the headline.
+check('DIFFERS headline names the gap, its direction and the bill\'s figure', /48\.95 below/.test(differs.line) && /15,200\.00/.test(differs.line), differs.line);
+check('DIFFERS headline is one sentence', !/\.\s+[A-Z]/.test(differs.line) && /\.$/.test(differs.line), differs.line);
+check('DIFFERS leaves the computed total to the breakdown', !/15,151\.05/.test(differs.line) && differs.rows.some((row) => /15,151\.05/.test(row)), { line: differs.line, rows: differs.rows.length });
+check('DIFFERS meta carries the diagnosis the headline no longer does', /larger than the bill's rounding/.test(differs.meta) && /on the bill and not in the charges/.test(differs.meta), differs.meta);
 
 // 3. One rupee out is MATCH, with the tolerance stated in words.
 const rounding = await drive('15152.05');
 check('one rupee out reads MATCH', rounding.word === 'MATCH', { word: rounding.word, line: rounding.line });
-check('the one-rupee tolerance is stated in words', /inside one rupee is the bill's rounding/.test(rounding.line), rounding.line);
+check('the one-rupee tolerance is stated in words, in the meta slot', /inside one rupee is the bill's rounding/.test(rounding.meta), { line: rounding.line, meta: rounding.meta });
+check('a rounding MATCH states the direction of the difference', /1\.00 below/.test(rounding.line), rounding.line);
 
 // 4. No printed total is absent, never a contradiction.
 const absent = await drive('');
@@ -124,9 +130,9 @@ check('an absent printed total reads NO TOTAL STATED', absent.word === 'NO TOTAL
 // appear as a difference anywhere in the card's head, and the head must state the computed total exactly once.
 const occurrences = (text, needle) => text.split(needle).length - 1;
 check('an absent total is not reported as a difference', !/difference/i.test(absent.line + ' ' + absent.meta) && !/away from/.test(absent.line), { line: absent.line, meta: absent.meta });
-check('the MATCH card states the computed total once', occurrences(match.line + ' ' + match.meta, '15,151.05') === 1, { line: match.line, meta: match.meta });
+check('the head states the computed total once', occurrences(match.line + ' ' + match.meta, '15,151.05') === 1, { line: match.line, meta: match.meta });
 check('the MATCH card carries no difference line', !/difference/i.test(match.meta), match.meta);
-check('the DIFFERS card does not repeat the computed total in its meta line', !/15,151\.05/.test(differs.meta), differs.meta);
+check('the DIFFERS meta does not repeat the computed total', !/15,151\.05/.test(differs.meta) && differs.meta.length > 0, differs.meta);
 
 // 5. An invalid quantity is refused in its own message and clears the verdict.
 const invalid = await drive('15151.05');

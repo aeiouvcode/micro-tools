@@ -270,7 +270,8 @@ const ERRORS = {
  *   taxBase: 'subtotal' (tax on everything) or 'taxable' (tax only on lines marked taxable)
  *
  * Returns { ok, errors, lines, subtotalPaise, taxPaise, discountPaise, paidPaise, netPaise,
- *           printedPaise, differencePaise, verdict, verdictText, statement }
+ *           printedPaise, differencePaise, verdict, verdictText, headline, diagnosis, statement }
+ *   headline: the delta in one line for the card's head; diagnosis: the sentence that used to trail it
  *   verdict: 'match' | 'differs' | 'absent' | 'cannot'
  */
 function checkBill(input = {}) {
@@ -337,21 +338,35 @@ function checkBill(input = {}) {
   // The net is the sum of the figures displayed, so the statement adds up in front of a clerk.
   const netPaise = subtotalPaise + taxPaise - discountPaise - paidPaise;
 
+  // The card's head is three parts: the badge carries the verdict, the headline carries the delta in one line, and
+  // the diagnosis - which of the two figures is on the bill and not in the charges - goes in the meta slot. The
+  // verdictText below is the sentence the letter and the statement quote, so it stays whole and unchanged; the head
+  // is built from the same figures beside it rather than by cutting that sentence up.
   let verdict = 'absent';
   let differencePaise = null;
   let verdictText = 'This bill states no total to check, so the arithmetic stands on its own.';
+  let headline = verdictText;
+  let diagnosis = '';
   if (printedPaise !== null) {
     differencePaise = printedPaise - netPaise;
     const magnitude = differencePaise < 0n ? -differencePaise : differencePaise;
+    const direction = differencePaise > 0n ? 'below' : 'above';
     if (magnitude === 0n) {
       verdict = 'match';
       verdictText = `The charges add to ${formatMoney(netPaise, currency)}, the amount the bill states.`;
+      headline = verdictText;
     } else if (magnitude <= TOLERANCE_PAISE) {
       verdict = 'match';
       verdictText = `The charges come to ${formatMoney(netPaise, currency)}, which is ${amount(differencePaise, currency)} away from the ${formatMoney(printedPaise, currency)} the bill states. A difference inside one rupee is the bill's rounding, not a difference in the charge.`;
+      headline = `The charges come to ${formatMoney(netPaise, currency)}, ${amount(differencePaise, currency)} ${direction} the ${formatMoney(printedPaise, currency)} the bill states.`;
+      diagnosis = "A difference inside one rupee is the bill's rounding, not a difference in the charge.";
     } else {
       verdict = 'differs';
-      verdictText = `The charges come to ${formatMoney(netPaise, currency)}, which is ${amount(differencePaise, currency)} ${differencePaise > 0n ? 'below' : 'above'} the ${formatMoney(printedPaise, currency)} the bill states. That is larger than the bill's rounding, so one of these is on the bill and not in the charges above, or the other way round: a charge, a discount, the tax base, or the deposit.`;
+      verdictText = `The charges come to ${formatMoney(netPaise, currency)}, which is ${amount(differencePaise, currency)} ${direction} the ${formatMoney(printedPaise, currency)} the bill states. That is larger than the bill's rounding, so one of these is on the bill and not in the charges above, or the other way round: a charge, a discount, the tax base, or the deposit.`;
+      headline = `${amount(differencePaise, currency)} ${direction} the ${formatMoney(printedPaise, currency)} the bill states.`;
+      // The verdict comes first now, so the charges are below this sentence on the card: it names them without a
+      // direction, and the letter keeps its own wording through verdictText.
+      diagnosis = "That is larger than the bill's rounding, so one of these is on the bill and not in the charges you typed, or the other way round: a charge, a discount, the tax base, or the deposit.";
     }
   }
 
@@ -362,7 +377,7 @@ function checkBill(input = {}) {
 
   return {
     ok: true, errors: [], lines, subtotalPaise, taxPaise, taxHundredths, taxBase, taxablePaise,
-    discountPaise, paidPaise, netPaise, printedPaise, differencePaise, verdict, verdictText, statement,
+    discountPaise, paidPaise, netPaise, printedPaise, differencePaise, verdict, verdictText, headline, diagnosis, statement,
   };
 }
 
@@ -545,19 +560,13 @@ function statementText(result, meta = {}) {
     word.className = 'verdict v-' + kind;
     word.setAttribute('data-kind', kind);
     word.textContent = result.verdict === 'differs' ? 'DIFFERS' : result.verdict === 'absent' ? 'NO TOTAL STATED' : 'MATCH';
-    line.textContent = result.verdictText;
-    // The meta line carries only what the headline does not. The headline already states the computed total in every
-    // state, the bill's figure when there is one, and the difference when they differ - so a meta line built from the
-    // same three figures repeats the card to itself, and "difference 0.00" in the MATCH state is noise dressed as
-    // precision. The line is kept in the DOM and filled only if some fact in it is missing from the headline, which is
-    // the rule rather than a decision per state: today no state leaves it anything to say.
-    var metaFacts = [];
-    if (result.printedPaise !== null) {
-      if (line.textContent.indexOf(formatMoney(result.printedPaise, currency)) < 0) metaFacts.push('the bill states ' + formatMoney(result.printedPaise, currency));
-      if (result.verdict === 'differs' && line.textContent.indexOf(amount(result.differencePaise, currency)) < 0) metaFacts.push('difference ' + amount(result.differencePaise, currency));
-    }
-    meta.textContent = metaFacts.join(' \u00b7 ');
-    meta.hidden = metaFacts.length === 0;
+    line.textContent = result.headline;
+    // The meta line carries only what the headline does not. The headline is now the delta in one line - the gap and
+    // the bill's figure, with its direction - so the one thing left for this line is the diagnosis: which of the two
+    // figures is on the bill and not in the charges, or the other way round. In the states with nothing to diagnose it
+    // is empty and hidden rather than repeating a figure the headline has already stated.
+    meta.textContent = result.diagnosis || '';
+    meta.hidden = !result.diagnosis;
 
     breakdown.innerHTML = '';
     result.lines.forEach(function (item) {
@@ -603,7 +612,7 @@ function statementText(result, meta = {}) {
     var status = byId('formStatus');
     status.textContent = '';
     var statusText = result.verdict === 'differs'
-      ? 'The charges are ' + amount(result.differencePaise, currency) + ' away from the ' + formatMoney(result.printedPaise, currency) + ' the bill states.'
+      ? 'The charges are ' + amount(result.differencePaise, currency) + ' ' + (result.differencePaise > 0n ? 'below' : 'above') + ' the ' + formatMoney(result.printedPaise, currency) + ' the bill states.'
       : result.verdict === 'absent'
         ? 'The bill states no total, so the arithmetic stands on its own.'
         : 'The charges add to ' + formatMoney(result.netPaise, currency) + ', the amount the bill states.';

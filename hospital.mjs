@@ -85,7 +85,8 @@ const ERRORS = {
  *   taxBase: 'subtotal' (tax on everything) or 'taxable' (tax only on lines marked taxable)
  *
  * Returns { ok, errors, lines, subtotalPaise, taxPaise, discountPaise, paidPaise, netPaise,
- *           printedPaise, differencePaise, verdict, verdictText, statement }
+ *           printedPaise, differencePaise, verdict, verdictText, headline, diagnosis, statement }
+ *   headline: the delta in one line for the card's head; diagnosis: the sentence that used to trail it
  *   verdict: 'match' | 'differs' | 'absent' | 'cannot'
  */
 export function checkBill(input = {}) {
@@ -152,21 +153,35 @@ export function checkBill(input = {}) {
   // The net is the sum of the figures displayed, so the statement adds up in front of a clerk.
   const netPaise = subtotalPaise + taxPaise - discountPaise - paidPaise;
 
+  // The card's head is three parts: the badge carries the verdict, the headline carries the delta in one line, and
+  // the diagnosis - which of the two figures is on the bill and not in the charges - goes in the meta slot. The
+  // verdictText below is the sentence the letter and the statement quote, so it stays whole and unchanged; the head
+  // is built from the same figures beside it rather than by cutting that sentence up.
   let verdict = 'absent';
   let differencePaise = null;
   let verdictText = 'This bill states no total to check, so the arithmetic stands on its own.';
+  let headline = verdictText;
+  let diagnosis = '';
   if (printedPaise !== null) {
     differencePaise = printedPaise - netPaise;
     const magnitude = differencePaise < 0n ? -differencePaise : differencePaise;
+    const direction = differencePaise > 0n ? 'below' : 'above';
     if (magnitude === 0n) {
       verdict = 'match';
       verdictText = `The charges add to ${formatMoney(netPaise, currency)}, the amount the bill states.`;
+      headline = verdictText;
     } else if (magnitude <= TOLERANCE_PAISE) {
       verdict = 'match';
       verdictText = `The charges come to ${formatMoney(netPaise, currency)}, which is ${amount(differencePaise, currency)} away from the ${formatMoney(printedPaise, currency)} the bill states. A difference inside one rupee is the bill's rounding, not a difference in the charge.`;
+      headline = `The charges come to ${formatMoney(netPaise, currency)}, ${amount(differencePaise, currency)} ${direction} the ${formatMoney(printedPaise, currency)} the bill states.`;
+      diagnosis = "A difference inside one rupee is the bill's rounding, not a difference in the charge.";
     } else {
       verdict = 'differs';
-      verdictText = `The charges come to ${formatMoney(netPaise, currency)}, which is ${amount(differencePaise, currency)} ${differencePaise > 0n ? 'below' : 'above'} the ${formatMoney(printedPaise, currency)} the bill states. That is larger than the bill's rounding, so one of these is on the bill and not in the charges above, or the other way round: a charge, a discount, the tax base, or the deposit.`;
+      verdictText = `The charges come to ${formatMoney(netPaise, currency)}, which is ${amount(differencePaise, currency)} ${direction} the ${formatMoney(printedPaise, currency)} the bill states. That is larger than the bill's rounding, so one of these is on the bill and not in the charges above, or the other way round: a charge, a discount, the tax base, or the deposit.`;
+      headline = `${amount(differencePaise, currency)} ${direction} the ${formatMoney(printedPaise, currency)} the bill states.`;
+      // The verdict comes first now, so the charges are below this sentence on the card: it names them without a
+      // direction, and the letter keeps its own wording through verdictText.
+      diagnosis = "That is larger than the bill's rounding, so one of these is on the bill and not in the charges you typed, or the other way round: a charge, a discount, the tax base, or the deposit.";
     }
   }
 
@@ -177,7 +192,7 @@ export function checkBill(input = {}) {
 
   return {
     ok: true, errors: [], lines, subtotalPaise, taxPaise, taxHundredths, taxBase, taxablePaise,
-    discountPaise, paidPaise, netPaise, printedPaise, differencePaise, verdict, verdictText, statement,
+    discountPaise, paidPaise, netPaise, printedPaise, differencePaise, verdict, verdictText, headline, diagnosis, statement,
   };
 }
 
