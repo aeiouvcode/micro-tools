@@ -127,9 +127,13 @@ function paint() {
   // "Agrees" is a claim about a comparison. The standard deduction is computed from the Act and the slip's own
   // standard deduction is never entered, so it is named as computed and the badge speaks only for the two
   // figures that were compared with the slip.
+  // The headline is the first sentence a reader sees, so it carries the same qualifier the row does. Above the
+  // surcharge threshold the tax figure is the tax before surcharge, so figures that agree with it agree before
+  // surcharge and nowhere else: a headline saying they agree, unqualified, is the page being more careful in the row
+  // than in the sentence above it.
   document.getElementById('verdictLabel').textContent = differing.length
     ? (differing.length === 1 ? 'One figure differs' : differing.length + ' figures differ')
-    : 'Every figure compared agrees';
+    : (result.surchargeApplies ? 'Every figure compared agrees, before surcharge' : 'Every figure compared agrees');
   document.getElementById('verdictFigure').textContent = differing.length
     ? differing.map(function (l) { return l.label; }).join(', ')
     : formatMoney(result.tax.total) + ' of tax';

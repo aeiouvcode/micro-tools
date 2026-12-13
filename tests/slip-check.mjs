@@ -248,6 +248,12 @@ check('P8: both boxes are filled, whole and at least 80 per cent of the viewport
   check('P15 the badge speaks only for figures that were compared', page.includes('Every figure compared agrees') && !page.includes('Every figure agrees'), null);
   check('P15 the rounding rule is stated on the page', /computed to the paisa and the comparison with the TDS is exact to the paisa/.test(page), null);
   check('P15 the surcharge warning has a place that only appears when it applies', /id="surchargeNote" hidden/.test(page) && page.includes('surcharge starts'), null);
+  // P16: the headline is the first sentence a reader sees, and the row beneath it carries the surcharge qualifier. The
+  // headline said "Every figure compared agrees" unqualified while the row said "MATCH, BEFORE SURCHARGE", which is the
+  // page being more careful in the row than in the sentence above it. The string is the contract here: the agreement
+  // headline has to be the qualified one wherever surcharge applies.
+  check('P16 the agreement headline carries the surcharge qualifier the row carries',
+    /result\.surchargeApplies \? 'Every figure compared agrees, before surcharge' : 'Every figure compared agrees'/.test(page), null);
   // Provenance per number: four of the page's figures descend from the Finance Act, not from the Income-tax Act,
   // and a reader checking them has to be told which instrument to open.
   check('P15 the page names the Finance Act for the four figures that come from it',
