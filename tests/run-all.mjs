@@ -109,9 +109,17 @@ const SUITES = [
   ['layout.mjs', []],
   ['ff-layout.mjs', []],
   ['pw-layout.mjs', []],
+  // The result rows at 390, measured on the drawn text rather than on the boxes: a cell whose text is wider than
+  // its column draws over its neighbour while every box stays inside the row, which is how "MATCH, BEFORE SURCHARGE"
+  // ran through the figure it judges. Every verdict the render can produce is measured, in three states.
+  ['rows-390.mjs', [], 'rows-390: no cell draws over its neighbour, for every verdict the row can carry'],
   ['conflict-markers.mjs', [], 'conflict-markers: no file carries conflict markers'],
   ['store.mjs', [], 'store: the tab keeps the figures and the clear control removes them'],
   ['css-audit.mjs', [], 'css-audit: every rule in every stylesheet proved in effect or named'],
+  // The audit's own blind spot, planted: a rule that changes only a bottom margin, and a class that changes nothing.
+  // The first must read as an effect and the second as lost, or the audit is judging rules on a property list it
+  // cannot see the effect of - which is how three pages nearly lost a live style.
+  ['css-audit.mjs', ['--plant-props'], 'css-audit planted properties'],
 ];
 // A slice, for a runner that does not fit one shell window: --from N --count M over the same ordered list.
 // The floor becomes the size of the slice, so a slice where nothing executed still fails. Slices are

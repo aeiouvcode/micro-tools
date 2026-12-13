@@ -61,16 +61,25 @@ footer{color:var(--muted);font-size:.77rem;margin-top:30px}
   /* The table stops being a table at this width, so the grid inside a row is what sets the width and a long verdict
      cannot push the row past the page. */
   #lines{display:block;width:100%}
-  #lines tbody{display:block}
-  #lines tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:1px 10px;padding:11px 0;border-bottom:1px solid var(--line)}
+  /* A flex row that reflows, not a two-column grid with a fixed split. Two money figures sit in this row and both
+     are unbreakable, so any percentage split is wrong for some figure: capping the right-hand column at 40% made a
+     long verdict wrap as intended but pushed the Slip figure ten pixels past the row's right edge, and leaving the
+     column at the verdict's own width made the computed figure draw straight through the verdict. Here the two money
+     cells keep their own width, the label gives way, and the verdict is the cell that shrinks and wraps its text;
+     when it cannot shrink far enough it takes a line of its own, right aligned. */
+  #lines tr{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 10px;padding:11px 0;border-bottom:1px solid var(--line)}
   #lines td{border:0;padding:0;text-align:left;font-size:17px;min-width:0;font-variant-numeric:tabular-nums}
-  #lines td:first-child{grid-column:1;grid-row:1;text-align:left;font-weight:600;font-size:15px;color:var(--ink);white-space:normal}
-  #lines td:nth-child(2){grid-column:2;grid-row:1;text-align:right;white-space:nowrap}
+  /* A percentage basis, because flex breaks lines on the item's hypothetical size before it shrinks anything: with
+     an auto basis the label's own one-line width filled the row and pushed the Slip figure to a line of its own. */
+  #lines td:first-child{order:1;flex:1 1 50%;text-align:left;font-weight:600;font-size:15px;color:var(--ink);white-space:normal}
+  #lines td:nth-child(2){order:2;flex:0 0 auto;margin-left:auto;text-align:right;white-space:nowrap}
   #lines td:nth-child(2)::before{content:'Slip ';font-size:13px;color:var(--muted);font-weight:400}
-  #lines td:nth-child(3){grid-column:1;grid-row:2;text-align:left;white-space:nowrap}
+  #lines td:nth-child(3){order:3;flex:0 0 auto;text-align:left;white-space:normal;overflow-wrap:normal}
+  /* The figure itself never breaks, whatever the cell width: the break opportunity is the space after "Computed". */
+  #lines td:nth-child(3) .fig{white-space:nowrap}
   #lines td:nth-child(3)::before{content:'Computed ';font-size:13px;color:var(--muted);font-weight:400}
   #lines td:nth-child(2),#lines td:nth-child(4){padding-right:5px}
-  #lines td:nth-child(4){grid-column:2;grid-row:2;text-align:right;font-size:13px;color:var(--muted);white-space:normal;overflow-wrap:anywhere}}
+  #lines td:nth-child(4){order:4;flex:0 1 auto;min-width:6em;margin-left:auto;text-align:right;font-size:13px;color:var(--muted);white-space:normal;overflow-wrap:anywhere}}
 </style></head><body><main class="wrap">
 <h1>Salary slip check</h1>
 <p class="sub">Three checks on your salary slip: the standard deduction the Act gives you, the PF rate, and the tax your regime implies. Then a letter to payroll that sets out what was checked and what differs.</p>
@@ -231,7 +240,7 @@ function paint() {
           ? 'DIFFERS, BEFORE SURCHARGE'
           : 'DIFFERS ' + formatMoney(l.diffPaise < 0n ? -l.diffPaise : l.diffPaise))
         : 'NOT ON SLIP';
-    rows += '<tr><td>' + l.label + '</td><td>' + printed + '</td><td>' + formatMoney(l.expectedPaise) + '</td><td>' + verdict + '</td></tr>';
+    rows += '<tr><td>' + l.label + '</td><td>' + printed + '</td><td><span class="fig">' + formatMoney(l.expectedPaise) + '</span></td><td>' + verdict + '</td></tr>';
   });
   document.getElementById('lines').innerHTML = rows;
   var surcharge = document.getElementById('surchargeNote');

@@ -12,6 +12,7 @@
 // Run:  node tests/css-audit.mjs                 audit every page
 //       node tests/css-audit.mjs --pages a.html b.html
 //       node tests/css-audit.mjs --plant         prove the audit can see a dropped rule
+//       node tests/css-audit.mjs --plant-props   prove the audit can see a rule that changes only a bottom margin
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -106,17 +107,20 @@ const auditInPage = (planted) => {
       .map((rule) => rule.selector.slice(0, 80));
 
     // 4. prove each parsed rule changes something
-    const PROPS = ['display', 'position', 'width', 'height', 'min-width', 'max-width', 'margin-top', 'margin-left',
-      'padding-top', 'padding-left', 'border-top-width', 'border-top-color', 'border-top-left-radius',
-      'background-color', 'color', 'font-size', 'font-weight', 'line-height', 'letter-spacing', 'text-transform',
-      'text-align', 'white-space', 'overflow', 'overflow-wrap', 'opacity', 'box-shadow', 'grid-template-columns',
-      'gap', 'flex-basis', 'flex-grow', 'flex-wrap', 'justify-content', 'align-items', 'align-self', 'order',
-      'text-decoration-line', 'outline-width', 'cursor', 'vertical-align', 'z-index', 'visibility', 'content',
-      'clip-path', 'border-collapse', 'table-layout', 'float', 'inset', 'aspect-ratio', 'object-fit', 'list-style-type',
-      'column-gap', 'row-gap', 'font-style', 'text-overflow', 'word-break', 'place-items', 'grid-column', 'grid-row'];
+    // Every property the browser computes, rather than a list someone maintained. The list is where this audit was
+    // blind: it carried margin-top and margin-left but not margin-bottom, so `.field{margin:0 0 14px}` and
+    // `.verdict-note{margin:0}` were reported LOST - a class that does nothing - when in fact each supplies the only
+    // declaration that reaches the page, and deleting either would have changed three pages. A property nobody
+    // listed is a property no rule is ever judged on, and the failure mode is silent and looks like a finding.
+    const PROPS = null;
     const snapshot = (el) => {
       const cs = getComputedStyle(el);
-      return PROPS.map((prop) => cs.getPropertyValue(prop)).join('|');
+      let out = '';
+      for (let index = 0; index < cs.length; index += 1) {
+        const name = cs.item(index);
+        out += name + ':' + cs.getPropertyValue(name) + '|';
+      }
+      return out;
     };
 
     // Each rule carries an identity - its selector plus its own declarations - so the same rule found at both widths
@@ -156,7 +160,12 @@ const auditInPage = (planted) => {
         }
         const readState = () => stateElements.map((el) => {
           const cs = getComputedStyle(el, pseudo);
-          return PROPS.map((prop) => cs.getPropertyValue(prop)).join('|');
+          let out = '';
+          for (let index = 0; index < cs.length; index += 1) {
+            const name = cs.item(index);
+            out += name + ':' + cs.getPropertyValue(name) + '|';
+          }
+          return out;
         });
         const stateBefore = readState();
         const stateSaved = rule.style.cssText;
@@ -236,6 +245,35 @@ const auditInPage = (planted) => {
     };
 };
 
+if (flag('plant-props')) {
+  // The audit's own blind spot, planted. Two rules go into a page's stylesheet: one changes a bottom margin and
+  // nothing else, the other changes nothing at all. A snapshot that reads a hand-written property list without
+  // margin-bottom reports both as LOST, which is how three pages nearly lost a live style; with the whole computed
+  // style read from the browser, the first is an effect and the second is lost. Either answer wrong fails here.
+  const tab = await browser.newPage();
+  await tab.goto(origin + '/salary-slip-check.html', { waitUntil: 'networkidle0' });
+  const planted = await tab.evaluate((audit) => {
+    const style = document.createElement('style');
+    style.textContent = '.planted-effect{margin-bottom:37px}.planted-lost{margin-bottom:0}';
+    document.head.appendChild(style);
+    const a = document.createElement('div'); a.className = 'planted-effect'; a.textContent = 'a';
+    const b = document.createElement('div'); b.className = 'planted-lost'; b.textContent = 'b';
+    document.body.appendChild(a); document.body.appendChild(b);
+    return null;
+  }, null);
+  const summary = await tab.evaluate(auditInPage, false);
+  const statusOf = (selector) => (summary.records.find((r) => r.selector === selector) || {}).status || 'absent';
+  const effectStatus = statusOf('.planted-effect');
+  const lostStatus = statusOf('.planted-lost');
+  const ok = effectStatus === 'effect' && lostStatus === 'lost';
+  console.log(ok
+    ? `css-audit: a rule that changes only a bottom margin is seen as an effect, and a class that changes nothing is still called lost`
+    : `css-audit: FAILED the planted properties - margin-bottom-only rule read as ${effectStatus}, do-nothing class read as ${lostStatus}`);
+  await tab.close();
+  await browser.close();
+  server.close();
+  process.exit(ok ? 0 : 1);
+}
 const results = [];
 for (const page of pages) {
   const tab = await browser.newPage();
