@@ -140,7 +140,7 @@ check('P9: the statement carries the tool URL', statement.includes('https://aeio
 for (const label of ['Room, private, 3 days', 'ICU, 2 days', 'Dressing']) {
   check(`P9: the statement carries the line "${label}"`, statement.includes(label), statement.slice(0, 200));
 }
-check('P9: the statement carries the amount due', statement.includes('1,51,51.05'), statement);
+check('P9: the statement carries the amount due', statement.includes('15,151.05'), statement);
 check('P9: the statement carries the verdict', statement.includes('Verdict: MATCH'), statement.slice(-300));
 check('P9: the statement carries the boundary sentence', statement.includes('does not decide whether a charge or a tax rate is correct'), statement.slice(-400));
 

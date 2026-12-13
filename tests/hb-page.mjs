@@ -5,13 +5,13 @@
 // Needs puppeteer-core and a Chrome binary. Reads the page this repo builds, not the deployed one.
 //
 // The worked example (every figure computed by hand from the bill below):
-//   Room, private, 3 days at 4,500.00            = 13,500.00   taxable  (shown ₹1,35,00.00)
+//   Room, private, 3 days at 4,500.00            = 13,500.00   taxable  (shown ₹13,500.00)
 //   ICU, 2 days at 9,750.50                      = 19,501.00   taxable
 //   Dressing, 4 at 250.00                        =  1,000.00   not taxable
 //   charges                                      = 34,001.00
 //   tax 5% on the taxable charges only (33,001.00)=  1,650.05
 //   less discount 500.00                         = 35,151.05
-//   less deposit already paid 20,000.00          = 15,151.05  <-- amount due, shown ₹1,51,51.05
+//   less deposit already paid 20,000.00          = 15,151.05  <-- amount due, shown ₹15,151.05
 // The page groups rupees the Indian way, so every assertion below is written in that form: the arithmetic
 // agreed first time and the grouping is what my first version of this file got wrong.
 import { createServer } from 'node:http';
@@ -93,15 +93,15 @@ const drive = async (printed) => {
 // 1. The bill's own total agrees with the arithmetic.
 const match = await drive('15151.05');
 check('the verdict is MATCH when the printed total is the arithmetic', match.word === 'MATCH', { word: match.word, line: match.line });
-check('MATCH names the figure and the bill', /1,51,51\.05/.test(match.line) && /the amount the bill states/.test(match.line), match.line);
+check('MATCH names the figure and the bill', /15,151\.05/.test(match.line) && /the amount the bill states/.test(match.line), match.line);
 check('every charge line is shown with its own derivation', match.rows.length === 8, { rows: match.rows });
-check('the room line reads 4,500.00 x 3 = 13,500.00', match.rows.some((row) => /Room, private, 3 days/.test(row) && /45,00\.00 × 3/.test(row) && /1,35,00\.00/.test(row)), match.rows[0]);
-check('the ICU line reads 9,750.50 x 2 = 19,501.00', match.rows.some((row) => /97,50\.50 × 2/.test(row) && /1,95,01\.00/.test(row)), match.rows[1]);
-check('the charges line is 34,001.00', match.rows.some((row) => /^Charges₹3,40,01\.00$/.test(row)), match.rows);
-check('the tax line is 1,650.05 on the taxable charges only', match.rows.some((row) => /Tax at 5% on the taxable charges₹16,50\.05$/.test(row)), match.rows);
-check('the discount and the deposit are both subtracted', match.rows.some((row) => /Less discount−₹5,00\.00$/.test(row)) && match.rows.some((row) => /Less already paid−₹2,00,00\.00$/.test(row)), match.rows);
-check('the amount due is 15,151.05', match.rows.some((row) => /^Amount due₹1,51,51\.05$/.test(row)), match.rows);
-check('the page states that its own lines add to the amount due', /The lines above add to the amount due, ₹1,51,51\.05\./.test(match.sumcheck), match.sumcheck);
+check('the room line reads 4,500.00 x 3 = 13,500.00', match.rows.some((row) => /Room, private, 3 days/.test(row) && /4,500\.00 × 3/.test(row) && /13,500\.00/.test(row)), match.rows[0]);
+check('the ICU line reads 9,750.50 x 2 = 19,501.00', match.rows.some((row) => /9,750\.50 × 2/.test(row) && /19,501\.00/.test(row)), match.rows[1]);
+check('the charges line is 34,001.00', match.rows.some((row) => /^Charges₹34,001\.00$/.test(row)), match.rows);
+check('the tax line is 1,650.05 on the taxable charges only', match.rows.some((row) => /Tax at 5% on the taxable charges₹1,650\.05$/.test(row)), match.rows);
+check('the discount and the deposit are both subtracted', match.rows.some((row) => /Less discount−₹500\.00$/.test(row)) && match.rows.some((row) => /Less already paid−₹20,000\.00$/.test(row)), match.rows);
+check('the amount due is 15,151.05', match.rows.some((row) => /^Amount due₹15,151\.05$/.test(row)), match.rows);
+check('the page states that its own lines add to the amount due', /The lines above add to the amount due, ₹15,151\.05\./.test(match.sumcheck), match.sumcheck);
 check('the statement carries every line and the tool URL', /Room, private, 3 days/.test(match.statement) && /ICU, 2 days/.test(match.statement) && /hospital-bill-check\.html/.test(match.statement), match.statement.slice(0, 200));
 check('the statement states the verdict', /Verdict: MATCH/.test(match.statement), match.statement.split('\n').slice(-4).join(' | '));
 check('no field is in an error state on a valid bill', match.errors.length === 0, match.errors);
@@ -109,7 +109,7 @@ check('no field is in an error state on a valid bill', match.errors.length === 0
 // 2. A printed total 48.95 above the arithmetic is DIFFERS, and names both figures.
 const differs = await drive('15200.00');
 check('the verdict is DIFFERS when the printed total is 48.95 out', differs.word === 'DIFFERS', { word: differs.word, line: differs.line });
-check('DIFFERS names both figures and the difference', /1,51,51\.05/.test(differs.line) && /1,52,00\.00/.test(differs.line) && /48\.95/.test(differs.line), differs.line);
+check('DIFFERS names both figures and the difference', /15,151\.05/.test(differs.line) && /15,200\.00/.test(differs.line) && /48\.95/.test(differs.line), differs.line);
 check('DIFFERS says the gap is larger than rounding', /larger than the bill's rounding/.test(differs.line), differs.line);
 
 // 3. One rupee out is MATCH, with the tolerance stated in words.

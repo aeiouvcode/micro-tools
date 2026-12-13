@@ -33,6 +33,10 @@ const SUITES = [
   ['hb-page.mjs', []],
   ['hb-crosscheck.mjs', []],
   ['hb-gates.mjs', []],
+  // The grouping table. Every other money suite asserts the value of a figure, and a grouping defect does not
+  // change a value, which is why one shipped: 1500 printed as 15,00 passed all 76 suites. This one asserts the
+  // rendered string at every boundary from 99 upward, on the shared formatter and on each page's own copy.
+  ['money-format.mjs', []],
   ['worked.mjs', ['--selftest'], 'oracle selftest'],
   ['ps-ceiling.mjs', []],
   ['ps-message.mjs', []],
