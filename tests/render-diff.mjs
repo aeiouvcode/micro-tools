@@ -71,6 +71,11 @@ const FILL = `(() => {
   return true;
 })()`;
 
+// A harness that cannot reproduce its own capture is worse than none: every difference it reports could be its own
+// noise. --selftest captures a few pages twice and requires the two captures to be identical, which is the property the
+// comparison rests on.
+const SELFTEST_PAGES = ['hospital-bill-check.html', 'household-split.html', 'salary-slip-check.html'];
+
 if (args.includes('--compare')) {
   const [a, b] = args.slice(args.indexOf('--compare') + 1);
   const A = JSON.parse(readFileSync(a, 'utf8'));
@@ -130,7 +135,8 @@ const page = await browser.newPage();
 await page.setViewport({ width: 390, height: 900, deviceScaleFactor: 1 });
 
 const out = {};
-for (const name of pages.filter((f) => !SKIP.has(f))) {
+const population = args.includes('--selftest') ? SELFTEST_PAGES : pages.filter((f) => !SKIP.has(f));
+for (const name of population) {
   const errs = [];
   const onErr = (e) => errs.push(String(e).split('\n')[0].slice(0, 100));
   page.on('pageerror', onErr);
@@ -143,6 +149,31 @@ for (const name of pages.filter((f) => !SKIP.has(f))) {
   out[name] = { load: { ...load, pageErrors: errs.slice() }, filled: { ...filled, pageErrors: errs.slice() } };
   page.off('pageerror', onErr);
 }
+if (args.includes('--selftest')) {
+  const first = JSON.parse(JSON.stringify(out));
+  const second = {};
+  for (const name of population) {
+    await page.goto(`${origin}/${name}`, { waitUntil: 'load' });
+    await new Promise((r) => setTimeout(r, 120));
+    const load = await page.evaluate(CAPTURE);
+    await page.evaluate(FILL);
+    await new Promise((r) => setTimeout(r, 160));
+    const filled = await page.evaluate(CAPTURE);
+    second[name] = { load, filled };
+  }
+  let diffs = 0;
+  for (const name of population) {
+    for (const state of ['load', 'filled']) {
+      const x = JSON.stringify({ ...first[name][state], pageErrors: undefined });
+      const y = JSON.stringify({ ...second[name][state], pageErrors: undefined });
+      if (x !== y) { diffs += 1; console.log(`FAIL selftest: ${name} [${state}] did not reproduce`); }
+    }
+  }
+  console.log(diffs ? `\nrender-diff: ${diffs} page-state(s) did not reproduce, so the harness is not deterministic`
+    : `\nrender-diff: ${population.length} pages captured twice, every page-state identical - the comparison rests on a harness that repeats itself`);
+  process.exit(diffs ? 1 : 0);
+}
+
 await browser.close();
 server.close();
 const target = flag('out', '/tmp/render.json');

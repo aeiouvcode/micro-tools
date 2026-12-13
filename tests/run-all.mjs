@@ -37,6 +37,9 @@ const SUITES = [
   // change a value, which is why one shipped: 1500 printed as 15,00 passed all 76 suites. This one asserts the
   // rendered string at every boundary from 99 upward, on the shared formatter and on each page's own copy.
   ['money-format.mjs', []],
+  // The render harness, proving it repeats itself. The comparison it does needs two trees, so what runs here is the
+  // property the comparison rests on: the same tree captured twice must produce identical captures.
+  ['render-diff.mjs', ['--selftest'], 'render-diff selftest'],
   // The deploy ledger's refusal rule, exercised on fixtures: a gate that is unrun, a gate that failed, and a gate
   // that is absent from the list entirely, which must not read as a pass.
   ['gate-ledger.mjs', ['--selftest'], 'gate ledger self-test'],
