@@ -209,6 +209,31 @@ console.log('note: the clipboard write is unproven here and cannot be proven hea
   check('P9b: and it tells the reader it copied rather than asking them to', /Copied/i.test(fb.message), fb.message);
 }
 
+// P12: the controls carry the suite's control style, measured on the rendered page rather than read from the source.
+// A stray brace in the stylesheet silently dropped the whole button rule once, and the page rendered raw browser
+// buttons while every other check stayed green - the shape of the controls is a thing a person sees, so it is measured.
+{
+  const controls = await page.evaluate(() => ['#addLine', '#clearSaved', '#copy'].map((sel) => {
+    const el = document.querySelector(sel);
+    if (!el) return { sel, missing: true };
+    const cs = getComputedStyle(el);
+    return {
+      sel,
+      radius: cs.borderTopLeftRadius,
+      border: parseFloat(cs.borderTopWidth),
+      color: cs.color,
+      weight: cs.fontWeight,
+      height: Math.round(el.getBoundingClientRect().height),
+      bg: cs.backgroundColor,
+    };
+  }));
+  for (const c of controls) {
+    check(`P12: ${c.sel} is drawn as a control, not a browser default`, !c.missing && c.radius === '10px' && c.border === 0 && c.color === 'rgb(255, 255, 255)' && Number(c.weight) >= 600 && c.height >= 44 && c.bg !== 'rgba(0, 0, 0, 0)', c);
+  }
+  const sameShape = controls.every((c) => !c.missing && c.radius === controls[0].radius && c.border === controls[0].border && c.weight === controls[0].weight);
+  check('P12: every control on the page has the same shape', sameShape, controls);
+}
+
 // P11: contrast on every pair the page actually uses, at the smallest size it uses them.
 const PAIRS = [
   ['body text on the page', 'body', null],
