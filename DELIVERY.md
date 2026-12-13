@@ -105,6 +105,19 @@ word - freeze it in a table with the reason it is frozen. Where the string is de
 arithmetic that produces it, not the characters it lands on. An assertion on a derived string is a test of
 rounding dressed up as a test of meaning.
 
+**A substring present in both the right version and the wrong version cannot hold a fix.** The card's diagnosis
+read "in the charges above" and the reorder made that false; the fix changed it to "in the charges you typed". The
+assertion matched "on the bill and not in the charges", which is in both sentences, so it would have stayed green
+with the wrong wording restored. The way to know a check holds its fix is to write the wrong version first and
+watch it fail. Three fixes in one night were right in the code and unheld by their own check - the vault guard,
+the copy refusal and this one - so it is a rule here, not an anecdote: tighten the assertion, then break the code
+on purpose and confirm the suite goes red before reverting.
+
+The same night produced the corollary: one phrase serving two documents drifts the moment the documents are in
+different orders. "The charges above" is true in the letter, which lists the charges above the verdict sentence,
+and false on the card, which now puts the charges below it. Two sentences, one for each document, each with its
+own test.
+
 ## A commit message describing work not done is the same defect as a test passing on the wrong object
 
 One commit said the results table had been appended to the pre-registration. It had not, and the table was added

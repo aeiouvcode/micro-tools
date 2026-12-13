@@ -169,14 +169,17 @@ function paint() {
   document.getElementById('verdictFigure').textContent = differing.length
     ? (shortName[biggest.key] || biggest.label) + ' differs by ' + deltaOf(biggest) + '.'
     : formatMoney(result.tax.total) + ' of tax';
+  // The meta says what happens next. It used to say each figure "differs", which the eyebrow and the headline have
+  // both already said: three statements of the verdict in three consecutive lines. It now names the figure and the
+  // question the letter asks about it, and leaves the word differs to the two places that own it.
   var reasons = differing.map(function (l) {
-    return l.key === 'pf' ? 'the PF contribution differs, and the letter asks which PF wages payroll applied'
-      : l.key === 'tax' ? 'the tax differs, and the letter asks which investment declaration payroll holds'
-        : l.label + ' differs';
+    return l.key === 'pf' ? 'the PF contribution, and asks which PF wages payroll applied'
+      : l.key === 'tax' ? 'the tax, and asks which investment declaration payroll holds'
+        : l.label;
   });
   var rounding = differing.some(function (l) { return l.key === 'tax'; }) && result.taxRounding ? ' ' + result.taxRounding.charAt(0).toUpperCase() + result.taxRounding.slice(1) + '.' : '';
   document.getElementById('verdictNote').textContent = differing.length
-    ? 'The letter below names each one: ' + reasons.join('; ') + '.' + rounding
+    ? 'The letter below sets out ' + reasons.join('; ') + '.' + rounding
     : 'The standard deduction was computed from the Act, not compared with the slip. The PF rate and the tax agree with the slip.';
   // The verdict is at the top of the page and the reader is at the bottom of the form when they finish typing, so it
   // is restated here in one line. It carries the same qualifier the headline carries: above the surcharge threshold

@@ -611,11 +611,10 @@ function statementText(result, meta = {}) {
     // the bill's rounding rather than a difference in the charge.
     var status = byId('formStatus');
     status.textContent = '';
-    var statusText = result.verdict === 'differs'
-      ? 'The charges are ' + amount(result.differencePaise, currency) + ' ' + (result.differencePaise > 0n ? 'below' : 'above') + ' the ' + formatMoney(result.printedPaise, currency) + ' the bill states.'
-      : result.verdict === 'absent'
-        ? 'The bill states no total, so the arithmetic stands on its own.'
-        : 'The charges add to ' + formatMoney(result.netPaise, currency) + ', the amount the bill states.';
+    // The status line is the headline string and nothing else, plus the pointer back. One wording of the fact cannot
+    // drift from itself; a paraphrase of the same fact is a second string that can. The salary page already works this
+    // way and this one now does too.
+    var statusText = result.headline;
     status.appendChild(document.createTextNode(statusText + ' '));
     var back = document.createElement('a');
     back.href = '#result';
@@ -692,19 +691,26 @@ function statementText(result, meta = {}) {
   // cannot reach the clipboard it selects the text and says so, rather than promising a copy it did not make.
   byId('statement').addEventListener('click', function () { this.select(); });
   byId('message').addEventListener('click', function () { this.select(); });
+  // The fallback has to actually copy, not just select. The salary page lifts readonly, selects and runs execCommand
+  // before it tells anyone to copy by hand; this page used to stop at selecting. On any browser where the async
+  // clipboard API is refused - an in-app browser, a plain-http origin, a denied permission - one page copied and the
+  // other did not. Same job, same fallback, and the reader is only asked to copy by hand when even execCommand fails.
   byId('copy').addEventListener('click', function () {
     var text = byId('statement').value;
     var done = function () { byId('copyMsg').textContent = 'Copied.'; };
-    var failed = function () {
-      byId('statement').select();
+    var fallback = function () {
+      var area = byId('statement');
+      var wasReadonly = area.hasAttribute('readonly');
+      area.removeAttribute('readonly');
+      area.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (error) { ok = false; }
+      if (wasReadonly) area.setAttribute('readonly', 'readonly');
+      if (ok) { done(); return; }
       byId('copyMsg').textContent = 'Selected the text - copy it now.';
     };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done, failed);
-    } else {
-      byId('statement').select();
-      try { document.execCommand('copy'); done(); } catch (error) { failed(); }
-    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
   });
 
   addLine();

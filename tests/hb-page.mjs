@@ -115,7 +115,9 @@ check('the verdict is DIFFERS when the printed total is 48.95 out', differs.word
 check('DIFFERS headline names the gap, its direction and the bill\'s figure', /48\.95 below/.test(differs.line) && /15,200\.00/.test(differs.line), differs.line);
 check('DIFFERS headline is one sentence', !/\.\s+[A-Z]/.test(differs.line) && /\.$/.test(differs.line), differs.line);
 check('DIFFERS leaves the computed total to the breakdown', !/15,151\.05/.test(differs.line) && differs.rows.some((row) => /15,151\.05/.test(row)), { line: differs.line, rows: differs.rows.length });
-check('DIFFERS meta carries the diagnosis the headline no longer does', /larger than the bill's rounding/.test(differs.meta) && /on the bill and not in the charges/.test(differs.meta), differs.meta);
+// The phrase that distinguishes the right wording from the wrong one. "on the bill and not in the charges" matched
+// both "the charges above" - which the reorder made false - and "the charges you typed", so it could not hold the fix.
+check('DIFFERS meta carries the diagnosis the headline no longer does', /larger than the bill's rounding/.test(differs.meta) && /in the charges you typed/.test(differs.meta) && !/charges above/.test(differs.meta), differs.meta);
 
 // 3. One rupee out is MATCH, with the tolerance stated in words.
 const rounding = await drive('15152.05');
