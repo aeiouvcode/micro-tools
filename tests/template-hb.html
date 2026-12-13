@@ -61,6 +61,7 @@ footer{color:var(--muted);font-size:.85rem;margin-top:28px}
 <p class="note" id="what">It checks the bill's own arithmetic, and nothing else: not whether a charge, a rate or a tax is right.</p>
 
 <h2>The bill</h2>
+<p class="note" id="exampleNote">A worked example: 3 days at 4,500 is 13,500. Replace these with your bill's figures.</p>
 <div class="row two">
   <div><label for="hospital">Hospital (optional)</label><input id="hospital" type="text" autocomplete="off" placeholder="The name on the bill"></div>
   <div><label for="billRef">Bill number or date (optional)</label><input id="billRef" type="text" autocomplete="off" placeholder="INV-2041, 3 Dec 2026"></div>
@@ -71,7 +72,6 @@ footer{color:var(--muted);font-size:.85rem;margin-top:28px}
 </div>
 
 <h2>Charges</h2>
-<p class="note">One line per charge. A package charge is a line with the number of days as its quantity. Tick a line only if the bill charges tax on it, and only if you choose "only the lines I tick" below.</p>
 <div id="lines"></div>
 <button type="button" class="ghost" id="addLine">Add a charge</button>
 <p class="err" id="err-lines" role="alert"></p>
@@ -135,7 +135,7 @@ footer{color:var(--muted);font-size:.85rem;margin-top:28px}
       + '<div class="head"><span>Charge ' + (index + 1) + '</span><span class="amt" data-role="amount">-</span></div>'
       + '<div class="row three">'
       + '  <div><label for="desc-' + index + '">Description</label><input id="desc-' + index + '" type="text" autocomplete="off" placeholder="Room, ICU, dressing, package"></div>'
-      + '  <div><label for="qty-' + index + '">Quantity</label><input id="qty-' + index + '" type="text" inputmode="decimal" autocomplete="off" placeholder="1"></div>'
+      + '  <div><label for="qty-' + index + '">Quantity</label><input id="qty-' + index + '" type="text" inputmode="decimal" autocomplete="off" placeholder="days, if a package"></div>'
       + '  <div><label for="rate-' + index + '">Rate</label><input id="rate-' + index + '" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00"></div>'
       + '</div>'
       + '<div class="taxrow"><label for="tax-' + index + '" style="margin:0;display:flex;gap:8px;align-items:center;min-height:44px"><input id="tax-' + index + '" type="checkbox"> The bill charges tax on this line</label>'
@@ -336,6 +336,19 @@ footer{color:var(--muted);font-size:.85rem;margin-top:28px}
   });
 
   addLine();
+  // The first row is a worked example, so the first phone screen shows a filled line and a verdict rather than an
+  // empty form. The arithmetic is one a reader can check by hand - three days at 4,500 - and the note above the row
+  // says it is an example. salary-slip-check has carried the same pattern since it was built.
+  (function seedExample() {
+    var row = byId('lines').children[0];
+    if (!row) return;
+    var inputs = row.querySelectorAll('input[type=text]');
+    if (inputs.length < 3) return;
+    inputs[0].value = 'Room, private';
+    inputs[1].value = '3';
+    inputs[2].value = '4500';
+    byId('printed').value = '13,500';
+  })();
   render();
 })();
 </script>

@@ -392,7 +392,16 @@ function paint() {
     // The verdict slot answers one question - how does this row compare - so when there is nothing to compare it says
     // that in the same register as the other two, uppercase, rather than a lower-case word that reads as a stray. A
     // dash under Slip stays: a dash for nothing printed is conventional, and this explains it.
-    var verdict = l.verdict === 'match' ? 'MATCH' : l.verdict === 'differs' ? 'DIFFERS ' + formatMoney(l.diffPaise < 0n ? -l.diffPaise : l.diffPaise) : 'NOT ON SLIP';
+    // Above the surcharge threshold the tax figure is the tax before surcharge, and the letter says so. A pill
+    // reading DIFFERS with a figure would state a verdict the letter immediately qualifies, and the pill is the part
+    // a person reads, so in that state it says what is actually known: the figures differ, and the comparison is
+    // before surcharge. The figure moves to the letter, which carries the caveat with it.
+    var verdict = l.verdict === 'match' ? 'MATCH'
+      : l.verdict === 'differs'
+        ? (result.surchargeApplies && l.key === 'tax'
+          ? 'DIFFERS, BEFORE SURCHARGE'
+          : 'DIFFERS ' + formatMoney(l.diffPaise < 0n ? -l.diffPaise : l.diffPaise))
+        : 'NOT ON SLIP';
     rows += '<tr><td>' + l.label + '</td><td>' + printed + '</td><td>' + formatMoney(l.expectedPaise) + '</td><td>' + verdict + '</td></tr>';
   });
   document.getElementById('lines').innerHTML = rows;
