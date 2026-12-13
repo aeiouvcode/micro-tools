@@ -191,6 +191,32 @@ for (const width of [320, 390]) {
   check('with no total stated the page asks for one rather than reporting a difference against the example', /NO TOTAL|states no total/i.test(after.verdict) || after.verdict === '', after.verdict);
 }
 
+// 8. Touching a seeded field recomputes. The clearing code set the values without dispatching an input event, so the
+// verdict panel kept saying MATCH with the example's 13,500 on a form it had just emptied - the first thing a reader
+// does left a confident sentence about figures that were no longer there. The assertion that was missing is the
+// second half: not only are the values gone, the verdict is the empty state rather than any MATCH or DIFFERS.
+{
+  await page.setViewport({ width: 390, height: 900, deviceScaleFactor: 2, isMobile: true });
+  await page.goto(origin + '/hospital-bill-check.html', { waitUntil: 'load' });
+  const before = await page.evaluate(() => document.getElementById('verdictWord').textContent.trim());
+  const after = await page.evaluate(() => {
+    const row = document.querySelector('#lines .line');
+    const inputs = row.querySelectorAll('input[type=text]');
+    inputs[2].focus(); // a real touch lands here first, on the rate field
+    return {
+      values: [...inputs].map((i) => i.value),
+      printed: document.getElementById('printed').value,
+      word: document.getElementById('verdictWord').textContent.trim(),
+      line: document.getElementById('verdictLine').textContent.trim(),
+      breakdown: [...document.querySelectorAll('#breakdown li')].length,
+    };
+  });
+  check('the page starts on a verdict for the worked example', /MATCH/.test(before), before);
+  check('touching the rate field empties all four seeded values', after.values.every((v) => v === '') && after.printed === '', after);
+  check('and the verdict is no longer MATCH or DIFFERS on figures that are gone', !/MATCH|DIFFERS/.test(after.word), after.word);
+  check('the page says what to do instead of restating the example', /add at least one charge/i.test(after.line), after.line);
+}
+
 await browser.close();
 server.close();
 console.log(fails === 0 ? '\nhb-page: every check passed' : `\nhb-page: ${fails} check(s) failed`);

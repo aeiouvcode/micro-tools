@@ -366,6 +366,10 @@ footer{color:var(--muted);font-size:.85rem;margin-top:28px}
       if (box) box.checked = false;
     }
     if (byId('printed').value === '13,500') byId('printed').value = '';
+    // Clearing the values is a change to what the page is computing, so the page recomputes. Without this the verdict
+    // panel kept saying MATCH with the example's figure on a form it had just emptied: the first thing a reader does
+    // left a confident sentence about numbers that were no longer on the page.
+    render();
   }
   seedExample();
   byId('lines').addEventListener('focusin', clearSeed, true);
