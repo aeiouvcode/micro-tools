@@ -313,3 +313,40 @@ Two things that make a read-back lie, both of which have bitten this lane:
 - A population keyed on the diff against origin/main. That diff is empty the moment main is pushed, so a
   read-back built on it reports "nothing to read back" and exits 0 without fetching a byte. Read back the
   pages the last page-touching commit changed, and fail when there is nothing to read.
+
+## Fourteen copies of one money formatter, and the table that now holds them together
+
+Written 13 December 2026, after hospital-bill-check printed `₹15,00.00` for fifteen hundred rupees on a live page.
+
+The Indian grouping rule is the last three digits, then pairs to the left of them. Fourteen pages carry a formatter
+that implements it, in five different shapes:
+
+| shape | pages | how the rule is applied |
+| --- | --- | --- |
+| `formatMoney(paise: BigInt, currency)` | hospital-bill-check | inline in the function |
+| `formatMoney(paise: BigInt)` | invoice-cash-now, loan-offer-comparison, loan-refinance-break-even, refinance-fee-financing, salary-slip-check | inline in the function |
+| `formatMoney(minor, currency, scale)` + `group(whole, style)` | deposit-maturity-check, full-and-final-settlement, loan-payoff-quote-check, move-out-settlement, recurring-deposit-maturity-check, rent-proration | the helper does the grouping |
+| `rupees(value: Number)` | credit-card-interest-check | inline in the function |
+| `indianGroup(whole)` | csv-money-reconciliation | the helper does the grouping |
+
+Thirteen of the fourteen do the last-three step first. hospital-bill-check did not: it grouped in pairs from the
+right with nothing behind them, so 100 printed as `1,00`, 1500 as `15,00`, and 48,250 as `4,82,50`. The page's own
+placeholder showed `48,250.00` two inches above a computed figure that did not. That is how a copy defect looks:
+thirteen pages were written from the function, the fourteenth from the regex.
+
+**No suite could see it.** Every money assertion in this repo tests the value of a figure, and a grouping defect
+does not change a value. `tests/money-format.mjs` now asserts the rendered string at every boundary from 99 upward,
+on the shared formatter and on each page through that page's own function, extracted from the page rather than
+retyped in the test. It reported 13 of 14 before the fix and 14 of 14 after.
+
+**The consolidation, as a unit of its own.** One function in one module, inlined into each page at build time,
+because a second request per page is the one budget this lane protects. The order that keeps every step verifiable:
+
+1. `money.mjs` exporting `formatMoney(paise, currency = '₹')`, with the boundary table as its test.
+2. The five engine modules import it, and the builders that inline those engines inline the dependency too, or
+   the page loses its formatter at build time - which is why this is a builder change and not an import.
+3. The two hand-written pages, csv-money-reconciliation and rent-proration, are edited directly.
+4. The same table then passes on all fourteen through one function, and the extracted-source check asserts each
+   page carries that function's text and not a paraphrase of it.
+
+Until step 4 lands, the table is the guard: a page that drifts from the rule fails, whichever copy it drifted in.
