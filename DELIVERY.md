@@ -350,3 +350,30 @@ because a second request per page is the one budget this lane protects. The orde
    page carries that function's text and not a paraphrase of it.
 
 Until step 4 lands, the table is the guard: a page that drifts from the rule fails, whichever copy it drifted in.
+
+## A dispatched touch tap is not a click, and the gap produced a phantom defect
+
+Measured 13 December 2026 on hospital-bill-check, at 412x915 with touch emulation in headless Chrome.
+
+A real-touch gate taps a control and reads what the page did. That instrument has a reachability gap, and it reported
+a defect that did not exist: the copy button showed no status message after a dispatched tap, so the button looked
+dead, and a scripted click on the same button showed `Copied.` at 150ms.
+
+The reproduction, 4 of 4: load the page, tap `#addLine`, type into `#desc-0`, `#qty-0`, `#rate-0` and `#printed`, then
+tap `#copy`, which sits at document position 3737 on a 915-tall viewport. A capture listener on the document records
+the clicks that reach the page, and the last one is `MAIN`: the touch landed on the page background, not the button,
+and nothing was raised. It reproduces with a zero wait, with a 150ms wait, and after an explicit `scrollIntoView`
+followed by 250ms. The same tap on a fresh page, where the button is the first control tapped, does reach it. Every
+other control in the same sequence - a plain button, a button inside a paragraph, a text input, a select, a checkbox
+inside its label, a button inside a row, a textarea - received its tap.
+
+So the class of control is not what matters, and "no response to a tap" is not evidence of a dead control. What a
+claim through a touch gate has to say is which controls it verified by tap and which by a scripted click, and the
+ledger's G5 now prints that limit with every claim it records.
+
+Two lessons, both already in this file for other reasons:
+
+- Check the instrument before fixing the page. The fix here was written, then withdrawn after the control run showed
+  the page was fine, and the page's sha256 was confirmed equal to the deployed one so nothing was left behind.
+- A gate that reports a defect the code does not have costs more than a gate that reports nothing, because the next
+  person trusts it and fixes a page that was right.

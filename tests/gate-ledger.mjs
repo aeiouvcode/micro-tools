@@ -139,11 +139,22 @@ const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8' }).tr
 
 // G5: the real-touch core loop. A claim, not a measurement: the ledger checks that the claim was made and that a
 // frame of that viewport came with it, and records the words so a reader can see what was actually done.
+//
+// The claim carries a stated limit, because the instrument has one. A dispatched touch tap on a control that sits far
+// below the current scroll position can land on the page background and raise nothing: on hospital-bill-check, after
+// typing into the fields at the top of the form, tapping #copy at document position 3737 reached <main> instead of
+// the button, and the status line stayed empty, while a scripted click on the same button showed "Copied." at 150ms.
+// Reproduced 4 of 4 with a zero wait, a 150ms wait, and an explicit scrollIntoView before the tap. So a control that
+// shows no response to a dispatched tap may be unreachable by the harness rather than dead on the page, and a claim
+// made through this gate has to say which controls it verified by tap and which by scripted click.
+const TOUCH_LIMIT = 'limit: a dispatched tap on a control far below the current scroll position can land on the page '
+  + 'background and raise nothing, so a control that shows no response may be unreachable by the harness rather than '
+  + 'dead; say which controls were verified by tap and which by scripted click';
 {
   const frame = list('touch-frame');
-  if (!touchLoop || touchLoop === true) record('G5', 'real-touch core loop at Pixel portrait', 'unrun', 'no --touch-loop claim given');
-  else if (!frame.length) record('G5', 'real-touch core loop at Pixel portrait', 'fail', 'claimed without a frame of that viewport');
-  else record('G5', 'real-touch core loop at Pixel portrait', 'pass', `${touchLoop}; ${frame.join(', ')}`);
+  if (!touchLoop || touchLoop === true) record('G5', 'real-touch core loop at Pixel portrait', 'unrun', `no --touch-loop claim given; ${TOUCH_LIMIT}`);
+  else if (!frame.length) record('G5', 'real-touch core loop at Pixel portrait', 'fail', `claimed without a frame of that viewport; ${TOUCH_LIMIT}`);
+  else record('G5', 'real-touch core loop at Pixel portrait', 'pass', `${touchLoop}; ${frame.join(', ')}; ${TOUCH_LIMIT}`);
 }
 
 // G6: the full suite. The log is read rather than trusted, and the count has to be the expected one, because a run
