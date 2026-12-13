@@ -157,7 +157,7 @@ footer a{color:var(--accent)}
 <!-- suite-nav -->
 <footer class="suite">
 <p class="suite-next">Next: <a href="move-out-settlement.html">Move-out settlement statement</a> · <a href="rent-proration.html">Rent proration calculator</a> · <a href="csv-money-reconciliation.html">CSV money reconciliation</a></p>
-<p class="suite-line"><a href="./">Free calculators and tools</a> · 42 tools · Updated 12 December 2026</p>
+<p class="suite-line"><a href="./">Free calculators and tools</a> · 42 tools · Updated 13 December 2026</p>
 </footer>
 <!-- /suite-nav -->
 </main>
@@ -236,26 +236,7 @@ function divRound(num, den) {
     if (r === 0n) return q;
     return r * 2n >= den ? q + 1n : q;
 }
-function formatMoney(paise, currency = '₹') {
-    const neg = paise < 0n;
-    const abs = neg ? -paise : paise;
-    const whole = (abs / 100n).toString();
-    const frac = (abs % 100n).toString().padStart(2, '0');
-    let grouped;
-    if (whole.length <= 3) grouped = whole;
-    else {
-        const last3 = whole.slice(-3);
-        let rest = whole.slice(0, -3);
-        const parts = [];
-        while (rest.length > 2) {
-            parts.unshift(rest.slice(-2));
-            rest = rest.slice(0, -2);
-        }
-        if (rest) parts.unshift(rest);
-        grouped = parts.join(',') + ',' + last3;
-    }
-    return `${neg ? '-' : ''}${currency}${grouped}.${frac}`;
-}
+{ formatMoney };
 function formatDays(n) {
     return n === 1 ? '1 day' : `${n} days`;
 }
@@ -427,6 +408,17 @@ function householdText(result, meta) {
     if (meta && meta.url) out.push(meta.url);
     return out.join('\n');
 }
+function formatMoney(paise, currency = '₹') {
+  const negative = paise < 0n;
+  const magnitude = negative ? -paise : paise;
+  const whole = (magnitude / 100n).toString();
+  const fraction = (magnitude % 100n).toString().padStart(2, '0');
+  const grouped = currency === '₹'
+    ? (whole.length > 3 ? whole.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + whole.slice(-3) : whole)
+    : whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return `${negative ? '−' : ''}${currency}${grouped}.${fraction}`;
+}
+const amount = (paise, currency = '₹') => formatMoney(paise < 0n ? -paise : paise, currency);
 </script>
 <script>
 (function(){

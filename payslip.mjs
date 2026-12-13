@@ -129,26 +129,10 @@ export function divCeil(num, den) {
     return num % den === 0n ? q : q + 1n;
 }
 
-export function formatMoney(paise, currency = '₹') {
-    const neg = paise < 0n;
-    const abs = neg ? -paise : paise;
-    const whole = (abs / 100n).toString();
-    const frac = (abs % 100n).toString().padStart(2, '0');
-    let grouped;
-    if (whole.length <= 3) grouped = whole;
-    else {
-        const last3 = whole.slice(-3);
-        let rest = whole.slice(0, -3);
-        const parts = [];
-        while (rest.length > 2) {
-            parts.unshift(rest.slice(-2));
-            rest = rest.slice(0, -2);
-        }
-        if (rest) parts.unshift(rest);
-        grouped = parts.join(',') + ',' + last3;
-    }
-    return `${neg ? '-' : ''}${currency}${grouped}.${frac}`;
-}
+// The formatter lives in money.mjs, which each builder inlines into the page it writes.
+import { formatMoney } from './money.mjs';
+
+export { formatMoney };
 
 export function formatPercent(hundredths) {
     return `${(Number(hundredths) / 100).toFixed(2)}%`;

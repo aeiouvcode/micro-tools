@@ -60,21 +60,11 @@ export function percentOfPaise(amountPaise, percentHundredths) {
 
 const TOLERANCE_PAISE = 100n; // one rupee, stated on the page in words
 
-export function formatMoney(paise, currency = '₹') {
-  const negative = paise < 0n;
-  const magnitude = negative ? -paise : paise;
-  const whole = (magnitude / 100n).toString();
-  const fraction = (magnitude % 100n).toString().padStart(2, '0');
-  // Indian grouping is the last three digits, then pairs to the left of them. This copy had the pair rule with no
-  // last-three step, so 100 printed as 1,00 and 1500 as 15,00; the other thirteen pages do it in the two steps
-  // below. Western grouping is threes the whole way, which the pair rule never touched.
-  const grouped = currency === '₹'
-    ? (whole.length > 3 ? whole.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + whole.slice(-3) : whole)
-    : whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  return `${negative ? '−' : ''}${currency}${grouped}.${fraction}`;
-}
+// The formatter is not defined here. It lives in money.mjs, which each builder inlines into the page it writes, so
+// the rule exists once and the page still ships it without a second request.
+import { formatMoney, amount } from './money.mjs';
 
-export const amount = (paise, currency = '₹') => formatMoney(paise < 0n ? -paise : paise, currency);
+export { formatMoney, amount };
 
 const ERRORS = {
   noLines: 'Add at least one charge: a description, a quantity and a rate.',

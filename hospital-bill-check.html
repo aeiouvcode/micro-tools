@@ -121,7 +121,28 @@ footer{color:var(--muted);font-size:.85rem;margin-top:28px}
 </footer>
 <!-- /suite-nav -->
 </main>
-<script>// The arithmetic of a hospital bill check.
+<script>// The one money formatter. Indian grouping is the last three digits, then pairs to the left of them; western
+// grouping is threes the whole way. Fourteen pages printed money through a copy of this rule and one copy had lost
+// the last-three step, so 100 printed as 1,00 on a live page. This file is where the rule lives; each builder inlines
+// it into the page it writes, so a page still ships one copy of one function without a second request.
+// tests/money-format.mjs asserts the rendered string at every boundary from 99 upward.
+
+/** Format integer paise as money, grouping rupees the Indian way unless the currency says otherwise. */
+function formatMoney(paise, currency = '₹') {
+  const negative = paise < 0n;
+  const magnitude = negative ? -paise : paise;
+  const whole = (magnitude / 100n).toString();
+  const fraction = (magnitude % 100n).toString().padStart(2, '0');
+  const grouped = currency === '₹'
+    ? (whole.length > 3 ? whole.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + whole.slice(-3) : whole)
+    : whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return `${negative ? '−' : ''}${currency}${grouped}.${fraction}`;
+}
+
+/** The same figure without its sign, for a difference that is stated in words as above or below. */
+var amount = (paise, currency = '₹') => formatMoney(paise < 0n ? -paise : paise, currency);
+
+// The arithmetic of a hospital bill check.
 //
 // A bill is a list of charges, a discount, tax on something, and a deposit already paid. This module does
 // that arithmetic in integer paise and nothing else. It does not decide whether GST applies to a service,
@@ -183,21 +204,10 @@ function percentOfPaise(amountPaise, percentHundredths) {
 
 const TOLERANCE_PAISE = 100n; // one rupee, stated on the page in words
 
-function formatMoney(paise, currency = '₹') {
-  const negative = paise < 0n;
-  const magnitude = negative ? -paise : paise;
-  const whole = (magnitude / 100n).toString();
-  const fraction = (magnitude % 100n).toString().padStart(2, '0');
-  // Indian grouping is the last three digits, then pairs to the left of them. This copy had the pair rule with no
-  // last-three step, so 100 printed as 1,00 and 1500 as 15,00; the other thirteen pages do it in the two steps
-  // below. Western grouping is threes the whole way, which the pair rule never touched.
-  const grouped = currency === '₹'
-    ? (whole.length > 3 ? whole.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + whole.slice(-3) : whole)
-    : whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  return `${negative ? '−' : ''}${currency}${grouped}.${fraction}`;
-}
+// The formatter is not defined here. It lives in money.mjs, which each builder inlines into the page it writes, so
+// the rule exists once and the page still ships it without a second request.
 
-var amount = (paise, currency = '₹') => formatMoney(paise < 0n ? -paise : paise, currency);
+
 
 const ERRORS = {
   noLines: 'Add at least one charge: a description, a quantity and a rate.',
