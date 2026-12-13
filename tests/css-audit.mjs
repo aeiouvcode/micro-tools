@@ -78,17 +78,27 @@ const auditInPage = (planted) => {
     document.querySelectorAll('style').forEach((el) => walkSource(el.textContent));
 
     // 2. what the browser actually parsed
+    // A rule inside a media query that does not currently match is not overridden - it is switched off at this width,
+    // and it will be judged at the width where its query does apply. Print rules are the same case.
     const parsed = [];
-    const walkParsed = (rules) => {
+    const walkParsed = (rules, condition) => {
       for (const rule of rules) {
-        if (rule.cssRules && rule.constructor.name !== 'CSSStyleRule') walkParsed(rule.cssRules);
-        else if (rule.selectorText) parsed.push(rule);
+        if (rule.cssRules && rule.constructor.name !== 'CSSStyleRule') {
+          let inner = condition;
+          if (rule.conditionText) {
+            const matches = window.matchMedia(rule.conditionText).matches;
+            inner = matches ? condition : (condition || rule.conditionText);
+          }
+          walkParsed(rule.cssRules, inner);
+        } else if (rule.selectorText) {
+          parsed.push({ rule, inactiveIn: condition || null });
+        }
       }
     };
     for (const sheet of document.styleSheets) {
-      try { walkParsed(sheet.cssRules); } catch (error) { /* a cross-origin sheet is not ours */ }
+      try { walkParsed(sheet.cssRules, null); } catch (error) { /* a cross-origin sheet is not ours */ }
     }
-    const parsedSelectors = new Set(parsed.map((rule) => norm(rule.selectorText)));
+    const parsedSelectors = new Set(parsed.map((entry) => norm(entry.rule.selectorText)));
 
     // 3. source rules the parser dropped
     const dropped = sourceRules
@@ -113,13 +123,49 @@ const auditInPage = (planted) => {
     // is judged once. A rule inert at 1280 and live at 390 is live; judging it per width would call every media-query
     // rule dead at the width where the query does not apply, which is the opposite of what this is for.
     const records = [];
-    for (const rule of parsed) {
+    for (const entry of parsed) {
+      const rule = entry.rule;
       const selector = norm(rule.selectorText);
       const declarations = norm(rule.style.cssText || '');
       const key = selector + ' {' + declarations + '}';
       const record = { key, selector: selector.slice(0, 90) };
+      if (entry.inactiveIn) { records.push({ ...record, status: 'inactive-media' }); continue; }
       if (/::?(hover|focus|focus-visible|focus-within|active|visited|checked|placeholder-shown|before|after|first-line|first-letter|selection|backdrop)/.test(selector)) {
-        records.push({ ...record, status: 'interaction' });
+        // A state treatment is where a state that does nothing hides, so the drivable ones are driven rather than
+        // counted. A pseudo-element is read with the pseudo argument; focus, checked and disabled are set on the
+        // element; hover, active and visited need a real pointer and a history, and are named as such.
+        const pseudoMatch = /::(before|after|first-line|first-letter|placeholder|selection)/.exec(selector);
+        const stateMatch = /:(hover|active|visited|focus-visible|focus-within|focus|checked|disabled|placeholder-shown)/.exec(selector);
+        const base = selector.replace(/::?(hover|active|visited|focus-visible|focus-within|focus|checked|disabled|placeholder-shown|before|after|first-line|first-letter|placeholder|selection)/g, '').replace(/\s+/g, ' ').trim() || '*';
+        const drivable = !!pseudoMatch || (stateMatch && /focus|checked|disabled|placeholder-shown/.test(stateMatch[1]));
+        if (!drivable) {
+          records.push({ ...record, status: 'interaction', why: stateMatch ? stateMatch[1] + ' needs a real pointer or a history' : 'not drivable here' });
+          continue;
+        }
+        let stateElements = [];
+        try { stateElements = Array.from(document.querySelectorAll(base)).slice(0, 2); } catch (error) { stateElements = []; }
+        if (!stateElements.length) { records.push({ ...record, status: 'unreachable' }); continue; }
+        const pseudo = pseudoMatch ? '::' + pseudoMatch[1] : null;
+        const restore = [];
+        for (const el of stateElements) {
+          if (!stateMatch) continue;
+          const state = stateMatch[1];
+          if (state === 'focus' || state === 'focus-visible' || state === 'focus-within') { el.focus(); }
+          if (state === 'checked' && 'checked' in el) { restore.push(() => { el.checked = !el.checked; }); el.checked = true; }
+          if (state === 'disabled' && 'disabled' in el) { restore.push(() => { el.disabled = false; }); el.disabled = true; }
+        }
+        const readState = () => stateElements.map((el) => {
+          const cs = getComputedStyle(el, pseudo);
+          return PROPS.map((prop) => cs.getPropertyValue(prop)).join('|');
+        });
+        const stateBefore = readState();
+        const stateSaved = rule.style.cssText;
+        rule.style.cssText = '';
+        const stateAfter = readState();
+        rule.style.cssText = stateSaved;
+        restore.forEach((undo) => undo());
+        const stateChanged = stateBefore.some((value_, index) => value_ !== stateAfter[index]);
+        records.push({ ...record, status: stateChanged ? 'effect' : 'state-redundant' });
         continue;
       }
       let elements = [];
@@ -131,7 +177,55 @@ const auditInPage = (planted) => {
       const after = elements.map(snapshot);
       rule.style.cssText = saved;
       const changed = before.some((value_, index) => value_ !== after[index]);
-      records.push({ ...record, status: changed ? 'effect' : 'redundant' });
+      if (changed) { records.push({ ...record, status: 'effect' }); continue; }
+
+      // The rule changes nothing, and there are two different reasons for that. A restatement declares the value the
+      // cascade already gives, which is harmless noise. An overridden declaration declares a value that never reaches
+      // the element, which is a landmine: the day the rule that beats it is removed or reordered, this one comes back
+      // to life and starts winning, and nothing told anyone it was there. They are told apart by asking the element
+      // what it resolves to, and asking a bare element carrying only this rule what it would resolve to.
+      const el = elements[0];
+      const cs = getComputedStyle(el);
+      let overridden = null;
+      for (let index = 0; index < rule.style.length; index += 1) {
+        const name = rule.style.item(index);
+        const declared = rule.style.getPropertyValue(name);
+        const priority = rule.style.getPropertyPriority(name);
+        const resolved = cs.getPropertyValue(name).trim();
+        if (!resolved || !declared) continue;
+        // Resolve the declared value in the element's own context: apply it inline, read it back, take it off again.
+        // A probe element gets percentages and inherited lengths wrong, and the first version of this called a live
+        // height:100% an override because a bare div resolves it to zero.
+        const savedInline = el.style.getPropertyValue(name);
+        const savedPriority = el.style.getPropertyPriority(name);
+        el.style.setProperty(name, declared, priority);
+        const intended = getComputedStyle(el).getPropertyValue(name).trim();
+        if (savedInline) el.style.setProperty(name, savedInline, savedPriority); else el.style.removeProperty(name);
+        if (!intended) continue;
+        if (resolved !== intended) { overridden = { property: name, declares: intended.slice(0, 40), resolves: resolved.slice(0, 40) }; break; }
+      }
+      // One property is exempt by name. text-size-adjust does nothing in a desktop browser at any width and exists
+      // only for text autosizing on a real phone, so calling it redundant and inviting someone to delete it would be
+      // the audit recommending the removal of platform-specific code it cannot see the effect of.
+      if (/text-size-adjust/.test(rule.style.cssText || '')) { records.push({ ...record, status: 'platform-only' }); continue; }
+
+      // A class that resolves identically to the same element without it is not redundant - it means the element lost
+      // the treatment the class was named for. That is how a button that should read as secondary ended up carrying the
+      // weight of the primary: .ghost still matched, still applied, and delivered nothing. Toggling the class off and
+      // finding no change is the difference between "this rule repeats a value" and "this element lost its treatment".
+      const classOnly = /^\.[A-Za-z0-9_-]+$/.test(selector);
+      if (classOnly) {
+        const className = selector.slice(1);
+        const beforeToggle = elements.map(snapshot);
+        elements.forEach((el) => el.classList.remove(className));
+        const afterToggle = elements.map(snapshot);
+        elements.forEach((el) => el.classList.add(className));
+        if (beforeToggle.every((value_, index) => value_ === afterToggle[index])) {
+          records.push({ ...record, status: 'lost' });
+          continue;
+        }
+      }
+      records.push({ ...record, status: overridden ? 'overridden' : 'restates', overridden });
     }
 
     return {
@@ -172,8 +266,9 @@ const byRule = new Map();
 for (const row of results) {
   for (const record of row.records) {
     const id = row.page + '\u0000' + record.key;
-    if (!byRule.has(id)) byRule.set(id, { page: row.page, selector: record.selector, decls: record.key.slice(record.selector.length).slice(0, 60), statuses: new Set() });
+    if (!byRule.has(id)) byRule.set(id, { page: row.page, selector: record.selector, decls: record.key.slice(record.selector.length).slice(0, 60), statuses: new Set(), overridden: null });
     byRule.get(id).statuses.add(record.status);
+    if (record.overridden && !byRule.get(id).overridden) byRule.get(id).overridden = record.overridden;
   }
 }
 let totalRules = 0;
@@ -182,8 +277,14 @@ let totalDropped = 0;
 const droppedRows = [];
 const inEffectRows = [];
 const redundantRows = [];
+const overriddenRows = [];
+const inactiveRows = [];
+const restatesRows = [];
 const unreachableRows = [];
 const interactionRows = [];
+const platformRows = [];
+const stateRedundantRows = [];
+const lostRows = [];
 for (const row of results) {
   totalRules += row.source;
   totalParsed += row.parsed;
@@ -198,15 +299,27 @@ for (const entry of byRule.values()) {
   const statuses = entry.statuses;
   if (statuses.has('effect')) inEffectRows.push(entry);
   else if (statuses.has('unreachable')) unreachableRows.push(entry);
-  else if (statuses.has('redundant')) redundantRows.push(entry);
+  else if (statuses.has('platform-only')) platformRows.push(entry);
+  else if (statuses.has('lost')) lostRows.push(entry);
+  else if (statuses.has('inactive-media')) inactiveRows.push(entry);
+  else if (statuses.has('state-redundant')) stateRedundantRows.push(entry);
+  else if (statuses.has('overridden')) overriddenRows.push(entry);
+  else if (statuses.has('restates')) restatesRows.push(entry);
   else interactionRows.push(entry);
 }
 console.log(`css-audit: ${pages.length} pages at 390 and 1280`);
 console.log(`css-audit: ${totalRules} rules in the source, ${totalParsed} parsed by the browser, ${byRule.size} distinct rules`);
-console.log(`css-audit: ${inEffectRows.length} proved in effect, ${totalDropped} dropped by the parser, ${interactionRows.length} behind a pseudo-class and not statically provable, ${redundantRows.length} redundant in every audited state, ${unreachableRows.length} matching nothing in the audited states`);
+console.log(`css-audit: ${inEffectRows.length} proved in effect, ${totalDropped} dropped by the parser, ${interactionRows.length} behind a pseudo-class and not statically provable`);
+console.log(`css-audit: ${overriddenRows.length} overridden by a later rule (a declaration that never reaches the element), ${restatesRows.length} restating a value the cascade already gives, ${inactiveRows.length} inside a media query that does not match at either width, ${unreachableRows.length} matching nothing in the audited states`);
+console.log(`css-audit: ${platformRows.length} exempt by name (text-size-adjust), ${stateRedundantRows.length} state treatments that change nothing when the state is driven`);
+console.log(`css-audit: ${lostRows.length} LOST - a class that resolves identically to the same element without it, so the element has lost the treatment the class names`);
 for (const row of droppedRows.slice(0, 20)) console.log(`  DROPPED ${row.page} @${row.width}: ${row.selector}`);
-for (const row of redundantRows.slice(0, 30)) console.log(`  REDUNDANT ${row.page}: ${row.selector} ${row.decls}`);
-for (const row of unreachableRows.slice(0, 30)) console.log(`  UNREACHED ${row.page}: ${row.selector} ${row.decls}`);
+for (const row of overriddenRows) console.log(`  OVERRIDDEN ${row.page}: ${row.selector} ${row.decls}${row.overridden ? ' - ' + row.overridden.property + ' declares ' + row.overridden.declares + ', resolves ' + row.overridden.resolves : ''}`);
+for (const row of restatesRows.slice(0, 20)) console.log(`  RESTATES ${row.page}: ${row.selector} ${row.decls}`);
+for (const row of lostRows) console.log(`  LOST ${row.page}: ${row.selector} ${row.decls}`);
+for (const row of stateRedundantRows) console.log(`  STATE-REDUNDANT ${row.page}: ${row.selector} ${row.decls}`);
+for (const row of unreachableRows) console.log(`  UNREACHED ${row.page}: ${row.selector} ${row.decls}`);
+for (const row of interactionRows) console.log(`  STATE-UNDRIVEN ${row.page}: ${row.selector}`);
 
 if (flag('plant')) {
   const caught = droppedRows.length > 0;
@@ -214,4 +327,4 @@ if (flag('plant')) {
   if (!caught) process.exit(1);
   process.exit(0);
 }
-process.exit(droppedRows.length ? 1 : 0);
+process.exit(droppedRows.length || lostRows.length ? 1 : 0);

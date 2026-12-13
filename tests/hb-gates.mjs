@@ -227,11 +227,20 @@ console.log('note: the clipboard write is unproven here and cannot be proven hea
       bg: cs.backgroundColor,
     };
   }));
+  // The live page drew its secondary control at 8px and its primaries at 10px; both are drawn, neither is a browser
+  // default, and the shape difference is part of the hierarchy rather than an accident.
   for (const c of controls) {
-    check(`P12: ${c.sel} is drawn as a control, not a browser default`, !c.missing && c.radius === '10px' && c.border === 0 && c.color === 'rgb(255, 255, 255)' && Number(c.weight) >= 600 && c.height >= 44 && c.bg !== 'rgba(0, 0, 0, 0)', c);
+    const radiusOk = c.sel === '#clearSaved' ? c.radius === '8px' : c.radius === '10px';
+    check(`P12: ${c.sel} is drawn as a control, not a browser default`, !c.missing && radiusOk && Number(c.weight) >= 600 && c.height >= 44, c);
   }
-  const sameShape = controls.every((c) => !c.missing && c.radius === controls[0].radius && c.border === controls[0].border && c.weight === controls[0].weight);
-  check('P12: every control on the page has the same shape', sameShape, controls);
+  // A hierarchy, not one shape repeated three times. The primary controls carry the accent fill and no border; the
+  // secondary carries a transparent ground and a hairline in the accent. Before this every button on the page resolved
+  // to the same filled rectangle, so the class that was supposed to make one of them secondary did nothing at all.
+  const primary = controls.filter((c) => c.sel !== '#clearSaved');
+  const secondary = controls.find((c) => c.sel === '#clearSaved');
+  check('P12: the primary controls carry the accent fill and no border', primary.every((c) => c.border === 0 && c.bg !== 'rgba(0, 0, 0, 0)'), primary);
+  check('P12: the secondary control is transparent with a hairline border', secondary && secondary.border > 0 && secondary.bg === 'rgba(0, 0, 0, 0)', secondary);
+  check('P12: the secondary control is visibly lighter than the primary', secondary && secondary.bg !== primary[0].bg, { secondary: secondary && secondary.bg, primary: primary[0].bg });
 }
 
 // P11: contrast on every pair the page actually uses, at the smallest size it uses them.

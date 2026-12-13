@@ -24,6 +24,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,
 button:disabled{background:var(--line);color:var(--muted);cursor:not-allowed}
 input:-webkit-autofill,input:-webkit-autofill:focus,select:-webkit-autofill{-webkit-box-shadow:0 0 0 100px #fff inset;-webkit-text-fill-color:var(--ink)}
 button{border:0;background:var(--accent);color:#fff;padding:9px 15px;font-weight:650;cursor:pointer}
+/* A secondary control, not a second primary: transparent ground, ink text, a hairline in the accent. */
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--accent)}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .card{padding:14px;border:1px solid var(--line);border-radius:13px;background:#fff}
 .card small{display:block;color:var(--muted);font-size:.79rem}
