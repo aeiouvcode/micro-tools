@@ -25,6 +25,7 @@ button{border:0;background:var(--accent);color:#fff;padding:9px 15px;font-weight
 .sub-label{font-size:14px;font-weight:400;color:var(--muted);margin:2px 0 6px}
 .err{color:var(--bad);min-height:20px;font-size:.9rem;margin:6px 0}
 table{border-collapse:collapse;width:100%;font-size:.86rem}
+.framing{font-size:.92rem;color:var(--muted);margin:0 0 8px;max-width:62ch}
 th,td{padding:8px 5px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
 th:first-child,td:first-child{text-align:left}
 #message,#statement{display:block;width:100%;min-height:170px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto;resize:vertical}
@@ -58,6 +59,15 @@ footer{color:var(--muted);font-size:.77rem;margin-top:30px}
 </head><body><main class="wrap">
 <h1>Salary slip check</h1>
 <p class="sub">Three checks on your salary slip: the standard deduction the Act gives you, the PF rate, and the tax your regime implies. Then a letter to payroll that sets out what was checked and what differs.</p>
+<h2>The three checks</h2>
+<p class="framing" id="framing">This is the check on the figures in the form below. Those figures are this page's worked example, not your slip.</p>
+<div class="card" aria-live="polite">
+  <small id="verdictLabel">Checked on the figures in the form below</small>
+  <strong id="verdictFigure">—</strong>
+  <small id="verdictNote">Fill the slip's figures and the checks build here.</small>
+</div>
+<p class="note" id="surchargeNote" hidden></p>
+<table><thead><tr><th>Line</th><th>Slip</th><th>Computed</th><th>Verdict</th></tr></thead><tbody id="lines"></tbody></table>
 <h2>The slip</h2>
 <p class="note">The figures in these boxes are a worked example. Replace them with the figures on your own slip before you send anything.</p>
 <div class="grid">
@@ -72,14 +82,6 @@ footer{color:var(--muted);font-size:.77rem;margin-top:30px}
 <p class="note">The standard deduction is not asked for: it is computed from section 19(1), Table, Sl. No. 2 of the Income-tax Act, 2025 for the regime you pick. Professional tax is deducted from the gross only in the old regime: section 202(2)(a)(iv) of the Income-tax Act, 2025 excludes the section 19(1) Table Sl. No. 1 deduction where tax is computed under section 202(1), which is why the new-regime figure ignores it. Its rate is your state's and is not checked here.</p>
 <p class="err" id="err" role="status"></p>
 
-<h2>The three checks</h2>
-<div class="card" aria-live="polite">
-  <small id="verdictLabel">Checked on the figures above</small>
-  <strong id="verdictFigure">—</strong>
-  <small id="verdictNote">Fill the slip's figures and the checks build here.</small>
-</div>
-<p class="note" id="surchargeNote" hidden></p>
-<table><thead><tr><th>Line</th><th>Slip</th><th>Computed</th><th>Verdict</th></tr></thead><tbody id="lines"></tbody></table>
 <h2>The letter to send</h2>
 <label for="message" class="sub-label">The letter, as text</label>
 <textarea id="message" readonly placeholder="The letter appears here once the figures are in."></textarea>
@@ -442,10 +444,19 @@ function paint() {
   grow(document.getElementById('statement'));
 }
 
+// The verdict sits above the form, so it is read before anything is typed. The framing line says what it describes,
+// and once the reader has changed a figure it stops calling those figures the page's example, because they are not.
+var edited = false;
+function markEdited() {
+  if (edited) return;
+  edited = true;
+  document.getElementById('framing').textContent = 'This is the check on the figures in the form below.';
+}
+
 ['regime', 'annualGross', 'ptAnnual', 'pfWages', 'pfPrinted', 'tdsAnnual'].forEach(function (id) {
   var el = document.getElementById(id);
-  el.addEventListener('input', paint);
-  el.addEventListener('change', paint);
+  el.addEventListener('input', function () { markEdited(); paint(); });
+  el.addEventListener('change', function () { markEdited(); paint(); });
 });
 
 document.getElementById('copy').addEventListener('click', function () {
