@@ -43,10 +43,21 @@ const check = (name, ok, detail) => {
   console.log(`FAIL ${name}: ${JSON.stringify(detail)}`);
 };
 
+/** Open the page with an empty tab: the store is a feature with its own suite, not state these checks inherit. */
+const fresh = async () => {
+  await page.goto(origin + '/hospital-bill-check.html', { waitUntil: 'load', timeout: 60000 });
+  await page.evaluate(() => { try { sessionStorage.clear(); } catch (e) {} });
+  await page.reload({ waitUntil: 'load', timeout: 60000 });
+};
+
 /** Fill the bill and read back what the page shows. */
 const drive = async (printed) => {
   await page.setViewport({ width: 390, height: 900, deviceScaleFactor: 2, isMobile: true });
   await page.goto(origin + '/hospital-bill-check.html', { waitUntil: 'load', timeout: 60000 });
+  // The page keeps the reader's figures in the tab now, so a fixture that navigates twice inherits the last case's
+  // rows. This suite tests the check, not the store, so it starts from a clean tab; the store has its own suite.
+  await page.evaluate(() => { try { sessionStorage.clear(); } catch (e) {} });
+  await page.reload({ waitUntil: 'load', timeout: 60000 });
   return page.evaluate((printedTotal) => {
     const set = (id, value) => {
       const el = document.getElementById(id);
@@ -156,7 +167,7 @@ check('a refused bill clears the statement', refused.statement === '', refused.s
 // 6. The phone layout at 320 and 390: nothing scrolls sideways.
 for (const width of [320, 390]) {
   await page.setViewport({ width, height: 900 });
-  await page.goto(origin + '/hospital-bill-check.html', { waitUntil: 'load' });
+  await fresh();
   const scroll = await page.evaluate(() => ({ doc: document.documentElement.scrollWidth, inner: window.innerWidth }));
   check(`no sideways scroll at ${width}px`, scroll.doc <= scroll.inner + 1, scroll);
 }
@@ -167,7 +178,7 @@ for (const width of [320, 390]) {
 // phantom charge the person never incurred - so the example has to clear itself, not rely on a note.
 {
   await page.setViewport({ width: 390, height: 900, deviceScaleFactor: 2, isMobile: true });
-  await page.goto(origin + '/hospital-bill-check.html', { waitUntil: 'load' });
+  await fresh();
   const seeded = await page.evaluate(() => {
     const row = document.querySelector('#lines .line');
     const inputs = row.querySelectorAll('input[type=text]');
@@ -211,7 +222,7 @@ for (const width of [320, 390]) {
 // second half: not only are the values gone, the verdict is the empty state rather than any MATCH or DIFFERS.
 {
   await page.setViewport({ width: 390, height: 900, deviceScaleFactor: 2, isMobile: true });
-  await page.goto(origin + '/hospital-bill-check.html', { waitUntil: 'load' });
+  await fresh();
   const before = await page.evaluate(() => document.getElementById('verdictWord').textContent.trim());
   const after = await page.evaluate(() => {
     const row = document.querySelector('#lines .line');

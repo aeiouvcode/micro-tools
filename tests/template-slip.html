@@ -74,7 +74,7 @@ footer{color:var(--muted);font-size:.77rem;margin-top:30px}
 <p class="note" id="surchargeNote" hidden></p>
 <table><thead><tr><th>Line</th><th>Slip</th><th>Computed</th><th>Verdict</th></tr></thead><tbody id="lines"></tbody></table>
 <h2>The slip</h2>
-<p class="note">The figures in these boxes are a worked example. Replace them with the figures on your own slip before you send anything.</p>
+<p class="note" id="exampleNote">The figures in these boxes are a worked example. Replace them with the figures on your own slip before you send anything.</p>
 <div class="grid">
   <div><label for="regime">Regime</label>
     <select id="regime"><option value="new">New, section 202(1)</option><option value="old">Old</option></select></div>
@@ -85,6 +85,8 @@ footer{color:var(--muted);font-size:.77rem;margin-top:30px}
   <div><label for="tdsAnnual">TDS on the slip, annualised (₹)</label><input id="tdsAnnual" inputmode="decimal" value="90000"></div>
 </div>
 <p class="status" id="formStatus"><a href="#verdictCard">The full check is above.</a></p>
+<p class="note" id="storeNote">The figures stay in this tab until it closes.</p>
+<button type="button" class="ghost" id="clearSaved">Clear these figures</button>
 <p class="note">The standard deduction is not asked for: it is computed from section 19(1), Table, Sl. No. 2 of the Income-tax Act, 2025 for the regime you pick. Professional tax is deducted from the gross only in the old regime: section 202(2)(a)(iv) of the Income-tax Act, 2025 excludes the section 19(1) Table Sl. No. 1 deduction where tax is computed under section 202(1), which is why the new-regime figure ignores it. Its rate is your state's and is not checked here.</p>
 <p class="err" id="err" role="status"></p>
 
@@ -237,6 +239,7 @@ function paint() {
   document.getElementById('statement').value = statementText(result);
   grow(document.getElementById('message'));
   grow(document.getElementById('statement'));
+  saveFigures();
 }
 
 // The verdict sits above the form, so it is read before anything is typed. The framing line says what it describes,
@@ -246,6 +249,9 @@ function markEdited() {
   if (edited) return;
   edited = true;
   document.getElementById('framing').textContent = 'This is the check on the figures in the form below.';
+  // The worked-example note is about the example. Once the figures are the reader's it is describing something that
+  // is no longer on the page.
+  document.getElementById('exampleNote').hidden = true;
 }
 
 ['regime', 'annualGross', 'ptAnnual', 'pfWages', 'pfPrinted', 'tdsAnnual'].forEach(function (id) {
@@ -271,6 +277,41 @@ document.getElementById('copy').addEventListener('click', function () {
   else fallback();
 });
 
+// sessionStorage, not localStorage: a reload and a back-navigation both keep the figures, and closing the tab clears
+// them, so a slip with a salary on it does not sit at rest on a shared phone. The page promises nothing leaves the
+// device and this keeps that promise inside the tab.
+var STORE = 'salary-slip-check.form.v1';
+var FIELDS = ['regime', 'annualGross', 'ptAnnual', 'pfWages', 'pfPrinted', 'tdsAnnual'];
+var DEFAULTS = { regime: 'new', annualGross: '1800000', ptAnnual: '2500', pfWages: '900000', pfPrinted: '108000', tdsAnnual: '90000' };
+function saveFigures() {
+  if (!edited) return;
+  var figures = {};
+  FIELDS.forEach(function (id) { figures[id] = document.getElementById(id).value; });
+  try { sessionStorage.setItem(STORE, JSON.stringify(figures)); } catch (error) { /* a blocked or full store must not break the page */ }
+}
+function restoreFigures() {
+  var saved = null;
+  try { saved = JSON.parse(sessionStorage.getItem(STORE) || 'null'); } catch (error) { saved = null; }
+  if (!saved) return false;
+  var any = false;
+  FIELDS.forEach(function (id) {
+    if (typeof saved[id] === 'string') { document.getElementById(id).value = saved[id]; any = true; }
+  });
+  if (!any) return false;
+  edited = true;
+  document.getElementById('framing').textContent = 'This is the check on the figures in the form below.';
+  document.getElementById('exampleNote').hidden = true;
+  return true;
+}
+document.getElementById('clearSaved').addEventListener('click', function () {
+  try { sessionStorage.removeItem(STORE); } catch (error) { /* nothing to clear */ }
+  edited = false;
+  FIELDS.forEach(function (id) { document.getElementById(id).value = DEFAULTS[id]; });
+  document.getElementById('framing').textContent = "This is the check on the figures in the form below. Those figures are this page's worked example, not your slip.";
+  document.getElementById('exampleNote').hidden = false;
+  paint();
+});
+restoreFigures();
 paint();
 </script>
 </body></html>

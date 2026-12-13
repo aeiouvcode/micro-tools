@@ -96,6 +96,8 @@ footer{color:var(--muted);font-size:.85rem;margin-top:28px}
 
 <h2>The bill</h2>
 <p class="note" id="exampleNote">A worked example: 3 days at 4,500 is 13,500. Replace these with your bill's figures.</p>
+<p class="note" id="storeNote">The figures stay in this tab until it closes.</p>
+<button type="button" class="ghost" id="clearSaved">Clear these figures</button>
 <div class="row two">
   <div><label for="hospital">Hospital (optional)</label><input id="hospital" type="text" autocomplete="off" placeholder="The name on the bill"></div>
   <div><label for="billRef">Bill number or date (optional)</label><input id="billRef" type="text" autocomplete="off" placeholder="INV-2041, 3 Dec 2026"></div>
@@ -314,6 +316,7 @@ footer{color:var(--muted);font-size:.85rem;margin-top:28px}
     // Both boxes grow to their content: a box that scrolls hides its last line on a phone, and the point of
     // showing them is that the reader reads the whole thing once before sending it.
     grow(byId('message')); grow(byId('statement'));
+    save();
     Array.prototype.forEach.call(byId('lines').children, function (row) {
       var amountCell = row.querySelector('[data-role=amount]');
       if (amountCell) amountCell.textContent = '';
@@ -365,6 +368,9 @@ footer{color:var(--muted);font-size:.85rem;margin-top:28px}
     if (edited) return;
     edited = true;
     byId('framing').textContent = 'This is the check on the bill in the form below.';
+    // The worked-example note is about the example. Once the figures are the reader's it describes something that is
+    // no longer on the page.
+    byId('exampleNote').hidden = true;
   }
   ['hospital', 'billRef', 'currency', 'printed', 'discount', 'taxPct', 'taxBase', 'paid'].forEach(function (id) {
     byId(id).addEventListener('input', function () { markEdited(); render(); });
@@ -435,7 +441,59 @@ footer{color:var(--muted);font-size:.85rem;margin-top:28px}
     // left a confident sentence about numbers that were no longer on the page.
     render();
   }
-  seedExample();
+  // sessionStorage, not localStorage. A reload and a back-navigation both keep it and closing the tab clears it, so a
+  // bill with a name on it does not sit at rest on a shared phone a week later. The page promises the figures never
+  // leave the device and this keeps that promise inside the tab. localStorage would need encrypting to be honest here,
+  // and a passphrase vault is far too heavy for a bill checker.
+  var STORE = 'hospital-bill-check.form.v1';
+  var FIELDS = ['hospital', 'billRef', 'currency', 'printed', 'discount', 'taxPct', 'taxBase', 'paid'];
+  function collect() {
+    var fields = {};
+    FIELDS.forEach(function (id) { fields[id] = byId(id).value; });
+    var lines = Array.prototype.map.call(byId('lines').children, function (row) {
+      var inputs = row.querySelectorAll('input[type=text]');
+      var box = row.querySelector('input[type=checkbox]');
+      return { description: inputs[0].value, quantity: inputs[1].value, rate: inputs[2].value, taxable: !!(box && box.checked) };
+    });
+    return { fields: fields, lines: lines };
+  }
+  function save() {
+    if (!edited) return;
+    try { sessionStorage.setItem(STORE, JSON.stringify(collect())); } catch (error) { /* a blocked or full store must not break the page */ }
+  }
+  function restore() {
+    var saved = null;
+    try { saved = JSON.parse(sessionStorage.getItem(STORE) || 'null'); } catch (error) { saved = null; }
+    if (!saved || !saved.fields || !Array.isArray(saved.lines) || !saved.lines.length) return false;
+    FIELDS.forEach(function (id) { if (typeof saved.fields[id] === 'string') byId(id).value = saved.fields[id]; });
+    byId('lines').innerHTML = '';
+    saved.lines.forEach(function (line) {
+      var row = byId('lines').appendChild(lineRow(byId('lines').children.length));
+      var inputs = row.querySelectorAll('input[type=text]');
+      inputs[0].value = line.description || '';
+      inputs[1].value = line.quantity || '';
+      inputs[2].value = line.rate || '';
+      var box = row.querySelector('input[type=checkbox]');
+      if (box) box.checked = !!line.taxable;
+    });
+    edited = true;
+    byId('framing').textContent = 'This is the check on the bill in the form below.';
+    byId('exampleNote').hidden = true;
+    return true;
+  }
+  function clearSaved() {
+    try { sessionStorage.removeItem(STORE); } catch (error) { /* nothing to clear */ }
+    edited = false;
+    byId('framing').textContent = "This is the check on the bill in the form below. Those figures are this page's worked example, not your bill.";
+    byId('exampleNote').hidden = false;
+    FIELDS.forEach(function (id) { byId(id).value = id === 'currency' ? '\u20b9' : ''; });
+    byId('lines').innerHTML = '';
+    addLine();
+    seedExample();
+    render();
+  }
+  byId('clearSaved').addEventListener('click', clearSaved);
+  if (!restore()) seedExample();
   byId('lines').addEventListener('focusin', clearSeed, true);
   byId('lines').addEventListener('beforeinput', clearSeed, true);
   byId('printed').addEventListener('focus', clearSeed);

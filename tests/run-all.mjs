@@ -110,6 +110,7 @@ const SUITES = [
   ['ff-layout.mjs', []],
   ['pw-layout.mjs', []],
   ['conflict-markers.mjs', [], 'conflict-markers: no file carries conflict markers'],
+  ['store.mjs', [], 'store: the tab keeps the figures and the clear control removes them'],
 ];
 // A slice, for a runner that does not fit one shell window: --from N --count M over the same ordered list.
 // The floor becomes the size of the slice, so a slice where nothing executed still fails. Slices are
