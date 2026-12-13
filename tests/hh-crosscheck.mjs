@@ -164,7 +164,12 @@ for (let i = 0; i < 200; i += 1) {
     }
     for (const p of got.perPerson) moneyCells.push(formatMoney(p.total));
 }
-const badGrouping = moneyCells.filter((c) => !/^-?₹(\d{1,2}(,\d{2})*,\d{3}|\d{1,3})\.\d{2}$/.test(c));
+// The minus is the house one, U+2212, which every other money page prints: the invoice, the hospital bill and the
+// refinance card all render a negative as the U+2212 minus. This regex allowed only the ASCII hyphen, so when household
+// moved onto the one formatter its negative cells read as ungrouped - 334 of 8223 - while the digits were grouped
+// correctly and the figure was the same number in a different glyph. The assertion was narrower than the house
+// convention, and the page is now the same as the other thirteen.
+const badGrouping = moneyCells.filter((c) => !/^[\u2212-]?₹(\d{1,2}(,\d{2})*,\d{3}|\d{1,3})\.\d{2}$/.test(c));
 check('P7 every money cell is grouped the Indian way', badGrouping.length === 0, `${badGrouping.length} of ${moneyCells.length} ungrouped`);
 
 // ---------------------------------------------------------------- P9, determinism and identical bytes

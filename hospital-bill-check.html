@@ -54,7 +54,6 @@ textarea{width:100%;min-height:120px;padding:10px;border:1px solid var(--line);b
 .about p{margin:0 0 10px}
 footer{color:var(--muted);font-size:.85rem;margin-top:28px}
 </style>
-<style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.82rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}</style>
 </head>
 <body><main>
 <h1>Does this hospital bill add up?</h1>
@@ -114,12 +113,6 @@ footer{color:var(--muted);font-size:.85rem;margin-top:28px}
 <p>A gap is most often a package rate charged for days not stayed, a tax base different from the one you chose, a deposit posted twice, or a charge on the bill that is not in the list you typed. The statement ends with the question to ask the billing desk, which is usually faster than re-adding the bill by hand.</p>
 </section>
 <footer>Runs entirely on your device · No uploads · No tracking · The arithmetic is the page's, the tariff is the hospital's.</footer>
-<!-- suite-nav -->
-<footer class="suite">
-<p class="suite-next">Next: </p>
-<p class="suite-line"><a href="./">Free calculators and tools</a> · 42 tools · Updated 13 December 2026</p>
-</footer>
-<!-- /suite-nav -->
 </main>
 <script>// The one money formatter. Indian grouping is the last three digits, then pairs to the left of them; western
 // grouping is threes the whole way. Fourteen pages printed money through a copy of this rule and one copy had lost
@@ -141,6 +134,20 @@ function formatMoney(paise, currency = '₹') {
 
 /** The same figure without its sign, for a difference that is stated in words as above or below. */
 var amount = (paise, currency = '₹') => formatMoney(paise < 0n ? -paise : paise, currency);
+
+/**
+ * The unit is in the name, deliberately. A consolidation that hands a figure to a formatter has one way to be wrong
+ * that no arithmetic check catches: passing rupees where paise were expected, or the reverse, which renders a figure a
+ * hundred times out with no error anywhere. So there is no bare entry: a caller picks the one that names the unit it
+ * holds, and a reader of the call site can see which. This takes rupees as a number or a string, rounds half away from
+ * zero to the paisa, and hands paise to the one formatter.
+ */
+function formatRupees(rupees, currency = '₹') {
+  const value = typeof rupees === 'string' ? Number(rupees.replace(/[\s,]/g, '')) : Number(rupees);
+  if (!Number.isFinite(value)) throw new Error('formatRupees: a rupee figure must be a finite number');
+  const paise = BigInt(Math.round(Math.abs(value) * 100)) * (value < 0 ? -1n : 1n);
+  return formatMoney(paise, currency);
+}
 
 // The arithmetic of a hospital bill check.
 //

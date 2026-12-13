@@ -79,8 +79,7 @@ footer a{color:var(--accent)}
 .verdict[data-kind=match]{color:#1f5a33;border-color:#1f5a33;background:#e2f0e6}
 .verdict[data-kind=differs]{color:#8d2b2b;border-color:#8d2b2b;background:#f7e4e2}
 .verdict[data-kind=cannot]{color:#8a4b12;border-color:#8a4b12;background:#f8eeda}
-</style><style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.82rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}</style>
-</head>
+</style></head>
 <body><main>
 <h1>Electricity bill check</h1>
 <p class="sub">Type the terms from your own bill and the total it printed. The page telescopes the slabs, adds the charges, applies the duty on the base you pick, and says whether the arithmetic on the bill holds.</p>
@@ -178,12 +177,6 @@ footer a{color:var(--accent)}
 <p>A difference inside one rupee is the bill's rounding to the rupee and is reported as rounding, not as a difference. Anything larger is reported as DIFFERS by that amount, with the direction, and one sentence naming what this page cannot see: average billing, a different duty base, a slab edge typed differently, a part-month fixed charge.</p>
 <p>The arithmetic is in <a href="ebill.mjs">ebill.mjs</a>, readable in the browser, and every figure is exact: money in paise, units in thousandths. Nothing is sent anywhere, and the page keeps no record of what you type.</p>
 </div>
-<!-- suite-nav -->
-<footer class="suite">
-<p class="suite-next">Next: <a href="deposit-maturity-check.html">Deposit maturity check</a> · <a href="household-split.html">Household split statement</a> · <a href="unit-converter.html">Unit Converter</a></p>
-<p class="suite-line"><a href="./">Free calculators and tools</a> · 42 tools · Updated 13 December 2026</p>
-</footer>
-<!-- /suite-nav -->
 </main>
 <script>
 const SCALE = 2;
@@ -481,6 +474,12 @@ function formatMoney(paise, currency = '₹') {
   return `${negative ? '−' : ''}${currency}${grouped}.${fraction}`;
 }
 const amount = (paise, currency = '₹') => formatMoney(paise < 0n ? -paise : paise, currency);
+function formatRupees(rupees, currency = '₹') {
+  const value = typeof rupees === 'string' ? Number(rupees.replace(/[\s,]/g, '')) : Number(rupees);
+  if (!Number.isFinite(value)) throw new Error('formatRupees: a rupee figure must be a finite number');
+  const paise = BigInt(Math.round(Math.abs(value) * 100)) * (value < 0 ? -1n : 1n);
+  return formatMoney(paise, currency);
+}
 </script>
 <script>
 (function(){
@@ -693,5 +692,11 @@ const amount = (paise, currency = '₹') => formatMoney(paise < 0n ? -paise : pa
   window.__ebillPage = { readValues: readValues, update: update, paint: paint, addRow: addRow };
 })();
 </script>
+<!-- suite-nav -->
+<footer class="suite">
+<p class="suite-next">Next: <a href="deposit-maturity-check.html">Deposit maturity check</a> · <a href="household-split.html">Household split statement</a> · <a href="unit-converter.html">Unit Converter</a></p>
+<p class="suite-line"><a href="./">Free calculators and tools</a> · 34 tools · Updated 10 December 2026</p>
+</footer>
+<!-- /suite-nav -->
 </body>
 </html>
