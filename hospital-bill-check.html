@@ -15,6 +15,7 @@ h1{font-size:clamp(1.5rem,5vw,2.1rem);line-height:1.15;margin:0 0 6px}
 h2{font-size:1.02rem;margin:26px 0 8px;letter-spacing:.01em}
 .sub{color:var(--muted);margin:0 0 18px}
 label{display:block;font-size:16px;color:var(--muted);margin:10px 0 4px}
+.framing{font-size:.92rem;color:var(--muted);margin:0 0 8px;max-width:62ch}
 input,select,button{font:inherit;font-size:16px}
 input[type=text],input[type=number],select{width:100%;min-height:46px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
 input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -80,6 +81,16 @@ footer{color:var(--muted);font-size:.85rem;margin-top:28px}
 <p class="sub">Type the charges the way the bill states them and see whether its own arithmetic adds up.</p>
 <p class="note" id="what">It checks the bill's own arithmetic, and nothing else: not whether a charge, a rate or a tax is right.</p>
 
+<h2>The check</h2>
+<p class="framing" id="framing">This is the check on the bill in the form below. Those figures are this page's worked example, not your bill.</p>
+<div class="card" id="result">
+  <p><span class="verdict v-absent" id="verdictWord" data-kind="absent">NOTHING TO CHECK YET</span></p>
+  <p class="headline" id="verdictLine">Type the charges below and the check builds here.</p>
+  <p class="meta" id="verdictMeta"></p>
+  <ul class="lines" id="breakdown"></ul>
+  <p class="sumcheck" id="sumcheck"></p>
+</div>
+
 <h2>The bill</h2>
 <p class="note" id="exampleNote">A worked example: 3 days at 4,500 is 13,500. Replace these with your bill's figures.</p>
 <div class="row two">
@@ -106,13 +117,6 @@ footer{color:var(--muted);font-size:.85rem;margin-top:28px}
   <div><label for="paid">Deposit or advance already paid</label><input id="paid" type="text" inputmode="decimal" autocomplete="off" placeholder="0"><p class="err" id="err-paid" role="alert"></p></div>
 </div>
 
-<div class="card" id="result">
-  <p><span class="verdict v-absent" id="verdictWord" data-kind="absent">NOTHING TO CHECK YET</span></p>
-  <p class="headline" id="verdictLine">Type the charges above and the check builds here.</p>
-  <p class="meta" id="verdictMeta"></p>
-  <ul class="lines" id="breakdown"></ul>
-  <p class="sumcheck" id="sumcheck"></p>
-</div>
 
 <h2>The letter to send</h2>
 <p class="note">This is the whole letter. Every figure is written out in it, so the billing desk can check the numbers without opening this page.</p>
@@ -627,12 +631,21 @@ function statementText(result, meta = {}) {
     renumber();
     render();
   });
+  // The verdict sits above the form now, so it is read before anything is typed. The framing line says what it
+  // describes, and once the reader has changed a figure it stops calling those figures the page's example, because
+  // they are not. The line sits outside the live region so it is not re-announced on every keystroke.
+  var edited = false;
+  function markEdited() {
+    if (edited) return;
+    edited = true;
+    byId('framing').textContent = 'This is the check on the bill in the form below.';
+  }
   ['hospital', 'billRef', 'currency', 'printed', 'discount', 'taxPct', 'taxBase', 'paid'].forEach(function (id) {
-    byId(id).addEventListener('input', render);
-    byId(id).addEventListener('change', render);
+    byId(id).addEventListener('input', function () { markEdited(); render(); });
+    byId(id).addEventListener('change', function () { markEdited(); render(); });
   });
-  byId('lines').addEventListener('input', render);
-  byId('lines').addEventListener('change', render);
+  byId('lines').addEventListener('input', function () { markEdited(); render(); });
+  byId('lines').addEventListener('change', function () { markEdited(); render(); });
   // The path that always works is the reader selecting the text, so a tap on the box selects all of it and
   // copying is one gesture on any phone or browser. The button is a convenience on top of that path: when it
   // cannot reach the clipboard it selects the text and says so, rather than promising a copy it did not make.

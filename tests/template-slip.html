@@ -26,6 +26,10 @@ button{border:0;background:var(--accent);color:#fff;padding:9px 15px;font-weight
 .err{color:var(--bad);min-height:20px;font-size:.9rem;margin:6px 0}
 table{border-collapse:collapse;width:100%;font-size:.86rem}
 .framing{font-size:.92rem;color:var(--muted);margin:0 0 8px;max-width:62ch}
+/* The reader finishes typing at the bottom of the form and the verdict is at the top of the page, so the verdict is
+   restated once where they are, in the form's own type, with the way back to the card. */
+.status{margin:12px 0 0;font-size:.95rem;color:var(--ink)}
+.status a{color:var(--accent)}
 th,td{padding:8px 5px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
 th:first-child,td:first-child{text-align:left}
 #message,#statement{display:block;width:100%;min-height:170px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto;resize:vertical}
@@ -60,7 +64,7 @@ footer{color:var(--muted);font-size:.77rem;margin-top:30px}
 <p class="sub">Three checks on your salary slip: the standard deduction the Act gives you, the PF rate, and the tax your regime implies. Then a letter to payroll that sets out what was checked and what differs.</p>
 <h2>The three checks</h2>
 <p class="framing" id="framing">This is the check on the figures in the form below. Those figures are this page's worked example, not your slip.</p>
-<div class="card" aria-live="polite">
+<div class="card" id="verdictCard" aria-live="polite">
   <small id="verdictLabel">Checked on the figures in the form below</small>
   <strong id="verdictFigure">—</strong>
   <small id="verdictNote">Fill the slip's figures and the checks build here.</small>
@@ -78,6 +82,7 @@ footer{color:var(--muted);font-size:.77rem;margin-top:30px}
   <div><label for="pfPrinted">PF employee contribution on the slip, annual (₹)</label><input id="pfPrinted" inputmode="decimal" value="108000"></div>
   <div><label for="tdsAnnual">TDS on the slip, annualised (₹)</label><input id="tdsAnnual" inputmode="decimal" value="90000"></div>
 </div>
+<p class="status" id="formStatus"><a href="#verdictCard">The full check is above.</a></p>
 <p class="note">The standard deduction is not asked for: it is computed from section 19(1), Table, Sl. No. 2 of the Income-tax Act, 2025 for the regime you pick. Professional tax is deducted from the gross only in the old regime: section 202(2)(a)(iv) of the Income-tax Act, 2025 excludes the section 19(1) Table Sl. No. 1 deduction where tax is computed under section 202(1), which is why the new-regime figure ignores it. Its rate is your state's and is not checked here.</p>
 <p class="err" id="err" role="status"></p>
 
@@ -158,6 +163,23 @@ function paint() {
   document.getElementById('verdictNote').textContent = differing.length
     ? 'The letter below names each one: ' + reasons.join('; ') + '.' + rounding
     : 'The standard deduction was computed from the Act, not compared with the slip. The PF rate and the tax agree with the slip.';
+  // The verdict is at the top of the page and the reader is at the bottom of the form when they finish typing, so it
+  // is restated here in one line. It carries the same qualifier the headline carries: above the surcharge threshold
+  // the tax figure is the tax before surcharge, and a line here saying the figures agree without that qualifier would
+  // be the page being less careful where it is read last.
+  var shortName = { tax: 'The tax', pf: 'The PF contribution', standard: 'The standard deduction' };
+  var statusText = differing.length === 1
+    ? (shortName[differing[0].key] || differing[0].label) + ' differs by ' + formatMoney(differing[0].diffPaise < 0n ? -differing[0].diffPaise : differing[0].diffPaise) + '.'
+    : differing.length
+      ? differing.length + ' figures differ.'
+      : (result.surchargeApplies ? 'Every figure compared agrees, before surcharge.' : 'Every figure compared agrees.');
+  document.getElementById('formStatus').innerHTML = '';
+  document.getElementById('formStatus').appendChild(document.createTextNode(statusText + ' '));
+  var back = document.createElement('a');
+  back.href = '#verdictCard';
+  back.textContent = 'The full check is above.';
+  document.getElementById('formStatus').appendChild(back);
+
   var rows = '';
   result.lines.forEach(function (l) {
     var printed = l.printedPaise === null ? '\u2014' : formatMoney(l.printedPaise);
