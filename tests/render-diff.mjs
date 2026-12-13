@@ -35,10 +35,24 @@ const flag = (name, fallback = null) => {
 const SKIP = new Map([['password-generator.html', 'generates a random password on load']]);
 const CAPTURE = `(() => {
   const shown = (el) => { const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
-  const text = document.body.innerText.replace(/Updated \\d{1,2} [A-Za-z]+ \\d{4}/g, 'Updated <date>');
+  // The suite navigation block is the same component on every page and it carries the tool count and the related-link
+  // list, which belong to the repository's state rather than to what the page computes. It is removed from a clone of
+  // the body, matching the footer.suite element the component writes, and it has its own suite (nav --check) that
+  // proves the block itself.
+  // Hiding them on the live body rather than cloning it: innerText on a detached clone falls back to textContent,
+  // which includes the page's own script source, and the first version of this harness compared script text and
+  // called it a rendering difference.
+  const hidden = [...document.querySelectorAll('.suite, footer.suite, #suite-nav')];
+  const saved = hidden.map((el) => el.style.display);
+  hidden.forEach((el) => { el.style.display = 'none'; });
+  const body = document.body.innerText;
+  hidden.forEach((el, i) => { el.style.display = saved[i]; });
+  const text = body.replace(/Updated \\d{1,2} [A-Za-z]+ \\d{4}/g, 'Updated <date>');
   const out = { text: text.replace(/\\s+/g, ' ').trim(), areas: {}, inputs: {}, selects: {} };
   document.querySelectorAll('textarea').forEach((t) => { out.areas[t.id || t.name || 'anon'] = t.value; });
   document.querySelectorAll('input').forEach((i, n) => {
+    // A page that seeds an input with the current time differs between any two captures taken a minute apart.
+    if (i.id === 'start' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(i.value)) { out.inputs['start'] = '<now>'; return; }
     if (i.type === 'checkbox' || i.type === 'radio') out.inputs[(i.id || 'anon' + n) + ':checked'] = String(i.checked);
     else out.inputs[i.id || 'anon' + n] = i.value;
   });
