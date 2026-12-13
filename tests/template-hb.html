@@ -16,6 +16,10 @@ h2{font-size:1.02rem;margin:26px 0 8px;letter-spacing:.01em}
 .sub{color:var(--muted);margin:0 0 18px}
 label{display:block;font-size:16px;color:var(--muted);margin:10px 0 4px}
 .framing{font-size:.92rem;color:var(--muted);margin:0 0 8px;max-width:62ch}
+/* The reader finishes typing at the bottom of the form and the verdict is at the top of the page, so the verdict is
+   restated once where they are, in the form's own type, with the way back to the card. */
+.status{margin:12px 0 0;font-size:.95rem;color:var(--ink)}
+.status a{color:var(--accent)}
 input,select,button{font:inherit;font-size:16px}
 input[type=text],input[type=number],select{width:100%;min-height:46px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
 input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -115,6 +119,7 @@ footer{color:var(--muted);font-size:.85rem;margin-top:28px}
 <div class="row two">
   <div><label for="paid">Deposit or advance already paid</label><input id="paid" type="text" inputmode="decimal" autocomplete="off" placeholder="0"><p class="err" id="err-paid" role="alert"></p></div>
 </div>
+<p class="status" id="formStatus"><a href="#result">The full check is above.</a></p>
 
 
 <h2>The letter to send</h2>
@@ -226,6 +231,8 @@ footer{color:var(--muted);font-size:.85rem;margin-top:28px}
       word.textContent = 'NOT CHECKED YET';
       line.textContent = result.errors[0] || 'Check the figures above.';
       meta.textContent = '';
+      meta.hidden = true;
+      byId('formStatus').innerHTML = '';
       breakdown.innerHTML = '';
       sumcheck.textContent = '';
       state.statement = '';
@@ -240,9 +247,18 @@ footer{color:var(--muted);font-size:.85rem;margin-top:28px}
     word.setAttribute('data-kind', kind);
     word.textContent = result.verdict === 'differs' ? 'DIFFERS' : result.verdict === 'absent' ? 'NO TOTAL STATED' : 'MATCH';
     line.textContent = result.verdictText;
-    meta.textContent = result.printedPaise === null
-      ? 'The charges add to ' + formatMoney(result.netPaise, currency) + ' · no total stated on the bill'
-      : 'The charges add to ' + formatMoney(result.netPaise, currency) + ' · the bill states ' + formatMoney(result.printedPaise, currency) + ' · difference ' + amount(result.differencePaise, currency);
+    // The meta line carries only what the headline does not. The headline already states the computed total in every
+    // state, the bill's figure when there is one, and the difference when they differ - so a meta line built from the
+    // same three figures repeats the card to itself, and "difference 0.00" in the MATCH state is noise dressed as
+    // precision. The line is kept in the DOM and filled only if some fact in it is missing from the headline, which is
+    // the rule rather than a decision per state: today no state leaves it anything to say.
+    var metaFacts = [];
+    if (result.printedPaise !== null) {
+      if (line.textContent.indexOf(formatMoney(result.printedPaise, currency)) < 0) metaFacts.push('the bill states ' + formatMoney(result.printedPaise, currency));
+      if (result.verdict === 'differs' && line.textContent.indexOf(amount(result.differencePaise, currency)) < 0) metaFacts.push('difference ' + amount(result.differencePaise, currency));
+    }
+    meta.textContent = metaFacts.join(' \u00b7 ');
+    meta.hidden = metaFacts.length === 0;
 
     breakdown.innerHTML = '';
     result.lines.forEach(function (item) {
@@ -281,6 +297,22 @@ footer{color:var(--muted);font-size:.85rem;margin-top:28px}
     sumcheck.textContent = components === result.netPaise
       ? 'The lines above add to the amount due, ' + formatMoney(result.netPaise, currency) + '.'
       : 'The lines above come to ' + formatMoney(components, currency) + ', which is not the amount due: this page has a defect and should not be trusted.';
+
+    // The same one line the salary page carries, for the same reason: the last field is far below the card. It states
+    // the verdict and carries whatever qualifier the headline carries - here, that a difference inside one rupee is
+    // the bill's rounding rather than a difference in the charge.
+    var status = byId('formStatus');
+    status.textContent = '';
+    var statusText = result.verdict === 'differs'
+      ? 'The charges are ' + amount(result.differencePaise, currency) + ' away from the ' + formatMoney(result.printedPaise, currency) + ' the bill states.'
+      : result.verdict === 'absent'
+        ? 'The bill states no total, so the arithmetic stands on its own.'
+        : 'The charges add to ' + formatMoney(result.netPaise, currency) + ', the amount the bill states.';
+    status.appendChild(document.createTextNode(statusText + ' '));
+    var back = document.createElement('a');
+    back.href = '#result';
+    back.textContent = 'The full check is above.';
+    status.appendChild(back);
 
     state.statement = result.statement;
     byId('statement').value = result.statement;

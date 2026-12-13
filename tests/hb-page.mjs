@@ -120,7 +120,13 @@ check('the one-rupee tolerance is stated in words', /inside one rupee is the bil
 // 4. No printed total is absent, never a contradiction.
 const absent = await drive('');
 check('an absent printed total reads NO TOTAL STATED', absent.word === 'NO TOTAL STATED', { word: absent.word, line: absent.line });
-check('an absent total is not reported as a difference', /no total stated on the bill/.test(absent.meta), absent.meta);
+// The rule, not the old copy: the meta line carries only what the headline does not, so an absent total must not
+// appear as a difference anywhere in the card's head, and the head must state the computed total exactly once.
+const occurrences = (text, needle) => text.split(needle).length - 1;
+check('an absent total is not reported as a difference', !/difference/i.test(absent.line + ' ' + absent.meta) && !/away from/.test(absent.line), { line: absent.line, meta: absent.meta });
+check('the MATCH card states the computed total once', occurrences(match.line + ' ' + match.meta, '15,151.05') === 1, { line: match.line, meta: match.meta });
+check('the MATCH card carries no difference line', !/difference/i.test(match.meta), match.meta);
+check('the DIFFERS card does not repeat the computed total in its meta line', !/15,151\.05/.test(differs.meta), differs.meta);
 
 // 5. An invalid quantity is refused in its own message and clears the verdict.
 const invalid = await drive('15151.05');
