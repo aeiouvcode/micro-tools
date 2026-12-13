@@ -26,6 +26,25 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);ou
 .line .head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:1rem;color:var(--muted)}
 .line .amt{font-variant-numeric:tabular-nums;color:var(--ink)}
 .line .taxrow{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:1rem;color:var(--muted)}
+/* Reading density at phone width. A labelled field with the label above the value is two line positions, so four
+   fields cost eight, and the charge row measured 371px with eight of them. At 520 and below the label moves beside
+   the value and the fields sit two to a row: the charge on its own full-width line, quantity and rate sharing the
+   next. The full label stays in the DOM and carries the accessible name; a short visible form sits inline beside it,
+   and the description keeps its own label inline because it has the width for it. A placeholder is not a label, so
+   nothing here leans on one. */
+.vis{display:none}
+@media(max-width:520px){
+  .line .head{margin-bottom:6px}
+  .line .row.three{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .line .row.three>div:first-child{grid-column:1/-1}
+  .line .taxrow{margin-top:8px}
+  .fld{display:flex;align-items:center;gap:6px;min-width:0}
+  .fld>label{display:inline;margin:0;flex:0 0 auto;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .fld.short>label{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .fld.short .vis{display:inline;flex:0 0 auto;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .fld input{flex:1 1 auto;min-width:0;width:auto}
+}
+}
 button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer;color:var(--ink)}
 button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 button.ghost{background:transparent}
@@ -433,9 +452,9 @@ function statementText(result, meta = {}) {
     wrap.innerHTML = ''
       + '<div class="head"><span>Charge ' + (index + 1) + '</span><span class="amt" data-role="amount">-</span></div>'
       + '<div class="row three">'
-      + '  <div><label for="desc-' + index + '">Description</label><input id="desc-' + index + '" type="text" autocomplete="off" placeholder="Room, ICU, dressing, package"></div>'
-      + '  <div><label for="qty-' + index + '">Quantity</label><input id="qty-' + index + '" type="text" inputmode="decimal" autocomplete="off" placeholder="days, if a package"></div>'
-      + '  <div><label for="rate-' + index + '">Rate</label><input id="rate-' + index + '" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00"></div>'
+      + '  <div class="fld"><label for="desc-' + index + '">Description</label><input id="desc-' + index + '" type="text" autocomplete="off" placeholder="Room, ICU, dressing, package"></div>'
+      + '  <div class="fld short"><label for="qty-' + index + '">Quantity</label><span class="vis" aria-hidden="true">Qty</span><input id="qty-' + index + '" type="text" inputmode="decimal" autocomplete="off" placeholder="days, if a package"></div>'
+      + '  <div class="fld short"><label for="rate-' + index + '">Rate</label><span class="vis" aria-hidden="true">Rate</span><input id="rate-' + index + '" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00"></div>'
       + '</div>'
       + '<div class="taxrow"><label for="tax-' + index + '" style="margin:0;display:flex;gap:8px;align-items:center;min-height:44px"><input id="tax-' + index + '" type="checkbox"> The bill charges tax on this line</label>'
       + '<button type="button" class="remove" data-remove="' + index + '" aria-label="Remove charge ' + (index + 1) + '">Remove</button></div>';
