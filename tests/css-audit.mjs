@@ -213,10 +213,11 @@ const auditInPage = (planted) => {
         if (!intended) continue;
         if (resolved !== intended) { overridden = { property: name, declares: intended.slice(0, 40), resolves: resolved.slice(0, 40) }; break; }
       }
-      // One property is exempt by name. text-size-adjust does nothing in a desktop browser at any width and exists
-      // only for text autosizing on a real phone, so calling it redundant and inviting someone to delete it would be
-      // the audit recommending the removal of platform-specific code it cannot see the effect of.
-      if (/text-size-adjust/.test(rule.style.cssText || '')) { records.push({ ...record, status: 'platform-only' }); continue; }
+      // text-size-adjust used to be exempt by name here: it does nothing in a desktop browser at any width and exists
+      // only for text autosizing on a real phone, so the audit was told not to recommend its deletion. That exemption
+      // was for a property the snapshot could not see. It reads the whole computed style now, so a rule that sets
+      // text-size-adjust is proved in effect like any other and the exemption has nothing left to exempt; it is gone
+      // rather than left in place looking like a rule that still fires.
 
       // A class that resolves identically to the same element without it is not redundant - it means the element lost
       // the treatment the class was named for. That is how a button that should read as secondary ended up carrying the
@@ -349,7 +350,10 @@ console.log(`css-audit: ${pages.length} pages at 390 and 1280`);
 console.log(`css-audit: ${totalRules} rules in the source, ${totalParsed} parsed by the browser, ${byRule.size} distinct rules`);
 console.log(`css-audit: ${inEffectRows.length} proved in effect, ${totalDropped} dropped by the parser, ${interactionRows.length} behind a pseudo-class and not statically provable`);
 console.log(`css-audit: ${overriddenRows.length} overridden by a later rule (a declaration that never reaches the element), ${restatesRows.length} restating a value the cascade already gives, ${inactiveRows.length} inside a media query that does not match at either width, ${unreachableRows.length} matching nothing in the audited states`);
-console.log(`css-audit: ${platformRows.length} exempt by name (text-size-adjust), ${stateRedundantRows.length} state treatments that change nothing when the state is driven`);
+// A platform-only row is a rule left behind by the exemption that used to be here; it is reported if one ever
+// appears rather than counted in a line that always reads zero.
+if (platformRows.length) console.log(`css-audit: ${platformRows.length} exempt by name, which the audit no longer does`);
+console.log(`css-audit: ${stateRedundantRows.length} state treatments that change nothing when the state is driven`);
 console.log(`css-audit: ${lostRows.length} LOST - a class that resolves identically to the same element without it, so the element has lost the treatment the class names`);
 for (const row of droppedRows.slice(0, 20)) console.log(`  DROPPED ${row.page} @${row.width}: ${row.selector}`);
 for (const row of overriddenRows) console.log(`  OVERRIDDEN ${row.page}: ${row.selector} ${row.decls}${row.overridden ? ' - ' + row.overridden.property + ' declares ' + row.overridden.declares + ', resolves ' + row.overridden.resolves : ''}`);
