@@ -135,7 +135,7 @@ hr{border:0;border-top:1px solid var(--line);margin:26px 0}
 <p class="note" id="storeNote">The figures stay in this tab until it closes or you clear them. They are never sent anywhere.</p>
 <button type="button" class="ghost" id="clearSaved">Clear these figures</button>
 
-<p class="seal" id="anchorLine"><strong>How this was checked.</strong> The arithmetic is checked against an independent second implementation and against cases worked by hand. It is not checked against a published example, because none exists: a recovery for short notice is a contract term, no Act fixes a divisor, and no regulator publishes worked examples of a private contract's notice clause. Treat the figures as arithmetic on the numbers you typed, not as an authority. Checked 16 December 2026.</p>
+<p class="seal" id="anchorLine"><strong>How this was checked.</strong> The arithmetic is checked against an independent second implementation and against cases worked by hand. It is not checked against a published example, because none exists: a recovery for short notice is a contract term, no Act fixes a divisor, and no regulator publishes worked examples of a private contract's notice clause. Treat the figures as arithmetic on the numbers in the form, not as an authority. Checked 16 December 2026.</p>
 
 <h2>What this checks, and what it does not</h2>
 <ul>
@@ -154,7 +154,7 @@ hr{border:0;border-top:1px solid var(--line);margin:26px 0}
 </details>
 
 <hr>
-<p class="note">Every figure above is computed on your device from what you typed. Nothing is sent anywhere.</p>
+<p class="note">Every figure above is computed on your device from the numbers in the form. Nothing is sent anywhere.</p>
 <!-- suite-nav -->
 <footer class="suite">
 <p class="suite-line"><a href="./">Free calculators and tools</a> · 46 tools · Updated 16 December 2026</p>
@@ -356,15 +356,31 @@ function reverseSolve({ salaryPaise, daysShort, divisorDays, letterPaise }) {
   };
 }
 
-/** The sentence the page prints under the figure, and the statement repeats. */
-function directionSentence(result) {
+/**
+ * The sentence the page prints under the figure, and the statement repeats.
+ *
+ * voice is whose figures these are. 'reader' when they typed them; 'example' when they are the page's worked
+ * example. The example cannot use the second person: "so this much is recovered from you" under a header
+ * saying the figures are not the reader's settlement asserts a recovery against someone who has typed
+ * nothing, and a disclaimer above a false sentence does not make the sentence true. The pronoun check is
+ * the same one the first person failed: an example-state payload carries no you, your, my, I or me.
+ */
+function directionSentence(result, voice = 'reader') {
+  const example = voice === 'example';
+  const plural = (n) => (n === 1 ? '' : 's');
   if (result.direction === 'RECOVER') {
-    return `${result.daysRecovered} day${result.daysRecovered === 1 ? '' : 's'} short of the ${result.noticeDays} the contract asks for, so this much is recovered from you.`;
+    return example
+      ? `${result.daysRecovered} day${plural(result.daysRecovered)} short of the ${result.noticeDays} the contract asks for, so that much would be recovered.`
+      : `${result.daysRecovered} day${plural(result.daysRecovered)} short of the ${result.noticeDays} the contract asks for, so this much is recovered from you.`;
   }
   if (result.direction === 'EXCESS') {
-    return `You served ${result.excessDays} day${result.excessDays === 1 ? '' : 's'} more than the ${result.noticeDays} the contract asks for, so there is nothing to recover. This page does not work out what the employer owes you for the excess.`;
+    return example
+      ? `${result.excessDays} day${plural(result.excessDays)} more than the ${result.noticeDays} the contract asks for ${result.excessDays === 1 ? 'was' : 'were'} served, so there is nothing to recover. This page does not work out what the employer owes for the excess.`
+      : `You served ${result.excessDays} day${plural(result.excessDays)} more than the ${result.noticeDays} the contract asks for, so there is nothing to recover. This page does not work out what the employer owes you for the excess.`;
   }
-  return `You served the ${result.noticeDays} days the contract asks for, so there is nothing to recover.`;
+  return example
+    ? `The ${result.noticeDays} day${plural(result.noticeDays)} the contract asks for ${result.noticeDays === 1 ? 'was' : 'were'} served, so there is nothing to recover.`
+    : `You served the ${result.noticeDays} days the contract asks for, so there is nothing to recover.`;
 }</script>
 <script>
 (function () {
@@ -422,7 +438,7 @@ function directionSentence(result) {
     lines.push('Divisor used for the daily rate: ' + result.divisorDays + ' days in the month.');
     lines.push('Salary the recovery is worked out on: ' + formatMoney(result.salaryMonthlyPaise) + ' a month.');
     lines.push('Recovery worked out: ' + formatMoney(result.recoveryPaise) + '.');
-    lines.push(directionSentence(result));
+    lines.push(directionSentence(result, readerOwn ? 'reader' : 'example'));
     if (result.direction === 'RECOVER' && result.comparisonPaise !== null && result.spreadPaise > 0n) {
       lines.push('On a ' + result.comparisonDivisorDays + '-day month the same ' + result.daysRecovered + ' days comes to ' + formatMoney(result.comparisonPaise) + ', a difference of ' + formatMoney(result.spreadPaise) + '.');
     }
@@ -477,11 +493,16 @@ function directionSentence(result) {
     byId('monthsNote').hidden = byId('noticeUnit').value !== 'months';
     // The qualifier is above the figure, not below it: a reader who stops at the number has read an entitlement-shaped
     // figure first, and placement is the whole fix.
+    // The lead says what the figure is worked out on, and it says it in the voice of whoever's figures these
+    // are. "The divisor you typed" over the example is the same defect as "recovered from you" one line down:
+    // it tells the reader they did something they have not done.
     lead.textContent = result.direction === 'RECOVER'
-      ? 'Recovered for the days short, on the notice period and the divisor you typed. Nothing here is owed as of right: notice is a contract term, so this is arithmetic on your clause, not an entitlement:'
+      ? (readerOwn
+        ? 'Recovered for the days short, on the notice period and the divisor you typed. Nothing here is owed as of right: notice is a contract term, so this is arithmetic on your clause, not an entitlement:'
+        : 'Recovered for the days short, on the notice period and the divisor above. Nothing here is owed as of right: notice is a contract term, so this is arithmetic on a clause, not an entitlement:')
       : 'Nothing is recovered:';
     amount.textContent = formatMoney(result.recoveryPaise);
-    which.textContent = directionSentence(result);
+    which.textContent = directionSentence(result, readerOwn ? 'reader' : 'example');
 
     // The other divisor, as an amount. One divisor is an assumption; showing what it is worth is the comparison the
     // critic asked for, and it belongs under the figure rather than in a table of possibilities.
