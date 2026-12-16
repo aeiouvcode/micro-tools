@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="nav" content="Pay, tax and settlements">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notice period recovery: is the deduction on your settlement right?</title>
+<meta name="description" content="Work out the salary in lieu of notice a settlement recovers: the days short, the daily rate on the divisor the letter uses, and whether the direction is a recovery from you or nothing at all. Nothing is uploaded.">
+<link rel="canonical" href="https://aeiouvcode.github.io/micro-tools/notice-period-recovery.html"><link rel="icon" href="favicon.ico">
+<style>
+:root{--paper:#faf7f2;--ink:#22201d;--muted:#6b6459;--line:#ded6c9;--card:#fffdf9;--ok:#1f5a33;--bad:#8d2b2b;--warn:#8a4b12;--accent:#8a3b2a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 ui-serif,Georgia,"Times New Roman",serif}
+main{max-width:720px;margin:0 auto;padding:26px 16px 64px}
+@media(min-width:640px){main{max-width:720px}main p,main li,main ul,.sub,.framing,.note,.hint,.flag,.about p,.about li{max-width:64ch}}
+/* Desktop: fields and answer side by side rather than a 720px column widened. Below 1024 the wrapper is a
+   block, so the order and the phone render are exactly as they were. */
+@media(min-width:1024px){
+  main{max-width:1040px}
+  .desk{display:grid;grid-template-columns:minmax(0,0.84fr) minmax(0,1.16fr);gap:36px;align-items:start}
+  .desk-out{position:sticky;top:20px}
+}
+h1{font-size:1.5rem;line-height:1.2;margin:0 0 6px}
+h2{font-size:1.02rem;margin:26px 0 8px}
+.sub{color:var(--muted);margin:0 0 18px}
+label{display:block;font-size:16px;color:var(--muted);margin:10px 0 4px}
+.framing{font-size:1rem;color:var(--muted);margin:0 0 8px;max-width:62ch}
+input,select,button,textarea{font:inherit;font-size:16px}
+input[type=text],input[type=number],select,textarea{width:100%;min-height:48px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-size:16px}
+textarea{min-height:180px;line-height:1.5}
+input:focus,input:focus-visible,select:focus,select:focus-visible,textarea:focus,textarea:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+::selection{background:rgba(138,59,42,.22);color:var(--ink)}
+input,select,textarea{caret-color:var(--accent)}
+button:disabled{background:var(--line);color:var(--muted);cursor:not-allowed}
+input[aria-invalid="true"],select[aria-invalid="true"]{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad) inset}
+.row{display:grid;gap:10px}
+.row.two{grid-template-columns:1fr 1fr}
+@media(max-width:520px){.row.two{grid-template-columns:1fr}}
+.line{border:1px solid var(--line);border-radius:10px;padding:10px;margin:0 0 8px;background:var(--card)}
+.line .head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:1rem;color:var(--muted)}
+.line .amt{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:650}
+.line.key{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+button{border:0;background:var(--accent);color:#fff;border-radius:10px;padding:9px 15px;min-height:48px;font-weight:650;cursor:pointer}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:8px}
+.verdict{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:14px;margin:14px 0}
+.verdict .big{font-size:34px;line-height:1.1;font-weight:650;font-variant-numeric:tabular-nums;margin:6px 0 8px;color:var(--ink)}
+.verdict .which{color:var(--muted);margin:0}
+.note{font-size:.9rem;color:var(--muted)}
+.flag{color:var(--warn)}
+.bad{color:var(--bad)}
+.good{color:var(--ok)}
+ul{padding-left:1.15em}
+li{margin:0 0 6px}
+details{margin:10px 0 0}
+summary{cursor:pointer;color:var(--accent)}
+hr{border:0;border-top:1px solid var(--line);margin:26px 0}
+.seal{border-top:1px solid var(--line);margin:26px 0 6px;padding-top:12px;color:var(--ink);font-size:16px;line-height:1.5}
+.seal strong{letter-spacing:.01em}
+</style>
+<style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.82rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}.suite-line a{display:inline-flex;align-items:center;min-height:44px}</style>
+</head>
+<body>
+<main>
+<h1>Notice period recovery</h1>
+<p class="sub">Work out the salary in lieu of notice a settlement recovers, on the days and the divisor the letter uses, and see which direction the figure runs. Nothing is uploaded.</p>
+
+<p class="framing" id="framing">This is the check on the figures in the form below. Those figures are this page's worked example, not your settlement.</p>
+
+<div class="desk">
+<div class="desk-in">
+<h2>The settlement</h2>
+<div class="row two">
+  <div>
+    <label for="salary">Salary the recovery is worked out on, per month (₹)</label>
+    <input type="text" id="salary" inputmode="decimal" value="60000" autocomplete="off">
+  </div>
+  <div>
+    <label for="letter">Notice recovery the letter states (₹)</label>
+    <input type="text" id="letter" inputmode="decimal" placeholder="optional" autocomplete="off">
+  </div>
+</div>
+<div class="row two">
+  <div>
+    <label for="notice">Notice the contract asks for</label>
+    <input type="text" id="notice" inputmode="numeric" value="60" autocomplete="off">
+  </div>
+  <div>
+    <label for="noticeUnit">Stated in</label>
+    <select id="noticeUnit">
+      <option value="days" selected>days</option>
+      <option value="months">months</option>
+    </select>
+  </div>
+</div>
+<div class="row two">
+  <div>
+    <label for="served">Notice actually served (days)</label>
+    <input type="text" id="served" inputmode="numeric" value="30" autocomplete="off">
+  </div>
+</div>
+<p class="note" id="monthsNote" hidden>A month is counted here as 30 days, which is a convention and not a rule: a contract that says one month of notice may mean a calendar month, and the days differ in February. The days this page used are printed below.</p>
+<div class="row two">
+  <div>
+    <label for="divisor">Days in the month divisor the letter uses</label>
+    <input type="text" id="divisor" inputmode="numeric" value="30" autocomplete="off">
+  </div>
+</div>
+<p class="note">The notice period and the divisor are the contract's and the letter's numbers, not this page's: type the ones that apply and the statement prints them back. A daily rate is only meaningful against the divisor it was worked out on, which is why it is asked for rather than assumed.</p>
+
+</div>
+<div class="desk-out">
+<div class="verdict" id="verdict" aria-live="polite">
+  <p class="which" id="verdictLead">Fill in the salary, the notice period and the days served to see the figure.</p>
+  <p class="big" id="verdictAmount">-</p>
+  <p class="which" id="verdictWhich"></p>
+</div>
+
+<p class="note" id="spreadLine" hidden></p>
+<p class="note" id="capLine" hidden></p>
+</div>
+</div>
+
+<h2>How the days were counted</h2>
+<div id="days"></div>
+
+<h2>The letter against the arithmetic</h2>
+<p id="letterLine" class="note">-</p>
+<p class="note" id="findingNote" hidden></p>
+<p class="note" id="reverseLine" hidden></p>
+
+<h2>The statement to send</h2>
+<p class="note" id="copyHelp"><strong>Tap the box and its whole text is selected; copy it.</strong> That path works on every phone and browser, whether or not the browser lets a page use the clipboard.</p>
+<label for="statement">Paste this into the email to payroll</label>
+<textarea id="statement" readonly></textarea>
+<p><button type="button" id="copy">Copy it for me</button> <span class="note" id="copyMsg" role="status"></span></p>
+<p class="note" id="storeNote">The figures stay in this tab until it closes or you clear them. They are never sent anywhere.</p>
+<button type="button" class="ghost" id="clearSaved">Clear these figures</button>
+
+<p class="seal" id="anchorLine"><strong>How this was checked.</strong> The arithmetic is checked against an independent second implementation and against cases worked by hand. It is not checked against a published example, because none exists: a recovery for short notice is a contract term, no Act fixes a divisor, and no regulator publishes worked examples of a private contract's notice clause. Treat the figures as arithmetic on the numbers you typed, not as an authority. Checked 16 December 2026.</p>
+
+<h2>What this checks, and what it does not</h2>
+<ul>
+  <li>It works out the days short or in excess from the notice period and the days served, and the recovery as a daily rate on the divisor you type, with one rounding at the end.</li>
+  <li>It states the direction in words: recovered from you, nothing to recover, or more notice served than the contract asks for. It never shows a negative recovery, because a negative number invites the reader to subtract it twice.</li>
+  <li>Where you served more notice than the contract asks for, it says there is nothing to recover and that it does not work out what the employer owes you for the excess. That is a different question and this page does not answer it.</li>
+  <li><strong>The figure depends entirely on what your contract says.</strong> Notice is a contract term, not a statutory one: no Act fixes the notice period or the divisor, so nothing here is owed as of right. The page does the arithmetic on the clause you type; whether that clause binds you, and whether the employer may recover at all, is a question for the contract and, if it comes to it, for someone qualified to read it.</li>
+  <li>It does not decide whether the notice period is enforceable, whether it was waived, or whether garden leave counts as served. Those are the contract's question and yours.</li>
+  <li>It does not decide the divisor or what counts as salary for this purpose beyond what you type.</li>
+  <li>It does not compute leave encashment, gratuity or tax, and it does not read the settlement letter.</li>
+</ul>
+
+<details>
+  <summary>Why the divisor changes the answer</summary>
+  <p class="note">The same salary and the same days short give a different recovery on a 30-day month and a 26-day one, because the daily rate is the salary divided by the divisor. The difference is not small: 30 days short on 60,000 a month is 60,000 on a 30-day divisor and 69,230.77 on a 26-day one. That is why the divisor is asked for and printed rather than assumed.</p>
+</details>
+
+<hr>
+<p class="note">Every figure above is computed on your device from what you typed. Nothing is sent anywhere.</p>
+<!-- suite-nav -->
+<footer class="suite">
+<p class="suite-line"><a href="./">Free calculators and tools</a> · 41 tools · Updated 16 December 2026</p>
+</footer>
+<!-- /suite-nav -->
+</main>
+<script>// The one money formatter. Indian grouping is the last three digits, then pairs to the left of them; western
+// grouping is threes the whole way. Fourteen pages printed money through a copy of this rule and one copy had lost
+// the last-three step, so 100 printed as 1,00 on a live page. This file is where the rule lives; each builder inlines
+// it into the page it writes, so a page still ships one copy of one function without a second request.
+// tests/money-format.mjs asserts the rendered string at every boundary from 99 upward.
+
+/** Format integer paise as money, grouping rupees the Indian way unless the currency says otherwise. */
+function formatMoney(paise, currency = '₹') {
+  const negative = paise < 0n;
+  const magnitude = negative ? -paise : paise;
+  const whole = (magnitude / 100n).toString();
+  const fraction = (magnitude % 100n).toString().padStart(2, '0');
+  const grouped = currency === '₹'
+    ? (whole.length > 3 ? whole.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + whole.slice(-3) : whole)
+    : whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return `${negative ? '−' : ''}${currency}${grouped}.${fraction}`;
+}
+
+/** The same figure without its sign, for a difference that is stated in words as above or below. */
+var amount = (paise, currency = '₹') => formatMoney(paise < 0n ? -paise : paise, currency);
+
+/**
+ * The unit is in the name, deliberately. A consolidation that hands a figure to a formatter has one way to be wrong
+ * that no arithmetic check catches: passing rupees where paise were expected, or the reverse, which renders a figure a
+ * hundred times out with no error anywhere. So there is no bare entry: a caller picks the one that names the unit it
+ * holds, and a reader of the call site can see which. This takes rupees as a number or a string, rounds half away from
+ * zero to the paisa, and hands paise to the one formatter.
+ */
+function formatRupees(rupees, currency = '₹') {
+  const value = typeof rupees === 'string' ? Number(rupees.replace(/[\s,]/g, '')) : Number(rupees);
+  if (!Number.isFinite(value)) throw new Error('formatRupees: a rupee figure must be a finite number');
+  const paise = BigInt(Math.round(Math.abs(value) * 100)) * (value < 0 ? -1n : 1n);
+  return formatMoney(paise, currency);
+}
+
+// The arithmetic of a notice period recovery on a full and final settlement.
+//
+// A contract asks for so many days of notice, the reader served some of them, and the settlement recovers salary for
+// the difference. This module does that arithmetic in integer paise and nothing else. The notice period and the
+// divisor are typed by the reader and printed back, never derived here: a statutory figure computed from our own
+// constant would agree with itself and check nothing.
+//
+// The direction is a word, not a sign. A recovery of zero and a service in excess both mean the reader owes nothing,
+// and they are not the same fact, so the result says which one happened and the page never shows a negative recovery.
+
+/** Rupees (a number, or a string as typed) to integer paise, half away from zero. */
+function toPaise(value) {
+  if (value === null || value === undefined || String(value).trim() === '') return null;
+  const cleaned = String(value).replace(/[\s,]/g, '').replace(/^[₹$€£]/, '');
+  if (!/^-?\d*(?:\.\d*)?$/.test(cleaned) || cleaned === '' || cleaned === '-' || cleaned === '.') return null;
+  const negative = cleaned.startsWith('-');
+  const [whole, fraction = ''] = (negative ? cleaned.slice(1) : cleaned).split('.');
+  if (fraction.length > 2) return null;
+  const minor = BigInt(whole || '0') * 100n + BigInt((fraction + '00').slice(0, 2));
+  return negative ? -minor : minor;
+}
+
+/** A whole number of days as typed, 0 to 366. */
+function toDays(value) {
+  if (value === null || value === undefined || String(value).trim() === '') return null;
+  const cleaned = String(value).trim();
+  if (!/^\d{1,3}$/.test(cleaned)) return null;
+  const n = Number(cleaned);
+  if (n < 0 || n > 366) return null;
+  return n;
+}
+
+var DIRECTIONS = {
+  RECOVER: 'recovered from you',
+  NOTHING: 'nothing to recover',
+  EXCESS: 'you served more notice than the contract asks for',
+};
+
+/**
+ * The recovery.
+ *
+ * salaryMonthlyPaise: the salary the recovery is worked out on, as typed.
+ * noticeDays: the notice period the contract asks for.
+ * servedDays: the notice actually served.
+ * divisorDays: the days in the month divisor the employer uses.
+ * letterPaise: what the letter recovers, or null when the reader did not type one.
+ */
+function noticeRecovery({
+  salaryMonthlyPaise,
+  noticeDays,
+  servedDays,
+  divisorDays,
+  letterPaise = null,
+  comparisonDivisorDays = 30,
+}) {
+  if (salaryMonthlyPaise === null || salaryMonthlyPaise === undefined) return null;
+  if (noticeDays === null || noticeDays === undefined) return null;
+  if (servedDays === null || servedDays === undefined) return null;
+  if (divisorDays === null || divisorDays === undefined) return null;
+
+  const notice = Number(noticeDays);
+  const served = Number(servedDays);
+  const divisor = BigInt(divisorDays);
+  if (divisor === 0n) return null;
+
+  const shortfallDays = notice - served;
+  const excessDays = shortfallDays < 0 ? -shortfallDays : 0;
+
+  // The recovery is for the days short, and it can never exceed the value of the whole notice period.
+  const daysRecovered = shortfallDays > 0 ? shortfallDays : 0;
+  const cappedDays = daysRecovered > notice ? notice : daysRecovered;
+
+  const salary = BigInt(salaryMonthlyPaise);
+  // salary ÷ divisor × days, with one rounding at the end: salary × days ÷ divisor, half away from zero.
+  const numerator = salary * BigInt(cappedDays);
+  const recoveryPaise = (2n * numerator + divisor) / (2n * divisor);
+
+  let direction;
+  if (recoveryPaise > 0n) direction = 'RECOVER';
+  else if (excessDays > 0) direction = 'EXCESS';
+  else direction = 'NOTHING';
+
+  // The same days on the other divisor. 30 is not a rule: it is the divisor payroll most often uses, and the page says
+  // so. Printing both is the point - one divisor is an assumption, and the reader should see what the assumption is
+  // worth in rupees before deciding which one their employer applied.
+  const otherDivisor = BigInt(comparisonDivisorDays);
+  const comparisonPaise = otherDivisor === 0n ? null : (2n * (salary * BigInt(cappedDays)) + otherDivisor) / (2n * otherDivisor);
+  const spreadPaise = comparisonPaise === null ? null : (recoveryPaise > comparisonPaise ? recoveryPaise - comparisonPaise : comparisonPaise - recoveryPaise);
+  const higherAt = comparisonPaise === null ? null : (recoveryPaise === comparisonPaise ? 'EITHER' : (recoveryPaise > comparisonPaise ? 'READER' : 'COMPARISON'));
+
+  const letter = letterPaise === null || letterPaise === undefined ? null : BigInt(letterPaise);
+  let verdict = 'UNVERIFIED';
+  let differencePaise = null;
+  if (letter !== null) {
+    differencePaise = recoveryPaise - letter;
+    verdict = differencePaise === 0n ? 'MATCH' : 'DIFFERS';
+  }
+
+  return {
+    noticeDays: notice,
+    servedDays: served,
+    divisorDays: divisor,
+    shortfallDays,
+    excessDays,
+    daysRecovered: cappedDays,
+    capped: daysRecovered > notice,
+    salaryMonthlyPaise: salary,
+    recoveryPaise,
+    direction,
+    directionWords: DIRECTIONS[direction],
+    letterPaise: letter,
+    differencePaise,
+    verdict,
+    comparisonDivisorDays: otherDivisor,
+    comparisonPaise,
+    spreadPaise,
+    higherAt,
+    reverse: letter === null ? null : reverseSolve({ salaryPaise: salary, daysShort: cappedDays, divisorDays: divisor, letterPaise: letter }),
+  };
+}
+
+/**
+ * Which assumption would have produced the letter's figure.
+ *
+ * One equation with two unknowns has a family of answers, so this does not claim to recover what the employer did. It
+ * answers two narrower questions and says which of them lands on a whole number at the reader's own figures: with the
+ * day count fixed, what divisor reproduces the letter (salary x days / letter); and with the divisor fixed, what day
+ * count reproduces it (letter x divisor / salary). When neither is a whole number, nothing the page can say about the
+ * employer's method is supported, and it says that instead.
+ */
+function reverseSolve({ salaryPaise, daysShort, divisorDays, letterPaise }) {
+  const salary = BigInt(salaryPaise);
+  const letter = BigInt(letterPaise);
+  const divisor = BigInt(divisorDays);
+  const days = BigInt(daysShort);
+  if (letter <= 0n || salary <= 0n || days <= 0n) return null;
+
+  // Divisor implied by the letter, with the day count held: salary x days / letter.
+  const divisorNumerator = salary * days;
+  const impliedDivisorHundredths = (200n * divisorNumerator + letter) / (2n * letter);
+  const impliedDivisorExact = impliedDivisorHundredths % 100n === 0n;
+
+  // Days implied by the letter, with the divisor held: letter x divisor / salary.
+  const daysNumerator = letter * divisor;
+  const impliedDaysHundredths = (200n * daysNumerator + salary) / (2n * salary);
+  const impliedDaysExact = impliedDaysHundredths % 100n === 0n;
+
+  // Whole numbers, because a divisor of 26.4 days in a month is not a convention anyone uses: the useful answer is
+  // "the letter implies a 26-day month" or "it implies 30 days at a 26-day month, which is not a whole number of days".
+  const whole = (hundredths) => hundredths % 100n === 0n;
+  return {
+    impliedDivisorHundredths,
+    impliedDivisorWhole: whole(impliedDivisorHundredths),
+    impliedDivisorExact,
+    impliedDaysHundredths,
+    impliedDaysWhole: whole(impliedDaysHundredths),
+    impliedDaysExact,
+  };
+}
+
+/** The sentence the page prints under the figure, and the statement repeats. */
+function directionSentence(result) {
+  if (result.direction === 'RECOVER') {
+    return `${result.daysRecovered} day${result.daysRecovered === 1 ? '' : 's'} short of the ${result.noticeDays} the contract asks for, so this much is recovered from you.`;
+  }
+  if (result.direction === 'EXCESS') {
+    return `You served ${result.excessDays} day${result.excessDays === 1 ? '' : 's'} more than the ${result.noticeDays} the contract asks for, so there is nothing to recover. This page does not work out what the employer owes you for the excess.`;
+  }
+  return `You served the ${result.noticeDays} days the contract asks for, so there is nothing to recover.`;
+}</script>
+<script>
+(function () {
+  'use strict';
+  var byId = function (id) { return document.getElementById(id); };
+  var STORE = 'notice-period-recovery.form.v1';
+  var FIELDS = ['salary', 'letter', 'notice', 'noticeUnit', 'served', 'divisor'];
+  var DEFAULTS = { salary: '60000', letter: '', notice: '60', noticeUnit: 'days', served: '30', divisor: '30' };
+  var edited = false;
+
+  function readClaim() {
+    return noticeRecovery({
+      salaryMonthlyPaise: toPaise(byId('salary').value),
+      noticeDays: noticeInDays(),
+      servedDays: toDays(byId('served').value),
+      divisorDays: toDays(byId('divisor').value),
+      letterPaise: byId('letter').value.trim() === '' ? null : toPaise(byId('letter').value),
+      // Months convert at 30 days. That is a convention, not a rule, and the page says so where the control is.
+      comparisonDivisorDays: 30
+    });
+  }
+
+  // The notice as typed, in days. Months are converted at 30, and the page shows the conversion rather than hiding it.
+  function noticeInDays() {
+    var raw = byId('notice').value.trim();
+    var unit = byId('noticeUnit').value;
+    if (unit === 'months') {
+      if (!/^\d{1,2}(\.\d)?$/.test(raw)) return null;
+      var months = Number(raw);
+      if (months <= 0 || months > 12) return null;
+      return Math.round(months * 30);
+    }
+    return toDays(raw);
+  }
+
+  function statementText(result) {
+    var lines = [];
+    lines.push('Salary in lieu of notice on my settlement, computed from the figures on the letter.');
+    lines.push('');
+    lines.push('Notice the contract asks for: ' + result.noticeDays + ' days.');
+    lines.push('Notice served: ' + result.servedDays + ' days.');
+    lines.push('Days short: ' + result.shortfallDays + (result.excessDays ? ' (in excess by ' + result.excessDays + ')' : '') + '.');
+    lines.push('Divisor used for the daily rate: ' + result.divisorDays + ' days in the month.');
+    lines.push('Salary the recovery is worked out on: ' + formatMoney(result.salaryMonthlyPaise) + ' a month.');
+    lines.push('Recovery worked out: ' + formatMoney(result.recoveryPaise) + '.');
+    lines.push(directionSentence(result));
+    if (result.direction === 'RECOVER' && result.comparisonPaise !== null && result.spreadPaise > 0n) {
+      lines.push('On a ' + result.comparisonDivisorDays + '-day month the same ' + result.daysRecovered + ' days comes to ' + formatMoney(result.comparisonPaise) + ', a difference of ' + formatMoney(result.spreadPaise) + '.');
+    }
+    lines.push('The recovery cannot exceed the salary for the whole notice period, ' + formatMoney((2n * result.salaryMonthlyPaise * BigInt(result.noticeDays) + result.divisorDays) / (2n * result.divisorDays)) + ' for ' + result.noticeDays + ' days.');
+    lines.push('');
+    if (result.verdict === 'UNVERIFIED') {
+      lines.push('The letter states no recovery figure, so there is nothing to compare with.');
+    } else if (result.verdict === 'MATCH') {
+      lines.push('The letter recovers ' + formatMoney(result.letterPaise) + ', which matches this figure.');
+    } else {
+      lines.push('The letter recovers ' + formatMoney(result.letterPaise) + ', which is ' + formatMoney(result.differencePaise < 0n ? -result.differencePaise : result.differencePaise) + (result.differencePaise > 0n ? ' less than' : ' more than') + ' this figure.');
+      if (result.reverse && result.reverse.impliedDivisorWhole) {
+        lines.push('Your figure is what a ' + (Number(result.reverse.impliedDivisorHundredths) / 100) + '-day month gives for the days I counted.');
+      } else if (result.reverse && result.reverse.impliedDaysWhole) {
+        lines.push('Your figure is what ' + (Number(result.reverse.impliedDaysHundredths) / 100) + ' days at a ' + result.divisorDays + '-day month gives.');
+      }
+      lines.push('Could you confirm the notice period, the days served and the divisor the daily rate was worked out on?');
+    }
+    lines.push('');
+    lines.push('Every figure above is arithmetic on the figures I typed; the notice period and the divisor are printed above.');
+    return lines.join('\n');
+  }
+
+  function render() {
+    var result = readClaim();
+    var lead = byId('verdictLead');
+    var amount = byId('verdictAmount');
+    var which = byId('verdictWhich');
+    var letterLine = byId('letterLine');
+    var daysHost = byId('days');
+    var statement = byId('statement');
+
+    if (!result) {
+      lead.textContent = 'Fill in the salary, the notice period and the days served to see the figure.';
+      amount.textContent = '-';
+      which.textContent = '';
+      daysHost.innerHTML = '';
+      letterLine.textContent = '-';
+      letterLine.className = 'note';
+      byId('findingNote').hidden = true;
+      statement.value = '';
+      statement.style.height = '';
+      return;
+    }
+
+    byId('monthsNote').hidden = byId('noticeUnit').value !== 'months';
+    // The qualifier is above the figure, not below it: a reader who stops at the number has read an entitlement-shaped
+    // figure first, and placement is the whole fix.
+    lead.textContent = result.direction === 'RECOVER'
+      ? 'Recovered for the days short, on the notice period and the divisor you typed. Nothing here is owed as of right: notice is a contract term, so this is arithmetic on your clause, not an entitlement:'
+      : 'Nothing is recovered:';
+    amount.textContent = formatMoney(result.recoveryPaise);
+    which.textContent = directionSentence(result);
+
+    // The other divisor, as an amount. One divisor is an assumption; showing what it is worth is the comparison the
+    // critic asked for, and it belongs under the figure rather than in a table of possibilities.
+    var spreadLine = byId('spreadLine');
+    if (result.direction === 'RECOVER' && result.comparisonPaise !== null && result.spreadPaise > 0n) {
+      spreadLine.hidden = false;
+      spreadLine.textContent = 'On a ' + result.comparisonDivisorDays + '-day month the same ' + result.daysRecovered + ' day'
+        + (result.daysRecovered === 1 ? '' : 's') + ' comes to ' + formatMoney(result.comparisonPaise) + '. The difference is '
+        + formatMoney(result.spreadPaise) + ', and the ' + (result.higherAt === 'READER' ? result.divisorDays : result.comparisonDivisorDays)
+        + '-day figure is the higher one. Thirty is not a rule; it is the divisor payroll most often uses.';
+    } else {
+      spreadLine.hidden = true;
+      spreadLine.textContent = '';
+    }
+
+    // The ceiling, stated before the reader needs to test it.
+    var capLine = byId('capLine');
+    if (result.direction === 'RECOVER') {
+      capLine.hidden = false;
+      capLine.textContent = 'The recovery cannot exceed the salary for the whole notice period, which on these figures is '
+        + formatMoney((2n * result.salaryMonthlyPaise * BigInt(result.noticeDays) + result.divisorDays) / (2n * result.divisorDays))
+        + ' for ' + result.noticeDays + ' days.';
+    } else {
+      capLine.hidden = true;
+      capLine.textContent = '';
+    }
+
+    daysHost.innerHTML = '';
+    [
+      ['Notice the contract asks for', result.noticeDays + ' days'],
+      ['Notice served', result.servedDays + ' days'],
+      ['Days short', String(result.shortfallDays)],
+      ['Divisor for the daily rate', result.divisorDays + ' days in the month'],
+      ['Daily rate', formatMoney((2n * result.salaryMonthlyPaise + result.divisorDays) / (2n * result.divisorDays))]
+    ].forEach(function (pair) {
+      var box = document.createElement('div');
+      box.className = 'line' + (pair[0] === 'Days short' ? ' key' : '');
+      var head = document.createElement('div');
+      head.className = 'head';
+      var name = document.createElement('span');
+      name.textContent = pair[0];
+      var amt = document.createElement('span');
+      amt.className = 'amt';
+      amt.textContent = pair[1];
+      head.appendChild(name);
+      head.appendChild(amt);
+      box.appendChild(head);
+      daysHost.appendChild(box);
+    });
+
+    if (result.verdict === 'UNVERIFIED') {
+      letterLine.className = 'note flag';
+      byId('findingNote').hidden = true;
+      letterLine.textContent = 'The letter states no recovery figure, so there is nothing to compare with. That is not agreement.';
+    } else if (result.verdict === 'MATCH') {
+      letterLine.className = 'note good';
+      byId('findingNote').hidden = true;
+      letterLine.textContent = 'The letter recovers ' + formatMoney(result.letterPaise) + '. That matches the arithmetic.';
+    } else {
+      letterLine.className = 'note bad';
+      // The finding is set in the comparison colour; the sentence that says it is not an error is not, because a
+      // reassurance coloured like an alarm is read as an alarm before the words are read.
+      letterLine.textContent = 'The letter recovers ' + formatMoney(result.letterPaise) + ', which is ' + formatMoney(result.differencePaise < 0n ? -result.differencePaise : result.differencePaise) + (result.differencePaise > 0n ? ' less than' : ' more than') + ' the arithmetic.';
+      byId('findingNote').hidden = false;
+      byId('findingNote').textContent = 'The difference is the finding, not an error in either figure: one of them rests on a different divisor, a different day count or a different salary. The paragraph below works out which.';
+    }
+
+    var reverseLine = byId('reverseLine');
+    if (result.verdict === 'UNVERIFIED' || !result.reverse) {
+      reverseLine.hidden = true;
+      reverseLine.textContent = '';
+    } else if (result.verdict === 'MATCH') {
+      reverseLine.hidden = false;
+      reverseLine.textContent = 'The letter is right on the figures you typed: ' + result.daysRecovered + ' day'
+        + (result.daysRecovered === 1 ? '' : 's') + ' at ' + result.divisorDays + ' days in the month gives '
+        + formatMoney(result.recoveryPaise) + ' to the paisa.';
+    } else {
+      // One equation with two unknowns has a family, so the page names which of the two solves lands on a whole number
+      // and never claims to know what the employer did.
+      var parts = [];
+      if (result.reverse.impliedDivisorWhole) {
+        parts.push('a ' + (Number(result.reverse.impliedDivisorHundredths) / 100) + '-day month, if the ' + result.daysRecovered + ' days are right');
+      }
+      if (result.reverse.impliedDaysWhole) {
+        parts.push((Number(result.reverse.impliedDaysHundredths) / 100) + ' days at a ' + result.divisorDays + '-day month, if the divisor is right');
+      }
+      reverseLine.hidden = false;
+      reverseLine.textContent = parts.length
+        ? 'The letter\'s figure is what you get from ' + parts.join(', or from ') + '. More than one pair of assumptions can produce the same figure, so this is one pair that fits it, not proof of what your employer did. Ask which of the two they applied.'
+        : 'The letter\'s figure is not a whole number of days or a whole-day month on the figures you typed: it implies '
+          + (Number(result.reverse.impliedDivisorHundredths) / 100) + ' days in the month, or '
+          + (Number(result.reverse.impliedDaysHundredths) / 100) + ' days at a ' + result.divisorDays + '-day month. Either the salary, the days or the divisor in the letter differs from what you typed.';
+    }
+
+    statement.value = statementText(result);
+    statement.style.height = 'auto';
+    statement.style.height = (statement.scrollHeight + 4) + 'px';
+    save();
+  }
+
+  function save() {
+    if (!edited) return;
+    var figures = {};
+    FIELDS.forEach(function (id) { figures[id] = byId(id).value; });
+    try { sessionStorage.setItem(STORE, JSON.stringify(figures)); } catch (error) { /* a blocked store must not break the page */ }
+  }
+
+  function restore() {
+    var saved = null;
+    try { saved = JSON.parse(sessionStorage.getItem(STORE) || 'null'); } catch (error) { saved = null; }
+    if (!saved) return false;
+    var any = false;
+    FIELDS.forEach(function (id) {
+      if (typeof saved[id] === 'string') { byId(id).value = saved[id]; any = true; }
+    });
+    if (!any) return false;
+    edited = true;
+    byId('framing').textContent = 'This is the check on the figures in the form below.';
+    return true;
+  }
+
+  FIELDS.forEach(function (id) {
+    byId(id).addEventListener('input', function () { edited = true; render(); });
+    byId(id).addEventListener('change', function () { edited = true; render(); });
+  });
+
+  byId('clearSaved').addEventListener('click', function () {
+    try { sessionStorage.removeItem(STORE); } catch (error) { /* nothing to clear */ }
+    edited = false;
+    FIELDS.forEach(function (id) { byId(id).value = DEFAULTS[id]; });
+    byId('framing').textContent = "This is the check on the figures in the form below. Those figures are this page's worked example, not your settlement.";
+    render();
+  });
+
+  byId('copy').addEventListener('click', function () {
+    var box = byId('statement');
+    var msg = byId('copyMsg');
+    var done = function () { msg.textContent = 'Copied.'; };
+    var failed = function () { msg.textContent = 'Selected the text - copy it now.'; };
+    box.focus();
+    box.select();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(box.value).then(done, function () {
+        try { document.execCommand('copy') ? done() : failed(); } catch (e) { failed(); }
+      });
+    } else {
+      try { document.execCommand('copy') ? done() : failed(); } catch (e) { failed(); }
+    }
+  });
+
+  restore();
+  render();
+})();
+</script>
+</body>
+</html>
