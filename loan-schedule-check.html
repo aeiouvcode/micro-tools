@@ -69,6 +69,7 @@ tfoot small{font-weight:400}
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:14px 18px;min-height:48px;cursor:pointer;width:100%}
 button.ghost{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+.ghost:disabled{opacity:1;background:#efe9e0;color:#4a4238;border-color:#c9bfb0;cursor:not-allowed}
 textarea{width:100%;min-height:280px;padding:12px;border:1px solid var(--line);border-radius:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:16px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto;background:#fff}
 .addrow{display:grid;grid-template-columns:1fr 108px 44px;gap:8px;margin:0 0 8px}
 .addrow input{min-height:44px}
@@ -181,6 +182,7 @@ footer a{color:var(--accent)}
 <script>
 (function(){
   'use strict';
+  var readerOwn = false;  // set by the reader's first input, by a restore, cleared only by Clear these figures
   function byId(id){ return document.getElementById(id); }
   function num(text){ var t = String(text == null ? '' : text).replace(/[^0-9.\\-]/g, ''); return t === '' || t === '-' ? NaN : Number(t); }
   // A negative zero formats as "-0.00", which reads as a charge that is not there. Anything smaller than
@@ -230,24 +232,6 @@ footer a{color:var(--accent)}
     return null;
   }
 
-
-  // The values the page ships with, read once after its own seeding and before any restored figures. Comparing
-  // against these is what tells the page whether it is still showing its worked example or the reader's figures.
-  var EXAMPLE_VALUES = null;
-  function snapshotFields() {
-    var values = {};
-    var fields = document.querySelectorAll('input, select');
-    for (var i = 0; i < fields.length; i++) values[fields[i].id] = fields[i].value;
-    return values;
-  }
-  function inExampleMode() {
-    if (!EXAMPLE_VALUES) return true;
-    for (var id in EXAMPLE_VALUES) {
-      var el = document.getElementById(id);
-      if (el && el.value !== EXAMPLE_VALUES[id]) return false;
-    }
-    return true;
-  }
 
 
   function paint(){
@@ -329,7 +313,6 @@ footer a{color:var(--accent)}
     var lineHeight = parseFloat(getComputedStyle(figEl).lineHeight) || 38;
     if (figEl.getBoundingClientRect().height > lineHeight * 1.5) figEl.classList.add('shrink');
     byId('figlabel').textContent = 'Interest over the whole term, ' + v.months + ' months';
-    byId('copy').textContent = inExampleMode() ? 'Copy the example' : 'Copy it for me';
     headline.textContent = line; meta.textContent = note;
 
     var line = function(rows){ return rows.map(function(row){ return '<tr><td>' + row[0] + '</td><td class="amt">' + row[1] + '</td></tr>'; }).join(''); };
@@ -349,20 +332,34 @@ footer a{color:var(--accent)}
       ? 'Difference: ' + inr(difference) + (Math.abs(difference) <= allowance ? ', inside the ' + inr(allowance) + ' rounding can account for' : (difference > 0 ? ', the schedule states more' : ', the schedule states less'))
       : 'No figure from the schedule to compare yet.';
 
-    message.value = kind === 'differs'
-      ? (inExampleMode() ? 'This is the page’s worked example, not my loan.\n\n' : '') + 'Hello,\n\nI have the repayment schedule for my loan of ' + inr(v.principal) + ' at ' + v.rate + '% over ' + v.months + ' months, with an EMI of ' + inr(v.emi) + '. The schedule states ' + inr(v.stated) + ' of interest for year ' + v.year + ', which is ' + inr(Math.abs(difference)) + ' ' + (difference > 0 ? 'more' : 'less') + ' than the ' + inr(computed) + ' the same EMI and rate give on a reducing balance.\n\nCould you confirm which figure is right, and send a corrected schedule if it is the one on the schedule?\n\nThank you.'
-      : '';
+    // The example speaks in the third person: a first-person letter about a loan the reader has not entered is
+    // false however it is disclaimed, and the recipient of that paste reads a contradiction.
+    message.value = kind !== 'differs'
+      ? ''
+      : (readerOwn ? '' : 'A worked example, not your loan.\n\n') + (readerOwn
+        ? 'Hello,\n\nI have the repayment schedule for my loan of ' + inr(v.principal) + ' at ' + v.rate + '% over ' + v.months + ' months, with an EMI of ' + inr(v.emi) + '. The schedule states ' + inr(v.stated) + ' of interest for year ' + v.year + ', which is ' + inr(Math.abs(difference)) + ' ' + (difference > 0 ? 'more' : 'less') + ' than the ' + inr(computed) + ' the same EMI and rate give on a reducing balance.\n\nCould you confirm which figure is right, and send a corrected schedule if it is the one on the schedule?\n\nThank you.'
+        : 'A repayment schedule of ' + inr(v.principal) + ' at ' + v.rate + '% over ' + v.months + ' months, with an EMI of ' + inr(v.emi) + ', states ' + inr(v.stated) + ' of interest for year ' + v.year + ', which is ' + inr(Math.abs(difference)) + ' ' + (difference > 0 ? 'more' : 'less') + ' than the ' + inr(computed) + ' the same EMI and rate give on a reducing balance. A letter to the lender would ask which figure is right, and for a corrected schedule if it is the one on the schedule.');
+    // After the letter is written, not before: the label describes what is actually in the box, and reading
+    // message.value before it is assigned reports the previous state.
+    var copyBtn = byId('copy');
+    copyBtn.disabled = !message.value;
+    copyBtn.textContent = !message.value ? 'Nothing to copy yet' : (readerOwn ? 'Copy it for me' : 'Copy the example');
+    byId('copyMsg').textContent = '';
   }
 
   ['principal','rate','months','emi','year','stated'].forEach(function(id){
     var el = byId(id);
-    if (el) { el.addEventListener('input', paint); el.addEventListener('change', paint); }
+    if (el) {
+      var mark = function () { readerOwn = true; paint(); };
+      el.addEventListener('input', mark);
+      el.addEventListener('change', mark);
+    }
   });
 
   byId('copy').addEventListener('click', function(){
     var text = byId('message').value, out = byId('copyMsg');
     if (!text) { out.textContent = 'There is nothing to copy until the figures disagree.'; return; }
-    var done = function(){ out.textContent = inExampleMode() ? 'Copied the example. Type your own loan and it will copy yours.' : 'Copied. Paste it into a message to your lender.'; };
+    var done = function(){ out.textContent = readerOwn ? 'Copied. Paste it into a message to your lender.' : 'Copied the example. Type your own loan and it will copy yours.'; };
     var fallback = function(){
       var area = byId('message'); area.removeAttribute('readonly'); area.select();
       var ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
@@ -382,7 +379,6 @@ footer a{color:var(--accent)}
     byId('emi').value = '21854.07';
     byId('year').value = '1';
     byId('stated').value = '213092.39';
-    EXAMPLE_VALUES = snapshotFields();
     paint();
   })();
 })();

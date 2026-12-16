@@ -41,6 +41,8 @@ input[aria-invalid="true"],select[aria-invalid="true"]{border-color:var(--bad);b
 .line.limits{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
 .line .tag{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);font-weight:650}
 button{border:0;background:var(--accent);color:#fff;border-radius:10px;padding:9px 15px;min-height:48px;font-weight:650;cursor:pointer}
+/* A disabled control must still be readable: the browser's default opacity drops its text below the contrast floor. */
+button:disabled{opacity:1;background:#cbb8ae;color:#241c15;cursor:not-allowed}
 button.secondary{background:transparent;color:var(--accent);border:1px solid var(--accent)}
 .verdict{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:14px;margin:14px 0}
 .verdict .big{font-size:34px;line-height:1.1;font-weight:650;font-variant-numeric:tabular-nums;margin:6px 0 8px;color:var(--ink)}
@@ -478,6 +480,11 @@ function limbRows(result) {
   }
 
   function update() {
+    // A copy control that says "Copied." over an empty clipboard is worse than a disabled one: it reports an act
+    // it did not perform. The button is disabled until the page has produced a statement, and it says so.
+    var copyBtn = byId('copy');
+    if (copyBtn) { copyBtn.disabled = !byId('statement').value; copyBtn.textContent = byId('statement').value ? 'Copy it for me' : 'Nothing to copy yet'; }
+
     var result = readClaim();
     var lead = byId('verdictLead');
     var amount = byId('verdictAmount');

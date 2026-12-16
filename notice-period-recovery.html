@@ -374,6 +374,11 @@ function directionSentence(result) {
   var FIELDS = ['salary', 'letter', 'notice', 'noticeUnit', 'served', 'divisor'];
   var DEFAULTS = { salary: '60000', letter: '', notice: '60', noticeUnit: 'days', served: '30', divisor: '30' };
   var edited = false;
+  // Whether the reader has put their own figures in. Set by the first input event, by a load that restored
+  // saved figures, and cleared only by Clear these figures or a load with nothing saved. Value equality was
+  // the wrong test: a reader whose real salary is the page's default got their own figures labelled as the
+  // example, which is the failure direction that matters.
+  var readerOwn = false;
 
   function readClaim() {
     return noticeRecovery({
@@ -401,31 +406,15 @@ function directionSentence(result) {
   }
 
 
-  // The values the page ships with, read once after its own seeding and before any restored figures. Comparing
-  // against these is what tells the page whether it is still showing its worked example or the reader's figures.
-  var EXAMPLE_VALUES = null;
-  function snapshotFields() {
-    var values = {};
-    var fields = document.querySelectorAll('input, select');
-    for (var i = 0; i < fields.length; i++) values[fields[i].id] = fields[i].value;
-    return values;
-  }
-  function inExampleMode() {
-    if (!EXAMPLE_VALUES) return true;
-    for (var id in EXAMPLE_VALUES) {
-      var el = document.getElementById(id);
-      if (el && el.value !== EXAMPLE_VALUES[id]) return false;
-    }
-    return true;
-  }
+
 
 
   function statementText(result) {
     var lines = [];
-    // A statement about a document the reader has not entered yet must not read as theirs. While the fields
-    // still hold the page's own example, the first line says so; the moment one field changes, it goes.
-    if (inExampleMode()) lines.push('This is the page’s worked example, not my settlement.');
-    lines.push('Salary in lieu of notice on my settlement, computed from the figures on the letter.');
+    // The example speaks in the third person, because a first-person sentence about a document the reader
+    // has not entered is false however it is disclaimed. Nothing here says 'my' or 'I typed' until the reader
+    // has typed something.
+    lines.push(readerOwn ? 'Salary in lieu of notice on my settlement, computed from the figures on the letter.' : 'Salary in lieu of notice on a settlement, computed from the figures on a letter. A worked example, not your settlement.');
     lines.push('');
     lines.push('Notice the contract asks for: ' + result.noticeDays + ' days.');
     lines.push('Notice served: ' + result.servedDays + ' days.');
@@ -453,12 +442,17 @@ function directionSentence(result) {
       lines.push('Could you confirm the notice period, the days served and the divisor the daily rate was worked out on?');
     }
     lines.push('');
-    lines.push('Every figure above is arithmetic on the figures I typed; the notice period and the divisor are printed above.');
+    lines.push(readerOwn ? 'Every figure above is arithmetic on the figures I typed; the notice period and the divisor are printed above.' : 'Every figure above is arithmetic on the example’s figures; the notice period and the divisor are printed above.');
     return lines.join('\n');
   }
 
   function render() {
-    if (document.getElementById('copy')) byId('copy').textContent = inExampleMode() ? 'Copy the example' : 'Copy it for me';
+    // One state, one place. The label, the framing line and the confirmation all read readerOwn here, so
+    // they cannot disagree on screen the way they did when the label was set on input, the framing at load
+    // and the confirmation on click.
+    byId('framing').textContent = readerOwn ? 'This is the check on the figures in the form below. Your own figures, once you type them, replace the example.' : 'This is the check on the figures in the form below. Those figures are this page’s worked example, not your settlement.';
+    byId('copy').textContent = readerOwn ? 'Copy it for me' : 'Copy the example';
+    byId('copyMsg').textContent = '';
     var result = readClaim();
     var lead = byId('verdictLead');
     var amount = byId('verdictAmount');
@@ -605,27 +599,27 @@ function directionSentence(result) {
     });
     if (!any) return false;
     edited = true;
-    byId('framing').textContent = 'This is the check on the figures in the form below.';
+    readerOwn = true;
     return true;
   }
 
   FIELDS.forEach(function (id) {
-    byId(id).addEventListener('input', function () { edited = true; render(); });
-    byId(id).addEventListener('change', function () { edited = true; render(); });
+    byId(id).addEventListener('input', function () { edited = true; readerOwn = true; render(); });
+    byId(id).addEventListener('change', function () { edited = true; readerOwn = true; render(); });
   });
 
   byId('clearSaved').addEventListener('click', function () {
     try { sessionStorage.removeItem(STORE); } catch (error) { /* nothing to clear */ }
     edited = false;
+    readerOwn = false;
     FIELDS.forEach(function (id) { byId(id).value = DEFAULTS[id]; });
-    byId('framing').textContent = "This is the check on the figures in the form below. Those figures are this page's worked example, not your settlement.";
     render();
   });
 
   byId('copy').addEventListener('click', function () {
     var box = byId('statement');
     var msg = byId('copyMsg');
-    var done = function () { msg.textContent = inExampleMode() ? 'Copied the example. Type your own figures and it will copy yours.' : 'Copied.'; };
+    var done = function () { msg.textContent = readerOwn ? 'Copied.' : 'Copied the example. Type your own figures and it will copy yours.'; };
     var failed = function () { msg.textContent = 'Selected the text - copy it now.'; };
     box.focus();
     box.select();
@@ -640,11 +634,8 @@ function directionSentence(result) {
 
   // The control says what it will hand over. While the fields are still the page's example, that is the
   // example; the moment the reader's own figures are in, it is theirs.
-  var labelCopy = function () { byId('copy').textContent = inExampleMode() ? 'Copy the example' : 'Copy it for me'; };
-  EXAMPLE_VALUES = snapshotFields();
   restore();
   render();
-  labelCopy();
 })();
 </script>
 </body>
