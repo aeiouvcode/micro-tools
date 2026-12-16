@@ -400,8 +400,31 @@ function directionSentence(result) {
     return toDays(raw);
   }
 
+
+  // The values the page ships with, read once after its own seeding and before any restored figures. Comparing
+  // against these is what tells the page whether it is still showing its worked example or the reader's figures.
+  var EXAMPLE_VALUES = null;
+  function snapshotFields() {
+    var values = {};
+    var fields = document.querySelectorAll('input, select');
+    for (var i = 0; i < fields.length; i++) values[fields[i].id] = fields[i].value;
+    return values;
+  }
+  function inExampleMode() {
+    if (!EXAMPLE_VALUES) return true;
+    for (var id in EXAMPLE_VALUES) {
+      var el = document.getElementById(id);
+      if (el && el.value !== EXAMPLE_VALUES[id]) return false;
+    }
+    return true;
+  }
+
+
   function statementText(result) {
     var lines = [];
+    // A statement about a document the reader has not entered yet must not read as theirs. While the fields
+    // still hold the page's own example, the first line says so; the moment one field changes, it goes.
+    if (inExampleMode()) lines.push('This is the page’s worked example, not my settlement.');
     lines.push('Salary in lieu of notice on my settlement, computed from the figures on the letter.');
     lines.push('');
     lines.push('Notice the contract asks for: ' + result.noticeDays + ' days.');
@@ -435,6 +458,7 @@ function directionSentence(result) {
   }
 
   function render() {
+    if (document.getElementById('copy')) byId('copy').textContent = inExampleMode() ? 'Copy the example' : 'Copy it for me';
     var result = readClaim();
     var lead = byId('verdictLead');
     var amount = byId('verdictAmount');
@@ -601,7 +625,7 @@ function directionSentence(result) {
   byId('copy').addEventListener('click', function () {
     var box = byId('statement');
     var msg = byId('copyMsg');
-    var done = function () { msg.textContent = 'Copied.'; };
+    var done = function () { msg.textContent = inExampleMode() ? 'Copied the example. Type your own figures and it will copy yours.' : 'Copied.'; };
     var failed = function () { msg.textContent = 'Selected the text - copy it now.'; };
     box.focus();
     box.select();
@@ -614,8 +638,13 @@ function directionSentence(result) {
     }
   });
 
+  // The control says what it will hand over. While the fields are still the page's example, that is the
+  // example; the moment the reader's own figures are in, it is theirs.
+  var labelCopy = function () { byId('copy').textContent = inExampleMode() ? 'Copy the example' : 'Copy it for me'; };
+  EXAMPLE_VALUES = snapshotFields();
   restore();
   render();
+  labelCopy();
 })();
 </script>
 </body>

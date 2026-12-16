@@ -230,6 +230,26 @@ footer a{color:var(--accent)}
     return null;
   }
 
+
+  // The values the page ships with, read once after its own seeding and before any restored figures. Comparing
+  // against these is what tells the page whether it is still showing its worked example or the reader's figures.
+  var EXAMPLE_VALUES = null;
+  function snapshotFields() {
+    var values = {};
+    var fields = document.querySelectorAll('input, select');
+    for (var i = 0; i < fields.length; i++) values[fields[i].id] = fields[i].value;
+    return values;
+  }
+  function inExampleMode() {
+    if (!EXAMPLE_VALUES) return true;
+    for (var id in EXAMPLE_VALUES) {
+      var el = document.getElementById(id);
+      if (el && el.value !== EXAMPLE_VALUES[id]) return false;
+    }
+    return true;
+  }
+
+
   function paint(){
     var v = read();
     ['principal','rate','months','emi','year','stated'].forEach(function(k){ var e = byId('err-' + k); if (e) e.textContent = ''; });
@@ -309,6 +329,7 @@ footer a{color:var(--accent)}
     var lineHeight = parseFloat(getComputedStyle(figEl).lineHeight) || 38;
     if (figEl.getBoundingClientRect().height > lineHeight * 1.5) figEl.classList.add('shrink');
     byId('figlabel').textContent = 'Interest over the whole term, ' + v.months + ' months';
+    byId('copy').textContent = inExampleMode() ? 'Copy the example' : 'Copy it for me';
     headline.textContent = line; meta.textContent = note;
 
     var line = function(rows){ return rows.map(function(row){ return '<tr><td>' + row[0] + '</td><td class="amt">' + row[1] + '</td></tr>'; }).join(''); };
@@ -329,7 +350,7 @@ footer a{color:var(--accent)}
       : 'No figure from the schedule to compare yet.';
 
     message.value = kind === 'differs'
-      ? 'Hello,\n\nI have the repayment schedule for my loan of ' + inr(v.principal) + ' at ' + v.rate + '% over ' + v.months + ' months, with an EMI of ' + inr(v.emi) + '. The schedule states ' + inr(v.stated) + ' of interest for year ' + v.year + ', which is ' + inr(Math.abs(difference)) + ' ' + (difference > 0 ? 'more' : 'less') + ' than the ' + inr(computed) + ' the same EMI and rate give on a reducing balance.\n\nCould you confirm which figure is right, and send a corrected schedule if it is the one on the schedule?\n\nThank you.'
+      ? (inExampleMode() ? 'This is the page’s worked example, not my loan.\n\n' : '') + 'Hello,\n\nI have the repayment schedule for my loan of ' + inr(v.principal) + ' at ' + v.rate + '% over ' + v.months + ' months, with an EMI of ' + inr(v.emi) + '. The schedule states ' + inr(v.stated) + ' of interest for year ' + v.year + ', which is ' + inr(Math.abs(difference)) + ' ' + (difference > 0 ? 'more' : 'less') + ' than the ' + inr(computed) + ' the same EMI and rate give on a reducing balance.\n\nCould you confirm which figure is right, and send a corrected schedule if it is the one on the schedule?\n\nThank you.'
       : '';
   }
 
@@ -341,7 +362,7 @@ footer a{color:var(--accent)}
   byId('copy').addEventListener('click', function(){
     var text = byId('message').value, out = byId('copyMsg');
     if (!text) { out.textContent = 'There is nothing to copy until the figures disagree.'; return; }
-    var done = function(){ out.textContent = 'Copied. Paste it into a message to your lender.'; };
+    var done = function(){ out.textContent = inExampleMode() ? 'Copied the example. Type your own loan and it will copy yours.' : 'Copied. Paste it into a message to your lender.'; };
     var fallback = function(){
       var area = byId('message'); area.removeAttribute('readonly'); area.select();
       var ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
@@ -361,6 +382,7 @@ footer a{color:var(--accent)}
     byId('emi').value = '21854.07';
     byId('year').value = '1';
     byId('stated').value = '213092.39';
+    EXAMPLE_VALUES = snapshotFields();
     paint();
   })();
 })();
