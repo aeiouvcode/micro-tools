@@ -98,8 +98,9 @@ hr{border:0;border-top:1px solid var(--line);margin:26px 0}
   <div>
     <label for="capChoice">The cap that applies to where you live</label>
     <select id="capChoice">
-      <option value="metro">50% of basic</option>
-      <option value="other">40% of basic</option>
+      <option value="" selected>Choose where you live</option>
+      <option value="metro">One of the eight cities</option>
+      <option value="other">Anywhere else</option>
     </select>
   </div>
 </div>
@@ -169,7 +170,7 @@ hr{border:0;border-top:1px solid var(--line);margin:26px 0}
 <!-- suite-nav -->
 <footer class="suite">
 <p class="suite-next">Next: <a href="in-hand-salary-manual.html">In-hand salary calculator</a> · <a href="india-income-tax-ay2026-27.html">Income tax: AY 2026-27</a> · <a href="rent-proration.html">Rent proration calculator</a></p>
-<p class="suite-line"><a href="./">Free calculators and tools</a> · 41 tools · Updated 16 December 2026</p>
+<p class="suite-line"><a href="./">Free calculators and tools</a> · 32 tools · Updated 16 December 2026</p>
 </footer>
 <!-- /suite-nav -->
 </main>
@@ -484,7 +485,17 @@ function limbRows(result) {
     var receiptLine = byId('receiptsLine');
     var statement = byId('statement');
     if (!result) {
-      lead.textContent = 'Fill in the three monthly figures to see the claim.';
+      // Three ways to have no claim: no figures yet, or figures with no city chosen. The second one is not a
+      // blank page, it is a page waiting for the one fact it cannot guess - and saying which is the difference
+      // between a reader choosing their city and a reader assuming the page already did.
+      // Three ways to have no claim: no figures yet, or figures with no city chosen. The second is not a blank
+      // page, it is a page waiting for the one fact it cannot guess - and naming it is the difference between a
+      // reader choosing their city and a reader assuming the page already did.
+      var hasFigures = toPaise(byId('basic').value) !== null && toPaise(byId('hra').value) !== null && toPaise(byId('rent').value) !== null;
+      var noCity = byId('capChoice').value !== 'metro' && byId('capChoice').value !== 'other';
+      lead.textContent = (hasFigures && noCity)
+        ? 'Choose where you live: the cap is 50 per cent of salary in eight cities and 40 per cent everywhere else, and the page will not guess which.'
+        : 'Fill in the three monthly figures to see the claim.';
       amount.textContent = '-';
       which.textContent = '';
       byId('limbs').innerHTML = '';
