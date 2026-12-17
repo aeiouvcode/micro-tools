@@ -17,17 +17,17 @@
   .sub{color:#7a7264;font-size:.92rem;margin:4px 0 20px}
   textarea{width:100%;min-height:200px;padding:14px;font-size:16px;font-family:inherit;color:#2a2620;background:#fffdf8;border:1px solid #e2d9c8;border-radius:12px;resize:vertical}
   textarea:focus{outline:2px solid #b4552d;outline-offset:1px;border-color:#b4552d}
-  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
-  .stat{background:#fffdf8;border:1px solid #e2d9c8;border-radius:12px;padding:12px 8px;text-align:center}
+  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px;min-width:0}
+  .stat{min-width:0;background:#fffdf8;border:1px solid #e2d9c8;border-radius:12px;padding:12px 8px;text-align:center}
   .stat b{display:block;font-size:1.5rem;font-weight:700;color:#b4552d;font-variant-numeric:tabular-nums}
-  .stat span{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:#7a7264}
+  .stat span{font-size:.8125rem;letter-spacing:.06em;text-transform:uppercase;color:#7a7264}
   .row{display:flex;gap:10px;margin-top:14px}
   button{flex:1;min-height:48px;font-size:16px;font-weight:600;font-family:inherit;border-radius:12px;border:1px solid #d8ceba;background:#fffdf8;color:#5c5546;cursor:pointer}
   button:active{transform:scale(.98)}
   button.primary{background:#b4552d;border-color:#b4552d;color:#fff}
   .about{margin-top:34px;font-size:.9rem;color:#5c5546}
   .about h2{font-size:1.02rem;color:#2a2620;margin:18px 0 6px}
-  footer{margin-top:30px;font-size:.78rem;color:#a29a89;text-align:center}
+  footer{margin-top:30px;font-size:.8125rem;color:#a29a89;text-align:center}
 
 .sub{color:#5d574c;opacity:1}
 footer{color:#7b7568;opacity:1}

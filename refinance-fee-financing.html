@@ -16,7 +16,7 @@ label{display:block;font-size:16px;font-weight:650;margin:14px 0 5px}
 input,textarea,button{font:inherit;min-height:48px;border-radius:10px}
 input{width:100%;background:#fff;border:1px solid var(--line);color:var(--ink);padding:11px 12px;font-size:16px}
 .card{padding:14px;border:1px solid var(--line);border-radius:13px;background:#fff}
-.card small{display:block;color:var(--muted);font-size:.79rem}
+.card small{display:block;color:var(--muted);font-size:.8125rem}
 .card strong{display:block;font-size:1.2rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .note{color:var(--muted);font-size:.88rem}
 .err{color:var(--bad);min-height:20px;font-size:.9rem;margin:6px 0}
@@ -25,11 +25,11 @@ table{border-collapse:collapse;width:100%;font-size:.86rem}
 th,td{padding:8px 5px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
 th:first-child,td:first-child{text-align:left}
 #statement{display:block;width:100%;min-height:170px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto;resize:vertical}
-footer{color:var(--muted);font-size:.77rem;margin-top:30px}
+footer{color:var(--muted);font-size:.8125rem;margin-top:30px}
 .about{font-size:.91rem;margin-top:30px}
 @media(max-width:430px){.grid{grid-template-columns:1fr}}
 @media(max-width:410px){.grid{gap:7px}.card{padding:10px}.card strong{font-size:1.05rem}
-  table{font-size:.78rem}th,td{padding:7px 3px;overflow-wrap:anywhere}
+  table{font-size:.8125rem}th,td{padding:7px 3px;overflow-wrap:anywhere}
   thead{display:none}
   /* Three columns of rupee figures do not fit a phone, so each measure lists its three options on their own
      lines with the option named: a reader can still compare down a column of one option at a time. */
@@ -77,7 +77,9 @@ footer{color:var(--muted);font-size:.77rem;margin-top:30px}
 <p>All three start from the balance you owe today, so the figure that compares them is the <strong>cost to the month you choose</strong>: the monthly payments made by then, plus the costs if you paid them in cash, plus the balance still owed, less the balance you started with. Because the starting balance is the same for all three, that is interest plus fees, and it is comparable even though the three repay at different speeds.</p>
 <p>Each loan is amortised month by month. The payment is <strong>EMI = P &#215; r / (1 &#8722; (1 + r)<sup>&#8722;n</sup>)</strong> with r the yearly rate over twelve hundred; each month the balance is charged interest and the payment is taken off it, with the final month paying whatever remains. Financing the costs means the new principal is the balance plus the costs, so you pay interest on them as well.</p>
 <p><strong>Not modelled, and said plainly:</strong> a lender that charges a higher rate when the costs are financed, a variable or reset rate, insurance, a prepayment penalty, the tax treatment of any of it, and anything you would have done with the cash instead. The same offered rate and term are used for both refinancing options, which isolates how to pay the costs rather than which lender to choose.</p>
-<style>.crosslink{border-left:3px solid var(--accent);padding:10px 0 10px 14px;margin:16px 0}.crosslink a{color:var(--accent)}</style>
+<style>.crosslink{border-left:3px solid var(--accent);padding:10px 0 10px 14px;margin:16px 0}.crosslink a{color:var(--accent)}
+sup,sub{font-size:13px;line-height:0}
+</style>
 <p class="crosslink" id="crosslink"><strong>Working out whether to refinance at all?</strong> The <a href="loan-refinance-break-even.html">refinance break-even check</a> answers that, and the <a href="loan-offer-comparison.html">loan offer comparison</a> works out the effective rate when a fee is withheld.</p>
 <p>Nothing you type leaves the page.</p>
 </section>

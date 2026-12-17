@@ -18,7 +18,7 @@ input{width:100%;background:#fff;border:1px solid var(--line);color:var(--ink);p
 button{border:0;background:var(--accent);color:#fff;padding:9px 15px;font-weight:650;cursor:pointer}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .card{padding:14px;border:1px solid var(--line);border-radius:13px;background:#fff}
-.card small{display:block;color:var(--muted);font-size:.79rem}
+.card small{display:block;color:var(--muted);font-size:.8125rem}
 .card strong{display:block;font-size:1.2rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .note{color:var(--muted);font-size:.88rem}
 .err{color:var(--bad);min-height:20px;font-size:.9rem;margin:6px 0}
@@ -26,11 +26,11 @@ table{border-collapse:collapse;width:100%;font-size:.86rem}
 th,td{padding:8px 5px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
 th:first-child,td:first-child{text-align:left}
 #statement{display:block;width:100%;min-height:170px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto;resize:vertical}
-footer{color:var(--muted);font-size:.77rem;margin-top:30px}
+footer{color:var(--muted);font-size:.8125rem;margin-top:30px}
 .about{font-size:.91rem;margin-top:30px}
 @media(max-width:430px){.grid{grid-template-columns:1fr}}
 @media(max-width:410px){.grid{gap:7px}.card{padding:10px}.card strong{font-size:1.05rem}
-  table{font-size:.8rem}th,td{padding:7px 3px;overflow-wrap:anywhere}
+  table{font-size:.8125rem}th,td{padding:7px 3px;overflow-wrap:anywhere}
   thead{display:none}
   #lines tr{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;padding:9px 0;border-bottom:1px solid var(--line)}
   #lines td{border:0;padding:0;text-align:right}
@@ -76,7 +76,9 @@ footer{color:var(--muted);font-size:.77rem;margin-top:30px}
 <p>The monthly payment is the ordinary reducing-balance annuity: <strong>EMI = P &#215; r / (1 &#8722; (1 + r)<sup>&#8722;n</sup>)</strong>, where r is the yearly rate divided by twelve hundred and n is the term in months. With a fee withheld you receive <strong>P &#8722; fee</strong> and still pay the EMI computed on P, which is why the quoted rate understates the cost.</p>
 <p>The <strong>effective annual rate</strong> is the rate that makes the present value of those n payments equal the cash you actually receive, compounded over twelve months: the monthly rate m solves <strong>P &#8722; fee = EMI &#215; (1 &#8722; (1 + m)<sup>&#8722;n</sup>) / m</strong>, and the yearly figure is <strong>(1 + m)<sup>12</sup> &#8722; 1</strong>. Two checks pin it: discounting the payments at the quoted monthly rate returns the principal to the paisa, and at the solved rate the loan balance reaches exactly zero on the last payment. With no fee the effective rate must equal the compounding of the quoted monthly rate, so 9 per cent a year shows as 9.38 per cent effective rather than 9.00.</p>
 <p><strong>Not modelled, and said plainly:</strong> a variable or reset rate, a processing fee charged separately rather than withheld, insurance bundled into the loan, prepayment charges, and any change in the term. A lower rate over a longer term can cost more in money, so where the terms differ this page states both the rate and the total cost and, when they disagree, says that they disagree rather than choosing for you.</p>
-<style>.crosslink{border-left:3px solid var(--accent);padding:10px 0 10px 14px;margin:16px 0}.crosslink a{color:var(--accent)}</style>
+<style>.crosslink{border-left:3px solid var(--accent);padding:10px 0 10px 14px;margin:16px 0}.crosslink a{color:var(--accent)}
+sup,sub{font-size:13px;line-height:0}
+</style>
 <p class="crosslink" id="crosslink"><strong>Checking a payslip instead?</strong> The <a href="payslip-deduction-check.html">payslip deduction check</a> answers where the employer's PF share went, and the <a href="salary-slip-check.html">salary slip check</a> whether the TDS matches the tax your regime implies.</p>
 <p>Nothing you type leaves the page.</p>
 </section>
