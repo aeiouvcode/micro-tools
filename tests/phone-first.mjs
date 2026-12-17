@@ -136,7 +136,12 @@ const MEASURE = `(() => {
     const r = ratio(c, bodyBg);
     if (r < 4.5) out.low.push(['token', Math.round(r*100)/100, prop, v]);
   }
-  out.overflow = Math.max(0, document.documentElement.scrollWidth - innerWidth);
+  // THE BASIS IS THE LAYOUT VIEWPORT, NOT innerWidth. Under mobile emulation Chrome expands the layout
+  // viewport to fit overflowing content, so comparing the extent to innerWidth compares it to a ruler that
+  // grew with the thing being measured: the gate reports 0 overflow on a page that overflows. clientWidth is
+  // fixed by layout. Measured 2026-12-18: a 600px child on a 390-wide emulated page reads innerWidth 600,
+  // clientWidth 390.
+  out.overflow = Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth);
   return JSON.stringify(out);
 })()`;
 
