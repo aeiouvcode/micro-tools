@@ -45,7 +45,7 @@ p { margin: 0 0 14px; }
 .row { display: grid; gap: 14px; }
 @media (min-width: 560px) { .row.two { grid-template-columns: 1fr 1fr; } }
 label, legend { display: block; font-size:16px; color: var(--ink-2); margin-bottom: 6px; }
-fieldset { border: 0; margin: 0; padding: 0; }
+fieldset { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
 input[type="text"], input[type="date"] {
   width: 100%; min-height: 44px; padding: 10px 12px; font-family: var(--text); font-size: 16px; line-height: 22px;
   color: var(--ink); background: #fff; border: 1px solid var(--hairline); border-radius: 8px;
@@ -65,11 +65,11 @@ input[aria-invalid="true"] { border-color: var(--red); }
 .charge .amount { font-family: var(--display); font-weight: 400; font-size: 40px; line-height: 46px; letter-spacing: -0.03em; margin: 2px 0 0; font-variant-numeric: tabular-nums; }
 .charge .detail { color: var(--ink-2); font-size: 13px; line-height: 20px; margin: 6px 0 0; font-variant-numeric: tabular-nums; }
 
-.methods { display: grid; gap: 8px; margin-top: 4px; }
+.methods { display: grid; gap: 8px; margin-top: 4px; min-width: 0; }
 .method {
-  display: grid; grid-template-columns: 24px 1fr auto; align-items: start; gap: 10px;
+  display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: start; gap: 10px;
   padding: 12px 14px; border: 1px solid var(--hairline); border-radius: 10px; cursor: pointer; margin: 0;
-  min-height: 44px; font-size:16px; color: var(--ink);
+  min-height: 44px; font-size:16px; color: var(--ink); min-width: 0;
 }
 .method[data-selected="true"] { border-color: var(--teal); box-shadow: inset 0 0 0 1px var(--teal); }
 .method input { margin: 2px 0 0; width:24px; height:24px; accent-color: var(--teal); }
