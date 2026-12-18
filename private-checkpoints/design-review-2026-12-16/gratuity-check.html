@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="nav" content="Pay, tax and settlements">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gratuity on a settlement: does the years count and the figure hold?</title>
+<meta name="description" content="Check a gratuity line on a full and final settlement: count the service from the two dates, apply the six-month rule, work the figure out once and compare it with what the letter credits. Nothing is uploaded.">
+<link rel="canonical" href="https://aeiouvcode.github.io/micro-tools/gratuity-check.html"><link rel="icon" href="favicon.ico">
+<style>
+:root{--paper:#faf7f2;--ink:#22201d;--muted:#6b6459;--line:#ded6c9;--card:#fffdf9;--ok:#1f5a33;--bad:#8d2b2b;--warn:#8a4b12;--accent:#8a3b2a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 ui-serif,Georgia,"Times New Roman",serif}
+main{max-width:720px;margin:0 auto;padding:26px 16px 64px}
+@media(min-width:640px){main{max-width:660px}}
+h1{font-size:clamp(1.5rem,5vw,2.1rem);line-height:1.15;margin:0 0 6px}
+h2{font-size:1.02rem;margin:26px 0 8px}
+.sub{color:var(--muted);margin:0 0 18px}
+label{display:block;font-size:16px;color:var(--muted);margin:10px 0 4px}
+.framing{font-size:1rem;color:var(--muted);margin:0 0 8px;max-width:62ch}
+input,select,button,textarea{font:inherit;font-size:16px}
+input[type=text],input[type=date],input[type=number],select,textarea{width:100%;min-height:48px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-size:16px}
+textarea{min-height:180px;line-height:1.5}
+input:focus,input:focus-visible,select:focus,select:focus-visible,textarea:focus,textarea:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+::selection{background:rgba(138,59,42,.22);color:var(--ink)}
+input,select,textarea{caret-color:var(--accent)}
+button:disabled{background:var(--line);color:var(--muted);cursor:not-allowed}
+input[aria-invalid="true"],select[aria-invalid="true"]{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad) inset}
+.row{display:grid;gap:10px}
+.row.two{grid-template-columns:1fr 1fr}
+@media(max-width:520px){.row.two{grid-template-columns:1fr}}
+.line{border:1px solid var(--line);border-radius:10px;padding:10px;margin:0 0 8px;background:var(--card)}
+.line .head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:1rem;color:var(--muted)}
+.line .amt{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:650}
+.line.key{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+button{border:0;background:var(--accent);color:#fff;border-radius:10px;padding:9px 15px;min-height:48px;font-weight:650;cursor:pointer}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:8px}
+.verdict{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:14px;margin:14px 0}
+.verdict .big{font-size:1.5rem;font-variant-numeric:tabular-nums;font-weight:650;margin:2px 0 4px}
+.verdict .which{color:var(--muted);margin:0}
+.note{font-size:.9rem;color:var(--muted)}
+.flag{color:var(--warn)}
+.bad{color:var(--bad)}
+.good{color:var(--ok)}
+ul{padding-left:1.15em}
+li{margin:0 0 6px}
+details{margin:10px 0 0}
+summary{cursor:pointer;color:var(--accent)}
+hr{border:0;border-top:1px solid var(--line);margin:26px 0}
+</style>
+<style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.82rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}</style>
+</head>
+<body>
+<main>
+<h1>Gratuity on a settlement</h1>
+<p class="sub">Count the service from the two dates, apply the six-month rule, work the figure out once, and compare it with what the letter credits. Nothing is uploaded; the arithmetic runs on your device.</p>
+
+<p class="framing" id="framing">This is the check on the figures in the form below. Those figures are this page's worked example, not your settlement.</p>
+
+<h2>The settlement</h2>
+<div class="row two">
+  <div>
+    <label for="salary">Last drawn salary, per month (₹)</label>
+    <input type="text" id="salary" inputmode="decimal" value="65000" autocomplete="off">
+  </div>
+  <div>
+    <label for="letter">Gratuity the letter credits (₹)</label>
+    <input type="text" id="letter" inputmode="decimal" placeholder="leave empty if it states none" autocomplete="off">
+  </div>
+</div>
+<div class="row two">
+  <div>
+    <label for="joined">Date joined</label>
+    <input type="date" id="joined" value="2021-01-01">
+  </div>
+  <div>
+    <label for="left">Last working day</label>
+    <input type="date" id="left" value="2025-12-01">
+  </div>
+</div>
+<div class="row two">
+  <div>
+    <label for="perYear">Days' wages per year the scheme allows</label>
+    <input type="text" id="perYear" inputmode="numeric" value="15" autocomplete="off">
+  </div>
+  <div>
+    <label for="divisor">Days in the month divisor</label>
+    <input type="text" id="divisor" inputmode="numeric" value="26" autocomplete="off">
+  </div>
+</div>
+<p class="note">The days per year and the divisor are the scheme's own numbers, not this page's: type the ones your employer applies and the statement prints them back, so whoever reads it can see what the arithmetic was checked on.</p>
+
+<div class="verdict" id="verdict" aria-live="polite">
+  <p class="which" id="verdictLead">Fill in the salary and the two dates to see the figure.</p>
+  <p class="big" id="verdictAmount">-</p>
+  <p class="which" id="verdictWhich"></p>
+</div>
+
+<h2>How the years were counted</h2>
+<div id="years"></div>
+
+<p class="note flag" id="basisLine" hidden></p>
+
+<h2>The letter against the arithmetic</h2>
+<p id="letterLine" class="note">-</p>
+
+<h2>The statement to send</h2>
+<p class="note" id="copyHelp"><strong>Tap the box and its whole text is selected; copy it.</strong> That path works on every phone and browser, whether or not the browser lets a page use the clipboard.</p>
+<label for="statement">Paste this into the email to payroll</label>
+<textarea id="statement" readonly></textarea>
+<p><button type="button" id="copy">Copy it for me</button> <span class="note" id="copyMsg" role="status"></span></p>
+<p class="note" id="storeNote">The figures stay in this tab until it closes or you clear them. They are never sent anywhere.</p>
+<button type="button" class="ghost" id="clearSaved">Clear these figures</button>
+
+<h2>What this checks, and what it does not</h2>
+<ul>
+  <li>It counts the service from the two dates in years, months and days, and applies the rule to those days: more than six months in the last year counts as a whole year, and exactly six months does not.</li>
+  <li>It works the figure out with one rounding at the end, not one per year, and it states the days per year and the divisor it used.</li>
+  <li>It compares the figure with what the letter credits, as MATCH, DIFFERS by an amount, or UNVERIFIED when the letter states none. It does not treat an absent figure as agreement.</li>
+  <li>Where a month count and a day count of the final year would give different answers, it says so on the page and in the statement instead of picking one silently. The figure it shows uses the month count.</li>
+  <li>It does not decide whether you are covered by the Payment of Gratuity Act or by your employer's own scheme, or what "salary" means beyond what you type.</li>
+  <li>It does not compute the exemption, the tax on the gratuity, or the 20 lakh figure people quote. That is your tax question, and this page does not touch it.</li>
+  <li>It does not read the settlement letter, and it does not decide whether a deduction elsewhere in it is fair.</li>
+</ul>
+
+<details>
+  <summary>Why the six months matter more than the salary</summary>
+  <p class="note">The figure moves with the salary, but the years are where a settlement quietly shortens or lengthens: four years and eleven months is five years of gratuity, and four years and five months is four. The difference between those two readings is a whole year of wages, which is why the page prints the service in years and months next to the years it counted, rather than only the answer.</p>
+</details>
+
+<hr>
+<p class="note">Every figure above is computed on your device from what you typed. Nothing is sent anywhere.</p>
+<!-- suite-nav -->
+<footer class="suite">
+<p class="suite-line"><a href="./">Free calculators and tools</a> · 42 tools · Updated 16 December 2026</p>
+</footer>
+<!-- /suite-nav -->
+</main>
+<script>// The one money formatter. Indian grouping is the last three digits, then pairs to the left of them; western
+// grouping is threes the whole way. Fourteen pages printed money through a copy of this rule and one copy had lost
+// the last-three step, so 100 printed as 1,00 on a live page. This file is where the rule lives; each builder inlines
+// it into the page it writes, so a page still ships one copy of one function without a second request.
+// tests/money-format.mjs asserts the rendered string at every boundary from 99 upward.
+
+/** Format integer paise as money, grouping rupees the Indian way unless the currency says otherwise. */
+function formatMoney(paise, currency = '₹') {
+  const negative = paise < 0n;
+  const magnitude = negative ? -paise : paise;
+  const whole = (magnitude / 100n).toString();
+  const fraction = (magnitude % 100n).toString().padStart(2, '0');
+  const grouped = currency === '₹'
+    ? (whole.length > 3 ? whole.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + whole.slice(-3) : whole)
+    : whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return `${negative ? '−' : ''}${currency}${grouped}.${fraction}`;
+}
+
+/** The same figure without its sign, for a difference that is stated in words as above or below. */
+var amount = (paise, currency = '₹') => formatMoney(paise < 0n ? -paise : paise, currency);
+
+/**
+ * The unit is in the name, deliberately. A consolidation that hands a figure to a formatter has one way to be wrong
+ * that no arithmetic check catches: passing rupees where paise were expected, or the reverse, which renders a figure a
+ * hundred times out with no error anywhere. So there is no bare entry: a caller picks the one that names the unit it
+ * holds, and a reader of the call site can see which. This takes rupees as a number or a string, rounds half away from
+ * zero to the paisa, and hands paise to the one formatter.
+ */
+function formatRupees(rupees, currency = '₹') {
+  const value = typeof rupees === 'string' ? Number(rupees.replace(/[\s,]/g, '')) : Number(rupees);
+  if (!Number.isFinite(value)) throw new Error('formatRupees: a rupee figure must be a finite number');
+  const paise = BigInt(Math.round(Math.abs(value) * 100)) * (value < 0 ? -1n : 1n);
+  return formatMoney(paise, currency);
+}
+
+// The arithmetic of a gratuity line on a full and final settlement.
+//
+// The scheme pays fifteen days' wages for each year of service, with the wage taken over a twenty-six day month, and
+// it counts a service in excess of six months in the final year as a whole year. This module does that arithmetic in
+// integer paise and nothing else. It does not decide whether the reader is covered by the Act or by an employer's own
+// scheme, what "salary" means beyond what the reader types, or what tax is due: the days per year and the divisor are
+// typed and printed back, so the arithmetic can be checked against them.
+//
+// The rounding happens once, at the end. Rounding each year and adding is a different number, and it is the number a
+// spreadsheet produces.
+
+/** Rupees (a number, or a string as typed) to integer paise, half away from zero. */
+function toPaise(value) {
+  if (value === null || value === undefined || String(value).trim() === '') return null;
+  const cleaned = String(value).replace(/[\s,]/g, '').replace(/^[₹$€£]/, '');
+  if (!/^-?\d*(?:\.\d*)?$/.test(cleaned) || cleaned === '' || cleaned === '-' || cleaned === '.') return null;
+  const negative = cleaned.startsWith('-');
+  const [whole, fraction = ''] = (negative ? cleaned.slice(1) : cleaned).split('.');
+  if (fraction.length > 2) return null;
+  const minor = BigInt(whole || '0') * 100n + BigInt((fraction + '00').slice(0, 2));
+  return negative ? -minor : minor;
+}
+
+/** A whole number of days as typed, 1 to 31 for the divisor, 1 to 31 for days per year. */
+function toDays(value) {
+  if (value === null || value === undefined || String(value).trim() === '') return null;
+  const cleaned = String(value).trim();
+  if (!/^\d{1,2}$/.test(cleaned)) return null;
+  const n = Number(cleaned);
+  if (n < 1 || n > 31) return null;
+  return BigInt(n);
+}
+
+/** An ISO date (yyyy-mm-dd) as {year, month, day}, or null. */
+function toDate(value) {
+  if (typeof value !== 'string') return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
+  if (!m) return null;
+  const year = Number(m[1]);
+  const month = Number(m[2]);
+  const day = Number(m[3]);
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+  const probe = new Date(Date.UTC(year, month - 1, day));
+  if (probe.getUTCFullYear() !== year || probe.getUTCMonth() !== month - 1 || probe.getUTCDate() !== day) return null;
+  return { year, month, day };
+}
+
+/**
+ * Completed months between two dates, counting a month only when its day has been reached.
+ * 2021-01-01 to 2025-06-01 is 53 months; 2021-01-15 to 2025-06-14 is 52.
+ */
+function completedMonths(from, to) {
+  let months = (to.year - from.year) * 12 + (to.month - from.month);
+  if (to.day < from.day) months -= 1;
+  return months;
+}
+
+/** A date shifted by whole months, with the day clamped to the month it lands in (31 January + 1 month is 28 or 29 February). */
+function addMonths({ year, month, day }, count) {
+  const total = month - 1 + count;
+  const y = year + Math.floor(total / 12);
+  const m = ((total % 12) + 12) % 12;
+  const lastDay = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  return { year: y, month: m + 1, day: Math.min(day, lastDay) };
+}
+
+/**
+ * The claim.
+ *
+ * salaryMonthlyPaise: the last drawn salary the settlement states, as typed.
+ * joinedISO, leftISO: the two dates.
+ * daysPerYear, daysPerMonth: the scheme's own numbers, typed by the reader.
+ * letterPaise: what the letter credits, or null when the reader did not type one.
+ */
+function gratuityClaim({
+  salaryMonthlyPaise,
+  joinedISO,
+  leftISO,
+  daysPerYear,
+  daysPerMonth,
+  letterPaise = null,
+}) {
+  if (salaryMonthlyPaise === null || salaryMonthlyPaise === undefined) return null;
+  if (daysPerYear === null || daysPerMonth === null) return null;
+  const from = toDate(joinedISO);
+  const to = toDate(leftISO);
+  if (!from || !to) return null;
+
+  const months = completedMonths(from, to);
+  if (months < 0) return null;
+
+  const years = Math.floor(months / 12);
+  const monthsRemainder = months % 12;
+  // The days past the last whole month. They are part of the service the rule is applied to: six months and fourteen
+  // days is more than six months, and rounding it as if it were exactly six would answer a different question from the
+  // one the sentence beside it asks.
+  const anchor = addMonths(from, months);
+  const daysPastWholeMonths = Math.round((Date.UTC(to.year, to.month - 1, to.day) - Date.UTC(anchor.year, anchor.month - 1, anchor.day)) / 86400000);
+  // "In excess of six months": six months exactly does not round; six months and any day does; seven does.
+  const roundsUp = monthsRemainder > 6 || (monthsRemainder === 6 && daysPastWholeMonths > 0);
+  const yearsCounted = years + (roundsUp ? 1 : 0);
+
+  const byDays = yearsByDays(from, to);
+  const basisAgrees = byDays.yearsCounted === yearsCounted;
+
+  const salary = BigInt(salaryMonthlyPaise);
+  const perYear = BigInt(daysPerYear);
+  const divisor = BigInt(daysPerMonth);
+
+  // One rounding, at the end: salary × days per year × years ÷ divisor, half away from zero.
+  const numerator = salary * perYear * BigInt(yearsCounted);
+  const computedPaise = (2n * numerator + divisor) / (2n * divisor);
+
+  const letter = letterPaise === null || letterPaise === undefined ? null : BigInt(letterPaise);
+  let verdict = 'UNVERIFIED';
+  let differencePaise = null;
+  if (letter !== null) {
+    differencePaise = computedPaise - letter;
+    verdict = differencePaise === 0n ? 'MATCH' : 'DIFFERS';
+  }
+
+  return {
+    months,
+    years,
+    monthsRemainder,
+    daysPastWholeMonths,
+    byDays,
+    basisAgrees,
+    roundsUp,
+    yearsCounted,
+    daysPerYear: perYear,
+    daysPerMonth: divisor,
+    salaryMonthlyPaise: salary,
+    computedPaise,
+    letterPaise: letter,
+    differencePaise,
+    verdict,
+  };
+}
+
+/**
+ * The same years counted by days in the final year instead of by whole months.
+ *
+ * The scheme's rounding is stated in months ("in excess of six months"), and a reader's payslip and a payroll system
+ * often count the last year in days instead. The two agree on most dates and can part on a service a few days past a
+ * month boundary, so both are computed and the result says whether they agree. This is not a claim about which rule
+ * governs: it is a check that the page's answer does not depend on the choice without saying so.
+ */
+function yearsByDays(from, to) {
+  const months = completedMonths(from, to);
+  const years = Math.floor(months / 12);
+  // The final partial year begins on the anniversary of the join date.
+  const startYear = from.year + years;
+  const anniversary = Date.UTC(startYear, from.month - 1, from.day);
+  const end = Date.UTC(to.year, to.month - 1, to.day);
+  const days = Math.round((end - anniversary) / 86400000);
+  // Half of the year the final period falls in: 183 days in a leap year, 182.5 otherwise, and a day past half counts.
+  const leap = (startYear % 4 === 0 && startYear % 100 !== 0) || startYear % 400 === 0;
+  const halfDays = leap ? 183 : 182.5;
+  const roundsUp = days > halfDays;
+  return { years, daysInFinalYear: days, halfDays, roundsUp, yearsCounted: years + (roundsUp ? 1 : 0) };
+}
+
+/** The sentence the page prints under the figure, and the statement repeats. */
+function yearsSentence(result) {
+  const service = `${result.years} year${result.years === 1 ? '' : 's'} and ${result.monthsRemainder} month${result.monthsRemainder === 1 ? '' : 's'}`;
+  const days = result.daysPastWholeMonths;
+  const dayPart = days > 0 ? ` and ${days} day${days === 1 ? '' : 's'}` : '';
+  if (result.roundsUp) {
+    if (result.monthsRemainder === 6) {
+      return `Service of ${service}${dayPart}, which is more than six months in the last year, so the scheme counts ${result.yearsCounted} years.`;
+    }
+    return `Service of ${service}${dayPart}, and the ${result.monthsRemainder} months in the last year are more than six, so the scheme counts ${result.yearsCounted} years.`;
+  }
+  if (result.monthsRemainder === 0) {
+    return `Service of ${service} exactly, so the scheme counts ${result.yearsCounted} year${result.yearsCounted === 1 ? '' : 's'}.`;
+  }
+  if (result.monthsRemainder === 6) {
+    return `Service of ${service} exactly, which is not more than six months in the last year, so the scheme counts ${result.yearsCounted} year${result.yearsCounted === 1 ? '' : 's'}.`;
+  }
+  return `Service of ${service}${dayPart}, and the ${result.monthsRemainder} months in the last year are fewer than six, so the scheme counts ${result.yearsCounted} year${result.yearsCounted === 1 ? '' : 's'}.`;
+}</script>
+<script>
+(function () {
+  'use strict';
+  var byId = function (id) { return document.getElementById(id); };
+  var STORE = 'gratuity-check.form.v1';
+  var FIELDS = ['salary', 'letter', 'joined', 'left', 'perYear', 'divisor'];
+  var DEFAULTS = { salary: '65000', letter: '', joined: '2021-01-01', left: '2025-12-01', perYear: '15', divisor: '26' };
+  var edited = false;
+
+  function readClaim() {
+    return gratuityClaim({
+      salaryMonthlyPaise: toPaise(byId('salary').value),
+      joinedISO: byId('joined').value,
+      leftISO: byId('left').value,
+      daysPerYear: toDays(byId('perYear').value),
+      daysPerMonth: toDays(byId('divisor').value),
+      letterPaise: byId('letter').value.trim() === '' ? null : toPaise(byId('letter').value)
+    });
+  }
+
+  function statementText(result) {
+    var lines = [];
+    lines.push('Gratuity on my settlement, computed from the figures on the letter.');
+    lines.push('');
+    lines.push('Joined: ' + byId('joined').value);
+    lines.push('Last working day: ' + byId('left').value);
+    lines.push('Service: ' + result.years + ' years, ' + result.monthsRemainder + ' months and ' + result.daysPastWholeMonths + ' days.');
+    lines.push(yearsSentence(result));
+    lines.push('');
+    lines.push('Last drawn salary: ' + formatMoney(result.salaryMonthlyPaise) + ' a month');
+    lines.push('Days per year: ' + result.daysPerYear + '; divisor: ' + result.daysPerMonth + '.');
+    lines.push('Gratuity worked out: ' + formatMoney(result.computedPaise) + ' for ' + result.yearsCounted + ' years.');
+    if (!result.basisAgrees) {
+      lines.push('The last year is counted here in whole months (' + result.yearsCounted + ' years). Counted in days it runs to ' + result.byDays.daysInFinalYear + ' days, which reads as ' + result.byDays.yearsCounted + ' years. Please confirm which count payroll applied.');
+    }
+    lines.push('');
+    if (result.verdict === 'UNVERIFIED') {
+      lines.push('The letter states no gratuity figure, so there is nothing to compare with.');
+    } else if (result.verdict === 'MATCH') {
+      lines.push('The letter credits ' + formatMoney(result.letterPaise) + ', which matches this figure.');
+    } else {
+      lines.push('The letter credits ' + formatMoney(result.letterPaise) + ', which is ' + formatMoney(result.differencePaise < 0n ? -result.differencePaise : result.differencePaise) + (result.differencePaise > 0n ? ' less than' : ' more than') + ' this figure.');
+      lines.push('Could you confirm the service dates and the salary the figure was worked out on?');
+    }
+    lines.push('');
+    lines.push('Every figure above is arithmetic on the figures I typed; the days per year and the divisor are printed above.');
+    return lines.join('\n');
+  }
+
+  function render() {
+    var result = readClaim();
+    var lead = byId('verdictLead');
+    var amount = byId('verdictAmount');
+    var which = byId('verdictWhich');
+    var letterLine = byId('letterLine');
+    var yearsHost = byId('years');
+    var statement = byId('statement');
+
+    if (!result) {
+      lead.textContent = 'Fill in the salary and the two dates to see the figure.';
+      amount.textContent = '-';
+      which.textContent = '';
+      yearsHost.innerHTML = '';
+      letterLine.textContent = '-';
+      letterLine.className = 'note';
+      statement.value = '';
+      statement.style.height = '';
+      return;
+    }
+
+    lead.textContent = 'The scheme gives, on these figures:';
+    amount.textContent = formatMoney(result.computedPaise);
+    which.textContent = yearsSentence(result);
+
+    yearsHost.innerHTML = '';
+    [
+      ['Service in years, months and days', result.years + ' years, ' + result.monthsRemainder + ' months, ' + result.daysPastWholeMonths + ' day' + (result.daysPastWholeMonths === 1 ? '' : 's')],
+      ['Months counted', String(result.months)],
+      ['What the last year comes to, and the rule', result.monthsRemainder + ' months and ' + result.daysPastWholeMonths + ' days: ' + (result.roundsUp ? 'more than six months, so it counts as a year' : (result.monthsRemainder === 0 ? 'nothing past the last whole year, so nothing rounds' : 'not more than six months, so it does not count as a year'))],
+      ['Years the scheme counts', String(result.yearsCounted)]
+    ].forEach(function (pair) {
+      var box = document.createElement('div');
+      box.className = 'line' + (pair[0] === 'Years the scheme counts' ? ' key' : '');
+      var head = document.createElement('div');
+      head.className = 'head';
+      var name = document.createElement('span');
+      name.textContent = pair[0];
+      var amt = document.createElement('span');
+      amt.className = 'amt';
+      amt.textContent = pair[1];
+      head.appendChild(name);
+      head.appendChild(amt);
+      box.appendChild(head);
+      yearsHost.appendChild(box);
+    });
+
+    var basisLine = byId('basisLine');
+    if (!result.basisAgrees) {
+      basisLine.hidden = false;
+      basisLine.textContent = 'The last year is where the two readings part: counted in months this is ' + result.yearsCounted + ' years, and counted in days the final year runs to ' + result.byDays.daysInFinalYear + ' days, which reads as ' + result.byDays.yearsCounted + '. The figure above uses the month count. Ask payroll which one they applied before you rely on it.';
+    } else {
+      basisLine.hidden = true;
+      basisLine.textContent = '';
+    }
+
+    if (result.verdict === 'UNVERIFIED') {
+      letterLine.className = 'note flag';
+      letterLine.textContent = 'The letter states no gratuity figure, so there is nothing to compare with. That is not agreement.';
+    } else if (result.verdict === 'MATCH') {
+      letterLine.className = 'note good';
+      letterLine.textContent = 'The letter credits ' + formatMoney(result.letterPaise) + '. That matches the arithmetic.';
+    } else {
+      letterLine.className = 'note bad';
+      letterLine.textContent = 'The letter credits ' + formatMoney(result.letterPaise) + ', which is ' + formatMoney(result.differencePaise < 0n ? -result.differencePaise : result.differencePaise) + (result.differencePaise > 0n ? ' less than' : ' more than') + ' the arithmetic. The difference is the finding, not an error in either figure.';
+    }
+
+    statement.value = statementText(result);
+    statement.style.height = 'auto';
+    statement.style.height = (statement.scrollHeight + 4) + 'px';
+    save();
+  }
+
+  function save() {
+    if (!edited) return;
+    var figures = {};
+    FIELDS.forEach(function (id) { figures[id] = byId(id).value; });
+    try { sessionStorage.setItem(STORE, JSON.stringify(figures)); } catch (error) { /* a blocked store must not break the page */ }
+  }
+
+  function restore() {
+    var saved = null;
+    try { saved = JSON.parse(sessionStorage.getItem(STORE) || 'null'); } catch (error) { saved = null; }
+    if (!saved) return false;
+    var any = false;
+    FIELDS.forEach(function (id) {
+      if (typeof saved[id] === 'string') { byId(id).value = saved[id]; any = true; }
+    });
+    if (!any) return false;
+    edited = true;
+    byId('framing').textContent = 'This is the check on the figures in the form below.';
+    return true;
+  }
+
+  FIELDS.forEach(function (id) {
+    byId(id).addEventListener('input', function () { edited = true; render(); });
+    byId(id).addEventListener('change', function () { edited = true; render(); });
+  });
+
+  byId('clearSaved').addEventListener('click', function () {
+    try { sessionStorage.removeItem(STORE); } catch (error) { /* nothing to clear */ }
+    edited = false;
+    FIELDS.forEach(function (id) { byId(id).value = DEFAULTS[id]; });
+    byId('framing').textContent = "This is the check on the figures in the form below. Those figures are this page's worked example, not your settlement.";
+    render();
+  });
+
+  byId('copy').addEventListener('click', function () {
+    var box = byId('statement');
+    var msg = byId('copyMsg');
+    var done = function () { msg.textContent = 'Copied.'; };
+    var failed = function () { msg.textContent = 'Selected the text - copy it now.'; };
+    box.focus();
+    box.select();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(box.value).then(done, function () {
+        try { document.execCommand('copy') ? done() : failed(); } catch (e) { failed(); }
+      });
+    } else {
+      try { document.execCommand('copy') ? done() : failed(); } catch (e) { failed(); }
+    }
+  });
+
+  restore();
+  render();
+})();
+</script>
+</body>
+</html>

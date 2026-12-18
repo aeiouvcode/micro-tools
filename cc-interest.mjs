@@ -36,6 +36,15 @@ export const ALLOCATIONS = {
 };
 
 const round2 = (x) => Math.round((x + Number.EPSILON) * 100) / 100;
+// HALF UP AT THE PAISA, EXACTLY. The page states the rounding mode, and Math.round on a float does not implement it:
+// 69.325 is a half-paisa, but its binary representation sits just below the halfway point, so Math.round(69.325 * 100)
+// is 6932 where half up is 6933. The oracle found five such lines in 18,324 computations. toPrecision(12) strips the
+// binary noise before the rounding, which makes the result the half-up figure the page promises.
+// toPrecision(15), NOT 12. The argument to toPrecision is a SIGNIFICANT-DIGIT budget, not a decimal-place budget, so
+// twelve digits keeps paise at 69.325 and destroys them at a crore - the fix would have failed exactly on the largest
+// loans, which are the ones people check most carefully. A double carries fifteen or sixteen significant digits and the
+// binary noise sits beyond that, so fifteen strips the noise that made 69.325 round down while keeping the paise.
+export const halfUpPaise = (x) => Math.round(Number((x * 100).toPrecision(15)));
 
 // The tie rule, declared: totals are rounded HALF-UP on the exact value, to the nearest paisa.
 //
@@ -147,9 +156,9 @@ export function computeInterest({ apr, statementDate, rows, convention = 'daily3
     date: p.date,
     amount: p.amount,
     remaining: round2(remaining[k]),
-    interest: Math.round(interest[k] * 100) / 100,
+    interest: halfUpPaise(interest[k]) / 100,
   }));
-  const linePaise = lines.reduce((s, l) => s + Math.round(l.interest * 100), 0);
+  const linePaise = lines.reduce((s, l) => s + halfUpPaise(l.interest), 0);
   const adjustmentPaise = totalPaise - linePaise;
   return {
     lines,
@@ -266,6 +275,13 @@ export function ccMessage(ctx) {
     out.push(`Could you tell me the interest the statement charges, whether your terms divide by ${f.divisors} and the order in which a part payment is applied?`);
   }
   out.push('');
+  // The letter asks the recipient to confirm the figures, so it gives them the working. One sentence rather
+  // than a bare URL after the signature, which would read as a footer. Decided 18 December for the move-out
+  // letter (ledger-runs/DECISION-2026-12-18-letter-reference.md) and applied to every page whose letter asks for
+  // confirmation: a tool that asks someone to confirm a number and will not show them the number is the same
+  // defect on one page or seven. THIS FILE IS THE SOURCE - the page is generated from it by tests/build-*.mjs.
+  out.push('');
+  out.push(`The working is at https://aeiouvcode.github.io/micro-tools/credit-card-interest-check.html if you want to check any line.`);
   out.push('Thank you,');
   return out.join('\n');
 }

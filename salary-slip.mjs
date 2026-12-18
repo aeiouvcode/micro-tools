@@ -232,6 +232,13 @@ export function slipMessage(result) {
       : 'I understand TDS is worked out on the investment declaration payroll holds, so a difference may be about the declaration rather than the arithmetic. Could you confirm which declaration is on record for this year?');
     out.push('');
   }
+  // The letter asks the recipient to confirm the figures, so it gives them the working. One sentence rather
+  // than a bare URL after the signature, which would read as a footer. Decided 18 December for the move-out
+  // letter (ledger-runs/DECISION-2026-12-18-letter-reference.md) and applied to every page whose letter asks for
+  // confirmation: a tool that asks someone to confirm a number and will not show them the number is the same
+  // defect on one page or seven. THIS FILE IS THE SOURCE - the page is generated from it by tests/build-*.mjs.
+  out.push('');
+  out.push(`The working is at https://aeiouvcode.github.io/micro-tools/salary-slip-check.html if you want to check any line.`);
   out.push('Thank you,');
   return out.join('\n');
 }

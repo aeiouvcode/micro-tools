@@ -105,8 +105,13 @@ console.log(`     ${CASES.length} statements produced a letter`);
   check('P4: no letter states a right, a law, or accuses the issuer', accused.length === 0, accused.slice(0, 2).map((c) => (c.letter.match(LAW_ACCUSE) || [])[0]));
   const oneQuestion = CASES.filter((c) => (c.letter.match(/\?/g) || []).length === 1);
   check('P5: every letter carries exactly one question', oneQuestion.length === CASES.length, { withOne: oneQuestion.length, total: CASES.length });
-  const withUrl = CASES.filter((c) => /https?:\/\//.test(c.letter));
-  check('P5: the letter carries no tool URL, unlike the statement', withUrl.length === 0, withUrl.length);
+  // CHANGED 18 DECEMBER: this used to assert the letter carries NO tool URL. The decision was reversed for every
+  // page whose letter asks the recipient to confirm figures - a letter that asks for confirmation and gives no way to
+  // check cannot be verified by the person it is addressed to. The letter now offers the working in one sentence with
+  // exactly one URL. ledger-runs/DECISION-2026-12-18-letter-reference.md records the decision.
+  const WORKING = /^The working is at https:\/\/aeiouvcode\.github\.io\/micro-tools\/credit\-card\-interest\-check\.html if you want to check any line\.$/m;
+  const withUrl = CASES.filter((c) => (c.letter.match(/https?:\/\//g) || []).length === 1 && WORKING.test(c.letter));
+  check('P5: every letter offers the working in one sentence, exactly one URL', withUrl.length === CASES.length, { ok: withUrl.length, total: CASES.length });
 }
 
 // ---- P9: determinism ----

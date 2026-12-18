@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="nav" content="Pay, tax and settlements">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leave balance: does the payslip add up?</title>
+<meta name="description" content="Reconcile a leave balance on a payslip: opening plus credited minus taken against the closing the payslip states, the gap when it does not hold, and the four figures that would each make it hold. Nothing is uploaded.">
+<link rel="canonical" href="https://aeiouvcode.github.io/micro-tools/leave-balance-check.html"><link rel="icon" href="favicon.ico">
+<style>
+  /* The base size, declared rather than left to the browser default: an element that reaches 16px
+     only because nothing set its size measures as clean while the rule that should have set it is missing. */
+  body{font-size:16px}
+:root{--paper:#faf7f2;--ink:#22201d;--muted:#6b6459;--line:#ded6c9;--card:#fffdf9;--ok:#1f5a33;--bad:#8d2b2b;--warn:#8a4b12;--accent:#8a3b2a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 ui-serif,Georgia,"Times New Roman",serif}
+main{max-width:720px;margin:0 auto;padding:26px 16px 64px}
+h1{font-size:clamp(1.5rem,5vw,2.1rem);line-height:1.15;margin:0 0 6px}
+h2{font-size:1.02rem;margin:26px 0 8px}
+.sub{color:var(--muted);margin:0 0 18px}
+label{display:block;font-size:16px;color:var(--muted);margin:10px 0 4px}
+.framing{font-size:16px;color:var(--muted);margin:0 0 8px;max-width:62ch}
+input,select,button,textarea{font:inherit;font-size:16px}
+input[type=text],input[type=number],select,textarea{width:100%;min-height:48px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-size:16px}
+textarea{min-height:180px;line-height:1.5}
+input:focus,input:focus-visible,select:focus,select:focus-visible,textarea:focus,textarea:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+::selection{background:rgba(138,59,42,.22);color:var(--ink)}
+input,select,textarea{caret-color:var(--accent)}
+button:disabled{background:var(--line);color:var(--muted);cursor:not-allowed}
+input[aria-invalid="true"],select[aria-invalid="true"]{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad) inset}
+.row{display:grid;gap:10px}
+.row.two{grid-template-columns:1fr 1fr}
+@media(max-width:520px){.row.two{grid-template-columns:1fr}}
+.line{border:1px solid var(--line);border-radius:10px;padding:10px;margin:0 0 8px;background:var(--card)}
+.line .head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:1rem;color:var(--muted)}
+.line .amt{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:650;white-space:nowrap}
+/* A figure split across two lines is hard to read as a figure, and at 320 the value column is the thing a reader is
+   scanning for. Below 430 the label sits above its value rather than beside it, so the value always has the full
+   width to itself. */
+@media(max-width:380px){
+  .line .head{display:block}
+  .line .head .amt{display:block;margin-top:2px}
+  #correctionsCard .head{display:block}
+}
+/* The gap box is a label and a figure in one line; at 320 it had room for neither, so below 380 it goes full width
+   with the figure under the label rather than squeezing into a column it cannot fill. */
+.line.key{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+button{border:0;background:var(--accent);color:#fff;border-radius:10px;padding:9px 15px;min-height:48px;font-weight:650;cursor:pointer}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:8px}
+.verdict{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:14px;margin:14px 0}
+.verdict .big{font-size:1.5rem;font-variant-numeric:tabular-nums;font-weight:650;margin:2px 0 4px}
+.verdict .which{color:var(--muted);margin:0}
+.note{font-size:.9rem;color:var(--muted)}
+.flag{color:var(--warn)}
+.bad{color:var(--bad)}
+.good{color:var(--ok)}
+ul{padding-left:1.15em}
+li{margin:0 0 6px}
+details{margin:10px 0 0}
+summary{cursor:pointer;color:var(--accent)}
+hr{border:0;border-top:1px solid var(--line);margin:26px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Leave balance</h1>
+<p class="sub">Reconcile the leave balance on a payslip: opening plus credited minus taken, against the closing the payslip states. Nothing is uploaded.</p>
+
+<p class="framing" id="framing">This is the check on the figures in the form below. Those figures are this page's worked example, not your payslip.</p>
+
+<h2>The four figures</h2>
+<div class="row two">
+  <div>
+    <label for="opening">Opening balance (days)</label>
+    <input type="text" id="opening" inputmode="decimal" value="12" autocomplete="off">
+  </div>
+  <div>
+    <label for="credited">Leave credited in the period (days)</label>
+    <input type="text" id="credited" inputmode="decimal" value="1.5" autocomplete="off">
+  </div>
+</div>
+<div class="row two">
+  <div>
+    <label for="taken">Leave taken in the period (days)</label>
+    <input type="text" id="taken" inputmode="decimal" value="4" autocomplete="off">
+  </div>
+  <div>
+    <label for="closing">Closing balance the payslip states (days)</label>
+    <input type="text" id="closing" inputmode="decimal" value="9.5" autocomplete="off">
+  </div>
+</div>
+<p class="note">Half days are fine. The four figures are the payslip's and the HR system's own numbers: this page does not decide the leave policy, the entitlement, or whether leave may be carried forward.</p>
+
+<div class="verdict" id="verdict" aria-live="polite">
+  <p class="which" id="verdictLead">Fill in the four figures to reconcile them.</p>
+  <p class="big" id="verdictAmount">-</p>
+  <p class="which" id="verdictWhich"></p>
+</div>
+
+<h2>The arithmetic</h2>
+<div id="rows"></div>
+
+<h2>What would have to be true</h2>
+<div class="line key" id="correctionsCard">
+  <div class="head"><span>If one figure is wrong, here is what it would have to be</span><span class="amt" id="correctionsNote"></span></div>
+  <p class="sub" id="correctionsIntro"></p>
+</div>
+<div id="corrections"></div>
+
+<h2>The statement to send</h2>
+<p class="note" id="copyHelp"><strong>Tap the box and its whole text is selected; copy it.</strong> That path works on every phone and browser, whether or not the browser lets a page use the clipboard.</p>
+<label for="statement">Paste this into the email to payroll</label>
+<textarea id="statement" readonly></textarea>
+<p><button type="button" id="copy">Copy it for me</button> <span class="note" id="copyMsg" role="status"></span></p>
+<p class="note" id="storeNote">The figures stay in this tab until it closes or you clear them. They are never sent anywhere.</p>
+<button type="button" class="ghost" id="clearSaved">Clear these figures</button>
+
+<h2>What this checks, and what it does not</h2>
+<ul>
+  <li>It adds the opening to the credited and subtracts the taken, and compares that with the closing the payslip states. When they differ it gives the gap as a number of days.</li>
+  <li><strong>It does not tell you which figure is wrong.</strong> One equation over four numbers cannot: any one of them could be the error. So it shows what each figure would have to be for the other three to hold, and you decide which one looks wrong on the payslip in front of you. That knowledge is yours, not this page's.</li>
+  <li>It does not decide the leave policy, the entitlement, whether leave may be carried forward, or whether a leave application was approved.</li>
+  <li>It does not turn leave into money. That is leave encashment, a different page.</li>
+  <li>It does not read the payslip.</li>
+</ul>
+
+<details>
+  <summary>Why four corrections rather than a verdict</summary>
+  <p class="note">The equation is opening + credited − taken = closing. If it fails, the arithmetic knows only that the four numbers are inconsistent; it does not know which one to believe. A page that named a culprit would be guessing about a figure that affects your leave, your money, or both. Four corrections are more useful: each one is a question you can answer by looking at the payslip, and one of them will usually look obviously wrong to you - a leave taken that you did not take, a credit that did not arrive.</p>
+</details>
+
+<hr>
+<p class="note">Every figure above is computed on your device from what you typed. Nothing is sent anywhere.</p>
+</main>
+<script>__ENGINE__</script>
+<script>
+(function () {
+  'use strict';
+  var byId = function (id) { return document.getElementById(id); };
+  var STORE = 'leave-balance-check.form.v1';
+  var FIELDS = ['opening', 'credited', 'taken', 'closing'];
+  var DEFAULTS = { opening: '12', credited: '1.5', taken: '4', closing: '9.5' };
+  var edited = false;
+
+  function readClaim() {
+    return leaveBalance({
+      openingTenths: toDayTenths(byId('opening').value),
+      creditedTenths: toDayTenths(byId('credited').value),
+      takenTenths: toDayTenths(byId('taken').value),
+      closingTenths: toDayTenths(byId('closing').value)
+    });
+  }
+
+  function statementText(result) {
+    var lines = [];
+    lines.push('Leave balance on my payslip, checked against its own four figures.');
+    lines.push('');
+    lines.push('Opening balance: ' + daysText(result.openingTenths) + ' days.');
+    lines.push('Leave credited: ' + daysText(result.creditedTenths) + ' days.');
+    lines.push('Leave taken: ' + daysText(result.takenTenths) + ' days.');
+    lines.push('Closing balance on the payslip: ' + daysText(result.closingTenths) + ' days.');
+    lines.push('Opening plus credited less taken comes to ' + daysText(result.impliedClosingTenths) + ' days.');
+    lines.push('');
+    if (result.reconciles) {
+      lines.push('The four figures agree.');
+    } else {
+      lines.push('The four figures do not agree: the closing on the payslip is ' + daysText(result.gapTenths) + ' day(s) away from that.');
+      lines.push('');
+      lines.push('Any one of the four could be the one that is wrong, so I have not assumed which. The figures that would each make the rest hold:');
+      lines.push('  opening would have to be ' + daysText(result.corrections.opening) + ' days');
+      lines.push('  credited would have to be ' + daysText(result.corrections.credited) + ' days');
+      lines.push('  taken would have to be ' + daysText(result.corrections.taken) + ' days');
+      lines.push('  closing would have to be ' + daysText(result.corrections.closing) + ' days');
+      lines.push('');
+      lines.push('Could you confirm which of the four is right?');
+    }
+    lines.push('');
+    lines.push('This is the leave balance and nothing else: no policy, no entitlement and no money.');
+    return lines.join('\n');
+  }
+
+  function render() {
+    var result = readClaim();
+    var lead = byId('verdictLead');
+    var amount = byId('verdictAmount');
+    var which = byId('verdictWhich');
+    var rowsHost = byId('rows');
+    var correctionsHost = byId('corrections');
+    var statement = byId('statement');
+
+    if (!result) {
+      lead.textContent = 'Fill in the four figures to reconcile them.';
+      amount.textContent = '-';
+      which.textContent = '';
+      rowsHost.innerHTML = '';
+      correctionsHost.innerHTML = '';
+      byId('correctionsNote').textContent = '';
+      byId('correctionsIntro').textContent = '';
+      statement.value = '';
+      statement.style.height = '';
+      return;
+    }
+
+    lead.textContent = result.reconciles ? 'The four figures agree:' : 'The four figures do not agree, and the gap is:';
+    amount.textContent = result.reconciles ? daysText(result.impliedClosingTenths) + ' days' : daysText(result.gapTenths) + ' day' + (result.gapTenths === 10n || result.gapTenths === -10n ? '' : 's');
+    which.textContent = result.reconciles
+      ? 'Opening plus credited less taken comes to the closing the payslip states.'
+      : 'Opening plus credited less taken comes to ' + daysText(result.impliedClosingTenths) + ' days, against the ' + daysText(result.closingTenths) + ' the payslip states.';
+
+    rowsHost.innerHTML = '';
+    [
+      ['Opening balance', daysText(result.openingTenths) + ' days', false],
+      ['Leave credited', daysText(result.creditedTenths) + ' days', false],
+      ['Leave taken', daysText(result.takenTenths) + ' days', false],
+      ['Opening plus credited less taken', daysText(result.impliedClosingTenths) + ' days', true],
+      ['Closing on the payslip', daysText(result.closingTenths) + ' days', false]
+    ].forEach(function (row) {
+      var box = document.createElement('div');
+      box.className = 'line';
+      var head = document.createElement('div');
+      head.className = 'head';
+      var name = document.createElement('span');
+      name.textContent = row[0];
+      var amt = document.createElement('span');
+      amt.className = row[2] ? 'amt days key' : 'amt days';
+      amt.textContent = row[1];
+      head.appendChild(name);
+      head.appendChild(amt);
+      box.appendChild(head);
+      rowsHost.appendChild(box);
+    });
+
+    correctionsHost.innerHTML = '';
+    if (result.reconciles) {
+      byId('correctionsNote').textContent = '';
+      byId('correctionsIntro').textContent = 'Nothing to correct: the four figures hold, so no other figure would have to be different.';
+    } else {
+      byId('correctionsNote').textContent = daysText(result.gapTenths) + ' day gap';
+      byId('correctionsIntro').textContent = 'Any one of the four could be the figure that is wrong, and this page will not guess which. Each line below is what that one figure would have to be for the other three to hold.';
+      [
+        ['opening', 'The opening would have to be'],
+        ['credited', 'The leave credited would have to be'],
+        ['taken', 'The leave taken would have to be'],
+        ['closing', 'The closing would have to be']
+      ].forEach(function (pair) {
+        var box = document.createElement('div');
+        box.className = 'line';
+        var head = document.createElement('div');
+        head.className = 'head';
+        var name = document.createElement('span');
+        name.textContent = pair[1];
+        var amt = document.createElement('span');
+        amt.className = 'amt days';
+        amt.textContent = daysText(result.corrections[pair[0]]) + ' days';
+        head.appendChild(name);
+        head.appendChild(amt);
+        box.appendChild(head);
+        correctionsHost.appendChild(box);
+      });
+    }
+
+    statement.value = statementText(result);
+    statement.style.height = 'auto';
+    statement.style.height = (statement.scrollHeight + 4) + 'px';
+    save();
+  }
+
+  function save() {
+    if (!edited) return;
+    var figures = {};
+    FIELDS.forEach(function (id) { figures[id] = byId(id).value; });
+    try { sessionStorage.setItem(STORE, JSON.stringify(figures)); } catch (error) { /* a blocked store must not break the page */ }
+  }
+
+  function restore() {
+    var saved = null;
+    try { saved = JSON.parse(sessionStorage.getItem(STORE) || 'null'); } catch (error) { saved = null; }
+    if (!saved) return false;
+    var any = false;
+    FIELDS.forEach(function (id) {
+      if (typeof saved[id] === 'string') { byId(id).value = saved[id]; any = true; }
+    });
+    if (!any) return false;
+    edited = true;
+    byId('framing').textContent = 'This is the check on the figures in the form below.';
+    return true;
+  }
+
+  FIELDS.forEach(function (id) {
+    byId(id).addEventListener('input', function () { edited = true; render(); });
+    byId(id).addEventListener('change', function () { edited = true; render(); });
+  });
+
+  byId('clearSaved').addEventListener('click', function () {
+    try { sessionStorage.removeItem(STORE); } catch (error) { /* nothing to clear */ }
+    edited = false;
+    FIELDS.forEach(function (id) { byId(id).value = DEFAULTS[id]; });
+    byId('framing').textContent = "This is the check on the figures in the form below. Those figures are this page's worked example, not your payslip.";
+    render();
+  });
+
+  byId('copy').addEventListener('click', function () {
+    var box = byId('statement');
+    var msg = byId('copyMsg');
+    var done = function () { msg.textContent = 'Copied.'; };
+    var failed = function () { msg.textContent = 'Selected the text - copy it now.'; };
+    box.focus();
+    box.select();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(box.value).then(done, function () {
+        try { document.execCommand('copy') ? done() : failed(); } catch (e) { failed(); }
+      });
+    } else {
+      try { document.execCommand('copy') ? done() : failed(); } catch (e) { failed(); }
+    }
+  });
+
+  restore();
+  render();
+})();
+</script>
+</body>
+</html>

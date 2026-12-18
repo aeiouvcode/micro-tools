@@ -32,6 +32,12 @@ const origin = `http://127.0.0.1:${server.address().port}`;
 
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new', args: ['--no-sandbox', '--disable-gpu'] });
 const page = await browser.newPage();
+// THE PAGE'S OWN ERRORS, because an error AFTER the observable is complete leaves the visible work done and the rest
+// of the page empty: this page threw on the way to writing the statement, so every line rendered and the statement the
+// reader is meant to send was never produced. No assertion on the output could see it - the output that was missing was
+// simply absent, not wrong.
+const pageErrors = [];
+page.on('pageerror', (e) => pageErrors.push(String(e && e.message || e).slice(0, 200)));
 await browser.defaultBrowserContext().overridePermissions(origin, ['clipboard-read', 'clipboard-write']);
 await page.setViewport({ width: 393, height: 900 });
 
@@ -85,7 +91,11 @@ async function verdicts() {
       const em = li.querySelector('.amt em');
       out[li.getAttribute('data-key')] = { word: em.textContent, amount: li.querySelector('.amt').firstChild.textContent };
     });
-    return { lines: out, word: document.getElementById('verdictWord').textContent, note: document.getElementById('verdictNote').textContent, statement: document.getElementById('statement').textContent, sumcheck: document.getElementById('sumcheck').textContent };
+    return { lines: out, word: document.getElementById('verdictWord').textContent, note: document.getElementById('verdictNote').textContent, // A TEXTAREA'S textContent IS ITS INITIAL MARKUP, WHICH IS ALWAYS EMPTY - the value is what the page wrote. This probe
+// read textContent, so it reported an empty statement on a page producing 1,349 characters of it, and the "no questions
+// section" finding in the record was this bug rather than a missing feature. Same shape as the clipboard probe that
+// compared against textContent: a property that is always empty cannot distinguish a page that works from one that does not.
+statement: document.getElementById('statement').value, sumcheck: document.getElementById('sumcheck').textContent };
   });
 }
 
@@ -110,7 +120,7 @@ check('P4 padded charges: the outstanding line still reads MATCH', v.lines.outst
 check('P4 padded charges: the headline leads with DIFFERS', /^DIFFERS: /.test(v.word), v.word);
 check('P4 padded charges: the line itself says which side is higher', /^DIFFERS \u20b9[\d,]+\.\d\d, quote higher$/.test(v.lines.charges.word), v.lines.charges.word);
 check('P4 padded charges: the quote\'s own lines still add up', /they agree/i.test(v.sumcheck), v.sumcheck);
-check('P4 padded charges: the statement carries the question to ask', /Questions the differences raise/.test(v.statement) && /foreclosure charge|Charges/i.test(v.statement), {});
+check('P4 padded charges: the statement carries the question to ask', /Questions the differences raise/.test(v.statement) && /foreclosure charge|Charges/i.test(v.statement), { tail: String(v.statement || '').slice(-500) });
 
 // Case 3: a loan with a part-payment, so the schedule cannot be rebuilt.
 await fill({ ...baseForm, hadChange: true, qOutstanding: rupees(balance), qInterest: rupees(interest), qCharges: '0.00', qGst: '0.00', qTotal: rupees(balance + interest) });
@@ -165,7 +175,7 @@ const captured = await page.evaluate(() => window.__copied || '');
 const clipboardText = await page.evaluate(() => navigator.clipboard.readText().catch(() => ''));
 const copied = captured || clipboardText;
 console.log(`     copy path: captured ${captured.length} chars, clipboard ${clipboardText.length} chars, page said ${JSON.stringify(said)}`);
-check('P10 the page hands the whole statement to the clipboard', captured === await page.evaluate(() => document.getElementById('statement').textContent), { captured: captured.length });
+check('P10 the page hands the whole statement to the clipboard', captured === await page.evaluate(() => document.getElementById('statement').value), { captured: captured.length });
 check('P10 the copied statement names the tool URL', copied.includes(TOOL_URL), { head: copied.slice(0, 80) });
 check('P10 the copied statement carries every line label',
   ['Outstanding principal', 'Interest to the payoff date', 'Charges', 'GST on charges at 18%', 'Total demanded'].every((label) => copied.includes(label)), {});
@@ -222,5 +232,9 @@ check('every invalid path answers in place and clears the statement', invalidOk 
 
 await browser.close();
 server.close();
+if (pageErrors.length) {
+  console.log(`FAIL the page raised ${pageErrors.length} error(s) while it was driven: ${pageErrors.slice(0, 3).join(' | ')}`);
+  fails += 1;
+}
 console.log(fails === 0 ? 'lq-page: all checks passed' : `lq-page: ${fails} check(s) failed`);
 process.exit(fails === 0 ? 0 : 1);

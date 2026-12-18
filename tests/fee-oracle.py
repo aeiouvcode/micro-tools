@@ -22,13 +22,21 @@ def emi(p, annual, n):
 
 def walk(principal, annual, n, horizon):
     r = D(annual) / D(1200)
-    pay = emi(principal, annual, n)
+    # The payment is rounded once to the paisa, as the engine does and as a lender does: every month is paid at the
+    # same rounded instalment, and the walk uses that instalment rather than the unrounded quotient.
+    pay = emi(principal, annual, n).quantize(D("0.01"))
     bal = D(principal)
     paid = D(0)
     interest = D(0)
     bal_at = D(principal)
+    interest_exact = D(0)
     for month in range(1, n + 1):
-        charge = bal * r
+        # THE DEFINITION, recorded by the parent on 17 December: interest is rounded to the paisa each period and the
+        # total is the sum of the rounded periods. The exact figure is kept alongside only so the rounding gap can be
+        # bounded - it is not the total anybody is billed.
+        charge_exact = bal * r
+        charge = charge_exact.quantize(D("0.01"))
+        interest_exact += charge_exact
         owed = bal + charge
         payment = owed if (month == n or pay > owed) else pay
         interest += charge
@@ -37,7 +45,8 @@ def walk(principal, annual, n, horizon):
         bal = owed - payment
         if month == horizon:
             bal_at = bal
-    return {"emi": pay, "paid": paid, "interest_full": interest, "bal_at": (D(0) if horizon >= n else bal_at)}
+    return {"emi": pay, "paid": paid, "interest_full": interest, "interest_exact": interest_exact, "periods": n,
+            "bal_at": (D(0) if horizon >= n else bal_at)}
 
 
 def case(balance, old_rate, old_months, new_rate, new_months, fees, horizon):
@@ -53,6 +62,8 @@ def case(balance, old_rate, old_months, new_rate, new_months, fees, horizon):
             "emi": str(w["emi"].quantize(D("0.01"))),
             "cost": str(cost.quantize(D("0.01"))),
             "full": str((w["interest_full"] + D(fee_in_cost)).quantize(D("0.01"))),
+            "full_exact": str((w["interest_exact"] + D(fee_in_cost)).quantize(D("0.0001"))),
+            "periods": w["periods"],
         }
     return out
 

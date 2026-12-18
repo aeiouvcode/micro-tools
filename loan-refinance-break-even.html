@@ -5,6 +5,9 @@
 <meta name="description" content="Check whether refinancing survives its switch costs: interest saved by a month you choose, the balance you would owe then, the monthly cash difference and the break-even month. Private, no sign-up.">
 <link rel="canonical" href="https://aeiouvcode.github.io/micro-tools/loan-refinance-break-even.html">
 <style>
+  /* The base size, declared rather than left to the browser default: an element that reaches 16px
+     only because nothing set its size measures as clean while the rule that should have set it is missing. */
+  body{font-size:16px}
 :root{--bg:#f6f5ef;--ink:#2d3227;--muted:#69705f;--accent:#746a38;--line:#e1e0cf;--card:#fff;--bad:#8d2b2b}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -18,7 +21,7 @@ input{width:100%;background:#fff;border:1px solid var(--line);color:var(--ink);p
 button{border:0;background:var(--accent);color:#fff;padding:9px 15px;font-weight:650;cursor:pointer}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .card{padding:14px;border:1px solid var(--line);border-radius:13px;background:#fff}
-.card small{display:block;color:var(--muted);font-size:.8125rem}
+.card small{display:block;color:var(--muted);font-size:.79rem}
 .card strong{display:block;font-size:1.2rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .note{color:var(--muted);font-size:.88rem}
 /* The saving and its cost side by side: a label above its figure, the same shape as the comparison below, so
@@ -31,7 +34,7 @@ table{border-collapse:collapse;width:100%;font-size:.86rem}
 th,td{padding:8px 5px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
 th:first-child,td:first-child{text-align:left}
 #statement{display:block;width:100%;min-height:170px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto;resize:vertical}
-footer{color:var(--muted);font-size:.8125rem;margin-top:30px}
+footer{color:var(--muted);font-size:.77rem;margin-top:30px}
 .about{font-size:1rem;margin-top:30px}
 @media(max-width:430px){.grid{grid-template-columns:1fr}}
 /* Below 480px the comparison is a stacked definition list, the same pattern as the invoice page: the measure as a
@@ -45,7 +48,7 @@ footer{color:var(--muted);font-size:.8125rem;margin-top:30px}
   #lines td:first-child{grid-column:auto;text-align:left;font-weight:600;font-size:15px;color:var(--ink);margin-bottom:2px}
   #lines td:nth-child(2)::before{content:'You have';display:block;font-size:14px;color:var(--muted);font-weight:400}
   #lines td:nth-child(3)::before{content:'Offered';display:block;font-size:14px;color:var(--muted);font-weight:400}}
-</style><style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.82rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}</style>
+</style><style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.875rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}.suite-line a{display:inline-flex;align-items:center;min-height:44px}</style>
 </head><body><main class="wrap">
 <h1>Loan refinance break-even</h1>
 <p class="sub">Whether a cheaper rate survives the cost of switching, and what the switch costs you in cash every month to get there.</p>
@@ -84,16 +87,14 @@ footer{color:var(--muted);font-size:.8125rem;margin-top:30px}
 <p>Each plan is amortised month by month from the balance you owe today. The payment is <strong>EMI = P &#215; r / (1 &#8722; (1 + r)<sup>&#8722;n</sup>)</strong> with r the yearly rate over twelve hundred; each month the balance is charged interest and the payment is taken off it, with the final month paying whatever remains. Every figure below is that schedule read at the month you chose.</p>
 <p>Three things are compared, because one alone points a reader the wrong way. <strong>Interest and fees</strong> is what the switch has cost or saved by that month. <strong>The balance you owe</strong> is how much of the loan is left on each plan, which differs whenever the monthly payments differ. <strong>The monthly difference</strong> is what the switch costs in cash every month, which is the price of the other two. A shorter term usually saves interest and costs more each month; a longer term does the reverse, and a page that reports only the first number is selling rather than showing.</p>
 <p><strong>Not modelled, and said plainly:</strong> a variable or reset rate, a part-disbursement, insurance, prepayment charges you have not entered, and the tax treatment of any of it. Both plans are treated as fixed for their whole term, with the switch costs paid in cash today rather than added to the loan.</p>
-<style>.crosslink{border-left:3px solid var(--accent);padding:10px 0 10px 14px;margin:16px 0}.crosslink a{color:var(--accent)}footer { text-wrap: balance; }
-</style>
+<style>.crosslink{border-left:3px solid var(--accent);padding:10px 0 10px 14px;margin:16px 0}.crosslink a{color:var(--accent)}</style>
 <p class="crosslink" id="crosslink"><strong>Comparing two offers instead?</strong> The <a href="loan-offer-comparison.html">loan offer comparison</a> works out the effective annual rate when a fee is withheld at disbursal.</p>
 <p>Nothing you type leaves the page.</p>
 </section>
 <footer>Runs entirely on your device &middot; No uploads &middot; No tracking</footer>
 <!-- suite-nav -->
 <footer class="suite">
-<p class="suite-next">Next: </p>
-<p class="suite-line"><a href="./">Free calculators and tools</a> · 42 tools · Updated 13 December 2026</p>
+<p class="suite-line"><a href="./">Free calculators and tools</a> · 50 tools · Updated 17 December 2026</p>
 </footer>
 <!-- /suite-nav -->
 </main>

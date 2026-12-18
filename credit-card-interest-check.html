@@ -6,11 +6,16 @@
 <title>Credit card interest check</title>
 <meta name="description" content="Recompute the interest on a credit card statement from the transaction dates, under both day-count readings, and see which lines disagree.">
 <style>
+  /* The base size, declared rather than left to the browser default: an element that reaches 16px
+     only because nothing set its size measures as clean while the rule that should have set it is missing. */
+  body{font-size:16px}
 :root{--bg:#f1f5f6;--ink:#16232b;--muted:#4b5f68;--accent:#0d5f7a;--line:#d3dee2;--card:#fff;--warn:#8a4b12;--bad:#8d2b2b}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
 .wrap{max-width:760px;margin:0 auto;padding:26px 16px 60px}
 h1{font-size:1.5rem;line-height:1.25;margin:0 0 6px}
+.topAction{margin:14px 0 4px}
+.topAction .hint{margin:6px 0 0}
 .sub{color:var(--muted);margin:0 0 22px}
 h2{font-size:1.08rem;margin:28px 0 10px}
 h3{font-size:1rem;margin:18px 0 6px}
@@ -79,15 +84,19 @@ details{margin:10px 0 0}
 summary{font-weight:650;min-height:44px;display:flex;align-items:center;cursor:pointer}
 details p,details li{color:var(--ink);font-size:16px}
 ul{padding-left:20px}
-@media(max-width:430px){.grid,.grid.three{grid-template-columns:1fr}.wrap{padding:20px 12px 52px}}
+@media(max-width:430px){.grid,.grid.three{grid-template-columns:1fr}.rowline .top,.rowline .bottom{grid-template-columns:1fr}.wrap{padding:20px 12px 52px}}
 @media(max-width:460px){table{font-size:14px}th,td{padding:8px 3px}#lines .verdict{font-size:12px;padding:2px 5px;letter-spacing:0}}
 @media(max-width:420px){#lines{font-size:13px}}</style>
-<style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.82rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}</style>
+<style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.875rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}.suite-line a{display:inline-flex;align-items:center;min-height:44px}</style>
 </head>
 <body>
 <div class="wrap">
 <h1>Credit card interest check</h1>
 <p class="sub">Recompute what the statement charged, from the transaction dates, under both day-count readings. Nothing leaves this page.</p>
+<div class="topAction">
+  <button type="button" id="runTop">Check the interest</button>
+  <p class="hint">The lines to fill in are below. This button takes you to the check and runs it.</p>
+</div>
 
 <fieldset>
 <legend>The statement</legend>
@@ -222,6 +231,15 @@ const ALLOCATIONS = {
 };
 
 const round2 = (x) => Math.round((x + Number.EPSILON) * 100) / 100;
+// HALF UP AT THE PAISA, EXACTLY. The page states the rounding mode, and Math.round on a float does not implement it:
+// 69.325 is a half-paisa, but its binary representation sits just below the halfway point, so Math.round(69.325 * 100)
+// is 6932 where half up is 6933. The oracle found five such lines in 18,324 computations. toPrecision(12) strips the
+// binary noise before the rounding, which makes the result the half-up figure the page promises.
+// toPrecision(15), NOT 12. The argument to toPrecision is a SIGNIFICANT-DIGIT budget, not a decimal-place budget, so
+// twelve digits keeps paise at 69.325 and destroys them at a crore - the fix would have failed exactly on the largest
+// loans, which are the ones people check most carefully. A double carries fifteen or sixteen significant digits and the
+// binary noise sits beyond that, so fifteen strips the noise that made 69.325 round down while keeping the paise.
+const halfUpPaise = (x) => Math.round(Number((x * 100).toPrecision(15)));
 
 // The tie rule, declared: totals are rounded HALF-UP on the exact value, to the nearest paisa.
 //
@@ -333,9 +351,9 @@ function computeInterest({ apr, statementDate, rows, convention = 'daily365', al
     date: p.date,
     amount: p.amount,
     remaining: round2(remaining[k]),
-    interest: Math.round(interest[k] * 100) / 100,
+    interest: halfUpPaise(interest[k]) / 100,
   }));
-  const linePaise = lines.reduce((s, l) => s + Math.round(l.interest * 100), 0);
+  const linePaise = lines.reduce((s, l) => s + halfUpPaise(l.interest), 0);
   const adjustmentPaise = totalPaise - linePaise;
   return {
     lines,
@@ -452,6 +470,13 @@ function ccMessage(ctx) {
     out.push(`Could you tell me the interest the statement charges, whether your terms divide by ${f.divisors} and the order in which a part payment is applied?`);
   }
   out.push('');
+  // The letter asks the recipient to confirm the figures, so it gives them the working. One sentence rather
+  // than a bare URL after the signature, which would read as a footer. Decided 18 December for the move-out
+  // letter (ledger-runs/DECISION-2026-12-18-letter-reference.md) and applied to every page whose letter asks for
+  // confirmation: a tool that asks someone to confirm a number and will not show them the number is the same
+  // defect on one page or seven. THIS FILE IS THE SOURCE - the page is generated from it by tests/build-*.mjs.
+  out.push('');
+  out.push(`The working is at https://aeiouvcode.github.io/micro-tools/credit-card-interest-check.html if you want to check any line.`);
   out.push('Thank you,');
   return out.join('\n');
 }
@@ -535,6 +560,15 @@ function excludedCharges(rows) {
     box.style.height = (box.scrollHeight + 6) + 'px';
   }
 
+
+  // The primary action was 609px below the fold at 412x915 - two swipes from the first screen, with nothing above
+  // telling the reader to scroll. The first screen now carries the action: it scrolls to the real button and
+  // clicks it, so there is one submit path and the reader lands where the errors and the answer appear.
+  document.getElementById('runTop').addEventListener('click', function () {
+    var run = document.getElementById('run');
+    run.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    run.click();
+  });
   document.getElementById('run').addEventListener('click', function () {
     errEl.textContent = '';
     var apr = parseFloat(document.getElementById('apr').value);
@@ -812,8 +846,7 @@ function excludedCharges(rows) {
 </script>
 <!-- suite-nav -->
 <footer class="suite">
-<p class="suite-next">Next: </p>
-<p class="suite-line"><a href="./">Free calculators and tools</a> · 42 tools · Updated 12 December 2026</p>
+<p class="suite-line"><a href="./">Free calculators and tools</a> · 50 tools · Updated 18 December 2026</p>
 </footer>
 <!-- /suite-nav -->
 </body>

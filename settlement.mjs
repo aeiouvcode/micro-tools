@@ -402,9 +402,12 @@ export function statementText(result, options = {}) {
 
 /**
  * The letter the tenant sends. The statement is the evidence; this is the thing that gets pasted into a
- * chat app, and the landlord has never seen the page, so every figure is written out in the text and
- * nothing points back at the page. The numbers are the statement's own: both read result.lines and
- * result.netText, so the two cannot disagree without this function being wrong.
+ * chat app, and the landlord has never seen the page, so every figure is written out in the text. IT CARRIES NO URL,
+ * deliberately: the letter is the tenant's own correspondence with their landlord about their own bill, and a tool's
+ * address inside it hands the other party a reason to treat it as a generated template. The statement is the tenant's
+ * own record of what they were charged, so the provenance line lives there and only there. The numbers are the
+ * statement's own: both read result.lines and result.netText, so the two cannot disagree without this function being
+ * wrong.
  */
 export function settlementMessage(result) {
     if (!result || !result.ok) return '';
@@ -430,6 +433,13 @@ export function settlementMessage(result) {
     }
     out.push('');
     out.push('Could you confirm whether this agrees with your calculation, and if a line differs, tell me which line and on what basis?');
+    out.push('');
+    // The letter asks the recipient to check the arithmetic, so it gives them the arithmetic: one sentence, not a bare
+    // URL after the signature, which would read as a footer. Decided 18 December - see
+    // ledger-runs/DECISION-2026-12-18-letter-reference.md. THIS FILE IS THE SOURCE: move-out-settlement.html is generated
+    // from it by tests/build.mjs, so editing the page alone is discarded the next time anything rebuilds - which is exactly
+    // what happened to the first attempt at this edit.
+    out.push(`The working is at ${TOOL_URL} if you want to check any line.`);
     out.push('');
     out.push('Thank you,');
     return out.join('\n');

@@ -1,1706 +1,1709 @@
 [
- {
-  "tool": "emi-calculator.html",
-  "set": {
-   "p": "1000000",
-   "r": "9",
-   "y": "20"
-  },
-  "read": {
-   "emi": "emi",
-   "ti": "ti"
-  },
-  "expect": {
-   "emi": 8997.26,
-   "ti": 1159342.29
-  },
-  "note": "EMI = P*r/(1-(1+r)^-n), r=0.75%/month, n=240 Verified independently in Decimal: EMI 8,997.26 and total interest 11,59,342.29 on the unrounded EMI, which is the figure the page states.",
-  "textContains": [],
-  "independent": true
- },
- {
-  "tool": "sip-calculator.html",
-  "set": {
-   "p": "10000",
-   "r": "12",
-   "y": "10"
-  },
-  "read": {
-   "fv": "fv",
-   "inv": "inv",
-   "gain": "gain"
-  },
-  "expect": {
-   "fv": 2323390.76,
-   "gain": 1123390.76
-  },
-  "note": "FV = P*((1+r)^n-1)/r*(1+r), r=1%/month, n=120",
-  "textContains": [],
-  "independent": false
- },
- {
-  "tool": "percentage-calculator.html",
-  "set": {
-   "a": "25",
-   "b": "200"
-  },
-  "read": {},
-  "expect": {},
-  "note": "25 as a percentage of 200 is 12.5%",
-  "textContains": [
-   "25% of 200"
-  ],
-  "independent": false
- },
- {
-  "tool": "bmi-calculator.html",
-  "set": {
-   "kg": "70",
-   "cm": "170"
-  },
-  "read": {
-   "bmi": "bmi"
-  },
-  "expect": {
-   "bmi": "24.2"
-  },
-  "note": "70 kg at 1.70 m is 70 / 1.70^2 = 24.2215, shown to one decimal as 24.2, computed in Python outside the page",
-  "textContains": [],
-  "independent": true
- },
- {
-  "tool": "age-calculator.html",
-  "set": {
-   "dob": "1990-01-15",
-   "asof": "2026-12-11"
-  },
-  "read": {
-   "y": "y",
-   "m": "m",
-   "d": "d"
-  },
-  "expect": {
-   "y": "36",
-   "m": "10",
-   "d": "26"
-  },
-  "note": "15 January 1990 to 11 December 2026 is 36 years, 10 months and 26 days by calendar arithmetic in Python, counting from the 15th to the 11th as 26 days",
-  "textContains": [],
-  "independent": true
- },
- {
-  "tool": "word-counter.html",
-  "set": {
-   "t": "one two three"
-  },
-  "read": {},
-  "expect": {},
-  "note": "3 words",
-  "textContains": [
-   "3"
-  ],
-  "independent": false
- },
- {
-  "tool": "base64-tool.html",
-  "set": {
-   "inp": "hello"
-  },
-  "read": {
-   "out": "out"
-  },
-  "expect": {
-   "out": "aGVsbG8="
-  },
-  "textContains": [],
-  "click": true,
-  "note": "base64(\"hello\") = aGVsbG8=",
-  "independent": false
- },
- {
-  "tool": "loan-effective-rate.html",
-  "set": {
-   "principal": "1000000",
-   "rate": "9",
-   "months": "60",
-   "fee": "10000"
-  },
-  "read": {
-   "effective": "effective"
-  },
-  "expect": {
-   "effective": "9.85%"
-  },
-  "textContains": [],
-  "click": false,
-  "note": "1,000,000 at 9% for 60 months less a 10,000 fee = 9.85% effective",
-  "independent": false
- },
- {
-  "tool": "xirr-cagr.html",
-  "set": {
-   "start": "100000",
-   "end": "150000",
-   "years": "3"
-  },
-  "read": {
-   "cagr": "cagr"
-  },
-  "expect": {
-   "cagr": "14.47%"
-  },
-  "textContains": [],
-  "click": false,
-  "note": "(150000/100000)^(1/3)-1 = 14.47%",
-  "independent": false
- },
- {
-  "tool": "compound-interest.html",
-  "set": {
-   "p": "100000",
-   "r": "8",
-   "y": "10",
-   "f": "1",
-   "c": "0"
-  },
-  "read": {
-   "fv": "fv"
-  },
-  "expect": {
-   "fv": 215892.5
-  },
-  "textContains": [],
-  "click": false,
-  "note": "100000 at 8% compounded yearly for 10 years = 215,892.50 (c is the monthly contribution, f the compounding frequency)",
-  "independent": false
- },
- {
-  "tool": "check-digit.html",
-  "set": {
-   "kind": "gtin13",
-   "digits": "400638133393"
-  },
-  "read": {
-   "check": "check"
-  },
-  "expect": {
-   "check": "1"
-  },
-  "textContains": [],
-  "click": false,
-  "note": "GTIN-13 check digit for 400638133393 by the weighted sum: 4x1 + 0x3 + 0x1 + 6x3 + 3x1 + 8x3 + 1x1 + 3x3 + 3x1 + 3x3 + 9x1 + 3x3 = 89, and (10 - 89 mod 10) mod 10 = 1, computed in Python",
-  "independent": true
- },
- {
-  "tool": "unit-converter.html",
-  "set": {
-   "val": "1",
-   "from": "m",
-   "to": "cm"
-  },
-  "read": {
-   "out": "out"
-  },
-  "expect": {
-   "out": 100
-  },
-  "textContains": [],
-  "click": false,
-  "note": "one metre is 100 centimetres by the definition of the centimetre; the conversion is exact, not rounded",
-  "independent": true
- },
- {
-  "tool": "working-days-custom.html",
-  "set": {
-   "start": "2026-01-01",
-   "end": "2026-01-31",
-   "weekend": "0,6"
-  },
-  "read": {
-   "working": "working"
-  },
-  "expect": {
-   "working": 22
-  },
-  "textContains": [],
-  "click": false,
-  "note": "January 2026 begins on a Thursday and has 31 days, of which 9 fall on a Saturday or Sunday, leaving 22 working days, counted in Python",
-  "independent": true
- },
- {
-  "tool": "json-formatter.html",
-  "set": {
-   "t": "{\"a\":1,\"b\":[2,3]}"
-  },
-  "read": {},
-  "expect": {},
-  "textContains": [
-   "\"a\": 1"
-  ],
-  "click": true,
-  "note": "reformats JSON with indentation",
-  "independent": false
- },
- {
-  "tool": "myers-diff.html",
-  "set": {
-   "before": "alpha\nbeta",
-   "after": "alpha\ngamma"
-  },
-  "read": {
-   "adds": "adds",
-   "removes": "removes"
-  },
-  "expect": {
-   "adds": 1,
-   "removes": 1
-  },
-  "textContains": [],
-  "click": false,
-  "note": "one line changed = 1 added, 1 removed",
-  "independent": false
- },
- {
-  "tool": "password-generator.html",
-  "set": {
-   "len": "16"
-  },
-  "read": {},
-  "expect": {},
-  "textContains": [
-   "16"
-  ],
-  "click": false,
-  "note": "length 16 produces a 16-character password",
-  "independent": false
- },
- {
-  "tool": "hra-exemption.html",
-  "set": {
-   "basic": "600000",
-   "da": "0",
-   "commission": "0",
-   "hra": "240000",
-   "rent": "300000",
-   "city": "metro"
-  },
-  "read": {
-   "exempt": "exempt",
-   "taxable": "taxable"
-  },
-  "expect": {
-   "exempt": 240000,
-   "taxable": 0
-  },
-  "textContains": [],
-  "click": false,
-  "note": "exemption min(HRA 240000, rent-10%basic 240000, 50%basic 300000)=240000, so HRA taxable is 0 (page labels it HRA taxable, not salary taxable)",
-  "independent": false
- },
- {
-  "tool": "rent-proration.html",
-  "set": {
-   "rent": "45000",
-   "start": "2026-03-15",
-   "end": "2026-03-31"
-  },
-  "read": {},
-  "expect": {},
-  "textContains": [
-   "24,677.42"
-  ],
-  "click": false,
-  "note": "17 of 31 days of 45,000 = 24,677.42",
-  "independent": false
- },
- {
-  "tool": "cron-next-runs.html",
-  "set": {
-   "expr": "*/15 9-17 * * 1-5",
-   "start": "2026-12-11T10:00"
-  },
-  "read": {},
-  "expect": {},
-  "textContains": [
-   "10:15"
-  ],
-  "click": false,
-  "note": "every 15 minutes through office hours on weekdays; the run after 10:00 is 10:15. 11 December 2026 is a Friday, so the schedule is live",
-  "independent": false
- },
- {
-  "tool": "gst-calculator.html",
-  "set": {
-   "amt": "10000"
-  },
-  "clickText": "18%",
-  "read": {
-   "base": "base",
-   "tax": "tax",
-   "total": "total"
-  },
-  "expect": {
-   "base": 10000,
-   "tax": 1800,
-   "total": 11800
-  },
-  "textContains": [],
-  "click": false,
-  "note": "10,000 + 18% GST = 1,800 tax, 11,800 total",
-  "independent": false
- },
- {
-  "tool": "json-pointer.html",
-  "set": {
-   "json": "{\"user\":{\"roles\":[\"admin\",\"editor\"]}}",
-   "pointer": "/user/roles/0"
-  },
-  "read": {
-   "result": "result"
-  },
-  "expect": {
-   "result": "\"admin\""
-  },
-  "textContains": [
-   "admin"
-  ],
-  "click": false,
-  "note": "RFC 6901: the pointer /user/roles/0 walks the object to the roles array and takes index 0. Predicted before running that the page would show admin; it shows \"admin\", the value serialized as JSON. That is the page's convention and the better one, since it distinguishes the string from the bare word, so the case records the miss against the prediction and the expectation against the convention",
-  "independent": true
- },
- {
-  "tool": "json-schema-validator.html",
-  "set": {
-   "schema": "{\"type\":\"object\",\"required\":[\"a\"]}",
-   "data": "{\"a\":1}"
-  },
-  "read": {},
-  "expect": {},
-  "textContains": [
-   "alid"
-  ],
-  "click": false,
-  "note": "{\"a\":1} satisfies type object with required a",
-  "independent": false
- },
- {
-  "tool": "credit-card-interest-check.html",
-  "set": {
-   "apr": "24",
-   "statement": "2026-12-31",
-   "d1": "2026-12-01",
-   "a1": "10000",
-   "c1": "200"
-  },
-  "read": {},
-  "expect": {},
-  "textContains": [
-   "MATCH"
-  ],
-  "click": false,
-  "note": "RBI's own worked example: 10,000 outstanding for a month at 24% a year is 200 under APR/360, and the statement figure of 200 is therefore a MATCH; my verdict computed independently is MATCH",
-  "clickId": "run",
-  "independent": false
- },
- {
-  "tool": "credit-card-interest-check.html",
-  "set": {
-   "apr": "24",
-   "statement": "2026-12-31",
-   "d1": "2026-12-01",
-   "a1": "10000",
-   "c1": "250"
-  },
-  "read": {},
-  "expect": {},
-  "textContains": [
-   "DIFFERS"
-  ],
-  "click": false,
-  "note": "the same terms with 250 charged instead of 200: 250 is outside both readings by more than Rs 1, so the verdict must be DIFFERS; independently computed DIFFERS",
-  "clickId": "run",
-  "independent": false
- },
- {
-  "tool": "credit-card-interest-check.html",
-  "set": {
-   "apr": "24",
-   "statement": "2026-12-31",
-   "d1": "2026-12-01",
-   "a1": "10000",
-   "c1": "198.50"
-  },
-  "read": {},
-  "expect": {},
-  "textContains": [
-   "UNVERIFIED"
-  ],
-  "clickId": "run",
-  "note": "198.50 sits between 197.26 (APR/365) and 200.00 (APR/360): the page must refuse to pick a divisor. Page: CANNOT CHECK, inside the two readings. My verdict: ambiguous, CANNOT CHECK",
-  "independent": false
- },
- {
-  "tool": "deposit-maturity-check.html",
-  "set": {
-   "principal": "100000",
-   "rate": "7",
-   "termMonths": "12",
-   "depositDate": "2026-01-01",
-   "tdsMode": "0",
-   "credited": "107185.90"
-  },
-  "read": {},
-  "expect": {},
-  "textContains": [
-   "MATCH"
-  ],
-  "click": false,
-  "note": "100000 at 7% for 12 months, quarterly compounding of the four completed quarters = 100000*(1.0175)^4 = 107,185.90; credited 107185.90 must be MATCH",
-  "independent": false
- },
- {
-  "tool": "payslip-deduction-check.html",
-  "set": {
-   "month": "2026-12",
-   "employer": "Acme",
-   "gross": "20000",
-   "base": "20000",
-   "pfRate": "12",
-   "pfCeiling": "15000",
-   "pfRounding": "nearest",
-   "epsRate": "8.33",
-   "epsCap": "1250",
-   "esiWages": "20000",
-   "esiCeiling": "21000",
-   "esiRate": "0.75",
-   "esiRounding": "up",
-   "empPfRate": "12",
-   "edliRate": "0.5",
-   "adminRate": "0.5",
-   "empEsiRate": "3.25",
-   "printedPf": "1800",
-   "printedEsi": "150"
-  },
-  "read": {},
-  "expect": {},
-  "textContains": [
-   "MATCH"
-  ],
-  "click": false,
-  "note": "EPF Act s.6: 12% of PF wages capped at the 15,000 ceiling = 1,800; ESI Act: employee 0.75% of 20,000 = 150. Both printed figures correct, so every line must read MATCH",
-  "independent": false
- },
- {
-  "tool": "payslip-deduction-check.html",
-  "set": {
-   "month": "2026-12",
-   "employer": "Acme",
-   "gross": "20000",
-   "base": "20000",
-   "pfRate": "12",
-   "pfCeiling": "15000",
-   "pfRounding": "nearest",
-   "epsRate": "8.33",
-   "epsCap": "1250",
-   "esiWages": "20000",
-   "esiCeiling": "21000",
-   "esiRate": "0.75",
-   "esiRounding": "up",
-   "empPfRate": "12",
-   "edliRate": "0.5",
-   "adminRate": "0.5",
-   "empEsiRate": "3.25",
-   "printedPf": "1750",
-   "printedEsi": "150"
-  },
-  "read": {},
-  "expect": {},
-  "textContains": [
-   "DIFFERS"
-  ],
-  "click": false,
-  "note": "same payslip with PF printed as 1,750 instead of 1,800: the page must report DIFFERS with the 50 shortfall, not MATCH",
-  "independent": false
- },
- {
-  "tool": "emi-prepayment.html",
-  "set": {
-   "principal": "1000000",
-   "rate": "9",
-   "term": "240",
-   "month": "24",
-   "prepay": "200000"
-  },
-  "read": {
-   "emi": "emi",
-   "balance": "balance",
-   "newEmi": "newEmi",
-   "monthsSaved": "monthsSaved",
-   "savedKeep": "savedKeep",
-   "savedLower": "savedLower"
-  },
-  "expect": {
-   "emi": 8997.26,
-   "balance": 960789.06,
-   "newEmi": 7124.37,
-   "monthsSaved": 81,
-   "savedKeep": 532499.32,
-   "savedLower": 204544.17
-  },
-  "click": true,
-  "note": "Rs 10,00,000 at 9% over 240 months, part-payment Rs 2,00,000 after EMI 24: my own computation in the page's stated model - monthly rate on the balance outstanding, no per-month rounding, part-payment straight after the chosen EMI - gives EMI 8,997.26, balance 9,60,789.06, new EMI 7,124.37, 135 months at the old EMI (81 earlier) saving 5,32,499.32, or 2,04,544.17 saved by keeping the term. My first attempt rounded each month's interest to the paisa and disagreed by 15-33 paise; the instrument was wrong, not the page.",
-  "independent": true
- },
- {
-  "tool": "emi-prepayment.html",
-  "set": {
-   "principal": "1000000",
-   "rate": "9",
-   "term": "240",
-   "month": "24",
-   "prepay": "0"
-  },
-  "read": {
-   "monthsSaved": "monthsSaved",
-   "savedKeep": "savedKeep"
-  },
-  "expect": {
-   "monthsSaved": 0,
-   "savedKeep": 0
-  },
-  "textContains": [
-   "0 months"
-  ],
-  "click": true,
-  "note": "a zero part-payment must save nothing: no months, no interest, and the page must say so rather than show a small saving from float noise",
-  "independent": true
- },
- {
-  "tool": "emi-prepayment.html",
-  "set": {
-   "principal": "1000000",
-   "rate": "9",
-   "term": "240",
-   "month": "24",
-   "prepay": "2000000"
-  },
-  "read": {
-   "emi": "emi"
-  },
-  "expect": {
-   "emi": "-"
-  },
-  "textContains": [
-   "cannot exceed the remaining balance"
-  ],
-  "click": true,
-  "note": "a part-payment larger than the balance is refused in place with the reason, and no figure is left standing from the previous state",
-  "independent": true
- },
- {
-  "tool": "india-income-tax-ay2026-27.html",
-  "set": {
-   "gross": "1270588",
-   "oldDed": "0",
-   "newDed": "0"
-  },
-  "read": {
-   "oldTax": "oldTax",
-   "newTax": "newTax"
-  },
-  "expect": {
-   "oldTax": 201423,
-   "newTax": 73412
-  },
-  "click": true,
-  "note": "the last rupee of the marginal-relief band: at 12,70,588 the new-regime slab tax is 60,000 + 15% of 70,588 = 70,588.20, relief caps it at 70,588, and 4% cess gives 73,411.52, so 73,412. Old regime 12,500 + 20% of 5,00,000 + 30% of 2,70,588 = 1,93,676.40, plus cess 2,01,423.46, so 2,01,423",
-  "independent": true
- },
- {
-  "tool": "india-income-tax-ay2026-27.html",
-  "set": {
-   "gross": "1500000",
-   "oldDed": "200000",
-   "newDed": "75000"
-  },
-  "read": {
-   "oldTax": "oldTax",
-   "newTax": "newTax"
-  },
-  "expect": {
-   "oldTax": 210600,
-   "newTax": 97500
-  },
-  "click": true,
-  "note": "15 lakh gross: old regime taxable 13,00,000 gives 12,500 + 1,00,000 + 30% of 3,00,000 = 2,02,500, plus 4% cess 2,10,600; new regime taxable 14,25,000 gives 60,000 + 15% of 2,25,000 = 93,750, plus cess 97,500",
-  "independent": true
- },
- {
-  "tool": "move-out-settlement.html",
-  "set": {
-   "rent": "30000",
-   "lastDay": "2026-11-20",
-   "returnedOn": "2026-11-25",
-   "rentPaid": "30000",
-   "deposit": "60000",
-   "returned": "60000",
-   "radio:method=actual": true,
-   "check:hasNotice": true,
-   "noticeRequired": "30",
-   "noticeGiven": "2026-11-06"
-  },
-  "read": {
-   "net": "net",
-   "netLabel": "netLabel"
-  },
-  "expect": {
-   "net": 55000,
-   "netLabel": "The tenant should receive"
-  },
-  "click": true,
-  "note": "deposit 60,000 held, rent for 20 of 30 days at the actual-days convention 20,000, a full month already paid 30,000, notice 30 days from 6 November counts 15 served so 15 short at 1,000 a day: 60,000 - 20,000 + 30,000 - 15,000 = 55,000 due back to the tenant. What was paid back is a separate claim section, not netted into this figure",
-  "independent": true
- },
- {
-  "tool": "move-out-settlement.html",
-  "set": {
-   "rent": "30000",
-   "lastDay": "2026-11-20",
-   "returnedOn": "2026-11-25",
-   "rentPaid": "0",
-   "deposit": "60000",
-   "returned": "30000",
-   "radio:method=thirty": true,
-   "check:hasNotice": false
-  },
-  "read": {
-   "net": "net",
-   "label": "netLabel"
-  },
-  "expect": {
-   "net": 40000,
-   "label": "The tenant should receive"
-  },
-  "click": true,
-  "note": "the /30 convention on a 20-day part month: 60,000 deposit less 30,000 x 20/30 = 20,000 rent = 40,000, with nothing paid for the month",
-  "independent": true
- },
- {
-  "tool": "move-out-settlement.html",
-  "set": {
-   "rent": "30000",
-   "lastDay": "2026-11-20",
-   "returnedOn": "2026-11-25",
-   "rentPaid": "0",
-   "deposit": "60000",
-   "returned": "30000",
-   "radio:method=thirty": true,
-   "check:hasClaim": true
-  },
-  "read": {
-   "claimNet": "claimNet"
-  },
-  "expect": {
-   "claimNet": 30000
-  },
-  "textContains": [
-   "below the figure the stated convention gives",
-   "Conventions tried"
-  ],
-  "click": true,
-  "note": "the landlord paid back 30,000 against a figure of 40,000 under the stated convention, so the claim section must say it is 10,000 below and must show all three conventions it tried rather than only the one it prefers",
-  "independent": true
- },
- {
-  "tool": "full-and-final-settlement.html",
-  "set": {
-   "gross": "100000",
-   "lastDay": "2026-11-20",
-   "basis": "actual",
-   "leaveDays": "10",
-   "leaveBasis": "gross",
-   "basic": "50000",
-   "check:gratuityApplies": true,
-   "gratuityYears": "7",
-   "tds": "5000"
-  },
-  "read": {
-   "net": "net"
-  },
-  "expect": {
-   "net": 296923.08
-  },
-  "click": true,
-  "note": "monthly gross 100,000, out on 20 November: salary 100,000 x 20/30 = 66,666.67; leave 10 days at gross/30 = 33,333.33; gratuity 7 years at 15/26 of basic 50,000 = 201,923.08, under the 20 lakh ceiling; less TDS 5,000 = 296,923.08",
-  "independent": true
- },
- {
-  "tool": "full-and-final-settlement.html",
-  "set": {
-   "gross": "200000",
-   "lastDay": "2026-11-20",
-   "basis": "actual",
-   "leaveDays": "0",
-   "leaveBasis": "gross",
-   "basic": "200000",
-   "check:gratuityApplies": true,
-   "gratuityYears": "25",
-   "tds": "0"
-  },
-  "read": {
-   "net": "net"
-  },
-  "expect": {
-   "net": 2133333.33
-  },
-  "textContains": [
-   "statutory ceiling"
-  ],
-  "click": true,
-  "note": "gratuity accrued on 25 years at 15/26 of basic 200,000 is 28,84,615.38, above the 20 lakh section 4(3) ceiling, so the excess comes off on its own line: salary 200,000 x 20/30 = 1,33,333.33 plus 28,84,615.38 less 8,84,615.38 = 21,33,333.33, with the ceiling line named on the page",
-  "independent": true
- },
- {
-  "tool": "in-hand-salary-manual.html",
-  "set": {
-   "ctc": "1800000",
-   "employer": "100000",
-   "variable": "200000",
-   "employeePf": "21600",
-   "pt": "2400",
-   "tds": "120000",
-   "other": "0"
-  },
-  "read": {
-   "cashGross": "cashGross",
-   "cashNet": "cashNet",
-   "monthly": "monthly",
-   "variableOut": "variableOut"
-  },
-  "expect": {
-   "cashGross": 1700000,
-   "cashNet": 1556000,
-   "monthly": 113000,
-   "variableOut": 200000
-  },
-  "click": true,
-  "note": "CTC 18,00,000 less employer-only costs 1,00,000 is cash gross 17,00,000; less PF 21,600, professional tax 2,400 and TDS 1,20,000 is cash net 15,56,000. The monthly figure is the regular take-home, so the 2,00,000 of variable pay comes out of it: (15,56,000 - 2,00,000)/12 = 1,13,000. My first expectation divided the whole cash net by twelve and was wrong; the page's reading matches its own copy",
-  "independent": true
- },
- {
-  "tool": "swp-planner.html",
-  "set": {
-   "initial": "1000000",
-   "withdrawal": "10000",
-   "rate": "0",
-   "step": "0",
-   "years": "1"
-  },
-  "read": {
-   "balance": "balance",
-   "total": "total",
-   "months": "months"
-  },
-  "expect": {
-   "balance": 880000,
-   "total": 120000,
-   "months": 12
-  },
-  "click": true,
-  "note": "a zero return takes compounding out of the question: 10,00,000 less twelve withdrawals of 10,000 is 8,80,000 left, 1,20,000 taken, twelve months, so any error here is the loop or the withdrawal count and nothing else",
-  "independent": true
- },
- {
-  "tool": "recurring-deposit-maturity-check.html",
-  "set": {
-   "amount": "10000",
-   "rate": "7.00",
-   "instalments": "3",
-   "paid": "3",
-   "tdsMode": "0",
-   "credited": "30350"
-  },
-  "read": {
-   "word": "verdictWord"
-  },
-  "expect": {
-   "word": "MATCH: the credited value matches the arithmetic"
-  },
-  "textContains": [
-   "₹350.00"
-  ],
-  "click": true,
-  "note": "three instalments of 10,000 at 7% over three months earn 350 under the page's stated convention, completed quarters compounded and stub months on simple interest, so a passbook crediting 30,350 is a MATCH. The convention itself is checked by the in-repo crosscheck, which builds its own oracle; this case checks that the figure reaching the verdict is the one the page prints",
-  "independent": true
- },
- {
-  "tool": "recurring-deposit-maturity-check.html",
-  "set": {
-   "amount": "10000",
-   "rate": "7.00",
-   "instalments": "3",
-   "paid": "3",
-   "tdsMode": "0",
-   "credited": "30000"
-  },
-  "read": {
-   "word": "verdictWord"
-  },
-  "expect": {
-   "word": "DIFFERS: the credited value matches neither convention"
-  },
-  "textContains": [
-   "₹350.00 below the stated convention"
-  ],
-  "click": true,
-  "note": "a credit of exactly the instalments with no interest must read DIFFERS with the shortfall stated, not silently MATCH because the instalment total agrees",
-  "independent": true
- },
- {
-  "tool": "recurring-deposit-maturity-check.html",
-  "set": {
-   "amount": "10000",
-   "rate": "7.00",
-   "instalments": "3",
-   "paid": "3",
-   "tdsMode": "0",
-   "credited": "30350",
-   "check:fPremature": true
-  },
-  "read": {
-   "word": "verdictWord"
-  },
-  "expect": {
-   "word": "UNVERIFIED: this deposit cannot be checked from these terms"
-  },
-  "click": true,
-  "note": "a deposit closed before its term cannot be rebuilt from these terms, so the third state must appear by name and no figure may stand behind it",
-  "independent": true
- },
- {
-  "tool": "loan-payoff-quote-check.html",
-  "set": {
-   "principal": "1000000",
-   "rate": "9",
-   "term": "240",
-   "emisPaid": "24",
-   "lastEmi": "2026-10-05",
-   "payoffDate": "2026-11-05",
-   "basis": "monthly",
-   "check:hadChange": false,
-   "qCharges": "0",
-   "gstPct": "18",
-   "qGst": "0",
-   "qOutstanding": "960789.05",
-   "qInterest": "7205.92",
-   "qTotal": "967994.97"
-  },
-  "read": {
-   "word": "verdictWord"
-  },
-  "expect": {
-   "word": "MATCH: the quote matches the recheck"
-  },
-  "textContains": [
-   "₹9,60,789.05",
-   "₹7,205.92"
-  ],
-  "click": true,
-  "note": "10,00,000 at 9% over 240 months, 24 EMIs paid, monthly rests with interest rounded to the paise each month: EMI 8,997.26, balance 9,60,789.05, one month's interest 7,205.92, total 9,67,994.97. This case is why the interest divisors were found: the page called a correct quote DIFFERS on all three lines",
-  "independent": true
- },
- {
-  "tool": "loan-payoff-quote-check.html",
-  "set": {
-   "principal": "1000000",
-   "rate": "9",
-   "term": "240",
-   "emisPaid": "24",
-   "lastEmi": "2026-10-05",
-   "payoffDate": "2026-11-05",
-   "basis": "monthly",
-   "check:hadChange": false,
-   "qCharges": "0",
-   "gstPct": "18",
-   "qGst": "0",
-   "qOutstanding": "960789.05",
-   "qInterest": "7000",
-   "qTotal": "967789.05"
-  },
-  "read": {
-   "word": "verdictWord"
-  },
-  "expect": {
-   "word": "DIFFERS: the quote differs from the recheck"
-  },
-  "textContains": [
-   "₹205.92",
-   "quote lower"
-  ],
-  "click": true,
-  "note": "the same loan with the interest line 205.92 short: the page must read DIFFERS, state the shortfall, and not let the padded total hide it The line must also say which side is higher: a padded quote is higher than the recheck, so the mark reads quote higher, and this case's quote is lower than the recheck on interest.",
-  "independent": true
- },
- {
-  "tool": "csv-money-reconciliation.html",
-  "independent": true,
-  "set": {
-   "currency": "INR",
-   "basis": "cash",
-   "key": "ID",
-   "amount": "Amount",
-   "left": "ID,Amount\nA,100.00\nB,250.50\nC,10.00",
-   "right": "ID,Amount\nA,100.00\nB,250.00\nD,5.00"
-  },
-  "read": {
-   "verdict": "verdict",
-   "stats": "stats",
-   "differences": "differences"
-  },
-  "expect": {
-   "verdict": "1 changed amount, 1 A-only and 1 B-only IDs. 1 equal-amount ID."
-  },
-  "textContains": [
-   "Total A · INR",
-   "360.50",
-   "Total B · INR",
-   "355.00",
-   "-5.50",
-   "B · Different",
-   "-0.50",
-   "C · A only",
-   "D · B only"
-  ],
-  "note": "by hand: A 100.00 on both sides; B 250.50 against 250.00 so B minus A is -0.50; C only in A; D only in B. Totals 360.50 and 355.00, difference -5.50, one equal, one different, two missing counterparts"
- },
- {
-  "tool": "csv-money-reconciliation.html",
-  "independent": true,
-  "set": {
-   "currency": "INR",
-   "basis": "cash",
-   "key": "ID",
-   "amount": "Amount",
-   "left": "ID,Amount\nA,100.00\nB,250.50",
-   "right": "ID,Amount\nB,250.50\nA,100.00"
-  },
-  "read": {
-   "verdict": "verdict",
-   "stats": "stats"
-  },
-  "expect": {
-   "verdict": "0 changed amounts, 0 A-only and 0 B-only IDs. 2 equal-amount IDs."
-  },
-  "textContains": [
-   "0.00",
-   "2"
-  ],
-  "note": "the same two rows in a different order must reconcile exactly: no changed amounts, no missing counterparts, and a B minus A of 0.00"
- },
- {
-  "tool": "percentage-calculator.html",
-  "independent": true,
-  "set": {
-   "a": "15",
-   "b": "250"
-  },
-  "read": {
-   "out": "out"
-  },
-  "expect": {
-   "out": 37.5
-  },
-  "note": "15 per cent of 250 is 37.50 by hand; the page's own note is not used"
- },
- {
-  "tool": "compound-interest.html",
-  "independent": true,
-  "set": {
-   "p": "100000",
-   "c": "0",
-   "r": "12",
-   "y": "1",
-   "f": "4"
-  },
-  "read": {
-   "fv": "fv",
-   "int": "int"
-  },
-  "expect": {
-   "fv": 112550.88,
-   "int": 12550.88
-  },
-  "textContains": [],
-  "note": "100000 at 12 per cent compounded quarterly for one year is 100000 x 1.03^4 = 1,12,550.88, interest 12,550.88, computed in Decimal outside the page. No statutory rate is involved; the rate is the reader's"
- },
- {
-  "tool": "sip-calculator.html",
-  "independent": true,
-  "set": {
-   "p": "10000",
-   "r": "12",
-   "y": "1"
-  },
-  "read": {
-   "fv": "fv",
-   "gain": "gain",
-   "inv": "inv"
-  },
-  "expect": {
-   "fv": 128093.28,
-   "gain": 8093.28,
-   "inv": 120000
-  },
-  "textContains": [],
-  "note": "10000 a month for twelve months at 12 per cent a year, each contribution growing from the month it is made: 10000 x ((1.01^12 - 1)/0.01) x 1.01 = 1,28,093.28, gain 8,093.28 on 1,20,000 invested, computed in Decimal"
- },
- {
-  "tool": "rent-proration.html",
-  "independent": true,
-  "set": {
-   "rent": "30000",
-   "start": "2026-11-01",
-   "end": "2026-11-20"
-  },
-  "read": {
-   "total": "month-total"
-  },
-  "expect": {},
-  "textContains": [
-   "20,000"
-  ],
-  "note": "30,000 for a month of 30 days, occupied the 1st to the 20th, is 20 of 30 days = 20,000 by hand; the page shows Total, 20 days, and the figure",
-  "match": {
-   "total": "\\u20b920,000\\.00"
+  {
+    "tool": "emi-calculator.html",
+    "set": {
+      "p": "1000000",
+      "r": "9",
+      "y": "20"
+    },
+    "read": {
+      "emi": "emi",
+      "ti": "ti"
+    },
+    "expect": {
+      "emi": 8997.26,
+      "ti": 1159342.29
+    },
+    "note": "EMI = P*r/(1-(1+r)^-n), r=0.75%/month, n=240 Verified independently in Decimal: EMI 8,997.26 and total interest 11,59,342.29 on the unrounded EMI, which is the figure the page states.",
+    "textContains": [],
+    "independent": true
+  },
+  {
+    "tool": "sip-calculator.html",
+    "set": {
+      "p": "10000",
+      "r": "12",
+      "y": "10"
+    },
+    "read": {
+      "fv": "fv",
+      "inv": "inv",
+      "gain": "gain"
+    },
+    "expect": {
+      "fv": 2323390.76,
+      "gain": 1123390.76
+    },
+    "note": "FV = P*((1+r)^n-1)/r*(1+r), r=1%/month, n=120",
+    "textContains": [],
+    "independent": false
+  },
+  {
+    "tool": "percentage-calculator.html",
+    "set": {
+      "a": "25",
+      "b": "200"
+    },
+    "read": {},
+    "expect": {},
+    "note": "25 as a percentage of 200 is 12.5%",
+    "textContains": [
+      "25% of 200"
+    ],
+    "independent": false
+  },
+  {
+    "tool": "bmi-calculator.html",
+    "set": {
+      "kg": "70",
+      "cm": "170"
+    },
+    "read": {
+      "bmi": "bmi"
+    },
+    "expect": {
+      "bmi": "24.2"
+    },
+    "note": "70 kg at 1.70 m is 70 / 1.70^2 = 24.2215, shown to one decimal as 24.2, computed in Python outside the page",
+    "textContains": [],
+    "independent": true
+  },
+  {
+    "tool": "age-calculator.html",
+    "set": {
+      "dob": "1990-01-15",
+      "asof": "2026-12-11"
+    },
+    "read": {
+      "y": "y",
+      "m": "m",
+      "d": "d"
+    },
+    "expect": {
+      "y": "36",
+      "m": "10",
+      "d": "26"
+    },
+    "note": "15 January 1990 to 11 December 2026 is 36 years, 10 months and 26 days by calendar arithmetic in Python, counting from the 15th to the 11th as 26 days",
+    "textContains": [],
+    "independent": true
+  },
+  {
+    "tool": "word-counter.html",
+    "set": {
+      "t": "one two three"
+    },
+    "read": {},
+    "expect": {},
+    "note": "3 words",
+    "textContains": [
+      "3"
+    ],
+    "independent": false
+  },
+  {
+    "tool": "base64-tool.html",
+    "set": {
+      "inp": "hello"
+    },
+    "read": {
+      "out": "out"
+    },
+    "expect": {
+      "out": "aGVsbG8="
+    },
+    "textContains": [],
+    "click": true,
+    "note": "base64(\"hello\") = aGVsbG8=",
+    "independent": false
+  },
+  {
+    "tool": "loan-effective-rate.html",
+    "set": {
+      "principal": "1000000",
+      "rate": "9",
+      "months": "60",
+      "fee": "10000"
+    },
+    "read": {
+      "effective": "effective"
+    },
+    "expect": {
+      "effective": "9.85%"
+    },
+    "textContains": [],
+    "click": false,
+    "note": "1,000,000 at 9% for 60 months less a 10,000 fee = 9.85% effective",
+    "independent": false
+  },
+  {
+    "tool": "xirr-cagr.html",
+    "set": {
+      "start": "100000",
+      "end": "150000",
+      "years": "3"
+    },
+    "read": {
+      "cagr": "cagr"
+    },
+    "expect": {
+      "cagr": "14.47%"
+    },
+    "textContains": [],
+    "click": false,
+    "note": "(150000/100000)^(1/3)-1 = 14.47%",
+    "independent": false
+  },
+  {
+    "tool": "compound-interest.html",
+    "set": {
+      "p": "100000",
+      "r": "8",
+      "y": "10",
+      "f": "1",
+      "c": "0"
+    },
+    "read": {
+      "fv": "fv"
+    },
+    "expect": {
+      "fv": 215892.5
+    },
+    "textContains": [],
+    "click": false,
+    "note": "100000 at 8% compounded yearly for 10 years = 215,892.50 (c is the monthly contribution, f the compounding frequency)",
+    "independent": false
+  },
+  {
+    "tool": "check-digit.html",
+    "set": {
+      "kind": "gtin13",
+      "digits": "400638133393"
+    },
+    "read": {
+      "check": "check"
+    },
+    "expect": {
+      "check": "1"
+    },
+    "textContains": [],
+    "click": false,
+    "note": "GTIN-13 check digit for 400638133393 by the weighted sum: 4x1 + 0x3 + 0x1 + 6x3 + 3x1 + 8x3 + 1x1 + 3x3 + 3x1 + 3x3 + 9x1 + 3x3 = 89, and (10 - 89 mod 10) mod 10 = 1, computed in Python",
+    "independent": true
+  },
+  {
+    "tool": "unit-converter.html",
+    "set": {
+      "val": "1",
+      "from": "m",
+      "to": "cm"
+    },
+    "read": {
+      "out": "out"
+    },
+    "expect": {
+      "out": 100
+    },
+    "textContains": [],
+    "click": false,
+    "note": "one metre is 100 centimetres by the definition of the centimetre; the conversion is exact, not rounded",
+    "independent": true
+  },
+  {
+    "tool": "working-days-custom.html",
+    "set": {
+      "start": "2026-01-01",
+      "end": "2026-01-31",
+      "weekend": "0,6"
+    },
+    "read": {
+      "working": "working"
+    },
+    "expect": {
+      "working": 22
+    },
+    "textContains": [],
+    "click": false,
+    "note": "January 2026 begins on a Thursday and has 31 days, of which 9 fall on a Saturday or Sunday, leaving 22 working days, counted in Python",
+    "independent": true
+  },
+  {
+    "tool": "json-formatter.html",
+    "set": {
+      "t": "{\"a\":1,\"b\":[2,3]}"
+    },
+    "read": {},
+    "expect": {},
+    "textContains": [
+      "\"a\": 1"
+    ],
+    "click": true,
+    "note": "reformats JSON with indentation",
+    "independent": false
+  },
+  {
+    "tool": "myers-diff.html",
+    "set": {
+      "before": "alpha\nbeta",
+      "after": "alpha\ngamma"
+    },
+    "read": {
+      "adds": "adds",
+      "removes": "removes"
+    },
+    "expect": {
+      "adds": 1,
+      "removes": 1
+    },
+    "textContains": [],
+    "click": false,
+    "note": "one line changed = 1 added, 1 removed",
+    "independent": false
+  },
+  {
+    "tool": "password-generator.html",
+    "set": {
+      "len": "16"
+    },
+    "read": {},
+    "expect": {},
+    "textContains": [
+      "16"
+    ],
+    "click": false,
+    "note": "length 16 produces a 16-character password",
+    "independent": false
+  },
+  {
+    "tool": "hra-exemption.html",
+    "set": {
+      "basic": "600000",
+      "da": "0",
+      "commission": "0",
+      "hra": "240000",
+      "rent": "300000",
+      "city": "metro"
+    },
+    "read": {
+      "exempt": "exempt",
+      "taxable": "taxable"
+    },
+    "expect": {
+      "exempt": 240000,
+      "taxable": 0
+    },
+    "textContains": [],
+    "click": false,
+    "note": "exemption min(HRA 240000, rent-10%basic 240000, 50%basic 300000)=240000, so HRA taxable is 0 (page labels it HRA taxable, not salary taxable)",
+    "independent": false,
+    "retired": "hra-exemption.html was retired on 16 December 2026 and is now a tombstone pointing at rent-receipt-hra-check.html, so it has no fields to fill and no figure to read. The rule these three cases test (the 40 per cent non-metro cap) is superseded by rule 279's 50 per cent metro rate; the successor page's cases live in tests/rh-page.mjs, which drives rent-receipt-hra-check.html on every suite pass; this file holds none for it. Kept rather than deleted so the expectations stay on the record, and skipped by the runner because each carries this reason."
+  },
+  {
+    "tool": "rent-proration.html",
+    "set": {
+      "rent": "45000",
+      "start": "2026-03-15",
+      "end": "2026-03-31"
+    },
+    "read": {},
+    "expect": {},
+    "textContains": [
+      "24,677.42"
+    ],
+    "click": false,
+    "note": "17 of 31 days of 45,000 = 24,677.42",
+    "independent": false
+  },
+  {
+    "tool": "cron-next-runs.html",
+    "set": {
+      "expr": "*/15 9-17 * * 1-5",
+      "start": "2026-12-11T10:00"
+    },
+    "read": {},
+    "expect": {},
+    "textContains": [
+      "10:15"
+    ],
+    "click": false,
+    "note": "every 15 minutes through office hours on weekdays; the run after 10:00 is 10:15. 11 December 2026 is a Friday, so the schedule is live",
+    "independent": false
+  },
+  {
+    "tool": "gst-calculator.html",
+    "set": {
+      "amt": "10000"
+    },
+    "clickText": "18%",
+    "read": {
+      "base": "base",
+      "tax": "tax",
+      "total": "total"
+    },
+    "expect": {
+      "base": 10000,
+      "tax": 1800,
+      "total": 11800
+    },
+    "textContains": [],
+    "click": false,
+    "note": "10,000 + 18% GST = 1,800 tax, 11,800 total",
+    "independent": false
+  },
+  {
+    "tool": "json-pointer.html",
+    "set": {
+      "json": "{\"user\":{\"roles\":[\"admin\",\"editor\"]}}",
+      "pointer": "/user/roles/0"
+    },
+    "read": {
+      "result": "result"
+    },
+    "expect": {
+      "result": "\"admin\""
+    },
+    "textContains": [
+      "admin"
+    ],
+    "click": false,
+    "note": "RFC 6901: the pointer /user/roles/0 walks the object to the roles array and takes index 0. Predicted before running that the page would show admin; it shows \"admin\", the value serialized as JSON. That is the page's convention and the better one, since it distinguishes the string from the bare word, so the case records the miss against the prediction and the expectation against the convention",
+    "independent": true
+  },
+  {
+    "tool": "json-schema-validator.html",
+    "set": {
+      "schema": "{\"type\":\"object\",\"required\":[\"a\"]}",
+      "data": "{\"a\":1}"
+    },
+    "read": {},
+    "expect": {},
+    "textContains": [
+      "alid"
+    ],
+    "click": false,
+    "note": "{\"a\":1} satisfies type object with required a",
+    "independent": false
+  },
+  {
+    "tool": "credit-card-interest-check.html",
+    "set": {
+      "apr": "24",
+      "statement": "2026-12-31",
+      "d1": "2026-12-01",
+      "a1": "10000",
+      "c1": "200"
+    },
+    "read": {},
+    "expect": {},
+    "textContains": [
+      "MATCH"
+    ],
+    "click": false,
+    "note": "RBI's own worked example: 10,000 outstanding for a month at 24% a year is 200 under APR/360, and the statement figure of 200 is therefore a MATCH; my verdict computed independently is MATCH",
+    "clickId": "run",
+    "independent": false
+  },
+  {
+    "tool": "credit-card-interest-check.html",
+    "set": {
+      "apr": "24",
+      "statement": "2026-12-31",
+      "d1": "2026-12-01",
+      "a1": "10000",
+      "c1": "250"
+    },
+    "read": {},
+    "expect": {},
+    "textContains": [
+      "DIFFERS"
+    ],
+    "click": false,
+    "note": "the same terms with 250 charged instead of 200: 250 is outside both readings by more than Rs 1, so the verdict must be DIFFERS; independently computed DIFFERS",
+    "clickId": "run",
+    "independent": false
+  },
+  {
+    "tool": "credit-card-interest-check.html",
+    "set": {
+      "apr": "24",
+      "statement": "2026-12-31",
+      "d1": "2026-12-01",
+      "a1": "10000",
+      "c1": "198.50"
+    },
+    "read": {},
+    "expect": {},
+    "textContains": [
+      "UNVERIFIED"
+    ],
+    "clickId": "run",
+    "note": "198.50 sits between 197.26 (APR/365) and 200.00 (APR/360): the page must refuse to pick a divisor. Page: CANNOT CHECK, inside the two readings. My verdict: ambiguous, CANNOT CHECK",
+    "independent": false
+  },
+  {
+    "tool": "deposit-maturity-check.html",
+    "set": {
+      "principal": "100000",
+      "rate": "7",
+      "termMonths": "12",
+      "depositDate": "2026-01-01",
+      "tdsMode": "0",
+      "credited": "107185.90"
+    },
+    "read": {},
+    "expect": {},
+    "textContains": [
+      "MATCH"
+    ],
+    "click": false,
+    "note": "100000 at 7% for 12 months, quarterly compounding of the four completed quarters = 100000*(1.0175)^4 = 107,185.90; credited 107185.90 must be MATCH",
+    "independent": false
+  },
+  {
+    "tool": "payslip-deduction-check.html",
+    "set": {
+      "month": "2026-12",
+      "employer": "Acme",
+      "gross": "20000",
+      "base": "20000",
+      "pfRate": "12",
+      "pfCeiling": "15000",
+      "pfRounding": "nearest",
+      "epsRate": "8.33",
+      "epsCap": "1250",
+      "esiWages": "20000",
+      "esiCeiling": "21000",
+      "esiRate": "0.75",
+      "esiRounding": "up",
+      "empPfRate": "12",
+      "edliRate": "0.5",
+      "adminRate": "0.5",
+      "empEsiRate": "3.25",
+      "printedPf": "1800",
+      "printedEsi": "150"
+    },
+    "read": {},
+    "expect": {},
+    "textContains": [
+      "MATCH"
+    ],
+    "click": false,
+    "note": "EPF Act s.6: 12% of PF wages capped at the 15,000 ceiling = 1,800; ESI Act: employee 0.75% of 20,000 = 150. Both printed figures correct, so every line must read MATCH",
+    "independent": false
+  },
+  {
+    "tool": "payslip-deduction-check.html",
+    "set": {
+      "month": "2026-12",
+      "employer": "Acme",
+      "gross": "20000",
+      "base": "20000",
+      "pfRate": "12",
+      "pfCeiling": "15000",
+      "pfRounding": "nearest",
+      "epsRate": "8.33",
+      "epsCap": "1250",
+      "esiWages": "20000",
+      "esiCeiling": "21000",
+      "esiRate": "0.75",
+      "esiRounding": "up",
+      "empPfRate": "12",
+      "edliRate": "0.5",
+      "adminRate": "0.5",
+      "empEsiRate": "3.25",
+      "printedPf": "1750",
+      "printedEsi": "150"
+    },
+    "read": {},
+    "expect": {},
+    "textContains": [
+      "DIFFERS"
+    ],
+    "click": false,
+    "note": "same payslip with PF printed as 1,750 instead of 1,800: the page must report DIFFERS with the 50 shortfall, not MATCH",
+    "independent": false
+  },
+  {
+    "tool": "emi-prepayment.html",
+    "set": {
+      "principal": "1000000",
+      "rate": "9",
+      "term": "240",
+      "month": "24",
+      "prepay": "200000"
+    },
+    "read": {
+      "emi": "emi",
+      "balance": "balance",
+      "newEmi": "newEmi",
+      "monthsSaved": "monthsSaved",
+      "savedKeep": "savedKeep",
+      "savedLower": "savedLower"
+    },
+    "expect": {
+      "emi": 8997.26,
+      "balance": 960789.06,
+      "newEmi": 7124.37,
+      "monthsSaved": 81,
+      "savedKeep": 532499.32,
+      "savedLower": 204544.17
+    },
+    "click": true,
+    "note": "Rs 10,00,000 at 9% over 240 months, part-payment Rs 2,00,000 after EMI 24: my own computation in the page's stated model - monthly rate on the balance outstanding, no per-month rounding, part-payment straight after the chosen EMI - gives EMI 8,997.26, balance 9,60,789.06, new EMI 7,124.37, 135 months at the old EMI (81 earlier) saving 5,32,499.32, or 2,04,544.17 saved by keeping the term. My first attempt rounded each month's interest to the paisa and disagreed by 15-33 paise; the instrument was wrong, not the page.",
+    "independent": true
+  },
+  {
+    "tool": "emi-prepayment.html",
+    "set": {
+      "principal": "1000000",
+      "rate": "9",
+      "term": "240",
+      "month": "24",
+      "prepay": "0"
+    },
+    "read": {
+      "monthsSaved": "monthsSaved",
+      "savedKeep": "savedKeep"
+    },
+    "expect": {
+      "monthsSaved": 0,
+      "savedKeep": 0
+    },
+    "textContains": [
+      "0 months"
+    ],
+    "click": true,
+    "note": "a zero part-payment must save nothing: no months, no interest, and the page must say so rather than show a small saving from float noise",
+    "independent": true
+  },
+  {
+    "tool": "emi-prepayment.html",
+    "set": {
+      "principal": "1000000",
+      "rate": "9",
+      "term": "240",
+      "month": "24",
+      "prepay": "2000000"
+    },
+    "read": {
+      "emi": "emi"
+    },
+    "expect": {
+      "emi": "-"
+    },
+    "textContains": [
+      "cannot exceed the remaining balance"
+    ],
+    "click": true,
+    "note": "a part-payment larger than the balance is refused in place with the reason, and no figure is left standing from the previous state",
+    "independent": true
+  },
+  {
+    "tool": "india-income-tax-ay2026-27.html",
+    "set": {
+      "gross": "1270588",
+      "oldDed": "0",
+      "newDed": "0"
+    },
+    "read": {
+      "oldTax": "oldTax",
+      "newTax": "newTax"
+    },
+    "expect": {
+      "oldTax": 201423,
+      "newTax": 73412
+    },
+    "click": true,
+    "note": "the last rupee of the marginal-relief band: at 12,70,588 the new-regime slab tax is 60,000 + 15% of 70,588 = 70,588.20, relief caps it at 70,588, and 4% cess gives 73,411.52, so 73,412. Old regime 12,500 + 20% of 5,00,000 + 30% of 2,70,588 = 1,93,676.40, plus cess 2,01,423.46, so 2,01,423",
+    "independent": true
+  },
+  {
+    "tool": "india-income-tax-ay2026-27.html",
+    "set": {
+      "gross": "1500000",
+      "oldDed": "200000",
+      "newDed": "75000"
+    },
+    "read": {
+      "oldTax": "oldTax",
+      "newTax": "newTax"
+    },
+    "expect": {
+      "oldTax": 210600,
+      "newTax": 97500
+    },
+    "click": true,
+    "note": "15 lakh gross: old regime taxable 13,00,000 gives 12,500 + 1,00,000 + 30% of 3,00,000 = 2,02,500, plus 4% cess 2,10,600; new regime taxable 14,25,000 gives 60,000 + 15% of 2,25,000 = 93,750, plus cess 97,500",
+    "independent": true
+  },
+  {
+    "tool": "move-out-settlement.html",
+    "set": {
+      "rent": "30000",
+      "lastDay": "2026-11-20",
+      "returnedOn": "2026-11-25",
+      "rentPaid": "30000",
+      "deposit": "60000",
+      "returned": "60000",
+      "radio:method=actual": true,
+      "check:hasNotice": true,
+      "noticeRequired": "30",
+      "noticeGiven": "2026-11-06"
+    },
+    "read": {
+      "net": "net",
+      "netLabel": "netLabel"
+    },
+    "expect": {
+      "net": 55000,
+      "netLabel": "The tenant should receive"
+    },
+    "click": true,
+    "note": "deposit 60,000 held, rent for 20 of 30 days at the actual-days convention 20,000, a full month already paid 30,000, notice 30 days from 6 November counts 15 served so 15 short at 1,000 a day: 60,000 - 20,000 + 30,000 - 15,000 = 55,000 due back to the tenant. What was paid back is a separate claim section, not netted into this figure",
+    "independent": true
+  },
+  {
+    "tool": "move-out-settlement.html",
+    "set": {
+      "rent": "30000",
+      "lastDay": "2026-11-20",
+      "returnedOn": "2026-11-25",
+      "rentPaid": "0",
+      "deposit": "60000",
+      "returned": "30000",
+      "radio:method=thirty": true,
+      "check:hasNotice": false
+    },
+    "read": {
+      "net": "net",
+      "label": "netLabel"
+    },
+    "expect": {
+      "net": 40000,
+      "label": "The tenant should receive"
+    },
+    "click": true,
+    "note": "the /30 convention on a 20-day part month: 60,000 deposit less 30,000 x 20/30 = 20,000 rent = 40,000, with nothing paid for the month",
+    "independent": true
+  },
+  {
+    "tool": "move-out-settlement.html",
+    "set": {
+      "rent": "30000",
+      "lastDay": "2026-11-20",
+      "returnedOn": "2026-11-25",
+      "rentPaid": "0",
+      "deposit": "60000",
+      "returned": "30000",
+      "radio:method=thirty": true,
+      "check:hasClaim": true
+    },
+    "read": {
+      "claimNet": "claimNet"
+    },
+    "expect": {
+      "claimNet": 30000
+    },
+    "textContains": [
+      "below the figure the stated convention gives",
+      "Conventions tried"
+    ],
+    "click": true,
+    "note": "the landlord paid back 30,000 against a figure of 40,000 under the stated convention, so the claim section must say it is 10,000 below and must show all three conventions it tried rather than only the one it prefers",
+    "independent": true
+  },
+  {
+    "tool": "full-and-final-settlement.html",
+    "set": {
+      "gross": "100000",
+      "lastDay": "2026-11-20",
+      "basis": "actual",
+      "leaveDays": "10",
+      "leaveBasis": "gross",
+      "basic": "50000",
+      "check:gratuityApplies": true,
+      "gratuityYears": "7",
+      "tds": "5000"
+    },
+    "read": {
+      "net": "net"
+    },
+    "expect": {
+      "net": 296923.08
+    },
+    "click": true,
+    "note": "monthly gross 100,000, out on 20 November: salary 100,000 x 20/30 = 66,666.67; leave 10 days at gross/30 = 33,333.33; gratuity 7 years at 15/26 of basic 50,000 = 201,923.08, under the 20 lakh ceiling; less TDS 5,000 = 296,923.08",
+    "independent": true
+  },
+  {
+    "tool": "full-and-final-settlement.html",
+    "set": {
+      "gross": "200000",
+      "lastDay": "2026-11-20",
+      "basis": "actual",
+      "leaveDays": "0",
+      "leaveBasis": "gross",
+      "basic": "200000",
+      "check:gratuityApplies": true,
+      "gratuityYears": "25",
+      "tds": "0"
+    },
+    "read": {
+      "net": "net"
+    },
+    "expect": {
+      "net": 2133333.33
+    },
+    "textContains": [
+      "statutory ceiling"
+    ],
+    "click": true,
+    "note": "gratuity accrued on 25 years at 15/26 of basic 200,000 is 28,84,615.38, above the 20 lakh section 4(3) ceiling, so the excess comes off on its own line: salary 200,000 x 20/30 = 1,33,333.33 plus 28,84,615.38 less 8,84,615.38 = 21,33,333.33, with the ceiling line named on the page",
+    "independent": true
+  },
+  {
+    "tool": "in-hand-salary-manual.html",
+    "set": {
+      "ctc": "1800000",
+      "employer": "100000",
+      "variable": "200000",
+      "employeePf": "21600",
+      "pt": "2400",
+      "tds": "120000",
+      "other": "0"
+    },
+    "read": {
+      "cashGross": "cashGross",
+      "cashNet": "cashNet",
+      "monthly": "monthly",
+      "variableOut": "variableOut"
+    },
+    "expect": {
+      "cashGross": 1700000,
+      "cashNet": 1556000,
+      "monthly": 113000,
+      "variableOut": 200000
+    },
+    "click": true,
+    "note": "CTC 18,00,000 less employer-only costs 1,00,000 is cash gross 17,00,000; less PF 21,600, professional tax 2,400 and TDS 1,20,000 is cash net 15,56,000. The monthly figure is the regular take-home, so the 2,00,000 of variable pay comes out of it: (15,56,000 - 2,00,000)/12 = 1,13,000. My first expectation divided the whole cash net by twelve and was wrong; the page's reading matches its own copy",
+    "independent": true
+  },
+  {
+    "tool": "swp-planner.html",
+    "set": {
+      "initial": "1000000",
+      "withdrawal": "10000",
+      "rate": "0",
+      "step": "0",
+      "years": "1"
+    },
+    "read": {
+      "balance": "balance",
+      "total": "total",
+      "months": "months"
+    },
+    "expect": {
+      "balance": 880000,
+      "total": 120000,
+      "months": 12
+    },
+    "click": true,
+    "note": "a zero return takes compounding out of the question: 10,00,000 less twelve withdrawals of 10,000 is 8,80,000 left, 1,20,000 taken, twelve months, so any error here is the loop or the withdrawal count and nothing else",
+    "independent": true
+  },
+  {
+    "tool": "recurring-deposit-maturity-check.html",
+    "set": {
+      "amount": "10000",
+      "rate": "7.00",
+      "instalments": "3",
+      "paid": "3",
+      "tdsMode": "0",
+      "credited": "30350"
+    },
+    "read": {
+      "word": "verdictWord"
+    },
+    "expect": {
+      "word": "MATCH: the credited value matches the arithmetic"
+    },
+    "textContains": [
+      "₹350.00"
+    ],
+    "click": true,
+    "note": "three instalments of 10,000 at 7% over three months earn 350 under the page's stated convention, completed quarters compounded and stub months on simple interest, so a passbook crediting 30,350 is a MATCH. The convention itself is checked by the in-repo crosscheck, which builds its own oracle; this case checks that the figure reaching the verdict is the one the page prints",
+    "independent": true
+  },
+  {
+    "tool": "recurring-deposit-maturity-check.html",
+    "set": {
+      "amount": "10000",
+      "rate": "7.00",
+      "instalments": "3",
+      "paid": "3",
+      "tdsMode": "0",
+      "credited": "30000"
+    },
+    "read": {
+      "word": "verdictWord"
+    },
+    "expect": {
+      "word": "DIFFERS: the credited value matches neither convention"
+    },
+    "textContains": [
+      "₹350.00 below the stated convention"
+    ],
+    "click": true,
+    "note": "a credit of exactly the instalments with no interest must read DIFFERS with the shortfall stated, not silently MATCH because the instalment total agrees",
+    "independent": true
+  },
+  {
+    "tool": "recurring-deposit-maturity-check.html",
+    "set": {
+      "amount": "10000",
+      "rate": "7.00",
+      "instalments": "3",
+      "paid": "3",
+      "tdsMode": "0",
+      "credited": "30350",
+      "check:fPremature": true
+    },
+    "read": {
+      "word": "verdictWord"
+    },
+    "expect": {
+      "word": "UNVERIFIED: this deposit cannot be checked from these terms"
+    },
+    "click": true,
+    "note": "a deposit closed before its term cannot be rebuilt from these terms, so the third state must appear by name and no figure may stand behind it",
+    "independent": true
+  },
+  {
+    "tool": "loan-payoff-quote-check.html",
+    "set": {
+      "principal": "1000000",
+      "rate": "9",
+      "term": "240",
+      "emisPaid": "24",
+      "lastEmi": "2026-10-05",
+      "payoffDate": "2026-11-05",
+      "basis": "monthly",
+      "check:hadChange": false,
+      "qCharges": "0",
+      "gstPct": "18",
+      "qGst": "0",
+      "qOutstanding": "960789.05",
+      "qInterest": "7205.92",
+      "qTotal": "967994.97"
+    },
+    "read": {
+      "word": "verdictWord"
+    },
+    "expect": {
+      "word": "MATCH: the quote matches the recheck"
+    },
+    "textContains": [
+      "₹9,60,789.05",
+      "₹7,205.92"
+    ],
+    "click": true,
+    "note": "10,00,000 at 9% over 240 months, 24 EMIs paid, monthly rests with interest rounded to the paise each month: EMI 8,997.26, balance 9,60,789.05, one month's interest 7,205.92, total 9,67,994.97. This case is why the interest divisors were found: the page called a correct quote DIFFERS on all three lines",
+    "independent": true
+  },
+  {
+    "tool": "loan-payoff-quote-check.html",
+    "set": {
+      "principal": "1000000",
+      "rate": "9",
+      "term": "240",
+      "emisPaid": "24",
+      "lastEmi": "2026-10-05",
+      "payoffDate": "2026-11-05",
+      "basis": "monthly",
+      "check:hadChange": false,
+      "qCharges": "0",
+      "gstPct": "18",
+      "qGst": "0",
+      "qOutstanding": "960789.05",
+      "qInterest": "7000",
+      "qTotal": "967789.05"
+    },
+    "read": {
+      "word": "verdictWord"
+    },
+    "expect": {
+      "word": "DIFFERS: the quote differs from the recheck"
+    },
+    "textContains": [
+      "₹205.92",
+      "quote lower"
+    ],
+    "click": true,
+    "note": "the same loan with the interest line 205.92 short: the page must read DIFFERS, state the shortfall, and not let the padded total hide it The line must also say which side is higher: a padded quote is higher than the recheck, so the mark reads quote higher, and this case's quote is lower than the recheck on interest.",
+    "independent": true
+  },
+  {
+    "tool": "csv-money-reconciliation.html",
+    "independent": true,
+    "set": {
+      "currency": "INR",
+      "basis": "cash",
+      "key": "ID",
+      "amount": "Amount",
+      "left": "ID,Amount\nA,100.00\nB,250.50\nC,10.00",
+      "right": "ID,Amount\nA,100.00\nB,250.00\nD,5.00"
+    },
+    "read": {
+      "verdict": "verdict",
+      "stats": "stats",
+      "differences": "differences"
+    },
+    "expect": {
+      "verdict": "1 changed amount, 1 A-only and 1 B-only IDs. 1 equal-amount ID."
+    },
+    "textContains": [
+      "Total A · INR",
+      "360.50",
+      "Total B · INR",
+      "355.00",
+      "-5.50",
+      "B · Different",
+      "-0.50",
+      "C · A only",
+      "D · B only"
+    ],
+    "note": "by hand: A 100.00 on both sides; B 250.50 against 250.00 so B minus A is -0.50; C only in A; D only in B. Totals 360.50 and 355.00, difference -5.50, one equal, one different, two missing counterparts"
+  },
+  {
+    "tool": "csv-money-reconciliation.html",
+    "independent": true,
+    "set": {
+      "currency": "INR",
+      "basis": "cash",
+      "key": "ID",
+      "amount": "Amount",
+      "left": "ID,Amount\nA,100.00\nB,250.50",
+      "right": "ID,Amount\nB,250.50\nA,100.00"
+    },
+    "read": {
+      "verdict": "verdict",
+      "stats": "stats"
+    },
+    "expect": {
+      "verdict": "0 changed amounts, 0 A-only and 0 B-only IDs. 2 equal-amount IDs."
+    },
+    "textContains": [
+      "0.00",
+      "2"
+    ],
+    "note": "the same two rows in a different order must reconcile exactly: no changed amounts, no missing counterparts, and a B minus A of 0.00"
+  },
+  {
+    "tool": "percentage-calculator.html",
+    "independent": true,
+    "set": {
+      "a": "15",
+      "b": "250"
+    },
+    "read": {
+      "out": "out"
+    },
+    "expect": {
+      "out": 37.5
+    },
+    "note": "15 per cent of 250 is 37.50 by hand; the page's own note is not used"
+  },
+  {
+    "tool": "compound-interest.html",
+    "independent": true,
+    "set": {
+      "p": "100000",
+      "c": "0",
+      "r": "12",
+      "y": "1",
+      "f": "4"
+    },
+    "read": {
+      "fv": "fv",
+      "int": "int"
+    },
+    "expect": {
+      "fv": 112550.88,
+      "int": 12550.88
+    },
+    "textContains": [],
+    "note": "100000 at 12 per cent compounded quarterly for one year is 100000 x 1.03^4 = 1,12,550.88, interest 12,550.88, computed in Decimal outside the page. No statutory rate is involved; the rate is the reader's"
+  },
+  {
+    "tool": "sip-calculator.html",
+    "independent": true,
+    "set": {
+      "p": "10000",
+      "r": "12",
+      "y": "1"
+    },
+    "read": {
+      "fv": "fv",
+      "gain": "gain",
+      "inv": "inv"
+    },
+    "expect": {
+      "fv": 128093.28,
+      "gain": 8093.28,
+      "inv": 120000
+    },
+    "textContains": [],
+    "note": "10000 a month for twelve months at 12 per cent a year, each contribution growing from the month it is made: 10000 x ((1.01^12 - 1)/0.01) x 1.01 = 1,28,093.28, gain 8,093.28 on 1,20,000 invested, computed in Decimal"
+  },
+  {
+    "tool": "rent-proration.html",
+    "independent": true,
+    "set": {
+      "rent": "30000",
+      "start": "2026-11-01",
+      "end": "2026-11-20"
+    },
+    "read": {
+      "total": "month-total"
+    },
+    "expect": {},
+    "textContains": [
+      "20,000"
+    ],
+    "note": "30,000 for a month of 30 days, occupied the 1st to the 20th, is 20 of 30 days = 20,000 by hand; the page shows Total, 20 days, and the figure",
+    "match": {
+      "total": "\\u20b920,000\\.00"
+    }
+  },
+  {
+    "tool": "gst-calculator.html",
+    "independent": true,
+    "set": {
+      "amt": "10000"
+    },
+    "read": {
+      "tax": "tax",
+      "total": "total",
+      "base": "base"
+    },
+    "expect": {
+      "tax": 1800,
+      "total": 11800,
+      "base": 10000
+    },
+    "textContains": [
+      "1,800.00"
+    ],
+    "clickText": "18%",
+    "note": "18 per cent, the standard rate since 22 September 2025: 10,000 exclusive gives 1,800 GST and 11,800 total, by hand. The rate and its effective date are in rates.json under gst.slab.standard"
+  },
+  {
+    "tool": "gst-calculator.html",
+    "independent": true,
+    "set": {
+      "amt": "10000"
+    },
+    "read": {
+      "tax": "tax",
+      "total": "total"
+    },
+    "expect": {
+      "tax": 4000,
+      "total": 14000
+    },
+    "clickText": "40%",
+    "note": "40 per cent, the demerit rate: 10,000 gives 4,000 GST and 14,000 total, by hand. Applies to pan masala, tobacco, aerated and caffeinated drinks and super-luxury goods; tobacco moved to this rate on the retail sale price on 1 February 2026"
+  },
+  {
+    "tool": "loan-effective-rate.html",
+    "independent": true,
+    "set": {
+      "principal": "1000000",
+      "rate": "9",
+      "months": "60",
+      "fee": "10000"
+    },
+    "read": {
+      "emi": "emi",
+      "effective": "effective"
+    },
+    "match": {
+      "effective": "^9\\.8[45]%?$"
+    },
+    "expect": {
+      "emi": 20758.36
+    },
+    "note": "1,00,000? no: 10,00,000 at 9% over 60 months, EMI 20,758.36 by the annuity formula; with 10,000 withheld the net is 9,90,000, and the monthly rate that prices that net solves to 0.785896%, which compounds to 9.85% a year. Computed in Decimal by bisection outside the page; the page calls it an annual compounded rate, so the compounded figure is the one to match"
+  },
+  {
+    "tool": "xirr-cagr.html",
+    "independent": true,
+    "set": {
+      "start": "100000",
+      "end": "150000",
+      "years": "3"
+    },
+    "read": {
+      "cagr": "cagr"
+    },
+    "match": {
+      "cagr": "^14\\.4[67]%?$"
+    },
+    "note": "1,00,000 growing to 1,50,000 over three years is (1.5)^(1/3) - 1 = 14.4714% a year, computed in Decimal"
+  },
+  {
+    "tool": "hra-exemption.html",
+    "independent": true,
+    "set": {
+      "basic": "600000",
+      "da": "0",
+      "commission": "0",
+      "hra": "300000",
+      "rent": "400000",
+      "city": "other"
+    },
+    "read": {
+      "exempt": "exempt"
+    },
+    "expect": {
+      "exempt": 240000
+    },
+    "note": "least of three by hand: HRA received 3,00,000; 40% of basic 2,40,000 for a non-metro city; rent 4,00,000 less 10% of basic 60,000 = 3,40,000. The least is 2,40,000, and the 40% limb is the one that decides, so this case tests the limb rather than a tie",
+    "retired": "hra-exemption.html was retired on 16 December 2026 and is now a tombstone pointing at rent-receipt-hra-check.html, so it has no fields to fill and no figure to read. The rule these three cases test (the 40 per cent non-metro cap) is superseded by rule 279's 50 per cent metro rate; the successor page's cases live in tests/rh-page.mjs, which drives rent-receipt-hra-check.html on every suite pass; this file holds none for it. Kept rather than deleted so the expectations stay on the record, and skipped by the runner because each carries this reason."
+  },
+  {
+    "tool": "hra-exemption.html",
+    "independent": true,
+    "set": {
+      "basic": "600000",
+      "da": "0",
+      "commission": "0",
+      "hra": "300000",
+      "rent": "200000",
+      "city": "metro"
+    },
+    "read": {
+      "exempt": "exempt"
+    },
+    "expect": {
+      "exempt": 140000
+    },
+    "note": "least of three by hand with the metro limb: HRA received 3,00,000; 50% of basic 3,00,000; rent 2,00,000 less 60,000 = 1,40,000. The rent limb decides at 1,40,000",
+    "retired": "hra-exemption.html was retired on 16 December 2026 and is now a tombstone pointing at rent-receipt-hra-check.html, so it has no fields to fill and no figure to read. The rule these three cases test (the 40 per cent non-metro cap) is superseded by rule 279's 50 per cent metro rate; the successor page's cases live in tests/rh-page.mjs, which drives rent-receipt-hra-check.html on every suite pass; this file holds none for it. Kept rather than deleted so the expectations stay on the record, and skipped by the runner because each carries this reason."
+  },
+  {
+    "tool": "json-formatter.html",
+    "independent": true,
+    "set": {
+      "t": "{\"b\":1,\"a\":[true,null]}"
+    },
+    "read": {
+      "t": "t"
+    },
+    "expect": {
+      "t": "{\n  \"b\": 1,\n  \"a\": [\n    true,\n    null\n  ]\n}"
+    },
+    "click": true,
+    "note": "the expected text is written here as a literal, from the JSON grammar and two-space indentation, before the page was run: keys keep their order, one value per line, arrays indented one level with each element on its own line. The output lands back in the input textarea (id t): fmt, min and val are the buttons"
+  },
+  {
+    "tool": "cron-next-runs.html",
+    "independent": true,
+    "set": {
+      "expr": "0 9 * * 1",
+      "start": "2026-12-12T00:00"
+    },
+    "read": {
+      "runs": "runs"
+    },
+    "match": {
+      "runs": "Dec\\s+14,?\\s+2026[^\\n]*9:00\\s*AM"
+    },
+    "click": true,
+    "note": "0 9 * * 1 is 09:00 every Monday. 12 December 2026 is a Saturday, so the first run is Monday 14 December 2026 at 09:00, then the 21st and the 28th, worked out from the calendar before the page was run. The page renders each run in the browser locale, so the expectation is stated as that rendering of the same instant: the first line must name 14 December 2026 and 9:00 AM"
+  },
+  {
+    "tool": "myers-diff.html",
+    "independent": true,
+    "set": {
+      "before": "a\nb\nc",
+      "after": "a\nc\nd"
+    },
+    "read": {
+      "adds": "adds",
+      "removes": "removes"
+    },
+    "expect": {
+      "removes": 1,
+      "adds": 1
+    },
+    "click": true,
+    "note": "the shortest edit script from a,b,c to a,c,d removes one line (b) and adds one (d); counts derived from the two sequences before the page was run"
+  },
+  {
+    "tool": "json-schema-validator.html",
+    "independent": true,
+    "set": {
+      "schema": "{\"type\":\"object\",\"required\":[\"name\"],\"properties\":{\"name\":{\"type\":\"string\"}}}",
+      "data": "{\"name\":7}"
+    },
+    "read": {
+      "status": "status",
+      "errors": "errors"
+    },
+    "match": {
+      "status": "^Invalid \\(1 error",
+      "errors": "name"
+    },
+    "note": "the schema requires a name that is a string; the document supplies a number. A validator must reject it, report exactly one error, and name the failing member. Predicted before the page was run, from the schema keywords alone: required is satisfied, type is not"
+  },
+  {
+    "tool": "json-schema-validator.html",
+    "independent": true,
+    "set": {
+      "schema": "{\"type\":\"object\",\"required\":[\"name\"],\"properties\":{\"name\":{\"type\":\"string\"}}}",
+      "data": "{\"name\":\"Ada\"}"
+    },
+    "read": {
+      "status": "status"
+    },
+    "expect": {
+      "status": "Valid"
+    },
+    "note": "the same schema and a document that satisfies it: a name, and a string. The verdict must be valid and carry no errors. Predicted before the page was run. Together with the case above this pins both directions, so a validator that always says valid or always says invalid fails one of them"
+  },
+  {
+    "tool": "base64-tool.html",
+    "independent": true,
+    "set": {
+      "inp": "Hello, World!"
+    },
+    "clickId": "enc",
+    "read": {
+      "out": "out"
+    },
+    "expect": {
+      "out": "SGVsbG8sIFdvcmxkIQ=="
+    },
+    "note": "Base64 of the 13 bytes of Hello, World! is SGVsbG8sIFdvcmxkIQ==, the trailing == because 13 leaves two bytes of padding. Worked out by hand from the 24-bit grouping before the page was run"
+  },
+  {
+    "tool": "word-counter.html",
+    "independent": true,
+    "set": {
+      "t": "One two three."
+    },
+    "read": {
+      "words": "words",
+      "sentences": "sentences",
+      "chars": "chars"
+    },
+    "expect": {
+      "words": "3",
+      "sentences": "1",
+      "chars": "14"
+    },
+    "note": "One two three. is three words, one sentence and 14 characters including the full stop and the two spaces. Counted by hand before the page was run"
+  },
+  {
+    "tool": "percentage-calculator.html",
+    "independent": true,
+    "set": {
+      "a": "18",
+      "b": "2500"
+    },
+    "read": {
+      "out": "out"
+    },
+    "match": {
+      "out": "450"
+    },
+    "note": "18 per cent of 2500 is 18 x 2500 / 100 = 450, arithmetic done before the page was run"
+  },
+  {
+    "tool": "check-digit.html",
+    "independent": true,
+    "set": {
+      "kind": "gtin13",
+      "digits": "978030640615"
+    },
+    "read": {
+      "check": "check",
+      "complete": "complete"
+    },
+    "expect": {
+      "check": "7",
+      "complete": "9780306406157"
+    },
+    "note": "GTIN-13 weights alternate 1 and 3 from the left: 9+21+8+0+3+0+6+12+0+18+1+15 = 93, so the check digit is (10 - 93 mod 10) mod 10 = 7 and the complete code is 9780306406157, which is the published ISBN of a well-known book. Computed before the page was run"
+  },
+  {
+    "tool": "deposit-maturity-check.html",
+    "independent": true,
+    "set": {
+      "principal": "100000",
+      "rate": "7.1",
+      "termMonths": "24",
+      "credited": "115114.20",
+      "tdsMode": "0",
+      "qInterest": "15114.20",
+      "qTds": "0"
+    },
+    "read": {
+      "verdictWord": "verdictWord",
+      "result": "result"
+    },
+    "match": {
+      "verdictWord": "MATCH",
+      "result": "1,?15,?114\\.20"
+    },
+    "note": "1,00,000 at 7.1 per cent a year, compounded quarterly, 24 months is 8 completed quarters: each quarter multiplies the balance by 1 + 7.1/400 and rounds to the paise, giving 1,15,114.20 at maturity, interest 15,114.20. Computed quarter by quarter in exact fractions before the page was run. The credited figure is the one a bank statement would show, so the verdict must be MATCH. First run came back UNVERIFIED with \"No rate of tax at source was named\": the page refuses to assume a TDS rate, which is the right behaviour and my input was incomplete, so the case now names nil TDS explicitly. The receipt interest is named as well, 15,114.20, computed the same way. The tax deducted is named as nil too, because the page treats a line it cannot verify as unverified overall rather than matched"
+  },
+  {
+    "tool": "deposit-maturity-check.html",
+    "independent": true,
+    "set": {
+      "principal": "100000",
+      "rate": "7.1",
+      "termMonths": "24",
+      "credited": "115214.20",
+      "tdsMode": "0",
+      "qInterest": "15114.20"
+    },
+    "read": {
+      "verdictWord": "verdictWord"
+    },
+    "match": {
+      "verdictWord": "DIFFERS"
+    },
+    "note": "the same deposit with 100 rupees more credited than the rule gives. The page must not report MATCH: 100 rupees is 100 times its own 1-rupee tolerance. This pins the other direction, so a page that always says MATCH fails here and a page that always says DIFFERS fails above. First run came back UNVERIFIED with \"No rate of tax at source was named\": the page refuses to assume a TDS rate, which is the right behaviour and my input was incomplete, so the case now names nil TDS explicitly. The receipt interest is named as well, 15,114.20, computed the same way"
+  },
+  {
+    "tool": "credit-card-interest-check.html",
+    "independent": true,
+    "set": {
+      "apr": "36",
+      "statement": "2026-12-01",
+      "due": "2026-12-20",
+      "d1": "2026-11-01",
+      "a1": "10000",
+      "k1": "purchase",
+      "chargedTotal": "295.89"
+    },
+    "read": {
+      "headline": "headline",
+      "out": "out"
+    },
+    "match": {
+      "headline": "^One line cannot be checked|^MATCH on what the statement states",
+      "out": "295\\.89"
+    },
+    "note": "one purchase of 10,000 on 1 November 2026, statement on 1 December 2026, so the balance is held 30 days. At 36 per cent a year divided by 365 that is 10000 x 0.36 x 30 / 365 = 295.8904109..., rounded half-up to 295.89. Divided by 360 it is exactly 300.00. Both worked out before the page was run; the case names 295.89 as charged, so the 365 reading must match and the 360 reading must differ by 4.11. The statement figure for that line is not entered, so the page reports it as the one line it cannot check, and the headline must name that line rather than saying \"one line\". Written when the page read an empty field as unverified; after the split it reads as a pass with a caveat, which is the behaviour this case now expects",
+    "clickId": "run"
+  },
+  {
+    "tool": "credit-card-interest-check.html",
+    "independent": true,
+    "set": {
+      "apr": "36",
+      "statement": "2026-12-01",
+      "due": "2026-12-20",
+      "d1": "2026-11-01",
+      "a1": "10000",
+      "k1": "purchase",
+      "chargedTotal": "300.00"
+    },
+    "read": {
+      "out": "out"
+    },
+    "match": {
+      "out": "300\\.00"
+    },
+    "note": "the same transactions with the issuer's 360-day convention charged instead: 300.00 exactly. The page shows both readings side by side rather than choosing one silently, so both figures must appear whichever is named as charged",
+    "clickId": "run"
+  },
+  {
+    "tool": "deposit-maturity-check.html",
+    "independent": true,
+    "set": {
+      "principal": "100000",
+      "rate": "7.1",
+      "termMonths": "24",
+      "credited": "113602.78",
+      "tdsMode": "absent"
+    },
+    "read": {
+      "verdictWord": "verdictWord",
+      "verdictNote": "verdictNote"
+    },
+    "match": {
+      "verdictWord": "^UNVERIFIED: tax at source is not stated",
+      "verdictNote": "10\\.00% of the interest"
+    },
+    "note": "the case the parent asked about: a receipt that states only the net credit. 1,00,000 at 7.1 per cent for 24 months gives interest of 15,114.20; a 10 per cent deduction is 1,511.42 and the credit is 1,13,602.78. The rate at source is declared absent rather than typed as nil, and the page must say which line blocks it and what tax the credit implies, instead of a bare UNVERIFIED"
+  },
+  {
+    "tool": "deposit-maturity-check.html",
+    "independent": true,
+    "set": {
+      "principal": "100000",
+      "rate": "7.1",
+      "termMonths": "24",
+      "credited": "115114.20",
+      "tdsMode": "0",
+      "qTds": "0"
+    },
+    "read": {
+      "verdictWord": "verdictWord"
+    },
+    "match": {
+      "verdictWord": "^MATCH on what the receipt states: interest to maturity not stated"
+    },
+    "note": "every line that is on the receipt agrees and the interest line is simply not stated. That is a pass with a caveat, not a failure to check, so the headline says MATCH and names what is missing in the same line"
+  },
+  {
+    "tool": "deposit-maturity-check.html",
+    "independent": true,
+    "set": {
+      "principal": "100000",
+      "rate": "7.1",
+      "termMonths": "24",
+      "credited": "115114.20",
+      "tdsMode": "0",
+      "qTds": "0",
+      "qInterest": "15114.20",
+      "check:fPremature": true
+    },
+    "read": {
+      "verdictWord": "verdictWord"
+    },
+    "match": {
+      "verdictWord": "^UNVERIFIED: The deposit was closed before maturity"
+    },
+    "note": "a term that is on the receipt but cannot be rebuilt: premature closure. The verdict must be unverified AND say which term, so the reader is not left hunting for the reason"
+  },
+  {
+    "tool": "credit-card-interest-check.html",
+    "independent": true,
+    "set": {
+      "apr": "36",
+      "statement": "2026-12-01",
+      "due": "2026-12-20",
+      "d1": "2026-11-01",
+      "a1": "10000",
+      "k1": "purchase",
+      "chargedTotal": "295.89"
+    },
+    "read": {
+      "headline": "headline",
+      "out": "out"
+    },
+    "match": {
+      "headline": "^One line cannot be checked|^MATCH on what the statement states",
+      "out": "295\\.89"
+    },
+    "clickId": "run",
+    "note": "the statement total is stated and agrees with the 365 reading, and the per-line interest is simply not on the statement. An empty field is an absence, so the verdict is a pass with a caveat on the headline, not an unverified line. Predicted before the code that produces it was written. Written when the page read an empty field as unverified; after the split it reads as a pass with a caveat, which is the behaviour this case now expects"
+  },
+  {
+    "tool": "credit-card-interest-check.html",
+    "independent": true,
+    "set": {
+      "apr": "36",
+      "statement": "2026-12-01",
+      "due": "2026-12-20",
+      "d1": "2026-11-01",
+      "a1": "10000",
+      "k1": "purchase",
+      "chargedTotal": "295.89",
+      "c1": "298.00"
+    },
+    "read": {
+      "headline": "headline",
+      "headlineNote": "headlineNote"
+    },
+    "match": {
+      "headline": "^DIFFERS: the statement total of .295\\.89 does not equal its own lines, which add to .298\\.00",
+      "headlineNote": "2\\.11 above the APR"
+    },
+    "clickId": "run",
+    "note": "the statement charges 298.00 on its one line and states 295.89 as its total, so the total does not equal its own lines. That contradiction is the finding: the headline says so, and the note adds that the line is 2.11 above the APR/365 reading the total settles on. Written expecting UNVERIFIED before the total was made to settle the divisor; the total settles it, so the correct verdict is DIFFERS and the case was corrected rather than the page"
+  },
+  {
+    "tool": "payslip-deduction-check.html",
+    "independent": true,
+    "set": {
+      "month": "2026-11",
+      "gross": "30000",
+      "base": "15000",
+      "pfRate": "12",
+      "empPfRate": "12",
+      "pfCeiling": "15000",
+      "pfRounding": "nearest",
+      "epsRate": "8.33",
+      "epsCap": "1250",
+      "edliRate": "0.5",
+      "adminRate": "0.5",
+      "esiWages": "0",
+      "esiCeiling": "21000",
+      "esiRate": "0.75",
+      "esiRounding": "up",
+      "printedEmpPf": "1800",
+      "printedEsi": "0",
+      "printedTotal": "1800",
+      "printedNet": "28200",
+      "printedPf": "1800"
+    },
+    "read": {
+      "verdict": "verdict",
+      "verdictLine": "verdictLine"
+    },
+    "match": {
+      "verdict": "MATCH",
+      "verdictLine": "4 of 4 agree"
+    },
+    "note": "gross 30,000, PF base 15,000 at the 15,000 ceiling. Your share 12 per cent is 1,800.00; the employer's 12 per cent is another 1,800.00, of which EPS is 8.33 per cent of 15,000 = 1,249.50, rounded to the nearest rupee 1,250.00 and inside the 1,250 cap; EDLI 0.5 per cent is 75.00 and admin 0.5 per cent is 75.00. ESI does not apply at 30,000 gross, so nothing is deducted for it. Net pay is 30,000 less 1,800 = 28,200.00. Every figure computed from the rates before the page was run, and the payslip printed exactly those, so the verdict must be MATCH"
+  },
+  {
+    "tool": "payslip-deduction-check.html",
+    "independent": true,
+    "set": {
+      "month": "2026-11",
+      "gross": "30000",
+      "base": "15000",
+      "pfRate": "12",
+      "empPfRate": "12",
+      "pfCeiling": "15000",
+      "pfRounding": "nearest",
+      "epsRate": "8.33",
+      "epsCap": "1250",
+      "edliRate": "0.5",
+      "adminRate": "0.5",
+      "esiWages": "0",
+      "esiCeiling": "21000",
+      "esiRate": "0.75",
+      "esiRounding": "up",
+      "printedEmpPf": "1800",
+      "printedEsi": "0",
+      "printedTotal": "1800",
+      "printedNet": "28200",
+      "printedPf": "1750"
+    },
+    "read": {
+      "verdict": "verdict",
+      "verdictLine": "verdictLine"
+    },
+    "match": {
+      "verdict": "DIFFERS",
+      "verdictLine": "PF, your share"
+    },
+    "note": "the same month with 1,750.00 printed as the employee's PF instead of 1,800.00. Fifty rupees is far outside any rounding rule, so the verdict must be DIFFERS and must name PF, your share as the figure that does not agree. Pins the other direction: a page that always says MATCH fails here"
+  },
+  {
+    "tool": "electricity-bill-check.html",
+    "set": {
+      "month": "2026-04",
+      "units": "480",
+      "printed": "2845.32",
+      "fixed": "200",
+      "duty": "6",
+      "dutyBase": "energy"
+    },
+    "rows": [
+      {
+        "host": "slabs",
+        "add": "addSlab",
+        "values": [
+          [
+            "200",
+            "3.90"
+          ],
+          [
+            "400",
+            "5.60"
+          ],
+          [
+            "",
+            "7.15"
+          ]
+        ]
+      },
+      {
+        "host": "others",
+        "add": "addOther",
+        "values": [
+          [
+            "Meter rent",
+            "25"
+          ]
+        ]
+      }
+    ],
+    "read": {
+      "line": "verdictLine",
+      "meta": "verdictMeta"
+    },
+    "expect": {},
+    "match": {
+      "line": "The lines add to \\u20b92,845\\.32, the amount the bill printed",
+      "meta": "add to \\u20b92,845\\.32 . the bill printed \\u20b92,845\\.32"
+    },
+    "textContains": [],
+    "independent": true,
+    "note": "Independent of the page engine, of eb-oracle.py and of rates.json: the arithmetic is written out here. 480 units over slabs of 200 at 3.90 = 780, the next 200 at 5.60 = 1,120, the last 80 at 7.15 = 572, so energy is 2,472.00; fixed 200 makes 2,672.00; duty at 6% on energy alone is 148.32, making 2,820.32; the meter rent of 25 makes 2,845.32, which is what the bill is printed at, so the page must read MATCH naming 2,845.32. The existing eb-page case asserts a verdict, not a figure; this asserts the figure. Slab limits are cumulative (200, then 400, then blank on the last row) - my first attempt typed 200, 200 and the page refused it correctly with 'Slab upper limits have to increase down the list'."
+  },
+  {
+    "tool": "household-split.html",
+    "set": {
+      "month": "2026-04"
+    },
+    "rows": [
+      {
+        "host": "bills",
+        "add": "addBill",
+        "values": [
+          [
+            "Electricity",
+            "1200"
+          ],
+          [
+            "Internet",
+            "800"
+          ],
+          [
+            "Water",
+            "400"
+          ]
+        ]
+      },
+      {
+        "host": "people",
+        "add": "addPerson",
+        "values": [
+          [
+            "Asha",
+            "1",
+            "30"
+          ],
+          [
+            "Ravi",
+            "1",
+            "30"
+          ]
+        ]
+      }
+    ],
+    "read": {
+      "billed": "billed",
+      "cards": "personCards"
+    },
+    "expect": {},
+    "match": {
+      "billed": "2,400\\.00",
+      "cards": "(?:1,200\\.00[\\s\\S]*){2}"
+    },
+    "textContains": [],
+    "independent": true,
+    "note": "Independent of the page engine and of hh-oracle.py: three bills of 1,200 + 800 + 400 are 2,400 billed, and two people present for the same 30 days of a 30-day month split it exactly in half, so each card must read 1,200.00 and the billed line must read 2,400.00. No absorber is set, so no remainder is redistributed and the two shares must be identical."
   }
- },
- {
-  "tool": "gst-calculator.html",
-  "independent": true,
-  "set": {
-   "amt": "10000"
-  },
-  "read": {
-   "tax": "tax",
-   "total": "total",
-   "base": "base"
-  },
-  "expect": {
-   "tax": 1800,
-   "total": 11800,
-   "base": 10000
-  },
-  "textContains": [
-   "1,800.00"
-  ],
-  "clickText": "18%",
-  "note": "18 per cent, the standard rate since 22 September 2025: 10,000 exclusive gives 1,800 GST and 11,800 total, by hand. The rate and its effective date are in rates.json under gst.slab.standard"
- },
- {
-  "tool": "gst-calculator.html",
-  "independent": true,
-  "set": {
-   "amt": "10000"
-  },
-  "read": {
-   "tax": "tax",
-   "total": "total"
-  },
-  "expect": {
-   "tax": 4000,
-   "total": 14000
-  },
-  "clickText": "40%",
-  "note": "40 per cent, the demerit rate: 10,000 gives 4,000 GST and 14,000 total, by hand. Applies to pan masala, tobacco, aerated and caffeinated drinks and super-luxury goods; tobacco moved to this rate on the retail sale price on 1 February 2026"
- },
- {
-  "tool": "loan-effective-rate.html",
-  "independent": true,
-  "set": {
-   "principal": "1000000",
-   "rate": "9",
-   "months": "60",
-   "fee": "10000"
-  },
-  "read": {
-   "emi": "emi",
-   "effective": "effective"
-  },
-  "match": {
-   "effective": "^9\\.8[45]%?$"
-  },
-  "expect": {
-   "emi": 20758.36
-  },
-  "note": "1,00,000? no: 10,00,000 at 9% over 60 months, EMI 20,758.36 by the annuity formula; with 10,000 withheld the net is 9,90,000, and the monthly rate that prices that net solves to 0.785896%, which compounds to 9.85% a year. Computed in Decimal by bisection outside the page; the page calls it an annual compounded rate, so the compounded figure is the one to match"
- },
- {
-  "tool": "xirr-cagr.html",
-  "independent": true,
-  "set": {
-   "start": "100000",
-   "end": "150000",
-   "years": "3"
-  },
-  "read": {
-   "cagr": "cagr"
-  },
-  "match": {
-   "cagr": "^14\\.4[67]%?$"
-  },
-  "note": "1,00,000 growing to 1,50,000 over three years is (1.5)^(1/3) - 1 = 14.4714% a year, computed in Decimal"
- },
- {
-  "tool": "hra-exemption.html",
-  "independent": true,
-  "set": {
-   "basic": "600000",
-   "da": "0",
-   "commission": "0",
-   "hra": "300000",
-   "rent": "400000",
-   "city": "other"
-  },
-  "read": {
-   "exempt": "exempt"
-  },
-  "expect": {
-   "exempt": 240000
-  },
-  "note": "least of three by hand: HRA received 3,00,000; 40% of basic 2,40,000 for a non-metro city; rent 4,00,000 less 10% of basic 60,000 = 3,40,000. The least is 2,40,000, and the 40% limb is the one that decides, so this case tests the limb rather than a tie"
- },
- {
-  "tool": "hra-exemption.html",
-  "independent": true,
-  "set": {
-   "basic": "600000",
-   "da": "0",
-   "commission": "0",
-   "hra": "300000",
-   "rent": "200000",
-   "city": "metro"
-  },
-  "read": {
-   "exempt": "exempt"
-  },
-  "expect": {
-   "exempt": 140000
-  },
-  "note": "least of three by hand with the metro limb: HRA received 3,00,000; 50% of basic 3,00,000; rent 2,00,000 less 60,000 = 1,40,000. The rent limb decides at 1,40,000"
- },
- {
-  "tool": "json-formatter.html",
-  "independent": true,
-  "set": {
-   "t": "{\"b\":1,\"a\":[true,null]}"
-  },
-  "read": {
-   "t": "t"
-  },
-  "expect": {
-   "t": "{\n  \"b\": 1,\n  \"a\": [\n    true,\n    null\n  ]\n}"
-  },
-  "click": true,
-  "note": "the expected text is written here as a literal, from the JSON grammar and two-space indentation, before the page was run: keys keep their order, one value per line, arrays indented one level with each element on its own line. The output lands back in the input textarea (id t): fmt, min and val are the buttons"
- },
- {
-  "tool": "cron-next-runs.html",
-  "independent": true,
-  "set": {
-   "expr": "0 9 * * 1",
-   "start": "2026-12-12T00:00"
-  },
-  "read": {
-   "runs": "runs"
-  },
-  "match": {
-   "runs": "Dec\\s+14,?\\s+2026[^\\n]*9:00\\s*AM"
-  },
-  "click": true,
-  "note": "0 9 * * 1 is 09:00 every Monday. 12 December 2026 is a Saturday, so the first run is Monday 14 December 2026 at 09:00, then the 21st and the 28th, worked out from the calendar before the page was run. The page renders each run in the browser locale, so the expectation is stated as that rendering of the same instant: the first line must name 14 December 2026 and 9:00 AM"
- },
- {
-  "tool": "myers-diff.html",
-  "independent": true,
-  "set": {
-   "before": "a\nb\nc",
-   "after": "a\nc\nd"
-  },
-  "read": {
-   "adds": "adds",
-   "removes": "removes"
-  },
-  "expect": {
-   "removes": 1,
-   "adds": 1
-  },
-  "click": true,
-  "note": "the shortest edit script from a,b,c to a,c,d removes one line (b) and adds one (d); counts derived from the two sequences before the page was run"
- },
- {
-  "tool": "json-schema-validator.html",
-  "independent": true,
-  "set": {
-   "schema": "{\"type\":\"object\",\"required\":[\"name\"],\"properties\":{\"name\":{\"type\":\"string\"}}}",
-   "data": "{\"name\":7}"
-  },
-  "read": {
-   "status": "status",
-   "errors": "errors"
-  },
-  "match": {
-   "status": "^Invalid \\(1 error",
-   "errors": "name"
-  },
-  "note": "the schema requires a name that is a string; the document supplies a number. A validator must reject it, report exactly one error, and name the failing member. Predicted before the page was run, from the schema keywords alone: required is satisfied, type is not"
- },
- {
-  "tool": "json-schema-validator.html",
-  "independent": true,
-  "set": {
-   "schema": "{\"type\":\"object\",\"required\":[\"name\"],\"properties\":{\"name\":{\"type\":\"string\"}}}",
-   "data": "{\"name\":\"Ada\"}"
-  },
-  "read": {
-   "status": "status"
-  },
-  "expect": {
-   "status": "Valid"
-  },
-  "note": "the same schema and a document that satisfies it: a name, and a string. The verdict must be valid and carry no errors. Predicted before the page was run. Together with the case above this pins both directions, so a validator that always says valid or always says invalid fails one of them"
- },
- {
-  "tool": "base64-tool.html",
-  "independent": true,
-  "set": {
-   "inp": "Hello, World!"
-  },
-  "clickId": "enc",
-  "read": {
-   "out": "out"
-  },
-  "expect": {
-   "out": "SGVsbG8sIFdvcmxkIQ=="
-  },
-  "note": "Base64 of the 13 bytes of Hello, World! is SGVsbG8sIFdvcmxkIQ==, the trailing == because 13 leaves two bytes of padding. Worked out by hand from the 24-bit grouping before the page was run"
- },
- {
-  "tool": "word-counter.html",
-  "independent": true,
-  "set": {
-   "t": "One two three."
-  },
-  "read": {
-   "words": "words",
-   "sentences": "sentences",
-   "chars": "chars"
-  },
-  "expect": {
-   "words": "3",
-   "sentences": "1",
-   "chars": "14"
-  },
-  "note": "One two three. is three words, one sentence and 14 characters including the full stop and the two spaces. Counted by hand before the page was run"
- },
- {
-  "tool": "percentage-calculator.html",
-  "independent": true,
-  "set": {
-   "a": "18",
-   "b": "2500"
-  },
-  "read": {
-   "out": "out"
-  },
-  "match": {
-   "out": "450"
-  },
-  "note": "18 per cent of 2500 is 18 x 2500 / 100 = 450, arithmetic done before the page was run"
- },
- {
-  "tool": "check-digit.html",
-  "independent": true,
-  "set": {
-   "kind": "gtin13",
-   "digits": "978030640615"
-  },
-  "read": {
-   "check": "check",
-   "complete": "complete"
-  },
-  "expect": {
-   "check": "7",
-   "complete": "9780306406157"
-  },
-  "note": "GTIN-13 weights alternate 1 and 3 from the left: 9+21+8+0+3+0+6+12+0+18+1+15 = 93, so the check digit is (10 - 93 mod 10) mod 10 = 7 and the complete code is 9780306406157, which is the published ISBN of a well-known book. Computed before the page was run"
- },
- {
-  "tool": "deposit-maturity-check.html",
-  "independent": true,
-  "set": {
-   "principal": "100000",
-   "rate": "7.1",
-   "termMonths": "24",
-   "credited": "115114.20",
-   "tdsMode": "0",
-   "qInterest": "15114.20",
-   "qTds": "0"
-  },
-  "read": {
-   "verdictWord": "verdictWord",
-   "result": "result"
-  },
-  "match": {
-   "verdictWord": "MATCH",
-   "result": "1,?15,?114\\.20"
-  },
-  "note": "1,00,000 at 7.1 per cent a year, compounded quarterly, 24 months is 8 completed quarters: each quarter multiplies the balance by 1 + 7.1/400 and rounds to the paise, giving 1,15,114.20 at maturity, interest 15,114.20. Computed quarter by quarter in exact fractions before the page was run. The credited figure is the one a bank statement would show, so the verdict must be MATCH. First run came back UNVERIFIED with \"No rate of tax at source was named\": the page refuses to assume a TDS rate, which is the right behaviour and my input was incomplete, so the case now names nil TDS explicitly. The receipt interest is named as well, 15,114.20, computed the same way. The tax deducted is named as nil too, because the page treats a line it cannot verify as unverified overall rather than matched"
- },
- {
-  "tool": "deposit-maturity-check.html",
-  "independent": true,
-  "set": {
-   "principal": "100000",
-   "rate": "7.1",
-   "termMonths": "24",
-   "credited": "115214.20",
-   "tdsMode": "0",
-   "qInterest": "15114.20"
-  },
-  "read": {
-   "verdictWord": "verdictWord"
-  },
-  "match": {
-   "verdictWord": "DIFFERS"
-  },
-  "note": "the same deposit with 100 rupees more credited than the rule gives. The page must not report MATCH: 100 rupees is 100 times its own 1-rupee tolerance. This pins the other direction, so a page that always says MATCH fails here and a page that always says DIFFERS fails above. First run came back UNVERIFIED with \"No rate of tax at source was named\": the page refuses to assume a TDS rate, which is the right behaviour and my input was incomplete, so the case now names nil TDS explicitly. The receipt interest is named as well, 15,114.20, computed the same way"
- },
- {
-  "tool": "credit-card-interest-check.html",
-  "independent": true,
-  "set": {
-   "apr": "36",
-   "statement": "2026-12-01",
-   "due": "2026-12-20",
-   "d1": "2026-11-01",
-   "a1": "10000",
-   "k1": "purchase",
-   "chargedTotal": "295.89"
-  },
-  "read": {
-   "headline": "headline",
-   "out": "out"
-  },
-  "match": {
-   "headline": "^One line cannot be checked|^MATCH on what the statement states",
-   "out": "295\\.89"
-  },
-  "note": "one purchase of 10,000 on 1 November 2026, statement on 1 December 2026, so the balance is held 30 days. At 36 per cent a year divided by 365 that is 10000 x 0.36 x 30 / 365 = 295.8904109..., rounded half-up to 295.89. Divided by 360 it is exactly 300.00. Both worked out before the page was run; the case names 295.89 as charged, so the 365 reading must match and the 360 reading must differ by 4.11. The statement figure for that line is not entered, so the page reports it as the one line it cannot check, and the headline must name that line rather than saying \"one line\". Written when the page read an empty field as unverified; after the split it reads as a pass with a caveat, which is the behaviour this case now expects",
-  "clickId": "run"
- },
- {
-  "tool": "credit-card-interest-check.html",
-  "independent": true,
-  "set": {
-   "apr": "36",
-   "statement": "2026-12-01",
-   "due": "2026-12-20",
-   "d1": "2026-11-01",
-   "a1": "10000",
-   "k1": "purchase",
-   "chargedTotal": "300.00"
-  },
-  "read": {
-   "out": "out"
-  },
-  "match": {
-   "out": "300\\.00"
-  },
-  "note": "the same transactions with the issuer's 360-day convention charged instead: 300.00 exactly. The page shows both readings side by side rather than choosing one silently, so both figures must appear whichever is named as charged",
-  "clickId": "run"
- },
- {
-  "tool": "deposit-maturity-check.html",
-  "independent": true,
-  "set": {
-   "principal": "100000",
-   "rate": "7.1",
-   "termMonths": "24",
-   "credited": "113602.78",
-   "tdsMode": "absent"
-  },
-  "read": {
-   "verdictWord": "verdictWord",
-   "verdictNote": "verdictNote"
-  },
-  "match": {
-   "verdictWord": "^UNVERIFIED: tax at source is not stated",
-   "verdictNote": "10\\.00% of the interest"
-  },
-  "note": "the case the parent asked about: a receipt that states only the net credit. 1,00,000 at 7.1 per cent for 24 months gives interest of 15,114.20; a 10 per cent deduction is 1,511.42 and the credit is 1,13,602.78. The rate at source is declared absent rather than typed as nil, and the page must say which line blocks it and what tax the credit implies, instead of a bare UNVERIFIED"
- },
- {
-  "tool": "deposit-maturity-check.html",
-  "independent": true,
-  "set": {
-   "principal": "100000",
-   "rate": "7.1",
-   "termMonths": "24",
-   "credited": "115114.20",
-   "tdsMode": "0",
-   "qTds": "0"
-  },
-  "read": {
-   "verdictWord": "verdictWord"
-  },
-  "match": {
-   "verdictWord": "^MATCH on what the receipt states: interest to maturity not stated"
-  },
-  "note": "every line that is on the receipt agrees and the interest line is simply not stated. That is a pass with a caveat, not a failure to check, so the headline says MATCH and names what is missing in the same line"
- },
- {
-  "tool": "deposit-maturity-check.html",
-  "independent": true,
-  "set": {
-   "principal": "100000",
-   "rate": "7.1",
-   "termMonths": "24",
-   "credited": "115114.20",
-   "tdsMode": "0",
-   "qTds": "0",
-   "qInterest": "15114.20",
-   "check:fPremature": true
-  },
-  "read": {
-   "verdictWord": "verdictWord"
-  },
-  "match": {
-   "verdictWord": "^UNVERIFIED: The deposit was closed before maturity"
-  },
-  "note": "a term that is on the receipt but cannot be rebuilt: premature closure. The verdict must be unverified AND say which term, so the reader is not left hunting for the reason"
- },
- {
-  "tool": "credit-card-interest-check.html",
-  "independent": true,
-  "set": {
-   "apr": "36",
-   "statement": "2026-12-01",
-   "due": "2026-12-20",
-   "d1": "2026-11-01",
-   "a1": "10000",
-   "k1": "purchase",
-   "chargedTotal": "295.89"
-  },
-  "read": {
-   "headline": "headline",
-   "out": "out"
-  },
-  "match": {
-   "headline": "^One line cannot be checked|^MATCH on what the statement states",
-   "out": "295\\.89"
-  },
-  "clickId": "run",
-  "note": "the statement total is stated and agrees with the 365 reading, and the per-line interest is simply not on the statement. An empty field is an absence, so the verdict is a pass with a caveat on the headline, not an unverified line. Predicted before the code that produces it was written. Written when the page read an empty field as unverified; after the split it reads as a pass with a caveat, which is the behaviour this case now expects"
- },
- {
-  "tool": "credit-card-interest-check.html",
-  "independent": true,
-  "set": {
-   "apr": "36",
-   "statement": "2026-12-01",
-   "due": "2026-12-20",
-   "d1": "2026-11-01",
-   "a1": "10000",
-   "k1": "purchase",
-   "chargedTotal": "295.89",
-   "c1": "298.00"
-  },
-  "read": {
-   "headline": "headline",
-   "headlineNote": "headlineNote"
-  },
-  "match": {
-   "headline": "^DIFFERS: the statement total of .295\\.89 does not equal its own lines, which add to .298\\.00",
-   "headlineNote": "2\\.11 above the APR"
-  },
-  "clickId": "run",
-  "note": "the statement charges 298.00 on its one line and states 295.89 as its total, so the total does not equal its own lines. That contradiction is the finding: the headline says so, and the note adds that the line is 2.11 above the APR/365 reading the total settles on. Written expecting UNVERIFIED before the total was made to settle the divisor; the total settles it, so the correct verdict is DIFFERS and the case was corrected rather than the page"
- },
- {
-  "tool": "payslip-deduction-check.html",
-  "independent": true,
-  "set": {
-   "month": "2026-11",
-   "gross": "30000",
-   "base": "15000",
-   "pfRate": "12",
-   "empPfRate": "12",
-   "pfCeiling": "15000",
-   "pfRounding": "nearest",
-   "epsRate": "8.33",
-   "epsCap": "1250",
-   "edliRate": "0.5",
-   "adminRate": "0.5",
-   "esiWages": "0",
-   "esiCeiling": "21000",
-   "esiRate": "0.75",
-   "esiRounding": "up",
-   "printedEmpPf": "1800",
-   "printedEsi": "0",
-   "printedTotal": "1800",
-   "printedNet": "28200",
-   "printedPf": "1800"
-  },
-  "read": {
-   "verdict": "verdict",
-   "verdictLine": "verdictLine"
-  },
-  "match": {
-   "verdict": "MATCH",
-   "verdictLine": "4 of 4 agree"
-  },
-  "note": "gross 30,000, PF base 15,000 at the 15,000 ceiling. Your share 12 per cent is 1,800.00; the employer's 12 per cent is another 1,800.00, of which EPS is 8.33 per cent of 15,000 = 1,249.50, rounded to the nearest rupee 1,250.00 and inside the 1,250 cap; EDLI 0.5 per cent is 75.00 and admin 0.5 per cent is 75.00. ESI does not apply at 30,000 gross, so nothing is deducted for it. Net pay is 30,000 less 1,800 = 28,200.00. Every figure computed from the rates before the page was run, and the payslip printed exactly those, so the verdict must be MATCH"
- },
- {
-  "tool": "payslip-deduction-check.html",
-  "independent": true,
-  "set": {
-   "month": "2026-11",
-   "gross": "30000",
-   "base": "15000",
-   "pfRate": "12",
-   "empPfRate": "12",
-   "pfCeiling": "15000",
-   "pfRounding": "nearest",
-   "epsRate": "8.33",
-   "epsCap": "1250",
-   "edliRate": "0.5",
-   "adminRate": "0.5",
-   "esiWages": "0",
-   "esiCeiling": "21000",
-   "esiRate": "0.75",
-   "esiRounding": "up",
-   "printedEmpPf": "1800",
-   "printedEsi": "0",
-   "printedTotal": "1800",
-   "printedNet": "28200",
-   "printedPf": "1750"
-  },
-  "read": {
-   "verdict": "verdict",
-   "verdictLine": "verdictLine"
-  },
-  "match": {
-   "verdict": "DIFFERS",
-   "verdictLine": "PF, your share"
-  },
-  "note": "the same month with 1,750.00 printed as the employee's PF instead of 1,800.00. Fifty rupees is far outside any rounding rule, so the verdict must be DIFFERS and must name PF, your share as the figure that does not agree. Pins the other direction: a page that always says MATCH fails here"
- },
- {
-  "tool": "electricity-bill-check.html",
-  "set": {
-   "month": "2026-04",
-   "units": "480",
-   "printed": "2845.32",
-   "fixed": "200",
-   "duty": "6",
-   "dutyBase": "energy"
-  },
-  "rows": [
-   {
-    "host": "slabs",
-    "add": "addSlab",
-    "values": [
-     [
-      "200",
-      "3.90"
-     ],
-     [
-      "400",
-      "5.60"
-     ],
-     [
-      "",
-      "7.15"
-     ]
-    ]
-   },
-   {
-    "host": "others",
-    "add": "addOther",
-    "values": [
-     [
-      "Meter rent",
-      "25"
-     ]
-    ]
-   }
-  ],
-  "read": {
-   "line": "verdictLine",
-   "meta": "verdictMeta"
-  },
-  "expect": {},
-  "match": {
-   "line": "The lines add to \\u20b92,845\\.32, the amount the bill printed",
-   "meta": "add to \\u20b92,845\\.32 . the bill printed \\u20b92,845\\.32"
-  },
-  "textContains": [],
-  "independent": true,
-  "note": "Independent of the page engine, of eb-oracle.py and of rates.json: the arithmetic is written out here. 480 units over slabs of 200 at 3.90 = 780, the next 200 at 5.60 = 1,120, the last 80 at 7.15 = 572, so energy is 2,472.00; fixed 200 makes 2,672.00; duty at 6% on energy alone is 148.32, making 2,820.32; the meter rent of 25 makes 2,845.32, which is what the bill is printed at, so the page must read MATCH naming 2,845.32. The existing eb-page case asserts a verdict, not a figure; this asserts the figure. Slab limits are cumulative (200, then 400, then blank on the last row) - my first attempt typed 200, 200 and the page refused it correctly with 'Slab upper limits have to increase down the list'."
- },
- {
-  "tool": "household-split.html",
-  "set": {
-   "month": "2026-04"
-  },
-  "rows": [
-   {
-    "host": "bills",
-    "add": "addBill",
-    "values": [
-     [
-      "Electricity",
-      "1200"
-     ],
-     [
-      "Internet",
-      "800"
-     ],
-     [
-      "Water",
-      "400"
-     ]
-    ]
-   },
-   {
-    "host": "people",
-    "add": "addPerson",
-    "values": [
-     [
-      "Asha",
-      "1",
-      "30"
-     ],
-     [
-      "Ravi",
-      "1",
-      "30"
-     ]
-    ]
-   }
-  ],
-  "read": {
-   "billed": "billed",
-   "cards": "personCards"
-  },
-  "expect": {},
-  "match": {
-   "billed": "2,400\\.00",
-   "cards": "(?:1,200\\.00[\\s\\S]*){2}"
-  },
-  "textContains": [],
-  "independent": true,
-  "note": "Independent of the page engine and of hh-oracle.py: three bills of 1,200 + 800 + 400 are 2,400 billed, and two people present for the same 30 days of a 30-day month split it exactly in half, so each card must read 1,200.00 and the billed line must read 2,400.00. No absorber is set, so no remainder is redistributed and the two shares must be identical."
- }
 ]

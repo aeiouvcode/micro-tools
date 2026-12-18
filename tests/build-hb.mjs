@@ -26,11 +26,18 @@ for (const path of [templatePath, enginePath]) {
 function build() {
   const template = readFileSync(templatePath, 'utf8');
   const engineSource = readFileSync(enginePath, 'utf8');
+  // The engine imports the one money formatter, so the page has to carry that module too. It is inlined ahead of the
+  // engine and its export and import lines are stripped the same way: the page stays self-contained, and what it
+  // ships is the function that was written once in money.mjs.
+  const moneySource = readFileSync(join(root, 'money.mjs'), 'utf8');
 
-  const engine = engineSource
+  const stripModuleSyntax = (src) => src
+    .replace(/^export \{[^}]*\};\n?/gm, '')
+    .replace(/^import .*$/gm, '')
     .replace(/^export const /gm, 'var ')
     .replace(/^export function /gm, 'function ')
     .replace(/^export /gm, '');
+  const engine = stripModuleSyntax(moneySource) + '\n' + stripModuleSyntax(engineSource);
 
   if (/^import |^export /m.test(engine)) throw new Error('build-hb: an import or export survived');
 

@@ -48,7 +48,7 @@ ul.lines li .what{flex:1 1 auto;min-width:0}
 ul.lines li .what b{display:block;font-weight:600;overflow-wrap:anywhere}
 ul.lines li .what small{display:block;color:var(--muted);font-size:.85rem;overflow-wrap:anywhere}
 ul.lines li .amt{flex:0 0 auto;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600;text-align:right;max-width:52%}
-ul.lines li .amt em{display:block;font-style:normal;font-size:.78rem;font-weight:700;letter-spacing:.02em}
+ul.lines li .amt em{display:block;white-space:normal;overflow-wrap:anywhere;font-style:normal;font-size:.78rem;font-weight:700;letter-spacing:.02em}
 ul.lines li .amt em.match{color:var(--ok)}
 ul.lines li .amt em.differs{color:var(--warn)}
 ul.lines li .amt em.cannot-check{color:var(--muted)}
@@ -67,7 +67,7 @@ textarea.stmt,#message{width:100%;min-height:300px;display:block;box-sizing:bord
 button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:9px;padding:14px 18px;min-height:48px;cursor:pointer;width:100%}
 button.secondary{background:#fff;color:var(--accent);border:1px solid var(--accent)}
 button[disabled]{opacity:.55;cursor:default}
-.said{color:var(--muted);font-size:.9rem;margin:10px 0 0}
+.said{color:var(--muted);font-size:16px;margin:10px 0 0}
 details{border-top:1px solid var(--line);padding:12px 0 0;margin:0 0 12px}
 summary{font-weight:600;cursor:pointer;min-height:32px}
 details p,details li{color:var(--ink);font-size:.95rem}
@@ -130,7 +130,7 @@ footer{margin:34px 0 0;color:var(--muted);font-size:.88rem;border-top:1px solid 
           <option value="10">10%</option>
           <option value="20">20%</option>
           <option value="custom">Another whole rate I type</option>
-          <option value="amount">The amount on my Form 26AS</option>
+          <option value="amount">Amount on my Form 26AS</option>
         </select>
         <p class="err" id="err-tdsMode"></p>
         <p class="hint">The page does not assume a rate and does not work out your tax position. It uses the figure you give.</p>
@@ -192,14 +192,16 @@ footer{margin:34px 0 0;color:var(--muted);font-size:.88rem;border-top:1px solid 
 </section>
 
 <h2>The message to send</h2>
-<p class="note"><strong>Tap the box and the whole message is selected; copy it.</strong> That works on every phone and browser.</p>
+<p class="note"><strong>Tap Copy the message and paste it into your message to the bank.</strong> If the browser refuses the clipboard, tap the box instead and it selects the whole message so you can copy it by hand.</p>
 <textarea id="message" readonly placeholder="The message appears here once there is a receipt to check."></textarea>
 <h2>The statement, to keep</h2>
 <p class="note"><strong>Tap the statement and the whole of it is selected; copy it.</strong> It is the longer record: the terms you typed, and every line beside its check.</p>
 <textarea class="stmt" id="statement" readonly placeholder="The statement appears here once there is a receipt to check."></textarea>
 <div class="buttons" id="copyRow">
+  <button type="button" id="copy" disabled>Copy the message</button>
   <button type="button" id="printBtn" class="secondary" disabled>Print or save as PDF</button>
 </div>
+<p class="hint" id="copyMsg" role="status"></p>
 
 <section class="about">
   <h2>What this page does, and what it will not do</h2>
@@ -272,7 +274,6 @@ footer{margin:34px 0 0;color:var(--muted);font-size:.88rem;border-top:1px solid 
     byId('message').value = '';
     byId('copy').disabled = true;
     byId('printBtn').disabled = true;
-    byId('said').textContent = '';
   }
 
   /** The date `months` after a 'YYYY-MM-DD' value, with the day kept or clamped to the month's end. */
@@ -492,7 +493,6 @@ footer{margin:34px 0 0;color:var(--muted);font-size:.88rem;border-top:1px solid 
     });
     byId('copy').disabled = false;
     byId('printBtn').disabled = false;
-    byId('said').textContent = '';
   }
 
   MONEY_REQUIRED.concat(MONEY_OPTIONAL).concat(['depositDate']).forEach(function (id) {
@@ -505,13 +505,35 @@ footer{margin:34px 0 0;color:var(--muted);font-size:.88rem;border-top:1px solid 
     byId(id).addEventListener('change', function () { touched[id] = true; render(); });
   });
 
-  // Two boxes, two instructions, and the path that always works: a tap selects the whole text. There is no
-  // copy button, because a button that cannot reach the clipboard has to explain itself and that explanation
-  // is a third label on a page with two artefacts.
+  // THE CONTROL EXISTS, and the page had been telling the reader to do its job by hand. The comment that stood here
+  // argued against a copy button - "a button that cannot reach the clipboard has to explain itself" - while the
+  // render function still disabled an element with this id on every pass, which is the signature of a control removed
+  // from the markup and left wired in the script. The settlement page answers the same objection: a button copies the
+  // box's value, says what happened, and falls back to selecting the text when the clipboard refuses. That is one
+  // instruction instead of a paragraph of apology, and it is the same shape here rather than a second pattern.
   ['message', 'statement'].forEach(function (id) {
     var box = byId(id);
     if (!box) return;
     box.addEventListener('click', function () { this.select(); });
+  });
+
+  byId('copy').addEventListener('click', function () {
+    var text = byId('message').value;
+    var msg = byId('copyMsg');
+    if (!text) { msg.textContent = 'There is nothing to copy yet.'; return; }
+    var done = function () { msg.textContent = 'Copied. Paste it into your message to the bank.'; };
+    var fallback = function () {
+      var area = byId('message');
+      area.removeAttribute('readonly');
+      area.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      area.setAttribute('readonly', 'readonly');
+      msg.textContent = ok ? 'Copied. Paste it into your message to the bank.' : 'Select the text above and copy it.';
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else { fallback(); }
   });
 
   byId('printBtn').addEventListener('click', function () { if (state.text) window.print(); });

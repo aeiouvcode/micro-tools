@@ -170,6 +170,13 @@ export function rdMessage(result, meta = {}) {
     out.push('Could you confirm which convention and which day count produced the credited figure, so I can check it against them?');
   }
   out.push('');
+  // The letter asks the recipient to confirm the figures, so it gives them the working. One sentence rather
+  // than a bare URL after the signature, which would read as a footer. Decided 18 December for the move-out
+  // letter (ledger-runs/DECISION-2026-12-18-letter-reference.md) and applied to every page whose letter asks for
+  // confirmation: a tool that asks someone to confirm a number and will not show them the number is the same
+  // defect on one page or seven. THIS FILE IS THE SOURCE - the page is generated from it by tests/build-*.mjs.
+  out.push('');
+  out.push(`The working is at https://aeiouvcode.github.io/micro-tools/recurring-deposit-maturity-check.html if you want to check any line.`);
   out.push('Thank you,');
   return out.join('\n');
 }

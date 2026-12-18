@@ -1,0 +1,125 @@
+{
+ "key": "edf7fa873f8964d1d7634809ce1e53e5fb679ed1|origin/main|slice10",
+ "slices": [
+  {
+   "from": 1,
+   "ran": 10,
+   "passed": 10,
+   "fails": 0,
+   "at": "2026-12-17T06:15:50.134Z",
+   "cache": "8 of 9 cacheable suite(s) served from cache because their own inputs are unchanged; 1 UNCACHED BY CONSTRUCTION (declared inputs dominate, so the cache could not hit); 2 re-ran because an input changed: worked.mjs (credit-card-interest-check.html changed); index-cards.mjs (credit-card-interest-check.html, refinance-fee-financing.html changed)"
+  },
+  {
+   "from": 11,
+   "ran": 10,
+   "passed": 10,
+   "fails": 0,
+   "at": "2026-12-17T06:15:50.673Z",
+   "cache": "8 of 10 cacheable suite(s) served from cache because their own inputs are unchanged; 2 re-ran because an input changed: generators-idempotent.mjs (cc-interest.mjs, credit-card-interest-check.html, tests/updated.json changed); nav --check (credit-card-interest-check.html, tests/updated.json changed)"
+  },
+  {
+   "from": 21,
+   "ran": 10,
+   "passed": 10,
+   "fails": 0,
+   "at": "2026-12-17T06:15:59.000Z",
+   "cache": "6 of 10 cacheable suite(s) served from cache because their own inputs are unchanged; 4 re-ran because an input changed: nav dangling-link detector selftest (credit-card-interest-check.html, tests/updated.json changed); build-cc --check (credit card) (cc-interest.mjs, credit-card-interest-check.html changed); the credit card page by dispatched touch at 412x915 (credit-card-interest-check.html changed); the credit card engine against the exact-fraction oracle (cc-interest.mjs, tests/cc-midpoint.mjs, tests/cc-oracle-crosscheck.mjs changed)"
+  },
+  {
+   "from": 31,
+   "ran": 10,
+   "passed": 10,
+   "fails": 0,
+   "at": "2026-12-17T06:15:59.126Z",
+   "cache": "9 of 10 cacheable suite(s) served from cache because their own inputs are unchanged; 1 re-ran because an input changed: money-format.mjs (credit-card-interest-check.html changed)"
+  },
+  {
+   "from": 41,
+   "ran": 10,
+   "passed": 10,
+   "fails": 0,
+   "at": "2026-12-17T06:17:46.704Z",
+   "cache": "9 of 10 cacheable suite(s) served from cache because their own inputs are unchanged; 1 re-ran because an input changed: oracle selftest (credit-card-interest-check.html changed)"
+  },
+  {
+   "from": 51,
+   "ran": 10,
+   "passed": 10,
+   "fails": 0,
+   "at": "2026-12-17T06:17:46.799Z",
+   "cache": "10 of 10 cacheable suite(s) served from cache because their own inputs are unchanged"
+  },
+  {
+   "from": 61,
+   "ran": 10,
+   "passed": 10,
+   "fails": 0,
+   "at": "2026-12-17T06:17:48.915Z",
+   "cache": "9 of 10 cacheable suite(s) served from cache because their own inputs are unchanged; 1 re-ran because an input changed: cc-letter.mjs (cc-interest.mjs, credit-card-interest-check.html changed)"
+  },
+  {
+   "from": 71,
+   "ran": 10,
+   "passed": 10,
+   "fails": 0,
+   "at": "2026-12-17T06:17:49.069Z",
+   "cache": "9 of 10 cacheable suite(s) served from cache because their own inputs are unchanged; 1 re-ran because an input changed: rates-drift.mjs (credit-card-interest-check.html changed)"
+  },
+  {
+   "from": 81,
+   "ran": 10,
+   "passed": 10,
+   "fails": 0,
+   "at": "2026-12-17T06:18:12.201Z",
+   "cache": "6 of 9 cacheable suite(s) served from cache because their own inputs are unchanged; 1 UNCACHED BY CONSTRUCTION (declared inputs dominate, so the cache could not hit); 4 re-ran because an input changed: analytics-flag.mjs (credit-card-interest-check.html changed); no-external.mjs (credit-card-interest-check.html changed); cc-page.mjs (credit-card-interest-check.html changed); runner self-test (tests/cc-oracle-crosscheck.mjs, tests/retired.json changed)"
+  },
+  {
+   "from": 91,
+   "ran": 10,
+   "passed": 10,
+   "fails": 0,
+   "at": "2026-12-17T06:18:12.321Z",
+   "cache": "9 of 10 cacheable suite(s) served from cache because their own inputs are unchanged; 1 re-ran because an input changed: cc-predictions.mjs (cc-interest.mjs changed)"
+  },
+  {
+   "from": 101,
+   "ran": 10,
+   "passed": 10,
+   "fails": 0,
+   "at": "2026-12-17T06:18:12.963Z",
+   "cache": "8 of 10 cacheable suite(s) served from cache because their own inputs are unchanged; 2 re-ran because an input changed: served: the last deploy, read back from the live site (credit-card-interest-check.html changed); hash-structural: every page date against the manifest (credit-card-interest-check.html, tests/updated.json changed)"
+  },
+  {
+   "from": 111,
+   "ran": 10,
+   "passed": 10,
+   "fails": 0,
+   "at": "2026-12-17T06:18:31.355Z",
+   "cache": "8 of 10 cacheable suite(s) served from cache because their own inputs are unchanged; 2 re-ran because an input changed: conflict-markers: no file carries conflict markers (cc-interest.mjs, credit-card-interest-check.html, ledger-runs/2026-12-17-1142.md, ledger-runs/runner-state-2026-12-17-1142.json, tests/cc-midpoint.mjs, tests/cc-oracle-crosscheck.mjs, tests/retired.json, tests/updated.json changed); css-audit: every rule in every stylesheet proved in effect or named (credit-card-interest-check.html changed)"
+  },
+  {
+   "from": 121,
+   "ran": 10,
+   "passed": 10,
+   "fails": 0,
+   "at": "2026-12-17T06:18:31.456Z",
+   "cache": "10 of 10 cacheable suite(s) served from cache because their own inputs are unchanged"
+  },
+  {
+   "from": 131,
+   "ran": 10,
+   "passed": 10,
+   "fails": 0,
+   "at": "2026-12-17T06:18:31.554Z",
+   "cache": "10 of 10 cacheable suite(s) served from cache because their own inputs are unchanged"
+  },
+  {
+   "from": 141,
+   "ran": 8,
+   "passed": 8,
+   "fails": 0,
+   "at": "2026-12-17T06:18:31.653Z",
+   "cache": "8 of 8 cacheable suite(s) served from cache because their own inputs are unchanged"
+  }
+ ]
+}

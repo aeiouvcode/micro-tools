@@ -250,7 +250,7 @@ check('the same amount as a purchase costs strictly more',
   totalOf(asPurchase) > totalOf(withCharge) + 1,
   'charge total ' + totalOf(withCharge) + ' vs purchase total ' + totalOf(asPurchase));
 check('the charge case reproduces the engine figure of 644.38',
-  Math.abs(totalOf(withCharge) - 644.38) <= 0.02, String(totalOf(withCharge)));
+  Math.round(totalOf(withCharge) * 100) === 64438, String(totalOf(withCharge)));
 
 // 3. One disagreeing line must produce a headline naming it.
 await load();

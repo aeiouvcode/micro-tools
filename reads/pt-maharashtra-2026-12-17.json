@@ -1,0 +1,29 @@
+{
+  "state": "Maharashtra",
+  "source": "https://www.mahagst.gov.in/public/uploads/menufiles/PT%20Rate%20Schedule%20updated%20upto%2031.03.2025%20(1)%%20(1).pdf",
+  "readOn": "2026-12-17",
+  "period": "1/4/2023 onwards, Schedule I, Entry 1 (salary and wage earners)",
+  "how": "Read off the rendered PDF in a browser: page 3 at 100% zoom and again at 70% zoom, two reads of the same page compared by eye. Page 1 of the document carries the superseded 1/4/2006-30/6/2009 schedule and is not this read.",
+  "monthlyCap": 300,
+  "monthlyCapNote": "The annual charge is Rs 2,500, paid as Rs 200 a month except February, which carries Rs 300: 200 x 11 + 300 = 2,500. The cap here is the largest single monthly instalment, not the usual one.",
+  "schedules": {
+    "men": {
+      "basis": "monthly salary or wage",
+      "bands": [
+        { "from": 0, "to": 7500, "perMonth": 0 },
+        { "from": 7501, "to": 10000, "perMonth": 175 },
+        { "from": 10001, "to": null, "perMonth": 200 }
+      ],
+      "annualCap": 2500
+    },
+    "women": {
+      "basis": "monthly salary or wage",
+      "bands": [
+        { "from": 0, "to": 25000, "perMonth": 0 },
+        { "from": 25001, "to": null, "perMonth": 200 }
+      ],
+      "annualCap": 2500
+    }
+  },
+  "notEncoded": "Nothing is encoded in an engine yet. This file is the read, not the tool."
+}

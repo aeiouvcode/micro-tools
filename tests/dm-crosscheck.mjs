@@ -44,7 +44,11 @@ for (const c of oracle.cases) {
   ].map((d) => (d < 0n ? -d : d));
   const worstHere = diffs.reduce((a, b) => (a > b ? a : b), 0n);
   if (worstHere > worst) worst = worstHere;
-  if (worstHere > 100n) misses += 1;
+  // EXACT, NOT WITHIN A RUPEE. The two implementations were compared with a 100-paisa tolerance, and the largest
+  // difference they have ever shown over 5,000 cases is 0 - so the tolerance was buying nothing and hiding the one
+  // class the oracle exists to catch: a rounding error of a paisa or two, which is exactly what cc-oracle.py found
+  // when it was wired. A tolerance is a decision to be blind to small differences; it needs a reason, and there is none.
+  if (worstHere !== 0n) misses += 1;
 
   const sensitivity = atMaturity - perQuarter;
   const magnitude = sensitivity < 0n ? -sensitivity : sensitivity;
@@ -52,7 +56,7 @@ for (const c of oracle.cases) {
   if (magnitude > worstSensitivity) worstSensitivity = magnitude;
 }
 report('P1 largest difference from the oracle', `${worst} paise`);
-check('P1 value, interest, tax and maturity match the oracle in every case (none above one rupee)', misses === 0, { misses });
+check('P1 value, interest, tax and maturity match the oracle exactly in every case', misses === 0, { misses });
 
 const share = (100 * withinFifty) / oracle.cases.length;
 report('P2 largest change from rounding only at maturity', `${worstSensitivity} paise`);

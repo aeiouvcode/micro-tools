@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="nav" content="Pay, tax and settlements">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gratuity on a settlement: does the years count and the figure hold?</title>
+<meta name="description" content="Check a gratuity line on a full and final settlement: count the service from the two dates, apply the six-month rule, work the figure out once and compare it with what the letter credits. Nothing is uploaded.">
+<link rel="canonical" href="https://aeiouvcode.github.io/micro-tools/gratuity-check.html"><link rel="icon" href="favicon.ico">
+<style>
+  /* The base size, declared rather than left to the browser default: an element that reaches 16px
+     only because nothing set its size measures as clean while the rule that should have set it is missing. */
+  body{font-size:16px}
+:root{--paper:#faf7f2;--ink:#22201d;--muted:#6b6459;--line:#ded6c9;--card:#fffdf9;--ok:#1f5a33;--bad:#8d2b2b;--warn:#8a4b12;--accent:#8a3b2a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 ui-serif,Georgia,"Times New Roman",serif}
+main{max-width:720px;margin:0 auto;padding:26px 16px 64px}
+@media(min-width:640px){main{max-width:720px}main p,main li,main ul,.sub,.framing,.note,.hint,.flag,.about p,.about li{max-width:64ch}}
+/* Desktop: the page was a 720px phone column widened, with the figure 3,000px below the field it answers.
+   From 1024px the fields and the answer sit side by side, and the prose below keeps the measure the split
+   gave it. Below 1024 the wrapper is a block, so the order and the phone render are exactly as they were. */
+@media(min-width:1024px){
+  main{max-width:1040px}
+  .desk{display:grid;grid-template-columns:minmax(0,0.84fr) minmax(0,1.16fr);gap:36px;align-items:start}
+  .desk-out{position:sticky;top:20px}
+}
+h1{font-size:1.5rem;line-height:1.2;margin:0 0 6px}
+h2{font-size:1rem;margin:26px 0 8px}
+.sub{color:var(--muted);margin:0 0 18px}
+label{display:block;font-size:16px;color:var(--muted);margin:10px 0 4px}
+.framing{font-size:1rem;color:var(--muted);margin:0 0 8px;max-width:62ch}
+input,select,button,textarea{font:inherit;font-size:16px}
+input[type=text],input[type=date],input[type=number],select,textarea{width:100%;min-height:48px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-size:16px}
+textarea{min-height:180px;line-height:1.5}
+input:focus,input:focus-visible,select:focus,select:focus-visible,textarea:focus,textarea:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+::selection{background:rgba(138,59,42,.22);color:var(--ink)}
+input,select,textarea{caret-color:var(--accent)}
+button:disabled{background:var(--line);color:var(--muted);cursor:not-allowed}
+input[aria-invalid="true"],select[aria-invalid="true"]{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad) inset}
+.row{display:grid;gap:10px}
+.row.two{grid-template-columns:1fr 1fr}
+@media(max-width:520px){.row.two{grid-template-columns:1fr}}
+.line{border:1px solid var(--line);border-radius:10px;padding:10px;margin:0 0 8px;background:var(--card)}
+.line .head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:1rem;color:var(--muted)}
+.line .head>span:first-child{min-width:min(110px,34%)}
+.line .amt{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:650}
+.line.key{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+button{border:0;background:var(--accent);color:#fff;border-radius:10px;padding:9px 15px;min-height:48px;font-weight:650;cursor:pointer}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:8px}
+.verdict{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:14px;margin:14px 0}
+.verdict .big{font-size:34px;line-height:1.1;font-weight:650;font-variant-numeric:tabular-nums;margin:6px 0 8px;color:var(--ink)}
+.verdict .which{color:var(--muted);margin:0}
+.note{font-size:.875rem;color:var(--muted)}
+.flag{color:var(--warn)}
+.bad{color:var(--bad)}
+.good{color:var(--ok)}
+ul{padding-left:1.15em}
+li{margin:0 0 6px}
+details{margin:10px 0 0}
+summary{cursor:pointer;color:var(--accent)}
+hr{border:0;border-top:1px solid var(--line);margin:26px 0}
+.seal{border-top:1px solid var(--line);margin:26px 0 6px;padding-top:12px;color:var(--ink);font-size:16px;line-height:1.5}
+.seal strong{letter-spacing:.01em}
+</style>
+</head>
+<body>
+<main>
+<h1>Gratuity on a settlement</h1>
+<p class="sub">Count the service from the two dates, apply the six-month rule, work the figure out once, and compare it with what the letter credits. Nothing is uploaded; the arithmetic runs on your device.</p>
+
+<p class="framing" id="framing">This is the check on the figures in the form below. Those figures are this page's worked example, not your settlement.</p>
+
+<div class="desk">
+<div class="desk-in">
+<h2>The settlement</h2>
+<div class="row two">
+  <div>
+    <label for="salary">Last drawn salary, per month (₹)</label>
+    <input type="text" id="salary" inputmode="decimal" value="65000" autocomplete="off">
+  </div>
+  <div>
+    <label for="letter">Gratuity the letter credits (₹)</label>
+    <input type="text" id="letter" inputmode="decimal" placeholder="optional" autocomplete="off">
+  </div>
+</div>
+<div class="row two">
+  <div>
+    <label for="joined">Date joined</label>
+    <input type="date" id="joined" value="2021-01-01">
+  </div>
+  <div>
+    <label for="left">Last working day</label>
+    <input type="date" id="left" value="2025-12-01">
+  </div>
+</div>
+<div class="row two">
+  <div>
+    <label for="perYear">Days' wages per year the scheme allows</label>
+    <input type="text" id="perYear" inputmode="numeric" value="15" autocomplete="off">
+  </div>
+  <div>
+    <label for="divisor">Days in the month divisor</label>
+    <input type="text" id="divisor" inputmode="numeric" value="26" autocomplete="off">
+  </div>
+</div>
+<p class="note">The days per year and the divisor are the scheme's own numbers, not this page's: type the ones your employer applies and the statement prints them back, so whoever reads it can see what the arithmetic was checked on.</p>
+
+<div class="row">
+  <div>
+    <label for="class">How the employment ended</label>
+    <select id="class">
+      <option value="ordinary" selected>Resignation or retirement</option>
+      <option value="fixedTerm">Expiry of a fixed-term contract</option>
+      <option value="deceased">The employee died in service</option>
+    </select>
+  </div>
+</div>
+<p class="note">Resignation, retirement and superannuation are the same class here, and so is any other ending that is not one of the two below. The last two are the classes the Code pays on a pro rata basis: section 53(2), third proviso. The page works that figure out and says which reading it used.</p>
+
+</div>
+<div class="desk-out">
+<div class="verdict" id="verdict" aria-live="polite">
+  <p class="which" id="verdictLead">Fill in the salary and the two dates to see the figure.</p>
+  <p class="big" id="verdictAmount">-</p>
+  <p class="which" id="verdictWhich"></p>
+</div>
+<p class="note flag" id="proRataLine" hidden></p>
+</div>
+</div>
+
+<h2>How the years were counted</h2>
+<div id="years"></div>
+
+<p class="note flag" id="basisLine" hidden></p>
+
+<h2>The letter against the arithmetic</h2>
+<p id="letterLine" class="note">-</p>
+
+<h2>The statement to send</h2>
+<p class="note" id="copyHelp"><strong>Tap the box and its whole text is selected; copy it.</strong> That path works on every phone and browser, whether or not the browser lets a page use the clipboard.</p>
+<label for="statement">Paste this into the email to payroll</label>
+<textarea id="statement" readonly></textarea>
+<p><button type="button" id="copy">Copy it for me</button> <span class="note" id="copyMsg" role="status"></span></p>
+<p class="note" id="storeNote">The figures stay in this tab until it closes or you clear them. They are never sent anywhere.</p>
+<button type="button" class="ghost" id="clearSaved">Clear these figures</button>
+
+<p class="seal" id="anchorLine"><strong>How this was checked.</strong> The formula is the Code's own sentence: Explanation 3 to section 53 says fifteen days' wages are the monthly rate divided by twenty-six and multiplied by fifteen. The page is held to a case worked from those words - Rs 26,000 a month for one year is Rs 15,000 - and to an independent second implementation of the same arithmetic. No tribunal has applied it to a real settlement here, so this is a check of the rule's wording and the arithmetic, not of an award. Checked 16 December 2026.</p>
+
+<h2>What this checks, and what it does not</h2>
+<ul>
+  <li>It counts the service from the two dates in years, months and days, and applies the rule to those days: more than six months in the last year counts as a whole year, and exactly six months does not. For the two pro rata classes it does not apply that rounding at all, and says so beside the figure.</li>
+  <li>It works the figure out with one rounding at the end, not one per year, and it states the days per year and the divisor it used.</li>
+  <li>It compares the figure with what the letter credits, as MATCH, DIFFERS by an amount, or UNVERIFIED when the letter states none. It does not treat an absent figure as agreement.</li>
+  <li>Where a month count and a day count of the final year would give different answers, it says so on the page and in the statement instead of picking one silently. The figure it shows uses the month count.</li>
+  <li>It does not decide whether you are covered by the Code on Social Security, 2020 or by your employer's own scheme, or what "salary" means beyond what you type. The statutory formula is section 53 of that Code, in force from 21 November 2025, which repealed the Payment of Gratuity Act, 1972: fifteen days' wages for each completed year, the monthly rate divided by twenty-six and multiplied by fifteen (Explanation 3), and a part of a year above six months counted as a full year. Section 53 also changed the definition of wages that feeds the figure, so a settlement computed under the old Act and one computed under the Code can differ for the same salary.</li>
+  <li><strong>For the two pro rata classes it computes a reading, and says which one.</strong> The third proviso to section 53(2) says the employer shall pay gratuity on a pro rata basis to an employee on fixed term employment and to a deceased employee. The section does not define pro rata, so the page takes the service as a fraction of a year - the same fifteen days and the same twenty-six day month - states that reading beside the figure, and prints what the six-month rounding rule would have given instead. Every reading of pro rata lands somewhere in that neighbourhood; the exact figure is a reading, not a quotation.</li>
+  <li>It does not apply the ceiling. Section 53(3) caps the gratuity at an amount the Central Government notifies. The section does not carry the number: twenty lakh rupees is what the Labour Ministry's FAQ says is currently notified, and a FAQ is the Ministry's explanation, not the notification. The cap is a notified figure, so it can change by notification without the Act changing. The page computes the formula with no cap at all, so a figure above the ceiling is not what would be paid.</li>
+  <li>It does not tell you that a better term survives. Section 53(5) says nothing in the section affects an employee's right to better terms under an award, agreement or contract, so an employer scheme more generous than the formula is not displaced by it - and the letter may be right and the formula low.</li>
+  <li>It does not compute the exemption, the tax on the gratuity, or the 20 lakh figure people quote. That is your tax question, and this page does not touch it.</li>
+  <li>It does not read the settlement letter, and it does not decide whether a deduction elsewhere in it is fair.</li>
+</ul>
+
+<details>
+  <summary>Why the six months matter more than the salary</summary>
+  <p class="note">The figure moves with the salary, but the years are where a settlement quietly shortens or lengthens: four years and eleven months is five years of gratuity, and four years and five months is four. The difference between those two readings is a whole year of wages, which is why the page prints the service in years and months next to the years it counted, rather than only the answer.</p>
+</details>
+
+<hr>
+<p class="note">Every figure above is computed on your device from what you typed. Nothing is sent anywhere.</p>
+</main>
+<script>__ENGINE__</script>
+<script>
+(function () {
+  'use strict';
+  var byId = function (id) { return document.getElementById(id); };
+  var STORE = 'gratuity-check.form.v1';
+  var FIELDS = ['salary', 'letter', 'joined', 'left', 'perYear', 'divisor', 'class'];
+  var DEFAULTS = { salary: '65000', letter: '', joined: '2021-01-01', left: '2025-12-01', perYear: '15', divisor: '26', class: 'ordinary' };
+  var edited = false;
+  // Whether the reader has put their own figures in. Set by the first input event, by a load that restored
+  // saved figures, and cleared only by Clear these figures or a load with nothing saved. Value equality was
+  // the wrong test: a reader whose real salary is the page's default got their own figures labelled as the
+  // example, which is the failure direction that matters.
+  var readerOwn = false;
+
+  function readClaim() {
+    return gratuityClaim({
+      salaryMonthlyPaise: toPaise(byId('salary').value),
+      joinedISO: byId('joined').value,
+      leftISO: byId('left').value,
+      daysPerYear: toDays(byId('perYear').value),
+      daysPerMonth: toDays(byId('divisor').value),
+      letterPaise: byId('letter').value.trim() === '' ? null : toPaise(byId('letter').value),
+      employmentClass: byId('class').value
+    });
+  }
+
+
+
+
+
+  function statementText(result) {
+    var lines = [];
+    // The example speaks in the third person, because a first-person sentence about a document the reader
+    // has not entered is false however it is disclaimed. Nothing here says 'my' or 'I typed' until the reader
+    // has typed something.
+    lines.push(readerOwn ? 'Gratuity on my settlement, computed from the figures on the letter.' : 'Gratuity on a settlement, computed from the figures on a letter. A worked example, not your settlement.');
+    lines.push('');
+    lines.push('Joined: ' + byId('joined').value);
+    lines.push('Last working day: ' + byId('left').value);
+    lines.push('Service: ' + result.years + ' years, ' + result.monthsRemainder + ' months and ' + result.daysPastWholeMonths + ' days.');
+    // The statement is the part that leaves the page and reaches payroll, so the same defect here would be the worst
+    // of the four: a sentence saying the scheme counts four years, followed by a figure worked out on four and a half.
+    lines.push(yearsDescription(result).statement);
+    lines.push('');
+    lines.push('Last drawn salary: ' + formatMoney(result.salaryMonthlyPaise) + ' a month');
+    lines.push('Days per year: ' + result.daysPerYear + '; divisor: ' + result.daysPerMonth + '.');
+    if (result.proRata) {
+      lines.push('Class: ' + (result.employmentClass === 'fixedTerm' ? 'fixed-term contract expired' : 'employee died in service') + '.');
+      lines.push('Gratuity worked out: ' + formatMoney(result.computedPaise) + ' on a pro rata basis over ' + serviceYearsText(result) + ' years of service.');
+      lines.push('Section 53(2) of the Code on Social Security, 2020 says this class is paid pro rata without defining it. This page reads it as proportional to service. The six-month rounding rule would have given ' + formatMoney(result.roundedPaise) + '.');
+    } else {
+      lines.push('Gratuity worked out: ' + formatMoney(result.computedPaise) + ' for ' + result.yearsCounted + ' years.');
+    }
+    if (!result.basisAgrees) {
+      lines.push('The last year is counted here in whole months (' + result.yearsCounted + ' years). Counted in days it runs to ' + result.byDays.daysInFinalYear + ' days, which reads as ' + result.byDays.yearsCounted + ' years. Please confirm which count payroll applied.');
+    }
+    lines.push('');
+    if (result.verdict === 'UNVERIFIED') {
+      lines.push('The letter states no gratuity figure, so there is nothing to compare with.');
+    } else if (result.verdict === 'MATCH') {
+      lines.push('The letter credits ' + formatMoney(result.letterPaise) + ', which matches this figure.');
+    } else {
+      lines.push('The letter credits ' + formatMoney(result.letterPaise) + ', which is ' + formatMoney(result.differencePaise < 0n ? -result.differencePaise : result.differencePaise) + (result.differencePaise > 0n ? ' less than' : ' more than') + ' this figure.');
+      lines.push('Could you confirm the service dates and the salary the figure was worked out on?');
+    }
+    lines.push('');
+    lines.push(readerOwn ? 'Every figure above is arithmetic on the figures I typed; the days per year and the divisor are printed above.' : 'Every figure above is arithmetic on the example’s figures; the days per year and the divisor are printed above.');
+    return lines.join('\n');
+  }
+
+  function render() {
+    // One state, one place. The label, the framing line and the confirmation all read readerOwn here, so
+    // they cannot disagree on screen the way they did when the label was set on input, the framing at load
+    // and the confirmation on click.
+    byId('framing').textContent = readerOwn ? 'This is the check on the figures in the form below. Your own figures, once you type them, replace the example.' : 'This is the check on the figures in the form below. Those figures are this page’s worked example, not your settlement.';
+    byId('copy').textContent = readerOwn ? 'Copy it for me' : 'Copy the example';
+    byId('copyMsg').textContent = '';
+    var result = readClaim();
+    var lead = byId('verdictLead');
+    var amount = byId('verdictAmount');
+    var which = byId('verdictWhich');
+    var letterLine = byId('letterLine');
+    var yearsHost = byId('years');
+    var statement = byId('statement');
+
+    if (!result) {
+      lead.textContent = 'Fill in the salary and the two dates to see the figure.';
+      amount.textContent = '-';
+      which.textContent = '';
+      yearsHost.innerHTML = '';
+      letterLine.textContent = '-';
+      letterLine.className = 'note';
+      statement.value = '';
+      statement.style.height = '';
+      return;
+    }
+
+    // Eligibility is not a rounding question: below five years of continuous service nothing is payable under
+    // the Code on Social Security, 2020 section 53, except on death, disablement or the expiry of a fixed-term
+    // contract. The page still shows the arithmetic, because a letter may carry an ex gratia figure worth checking,
+    // but it cannot present a number for three years' service as if it were owed.
+    // A pro rata class is paid without the five years: the second proviso waives them on expiry of a fixed term and on
+    // death. Printing the ordinary five-year sentence over a pro rata figure would have the page contradict its own
+    // number, so the sentence is asked of the class as well as the months.
+    var underFive = result.months < 60 && !result.proRata;
+    lead.textContent = result.proRata
+      ? 'On a pro rata basis, which is what the Code says for this class:'
+      : (underFive
+        ? 'Below five years of continuous service nothing is payable, except on death, disablement, the expiry of a fixed-term contract or an event the Central Government notifies. A working journalist needs three years rather than five. The formula would give:'
+        : 'The scheme gives, on these figures:');
+    amount.textContent = formatMoney(result.computedPaise);
+    // For a pro rata class the ordinary sentence is false on its face: it says the scheme counts four years directly
+    // under a figure worked out on four and a half. The sentence has to describe the years the figure used.
+    which.textContent = yearsDescription(result).sentence + (underFive
+      ? ' With ' + result.months + ' months of service the five-year condition is not met, so treat this as the arithmetic and not as an amount owed. If the letter pays something anyway, that is the employer’s own scheme or an ex gratia payment, and the figure above is what the statutory formula would have given.'
+      : '');
+
+    // One number first, the reasoning beneath it. The alternative is named, not offered: a page that shows two answers
+    // of equal standing to someone asking what they are owed hands the ambiguity to the person least able to settle it.
+    var proRataLine = byId('proRataLine');
+    if (result.proRata) {
+      var gap = result.proRataPaise > result.roundedPaise ? result.proRataPaise - result.roundedPaise : result.roundedPaise - result.proRataPaise;
+      proRataLine.hidden = false;
+      proRataLine.textContent = 'Section 53(2) says this class is paid on a pro rata basis and does not define pro rata. This page reads it as proportional to service, so the fifteen days per year and the twenty-six day month apply to ' + serviceYearsText(result) + ' years of service rather than to whole years. The six-month rounding rule would have given ' + formatMoney(result.roundedPaise) + ' for ' + result.yearsCounted + ' year' + (result.yearsCounted === 1 ? '' : 's') + '; the difference is ' + formatMoney(gap) + (result.proRataPaise > result.roundedPaise ? ' in your favour.' : ' against you, on these dates.');
+    } else {
+      proRataLine.hidden = true;
+      proRataLine.textContent = '';
+    }
+
+    // The operative row comes first for a pro rata figure. A rule's conclusion in the row above the figure that does
+    // not use it reads as the finding, and this page has now shipped that mistake twice: once in the sentence beside
+    // the number and once here.
+    var rows = yearsDescription(result).rows;
+    yearsHost.innerHTML = '';
+    rows.forEach(function (pair) {
+      var box = document.createElement('div');
+      box.className = 'line' + (pair[0].indexOf('Years') === 0 ? ' key' : '');
+      var head = document.createElement('div');
+      head.className = 'head';
+      var name = document.createElement('span');
+      name.textContent = pair[0];
+      var amt = document.createElement('span');
+      amt.className = 'amt';
+      amt.textContent = pair[1];
+      head.appendChild(name);
+      head.appendChild(amt);
+      box.appendChild(head);
+      yearsHost.appendChild(box);
+    });
+
+    var basisLine = byId('basisLine');
+    if (!result.basisAgrees) {
+      basisLine.hidden = false;
+      basisLine.textContent = 'The last year is where the two readings part: counted in months this is ' + result.yearsCounted + ' years, and counted in days the final year runs to ' + result.byDays.daysInFinalYear + ' days, which reads as ' + result.byDays.yearsCounted + '. The figure above uses the month count. Ask payroll which one they applied before you rely on it.';
+    } else {
+      basisLine.hidden = true;
+      basisLine.textContent = '';
+    }
+
+    if (result.verdict === 'UNVERIFIED') {
+      letterLine.className = 'note flag';
+      letterLine.textContent = 'The letter states no gratuity figure, so there is nothing to compare with. That is not agreement.';
+    } else if (result.verdict === 'MATCH') {
+      letterLine.className = 'note good';
+      letterLine.textContent = 'The letter credits ' + formatMoney(result.letterPaise) + '. That matches the arithmetic.';
+    } else {
+      letterLine.className = 'note bad';
+      letterLine.textContent = 'The letter credits ' + formatMoney(result.letterPaise) + ', which is ' + formatMoney(result.differencePaise < 0n ? -result.differencePaise : result.differencePaise) + (result.differencePaise > 0n ? ' less than' : ' more than') + ' the arithmetic. The difference is the finding, not an error in either figure.';
+    }
+
+    statement.value = statementText(result);
+    statement.style.height = 'auto';
+    statement.style.height = (statement.scrollHeight + 4) + 'px';
+    save();
+  }
+
+  function save() {
+    if (!edited) return;
+    var figures = {};
+    FIELDS.forEach(function (id) { figures[id] = byId(id).value; });
+    try { sessionStorage.setItem(STORE, JSON.stringify(figures)); } catch (error) { /* a blocked store must not break the page */ }
+  }
+
+  function restore() {
+    var saved = null;
+    try { saved = JSON.parse(sessionStorage.getItem(STORE) || 'null'); } catch (error) { saved = null; }
+    if (!saved) return false;
+    var any = false;
+    FIELDS.forEach(function (id) {
+      if (typeof saved[id] === 'string') { byId(id).value = saved[id]; any = true; }
+    });
+    if (!any) return false;
+    edited = true;
+    readerOwn = true;
+    return true;
+  }
+
+  FIELDS.forEach(function (id) {
+    byId(id).addEventListener('input', function () { edited = true; readerOwn = true; render(); });
+    byId(id).addEventListener('change', function () { edited = true; readerOwn = true; render(); });
+  });
+
+  byId('clearSaved').addEventListener('click', function () {
+    try { sessionStorage.removeItem(STORE); } catch (error) { /* nothing to clear */ }
+    edited = false;
+    readerOwn = false;
+    FIELDS.forEach(function (id) { byId(id).value = DEFAULTS[id]; });
+    render();
+  });
+
+  byId('copy').addEventListener('click', function () {
+    var box = byId('statement');
+    var msg = byId('copyMsg');
+    var done = function () { msg.textContent = readerOwn ? 'Copied.' : 'Copied the example. Type your own figures and it will copy yours.'; };
+    var failed = function () { msg.textContent = 'Selected the text - copy it now.'; };
+    box.focus();
+    box.select();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(box.value).then(done, function () {
+        try { document.execCommand('copy') ? done() : failed(); } catch (e) { failed(); }
+      });
+    } else {
+      try { document.execCommand('copy') ? done() : failed(); } catch (e) { failed(); }
+    }
+  });
+
+  // The control says what it will hand over. While the fields are still the page's example, that is the
+  // example; the moment the reader's own figures are in, it is theirs.
+  restore();
+  render();
+})();
+</script>
+</body>
+</html>

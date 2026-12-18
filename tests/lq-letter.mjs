@@ -199,7 +199,12 @@ check('P5: the letter asks a question', /\?/.test(letter), letter);
     copyButtons: [...document.querySelectorAll('button')].filter((b) => /copy/i.test(b.textContent || '')).length,
     headings: [...document.querySelectorAll('h2')].map((h) => h.textContent.trim()).filter((t) => /message|statement/i.test(t)),
   }));
-  check('P7: two boxes, no copy button', shape.boxes === 2 && shape.copyButtons === 0, shape);
+  // THE CONTROL EXISTS. This check used to require ZERO copy buttons, because it was written while the page had lost its
+  // copy control - the defect recorded as the design, passing for exactly that reason. Restoring the control makes the
+  // assertion wrong, and the siblings that still match the repaired page go on passing while asserting something the
+  // page no longer is, which is why the rule is to grep the suite for every assertion that encodes the absence rather
+  // than to fix the one that fails. The click itself is measured in tests/copy-path.mjs and tests/copy-real.mjs.
+  check('P7: two boxes and one copy button', shape.boxes === 2 && shape.copyButtons === 1, shape);
   check('P7: the two headings name the two artefacts', shape.headings.join(' | ') === 'The message to send | The statement, to keep', shape.headings);
   await browser.close();
   server.close();

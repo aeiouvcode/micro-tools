@@ -9,7 +9,9 @@ const h = createHash('sha256');
 let n = 0;
 for (const row of data.cases.slice(0, 200)) {
     const got = checkPayslip(row);
-    if (got.errors.length) continue;
+    // A HASH THAT SKIPS REFUSALS IS A HASH OF THE CLEAN CASES ONLY, and nothing in the file said so. The refusal
+    // itself goes into the digest, so a change to an error message moves the hash like any other output.
+    if (got.errors.length) { h.update(JSON.stringify(got.errors)); continue; }
     h.update(statementText(got, { date: '10 Dec 2026', url: 'https://example.invalid/tool' }));
     n += 1;
 }

@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="nav" content="Pay, tax and settlements">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Part-month pay: is the first or last payslip right?</title>
+<meta name="description" content="Check the pay for a part month on a payslip: the days paid, the divisor the payslip uses, the calendar pro-rata beside it, and which one the payslip matches. No tax, no take-home guess. Nothing is uploaded.">
+<link rel="canonical" href="https://aeiouvcode.github.io/micro-tools/part-month-pay.html"><link rel="icon" href="favicon.ico">
+<style>
+  /* The base size, declared rather than left to the browser default: an element that reaches 16px
+     only because nothing set its size measures as clean while the rule that should have set it is missing. */
+  body{font-size:16px}
+:root{--paper:#faf7f2;--ink:#22201d;--muted:#6b6459;--line:#ded6c9;--card:#fffdf9;--ok:#1f5a33;--bad:#8d2b2b;--warn:#8a4b12;--accent:#8a3b2a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 ui-serif,Georgia,"Times New Roman",serif}
+main{max-width:720px;margin:0 auto;padding:26px 16px 64px}
+h1{font-size:clamp(1.5rem,5vw,2.1rem);line-height:1.15;margin:0 0 6px}
+h2{font-size:1.02rem;margin:26px 0 8px}
+.sub{color:var(--muted);margin:0 0 18px}
+label{display:block;font-size:16px;color:var(--muted);margin:10px 0 4px}
+.framing{font-size:16px;color:var(--muted);margin:0 0 8px;max-width:62ch}
+input,select,button,textarea{font:inherit;font-size:16px}
+input[type=text],input[type=number],select,textarea{width:100%;min-height:48px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-size:16px}
+textarea{min-height:180px;line-height:1.5}
+input:focus,input:focus-visible,select:focus,select:focus-visible,textarea:focus,textarea:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+::selection{background:rgba(138,59,42,.22);color:var(--ink)}
+input,select,textarea{caret-color:var(--accent)}
+button:disabled{background:var(--line);color:var(--muted);cursor:not-allowed}
+input[aria-invalid="true"],select[aria-invalid="true"]{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad) inset}
+.row{display:grid;gap:10px}
+.row.two{grid-template-columns:1fr 1fr}
+@media(max-width:520px){.row.two{grid-template-columns:1fr}}
+.line{border:1px solid var(--line);border-radius:10px;padding:10px;margin:0 0 8px;background:var(--card)}
+.line .head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:1rem;color:var(--muted)}
+.line .amt{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:650}
+.line.key{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+button{border:0;background:var(--accent);color:#fff;border-radius:10px;padding:9px 15px;min-height:48px;font-weight:650;cursor:pointer}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:8px}
+.verdict{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:14px;margin:14px 0}
+.verdict .big{font-size:1.5rem;font-variant-numeric:tabular-nums;font-weight:650;margin:2px 0 4px}
+.verdict .which{color:var(--muted);margin:0}
+.note{font-size:.9rem;color:var(--muted)}
+.flag{color:var(--warn)}
+.bad{color:var(--bad)}
+.good{color:var(--ok)}
+ul{padding-left:1.15em}
+li{margin:0 0 6px}
+details{margin:10px 0 0}
+summary{cursor:pointer;color:var(--accent)}
+hr{border:0;border-top:1px solid var(--line);margin:26px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Pay for a part month</h1>
+<p class="sub">Check the first or last payslip of a job: the days paid, the divisor the payslip uses, and the same month pro-rated on its own calendar days beside it. Nothing is uploaded.</p>
+
+<p class="framing" id="framing">This is the check on the figures in the form below. Those figures are this page's worked example, not your payslip.</p>
+
+<h2>The payslip</h2>
+<div class="row two">
+  <div>
+    <label for="salary">Monthly salary (₹)</label>
+    <input type="text" id="salary" inputmode="decimal" value="60000" autocomplete="off">
+  </div>
+  <div>
+    <label for="paid">Days paid on the payslip</label>
+    <input type="text" id="paid" inputmode="numeric" value="18" autocomplete="off">
+  </div>
+</div>
+<div class="row two">
+  <div>
+    <label for="month">Days in that calendar month</label>
+    <input type="text" id="month" inputmode="numeric" value="31" autocomplete="off">
+  </div>
+  <div>
+    <label for="divisor">Divisor the payslip uses for a day's pay</label>
+    <input type="text" id="divisor" inputmode="numeric" value="30" autocomplete="off">
+  </div>
+</div>
+<label for="payslip">Part-month pay the payslip states (₹)</label>
+<input type="text" id="payslip" inputmode="decimal" placeholder="leave empty if it states none" autocomplete="off">
+<p class="note">The calendar month and the divisor are the payslip's own numbers: a part month paid on a 30-day divisor in a 31-day month disagrees with the calendar, and this page shows both rather than choosing one for you.</p>
+
+<div class="verdict" id="verdict" aria-live="polite">
+  <p class="which" id="verdictLead">Fill in the salary and the days paid to see the figure.</p>
+  <p class="big" id="verdictAmount">-</p>
+  <p class="which" id="verdictWhich"></p>
+</div>
+
+<h2>The two readings</h2>
+<div id="rows"></div>
+
+<h2>The payslip against the arithmetic</h2>
+<div class="line key" id="payslipCard">
+  <div class="head"><span>The payslip states</span><span class="amt money" id="payslipAmount">-</span></div>
+  <p class="sub" id="payslipLine">-</p>
+</div>
+
+<h2>The statement to send</h2>
+<p class="note" id="copyHelp"><strong>Tap the box and its whole text is selected; copy it.</strong> That path works on every phone and browser, whether or not the browser lets a page use the clipboard.</p>
+<label for="statement">Paste this into the email to payroll</label>
+<textarea id="statement" readonly></textarea>
+<p><button type="button" id="copy">Copy it for me</button> <span class="note" id="copyMsg" role="status"></span></p>
+<p class="note" id="storeNote">The figures stay in this tab until it closes or you clear them. They are never sent anywhere.</p>
+<button type="button" class="ghost" id="clearSaved">Clear these figures</button>
+
+<h2>What this checks, and what it does not</h2>
+<ul>
+  <li>It works the part month out on the divisor the payslip uses, and again on the calendar's own days, with one rounding at the end of each.</li>
+  <li>It says which reading the payslip's figure matches. A payslip that matches the calendar reading rather than the divisor's is a finding, and the page names it rather than calling it a difference and leaving you to work out why.</li>
+  <li><strong>It does not compute take-home pay</strong>, or any tax, PF, ESI or professional tax. Those are statutory and they change by year; this page stops at the pay for the days.</li>
+  <li>It does not decide whether the days paid are the right days: it takes the payslip's own figure for those.</li>
+  <li>It does not decide whether a joining or leaving date was applied correctly, and it does not read the payslip.</li>
+</ul>
+
+<details>
+  <summary>Why two readings, and which one is right</summary>
+  <p class="note">A payslip usually divides the salary by a fixed divisor - 30, or 26 working days - while a calendar month has 28 to 31 days. Eighteen days of a 31-day month on 60,000 is 36,000 on a 30-day divisor and 34,838.71 pro-rated on the calendar. Neither is wrong in the abstract: the divisor is the employer's convention and the calendar is the month. What is wrong is not being able to see which one was used, which is why both are shown and the payslip's figure is compared against each.</p>
+</details>
+
+<hr>
+<p class="note">Every figure above is computed on your device from what you typed. Nothing is sent anywhere.</p>
+</main>
+<script>__ENGINE__</script>
+<script>
+(function () {
+  'use strict';
+  var byId = function (id) { return document.getElementById(id); };
+  var STORE = 'part-month-pay.form.v1';
+  var FIELDS = ['salary', 'paid', 'month', 'divisor', 'payslip'];
+  var DEFAULTS = { salary: '60000', paid: '18', month: '31', divisor: '30', payslip: '' };
+  var edited = false;
+
+  function readClaim() {
+    return partMonthPay({
+      salaryMonthlyPaise: toPaise(byId('salary').value),
+      daysPaid: toDays(byId('paid').value),
+      monthDays: toDays(byId('month').value),
+      divisorDays: toDays(byId('divisor').value),
+      payslipPaise: byId('payslip').value.trim() === '' ? null : toPaise(byId('payslip').value)
+    });
+  }
+
+  function statementText(result) {
+    var lines = [];
+    lines.push('Pay for a part month on my payslip, computed from the figures on it.');
+    lines.push('');
+    lines.push('Monthly salary: ' + formatMoney(result.salaryMonthlyPaise) + '.');
+    lines.push('Days paid: ' + result.daysPaid + ' of ' + result.monthDays + ' in the month.');
+    lines.push('Divisor the payslip uses: ' + result.divisorDays + ' days.');
+    lines.push('Pay on the payslip\'s divisor: ' + formatMoney(result.payPaise) + '.');
+    lines.push('Pay pro-rated on the calendar\'s own days: ' + formatMoney(result.calendarPaise) + '.');
+    lines.push('');
+    if (result.verdict === 'UNVERIFIED') {
+      lines.push('The payslip states no part-month figure, so there is nothing to compare with.');
+    } else if (result.verdict === 'MATCH') {
+      lines.push('The payslip states ' + formatMoney(result.payslipPaise) + ', which matches the divisor\'s reading.');
+    } else if (result.calendarMatchesPayslip) {
+      lines.push('The payslip states ' + formatMoney(result.payslipPaise) + ', which matches the calendar reading rather than the ' + result.divisorDays + '-day divisor. Could you confirm which convention applies?');
+    } else {
+      lines.push('The payslip states ' + formatMoney(result.payslipPaise) + ', which matches neither reading: it is ' + formatMoney(result.differencePaise < 0n ? -result.differencePaise : result.differencePaise) + ' away from the divisor\'s figure.');
+      lines.push('Could you confirm the days paid and the divisor a day\'s pay is worked out on?');
+    }
+    lines.push('');
+    lines.push('This is the pay for the days and nothing else: tax, PF, ESI and professional tax are outside it.');
+    return lines.join('\n');
+  }
+
+  function render() {
+    var result = readClaim();
+    var lead = byId('verdictLead');
+    var amount = byId('verdictAmount');
+    var which = byId('verdictWhich');
+    var payslipLine = byId('payslipLine');
+    var rowsHost = byId('rows');
+    var statement = byId('statement');
+
+    if (!result) {
+      lead.textContent = 'Fill in the salary and the days paid to see the figure.';
+      amount.textContent = '-';
+      which.textContent = '';
+      rowsHost.innerHTML = '';
+      payslipLine.textContent = '-';
+      payslipLine.className = 'note';
+      statement.value = '';
+      statement.style.height = '';
+      return;
+    }
+
+    lead.textContent = 'On the divisor the payslip uses:';
+    amount.textContent = formatMoney(result.payPaise);
+    which.textContent = result.readingsAgree
+      ? 'The calendar reading agrees on this month, so there is only one figure to check.'
+      : 'The calendar\'s own days give ' + formatMoney(result.calendarPaise) + ' instead, so the two readings differ here.';
+
+    rowsHost.innerHTML = '';
+    [
+      ['Days paid', result.daysPaid + ' of ' + result.monthDays],
+      ['Divisor the payslip uses', result.divisorDays + ' days'],
+      ['Pay on the payslip\'s divisor', formatMoney(result.payPaise)],
+      ['Pay on the calendar\'s own days', formatMoney(result.calendarPaise)]
+    ].forEach(function (pair) {
+      var box = document.createElement('div');
+      // Neither reading is emphasised: the page's own stance is that it does not decide which one is right, and a box
+      // around one of two alternatives reads as a recommendation.
+      box.className = 'line';
+      var head = document.createElement('div');
+      head.className = 'head';
+      var name = document.createElement('span');
+      name.textContent = pair[0];
+      var amt = document.createElement('span');
+      // The rows carry days and money in the same column, so the money ones say so: a scan for money slots has to be
+      // able to tell "18 of 31" from a figure, or it reports a defect on every day count on the page.
+      amt.className = /^Pay on /.test(pair[0]) ? 'amt money' : 'amt';
+      amt.textContent = pair[1];
+      head.appendChild(name);
+      head.appendChild(amt);
+      box.appendChild(head);
+      rowsHost.appendChild(box);
+    });
+
+    byId('payslipAmount').textContent = result.payslipPaise === null ? 'nothing stated' : formatMoney(result.payslipPaise);
+    if (result.verdict === 'UNVERIFIED') {
+      payslipLine.className = 'note flag';
+      payslipLine.textContent = 'The payslip states no part-month figure, so there is nothing to compare with. That is not agreement.';
+    } else if (result.verdict === 'MATCH') {
+      payslipLine.className = 'note good';
+      payslipLine.textContent = 'That matches the divisor\'s reading.';
+    } else if (result.calendarMatchesPayslip) {
+      payslipLine.className = 'note flag';
+      payslipLine.textContent = 'That matches the calendar reading, not the ' + result.divisorDays + '-day divisor the payslip uses. Both are shown above: this is a question for payroll, not an error in either figure.';
+    } else {
+      payslipLine.className = 'note bad';
+      payslipLine.textContent = 'That matches neither reading: ' + formatMoney(result.differencePaise < 0n ? -result.differencePaise : result.differencePaise) + ' from the divisor\'s figure and ' + formatMoney(result.calendarDifferencePaise < 0n ? -result.calendarDifferencePaise : result.calendarDifferencePaise) + ' from the calendar\'s. That is the finding.';
+    }
+
+    statement.value = statementText(result);
+    statement.style.height = 'auto';
+    statement.style.height = (statement.scrollHeight + 4) + 'px';
+    save();
+  }
+
+  function save() {
+    if (!edited) return;
+    var figures = {};
+    FIELDS.forEach(function (id) { figures[id] = byId(id).value; });
+    try { sessionStorage.setItem(STORE, JSON.stringify(figures)); } catch (error) { /* a blocked store must not break the page */ }
+  }
+
+  function restore() {
+    var saved = null;
+    try { saved = JSON.parse(sessionStorage.getItem(STORE) || 'null'); } catch (error) { saved = null; }
+    if (!saved) return false;
+    var any = false;
+    FIELDS.forEach(function (id) {
+      if (typeof saved[id] === 'string') { byId(id).value = saved[id]; any = true; }
+    });
+    if (!any) return false;
+    edited = true;
+    byId('framing').textContent = 'This is the check on the figures in the form below.';
+    return true;
+  }
+
+  FIELDS.forEach(function (id) {
+    byId(id).addEventListener('input', function () { edited = true; render(); });
+    byId(id).addEventListener('change', function () { edited = true; render(); });
+  });
+
+  byId('clearSaved').addEventListener('click', function () {
+    try { sessionStorage.removeItem(STORE); } catch (error) { /* nothing to clear */ }
+    edited = false;
+    FIELDS.forEach(function (id) { byId(id).value = DEFAULTS[id]; });
+    byId('framing').textContent = "This is the check on the figures in the form below. Those figures are this page's worked example, not your payslip.";
+    render();
+  });
+
+  byId('copy').addEventListener('click', function () {
+    var box = byId('statement');
+    var msg = byId('copyMsg');
+    var done = function () { msg.textContent = 'Copied.'; };
+    var failed = function () { msg.textContent = 'Selected the text - copy it now.'; };
+    box.focus();
+    box.select();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(box.value).then(done, function () {
+        try { document.execCommand('copy') ? done() : failed(); } catch (e) { failed(); }
+      });
+    } else {
+      try { document.execCommand('copy') ? done() : failed(); } catch (e) { failed(); }
+    }
+  });
+
+  restore();
+  render();
+})();
+</script>
+</body>
+</html>

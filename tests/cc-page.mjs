@@ -6,7 +6,7 @@
 // the arithmetic by hand rather than trusting the page. The last group is the refusal paths, which
 // must name the field and must not leave a stale figure on screen from a previous run.
 import { spawn } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -236,8 +236,12 @@ const roundRow = mid.ok ? mid.value.rows.find((row) => row[0].includes('rounding
 // table where its total is on screen.
 check('midpoint: no rounding row, because the displayed reading reconciles exactly',
   mid.ok && !roundRow, mid.ok ? mid.value.rows.map((row) => row[0]) : mid.error);
-check('midpoint: the ACT/360 difference is shown beside the ACT/360 total in the readings table',
-  mid.ok && mid.value.readings.some((x) => /360/.test(x[0]) && /0\.01/.test(x[3] || '')),
+// THE EXPECTATION MOVED BECAUSE THE DEFECT IT ENCODED WAS FIXED. This used to require a 0.01 line-rounding gap on the
+// ACT/360 row - which existed only because Math.round on a float rounds an exact half-paisa DOWN, where the page
+// promises half up. The oracle found five such lines in 18,324 computations and the engine now rounds half up exactly,
+// so the lines reconcile and the column shows a dash. Asserting the reconciliation is asserting what should be true.
+check('midpoint: the ACT/360 row reconciles its lines to its total, with no line-rounding gap left',
+  mid.ok && mid.value.readings.some((x) => /360/.test(x[0]) && /^(–|-|0\.00)$/.test(String(x[3] || '').trim())),
   mid.ok ? mid.value.readings : mid.error);
 const num = (t) => parseFloat(String(t).replace(/[^0-9.-]/g, ''));
 if (mid.ok) {
@@ -269,7 +273,7 @@ check('the same amount as a purchase costs strictly more',
   totalOf(asPurchase) > totalOf(withCharge) + 1,
   'charge total ' + totalOf(withCharge) + ' vs purchase total ' + totalOf(asPurchase));
 check('the charge case reproduces the engine figure of 644.38',
-  Math.abs(totalOf(withCharge) - 644.38) <= 0.02, String(totalOf(withCharge)));
+  Math.round(totalOf(withCharge) * 100) === 64438, String(totalOf(withCharge)));
 
 // 3. One disagreeing line must produce a headline naming it.
 await load();
@@ -333,6 +337,56 @@ for (const [name, fields, pattern] of [
 // was printed, that race threw away a complete result set and exited non-zero. To a caller that only
 // reads the exit code, a crashed harness is indistinguishable from a page that failed a check, which
 // is how a mutant can look caught when nothing was measured.
+// THE FIRST-SCREEN CONTROL IS CHECKED FIRST, ON A PAGE NOBODY HAS TOUCHED.
+// This check exists because the proxy wiring was once inserted one brace too deep - inside the #run handler - so its
+// listener only existed after #run had been clicked and the first-screen button was inert. Nothing in the fleet
+// noticed: the page still worked through the real button, and no suite ever pressed the proxy on a fresh page.
+// "No page defect exists, the button was inert" is the shape this check is here to catch.
+await load();
+const proxy = await evaluateSafe(`(() => {
+  const top = document.getElementById('runTop');
+  if (!top) return { error: 'no #runTop on the page' };
+  top.click();
+  const err = (document.getElementById('err').textContent || '').trim();
+  const out = document.getElementById('out');
+  return { err, outHidden: out.classList.contains('hidden'), runDisabled: document.getElementById('run').disabled,
+           outBlocks: out.querySelectorAll('.answer, [data-answer], .figure').length };
+})()`);
+check('a fresh page: the first-screen control alone names what to fix',
+  proxy.ok && /interest rate/i.test(proxy.value.err || ''), proxy.ok ? JSON.stringify(proxy.value) : proxy.error);
+check('a fresh page: the first-screen control leaves the answer hidden',
+  proxy.ok && proxy.value.outHidden === true, proxy.ok ? JSON.stringify(proxy.value) : proxy.error);
+check('the real button is never disabled, so a proxy click cannot land on a dead control',
+  proxy.ok && proxy.value.runDisabled === false, proxy.ok ? String(proxy.value.runDisabled) : proxy.error);
+const twice = await evaluateSafe(`(() => {
+  document.getElementById('runTop').click(); document.getElementById('runTop').click();
+  const out = document.getElementById('out');
+  return { blocks: out.querySelectorAll('.answer, [data-answer], .figure').length, err: (document.getElementById('err').textContent||'').trim() };
+})()`);
+check('two first-screen clicks in one tick still leave one answer, never two',
+  twice.ok && twice.value.blocks <= 1, twice.ok ? JSON.stringify(twice.value) : twice.error);
+
+// STATIC: the wiring must sit at the level of the real handler, not inside it. A text-anchored insertion that matches
+// the first `});` in a handler lands one level too deep and silently changes the enclosing scope, so the assertion
+// here is about the scope the text landed in, not about the text that matched.
+const html = readFileSync(page, 'utf8');
+const handlerBody = (text, marker) => {
+  const i = text.indexOf(marker);
+  if (i < 0) return null;
+  const start = text.indexOf('{', i);
+  let depth = 0;
+  for (let k = start; k < text.length; k++) {
+    if (text[k] === '{') depth++;
+    else if (text[k] === '}') { depth--; if (depth === 0) return text.slice(start, k + 1); }
+  }
+  return null;
+};
+const runBody = handlerBody(html, "document.getElementById('run').addEventListener('click'");
+check('the first-screen wiring is NOT inside the #run handler (the defect found 2026-12-17)',
+  runBody !== null && !/runTop/.test(runBody), runBody === null ? 'the #run handler was not found at all' : 'runTop appears inside the #run handler body');
+check('the first-screen wiring exists on the page',
+  html.includes("document.getElementById('runTop').addEventListener('click'"), 'no runTop listener in the built page');
+
 child.kill('SIGKILL');
 let cleaned = false;
 for (let attempt = 0; attempt < 8 && !cleaned; attempt++) {
@@ -340,6 +394,7 @@ for (let attempt = 0; attempt < 8 && !cleaned; attempt++) {
   catch { await new Promise((r) => setTimeout(r, 150)); }
 }
 if (!cleaned) console.log('note: the temporary Chrome profile could not be removed; the verdict above does not depend on it');
+
 
 let bad = 0;
 for (const c of cases) {

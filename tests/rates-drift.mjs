@@ -118,7 +118,13 @@ check('the ESI employee rate the payslip page suggests is the one in rates.json'
   { page: esiPlaceholder && esiPlaceholder[1], rates: byId['esi.employee.rate'].value });
 
 // ---- HRA ---------------------------------------------------------------------------------------
-const hra = page('hra-exemption.html');
+const hra = page('rent-receipt-hra-check.html');
+// The passbook page prefills the declared rate. A prefilled figure that drifts from the registry is the quiet version
+// of the defect the page exists to catch: the reader sees a number the project no longer stands behind.
+const epfPage = readFileSync(join(root, 'epf-interest-check.html'), 'utf8');
+const epfRate = /id="rate"[^>]*value="([^"]+)"/.exec(epfPage);
+check('the passbook page prefills the rate rates.json records', Boolean(epfRate) && epfRate[1] === byId['pf.interest.rate'].page_value, { page: epfRate && epfRate[1], rates: byId['pf.interest.rate'].page_value });
+
 check('the HRA page states the metro limb rates.json records', hra.includes(`${byId['hra.metro.rate'].value}%`) || hra.includes('50%'), byId['hra.metro.rate'].value);
 check('the HRA page states the non-metro limb rates.json records', hra.includes(`${byId['hra.nonmetro.rate'].value}%`) || hra.includes('40%'), byId['hra.nonmetro.rate'].value);
 

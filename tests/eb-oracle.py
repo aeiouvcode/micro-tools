@@ -87,6 +87,47 @@ def check(bill):
             'effectiveUnits': effective}
 
 
+# ---------------------------------------------------------------- the error corpus
+# The crosscheck skipped every error result at five sites, so no error path in this engine had ever been
+# compared. These inputs break exactly one rule each, built from a bill this file already treats as valid,
+# and each DECLARES the code that breaking that rule must produce.
+BASE = {
+    'month': '2026-11',
+    'currency': '\u20b9',
+    'units': '300',
+    'slabs': [{'upTo': '100', 'rate': '3.00'}, {'upTo': '300', 'rate': '5.00'}, {'upTo': '', 'rate': '6.00'}],
+    'fixed': '310',
+    'duty': '5',
+    'dutyBase': 'energy',
+    'others': [],
+    'multiplier': '1',
+    'printed': '1500',
+}
+
+
+def mutate(fn):
+    b = json.loads(json.dumps(BASE))
+    fn(b)
+    return b
+
+
+ERROR_CASES = [
+    ('month-missing', lambda b: b.pop('month'), ['badMonth']),
+    ('month-malformed', lambda b: b.update(month='2026-13'), ['badMonth']),
+    ('bad-units', lambda b: b.update(units='0'), ['badUnits']),
+    ('bad-printed', lambda b: b.update(printed='abc'), ['badPrinted']),
+    ('bad-multiplier', lambda b: b.update(multiplier='0'), ['badMultiplier']),
+    ('bad-rate', lambda b: b['slabs'][0].update(rate='x'), ['badRate']),
+    ('bad-slab', lambda b: b['slabs'][0].update(upTo='abc'), ['badSlab']),
+    ('slab-order', lambda b: b['slabs'][0].update(upTo='400'), ['slabOrder']),
+    ('no-slabs', lambda b: b.update(slabs=[]), ['noSlabs']),
+    ('bad-fixed', lambda b: b.update(fixed='abc'), ['badFixed']),
+    ('bad-duty', lambda b: b.update(duty='abc'), ['badDuty']),
+    ('bad-other', lambda b: b.update(others=[{'name': '', 'amount': '10'}]), ['badOther']),
+    ('bad-days', lambda b: b.update(prorataDays='99'), ['badDays']),
+]
+
+
 def gen(rng):
     y = rng.choice([2024, 2025, 2026, 2027])
     m = rng.randint(1, 12)
@@ -122,6 +163,10 @@ def gen(rng):
 
 
 if __name__ == '__main__':
+    if len(sys.argv) > 1 and sys.argv[1] == '--errors':
+        out = [{'name': n, 'input': mutate(f), 'expect': e} for n, f, e in ERROR_CASES]
+        json.dump(out, sys.stdout)
+        sys.exit(0)
     seed = int(sys.argv[1]) if len(sys.argv) > 1 else 20261210
     count = int(sys.argv[2]) if len(sys.argv) > 2 else 5000
     rng = random.Random(seed)

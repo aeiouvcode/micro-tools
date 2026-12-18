@@ -130,26 +130,10 @@ export function divRound(num, den) {
     return r * 2n >= den ? q + 1n : q;
 }
 
-export function formatMoney(paise, currency = '₹') {
-    const neg = paise < 0n;
-    const abs = neg ? -paise : paise;
-    const whole = (abs / 100n).toString();
-    const frac = (abs % 100n).toString().padStart(2, '0');
-    let grouped;
-    if (whole.length <= 3) grouped = whole;
-    else {
-        const last3 = whole.slice(-3);
-        let rest = whole.slice(0, -3);
-        const parts = [];
-        while (rest.length > 2) {
-            parts.unshift(rest.slice(-2));
-            rest = rest.slice(0, -2);
-        }
-        if (rest) parts.unshift(rest);
-        grouped = parts.join(',') + ',' + last3;
-    }
-    return `${neg ? '-' : ''}${currency}${grouped}.${frac}`;
-}
+// The formatter lives in money.mjs, which each builder inlines into the page it writes.
+import { formatMoney } from './money.mjs';
+
+export { formatMoney };
 
 export function formatUnits(thousandths) {
     const whole = thousandths / UNIT_SCALE;
@@ -338,6 +322,13 @@ export function ebillMessage(result) {
         out.push('Could you confirm the slab rates and the duty base that applied to this bill, so I can check the next one against the same basis?');
     }
     out.push('');
+    // The letter asks the recipient to confirm the figures, so it gives them the working. One sentence rather
+    // than a bare URL after the signature, which would read as a footer. Decided 18 December for the move-out
+    // letter (ledger-runs/DECISION-2026-12-18-letter-reference.md) and applied to every page whose letter asks for
+    // confirmation: a tool that asks someone to confirm a number and will not show them the number is the same
+    // defect on one page or seven. THIS FILE IS THE SOURCE - the page is generated from it by tests/build-*.mjs.
+    out.push('');
+    out.push(`The working is at https://aeiouvcode.github.io/micro-tools/electricity-bill-check.html if you want to check any line.`);
     out.push('Thank you,');
     return out.join('\n');
 }

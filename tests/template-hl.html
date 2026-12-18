@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home-loan interest and principal: the 24(b) and 80C caps, and the regime that allows neither</title>
+<meta name="description" content="Work out how much of a year's home-loan interest fits inside the 24(b) cap of Rs 2,00,000 and how much principal fits inside the shared 80C ceiling of Rs 1,50,000 - and see, if you are on the section 202(1) rates, that neither deduction is allowed at all. Nothing is uploaded.">
+<meta name="nav" content="Pay, tax and settlements">
+<link rel="canonical" href="https://aeiouvcode.github.io/micro-tools/home-loan-caps-check.html"><link rel="icon" href="favicon.ico">
+<style>
+  :root{--paper:#faf7f2;--ink:#22201d;--muted:#6b6459;--line:#ded6c9;--card:#fffdf9;--bad:#8d2b2b;--ok:#1f5a33}
+  *{box-sizing:border-box}
+  /* The base size, declared rather than left to the browser default: an element that reaches 16px only because
+     nothing set its size measures as clean while the rule that should have set it is missing. */
+  body{font-size:16px}
+  body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 ui-serif,Georgia,"Times New Roman",serif}
+  .wrap{max-width:680px;margin:0 auto;padding:26px 18px 48px}
+  h1{font-size:clamp(1.45rem,5vw,2rem);line-height:1.15;margin:0 0 6px}
+  h2{font-size:1.05rem;margin:0 0 6px;line-height:1.25}
+  .sub{color:var(--muted);margin:0 0 18px;font-size:16px}
+  .framing{color:var(--muted);margin:0 0 8px;max-width:62ch;font-size:16px}
+  label{display:block;font-size:16px;font-weight:600;margin:14px 0 5px}
+  input{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+  /* A select is not styled by the input rule, and the browser's own 13.3px text with its short box is a control
+     a reader has to squint at and hit: same size and same target as every other control. */
+  select{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:16px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:400px){.row{grid-template-columns:1fr}}
+  .card{margin:20px 0 0;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+  .figure{font-size:1.9rem;font-variant-numeric:tabular-nums;margin:10px 0 2px;line-height:1.1}
+  .card p{margin:8px 0 0;font-size:16px}
+  table.lines{width:100%;border-collapse:collapse;margin:18px 0 0;font-variant-numeric:tabular-nums;font-size:16px}
+  table.lines th,table.lines td{text-align:left;padding:8px 0;border-bottom:1px solid var(--line);font-size:16px;vertical-align:top}
+  table.lines td.amt{text-align:right;white-space:nowrap}
+  table.lines tr.total th,table.lines tr.total td{border-bottom:0;font-weight:700}
+  .pc{font-weight:400;color:var(--muted)}
+  /* Four instalments as lines rather than a table: at 320 a three-column table of money strings forces the page
+     wider than the screen, and a table that scrolls sideways on a phone is a table the reader cannot read. */
+  .lines{margin:18px 0 0}
+  .line{display:grid;grid-template-columns:minmax(96px,auto) 1fr;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .line .when{font-weight:600}
+  .line .what{font-variant-numeric:tabular-nums}
+  .line .short{grid-column:2;font-variant-numeric:tabular-nums;color:var(--muted)}
+  .err{color:var(--bad);margin:10px 0 0;font-size:16px;min-height:1.6em}
+  /* A provenance line carries a URL, and a URL is one unbreakable token: on a 320px screen it pushed the whole
+     page 100px wider than the viewport while every element's own box stayed inside it. Wrap anywhere, in the line
+     whose job is to be copied and checked rather than read for rhythm. */
+  .provenance{color:var(--muted);margin:26px 0 0;font-size:16px;overflow-wrap:anywhere}
+  footer{margin-top:28px;color:var(--muted);font-size:16px}
+  a{color:inherit}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Home-loan interest and principal, and what they are worth</h1>
+  <p class="sub">The 24(b) cap and the shared 80C ceiling, for a self-occupied house property, under the rates that allow them.</p>
+  <p class="framing" id="framing">This is the check on the figures in the form below. Those figures are this page's worked example, not your loan.</p>
+
+  <form id="f" novalidate>
+    <div class="row">
+      <div><label for="regime">Which rates is the year taxed under?</label><select id="regime"><option value="old">The rates that allow these deductions</option><option value="new">The section 202(1) rates</option></select></div>
+      <div><label for="property">The property</label><select id="property"><option value="self-occupied">Self-occupied</option><option value="let-out">Let out</option></select></div>
+    </div>
+    <div class="row">
+      <div><label for="interest">Interest paid this year (₹)</label><input id="interest" inputmode="decimal" value="250000"></div>
+      <div><label for="principal">Principal repaid this year (₹)</label><input id="principal" inputmode="decimal" value="200000"></div>
+    </div>
+    <label for="other80C">Other 80C contributions this year (₹)</label>
+    <input id="other80C" inputmode="decimal" value="50000">
+    <p class="framing">The 80C ceiling is shared with 80CCC and 80CCD(1), so what is left for the principal depends on what you have already used.</p>
+    <p class="err" id="err" role="status"></p>
+  </form>
+
+  <div class="card" id="verdictCard">
+    <h2 id="verdictHead">Type the interest and the principal</h2>
+    <div class="figure" id="verdictFigure" aria-live="polite">—</div>
+    <p id="verdictWhy">Nothing has been worked out yet.</p>
+  </div>
+
+  <div class="lines" id="lines">
+    <div class="line"><span class="when">Interest</span><span class="what" id="lInterest">—</span></div>
+    <div class="line"><span class="when">Allowed under 24(b)</span><span class="what" id="lInterestAllowed">—</span></div>
+    <div class="line"><span class="when">Principal</span><span class="what" id="lPrincipal">—</span></div>
+    <div class="line"><span class="when">Allowed under 80C</span><span class="what" id="lPrincipalAllowed">—</span></div>
+    <div class="line"><span class="when">Deductions in total</span><span class="what" id="lTotal">—</span></div>
+  </div>
+
+  <p class="provenance" id="provenance">__PROVENANCE__</p>
+  <p class="provenance" id="asOf">__PERIOD__</p>
+  <footer>
+    <p>This page states the deductions, not what they save you: what they are worth depends on your slab, and a slab table is a second set of figures that would need its own source and its own date. It covers one self-occupied property, which is the case the Rs 2,00,000 cap is written for; two self-occupied properties share that one cap rather than getting one each.</p>
+  </footer>
+</div>
+<script>__ENGINE__</script>
+<script>
+(function () {
+  var ids = ['regime', 'property', 'interest', 'principal', 'other80C'];
+  var el = {};
+  ids.forEach(function (id) { el[id] = document.getElementById(id); });
+  var out = { head: document.getElementById('verdictHead'), figure: document.getElementById('verdictFigure'),
+    why: document.getElementById('verdictWhy'), err: document.getElementById('err') };
+  function money(paise) { return formatMoney(paise < 0n ? -paise : paise); }
+  function render() {
+    var r = compute({ regime: el.regime.value, property: el.property.value, interest: el.interest.value,
+      principal: el.principal.value, other80C: el.other80C.value });
+    if (r.fault) {
+      out.err.textContent = r.fault;
+      out.head.textContent = 'The deductions cannot be worked out yet';
+      out.figure.textContent = '—';
+      out.why.textContent = r.fault;
+      ['lInterest', 'lInterestAllowed', 'lPrincipal', 'lPrincipalAllowed', 'lTotal'].forEach(function (id) { document.getElementById(id).textContent = '—'; });
+      return;
+    }
+    out.err.textContent = '';
+    document.getElementById('lInterest').textContent = money(r.interest);
+    document.getElementById('lInterestAllowed').textContent = money(r.interestAllowed);
+    document.getElementById('lPrincipal').textContent = money(r.principal);
+    document.getElementById('lPrincipalAllowed').textContent = money(r.principalAllowed);
+    document.getElementById('lTotal').textContent = money(r.total);
+    if (r.disallowed) {
+      out.head.textContent = 'These rates allow neither deduction, so the answer is nothing';
+      out.figure.textContent = money(0n);
+      out.why.textContent = 'Under the section 202(1) rates the interest on a self-occupied house and the principal repaid are not deductible. The figures above are shown so you can see what is being given up: ' + money(r.interest) + ' of interest and ' + money(r.principal) + ' of principal earn no deduction here.';
+      return;
+    }
+    out.head.textContent = r.interestOverCap > 0n
+      ? 'The interest runs past the cap, and the principal takes what is left of 80C'
+      : 'Both fit inside their caps';
+    out.figure.textContent = money(r.total);
+    out.why.textContent = 'Of ' + money(r.interest) + ' of interest, ' + money(r.interestAllowed) + ' is allowed'
+      + (r.interestOverCap > 0n ? ', and ' + money(r.interestOverCap) + ' runs past the Rs 2,00,000 cap' : '')
+      + '. Of ' + money(r.principal) + ' of principal, ' + money(r.principalAllowed) + ' is allowed, because ' + money(r.room) + ' of the Rs 1,50,000 ceiling was left after your other 80C contributions.';
+  }
+  ids.forEach(function (id) { el[id].addEventListener('input', render); el[id].addEventListener('change', render); });
+  render();
+})();
+</script>
+</body>
+</html>

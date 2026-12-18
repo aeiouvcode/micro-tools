@@ -9,13 +9,16 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"GST Calculator","description":"Free GST calculator for India: add GST to a price or extract it from a GST-inclusive amount. The slabs in force from 22 September 2025 (0.25%, 3%, 5%, 18% and the 40% demerit rate), with CGST/SGST or IGST breakup.","url":"https://aeiouvcode.github.io/micro-tools/gst-calculator.html","applicationCategory":"FinanceApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":"en"}</script>
 <meta name="theme-color" content="#faf7f2">
 <style>
-  .tie{font-size:15px;color:#5f5342;margin:18px 0 4px}
+  /* The base size, declared rather than left to the browser default: an element that reaches 16px only
+     because nothing set its size measures as clean while the rule that should have set it is missing. */
+  body{font-size:16px}
+  .tie{font-size:1rem;color:#5f5342;margin:18px 0 4px}
   *{box-sizing:border-box;margin:0;padding:0}
   html{-webkit-text-size-adjust:100%}
   body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#faf7f2;color:#2a241d;line-height:1.55;min-height:100vh}
   .wrap{max-width:680px;margin:0 auto;padding:28px 18px 48px}
   h1{font-size:1.45rem;font-weight:700;letter-spacing:-.01em}
-  .sub{color:#7d6f5c;font-size:.92rem;margin:4px 0 20px}
+  .sub{color:#7d6f5c;font-size:16px;margin:4px 0 20px}
   label{display:block;font-size:16px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#7d6f5c;margin:14px 0 5px}
   input{width:100%;min-height:50px;padding:10px 14px;font-size:17px;font-family:inherit;color:#2a241d;background:#fff;border:1px solid #e0d5c4;border-radius:10px}
   input:focus{outline:2px solid #8c3232;outline-offset:1px;border-color:#8c3232}
@@ -26,21 +29,25 @@
   .modes button{min-height:48px;font-size:16px;font-weight:600;font-family:inherit;border-radius:10px;border:1px solid #e0d5c4;background:#fff;color:#5f5342;cursor:pointer}
   .modes button.on{background:#8c3232;border-color:#8c3232;color:#fff}
   .results{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  /* At phone width the two columns leave ~135px each, which a nine-figure amount cannot fit: the results
+     grid collapses to one column below 430px, the same breakpoint the other pages use, rather than shrinking
+     the figure. */
+  @media(max-width:430px){.results{grid-template-columns:1fr}}
   .cell{background:#fff;border:1px solid #e0d5c4;border-radius:12px;padding:12px;text-align:center}
-  .cell b{display:block;font-size:1.25rem;font-variant-numeric:tabular-nums}
-  .cell span{font-size:.8125rem;letter-spacing:.06em;text-transform:uppercase;color:#7d6f5c}
+  /* A fifteen-digit amount is one unbreakable token: it breaks inside its cell rather than widening the page. */
+  .cell b{display:block;font-size:1.25rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .cell span{font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:#7d6f5c}
   .cell.wide{grid-column:1/-1;background:#8c3232;border-color:#8c3232;color:#fff}
   .cell.wide span{color:#e8c9c0}
-  .about{margin-top:34px;font-size:.9rem;color:#5f5342}
+  .about{margin-top:34px;font-size:16px;color:#5f5342}
   .about h2{font-size:1.02rem;color:#2a241d;margin:18px 0 6px}
-  footer{margin-top:30px;font-size:.8125rem;color:#b0a28d;text-align:center}
+  footer{margin-top:30px;font-size:.78rem;color:#b0a28d;text-align:center}
 
 footer{color:#867b6b;opacity:1}
 
 footer{color:#6e6558}
 </style>
-<style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.82rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}footer { text-wrap: balance; }
-</style>
+<style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.875rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}.suite-line a{display:inline-flex;align-items:center;min-height:44px}</style>
 </head>
 <body>
 <div class="wrap">
@@ -152,7 +159,7 @@ if(typeof document!=="undefined"&&document.getElementById){
 <!-- suite-nav -->
 <footer class="suite">
 <p class="suite-next">Next: <a href="india-income-tax-ay2026-27.html">Income tax: AY 2026-27</a> · <a href="csv-money-reconciliation.html">CSV money reconciliation</a> · <a href="percentage-calculator.html">Percentage Calculator</a></p>
-<p class="suite-line"><a href="./">Free calculators and tools</a> · 42 tools · Updated 12 December 2026</p>
+<p class="suite-line"><a href="./">Free calculators and tools</a> · 50 tools · Updated 17 December 2026</p>
 <p class="suite-rates">Rates checked 12 December 2026: GST merit rate 5%, GST standard rate 18%, 40% demerit rate on pan masala, tobacco, aerated drinks and super-luxury goods and 3% on precious metals and stones, 0.25% on rough diamonds.</p>
 </footer>
 <!-- /suite-nav -->

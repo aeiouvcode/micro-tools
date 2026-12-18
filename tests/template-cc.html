@@ -6,11 +6,16 @@
 <title>Credit card interest check</title>
 <meta name="description" content="Recompute the interest on a credit card statement from the transaction dates, under both day-count readings, and see which lines disagree.">
 <style>
+  /* The base size, declared rather than left to the browser default: an element that reaches 16px
+     only because nothing set its size measures as clean while the rule that should have set it is missing. */
+  body{font-size:16px}
 :root{--bg:#f1f5f6;--ink:#16232b;--muted:#4b5f68;--accent:#0d5f7a;--line:#d3dee2;--card:#fff;--warn:#8a4b12;--bad:#8d2b2b}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
 .wrap{max-width:760px;margin:0 auto;padding:26px 16px 60px}
 h1{font-size:1.5rem;line-height:1.25;margin:0 0 6px}
+.topAction{margin:14px 0 4px}
+.topAction .hint{margin:6px 0 0}
 .sub{color:var(--muted);margin:0 0 22px}
 h2{font-size:1.08rem;margin:28px 0 10px}
 h3{font-size:1rem;margin:18px 0 6px}
@@ -79,7 +84,7 @@ details{margin:10px 0 0}
 summary{font-weight:650;min-height:44px;display:flex;align-items:center;cursor:pointer}
 details p,details li{color:var(--ink);font-size:16px}
 ul{padding-left:20px}
-@media(max-width:430px){.grid,.grid.three{grid-template-columns:1fr}.wrap{padding:20px 12px 52px}}
+@media(max-width:430px){.grid,.grid.three{grid-template-columns:1fr}.rowline .top,.rowline .bottom{grid-template-columns:1fr}.wrap{padding:20px 12px 52px}}
 @media(max-width:460px){table{font-size:14px}th,td{padding:8px 3px}#lines .verdict{font-size:12px;padding:2px 5px;letter-spacing:0}}
 @media(max-width:420px){#lines{font-size:13px}}</style>
 </head>
@@ -87,6 +92,10 @@ ul{padding-left:20px}
 <div class="wrap">
 <h1>Credit card interest check</h1>
 <p class="sub">Recompute what the statement charged, from the transaction dates, under both day-count readings. Nothing leaves this page.</p>
+<div class="topAction">
+  <button type="button" id="runTop">Check the interest</button>
+  <p class="hint">The lines to fill in are below. This button takes you to the check and runs it.</p>
+</div>
 
 <fieldset>
 <legend>The statement</legend>
@@ -259,6 +268,15 @@ ul{padding-left:20px}
     box.style.height = (box.scrollHeight + 6) + 'px';
   }
 
+
+  // The primary action was 609px below the fold at 412x915 - two swipes from the first screen, with nothing above
+  // telling the reader to scroll. The first screen now carries the action: it scrolls to the real button and
+  // clicks it, so there is one submit path and the reader lands where the errors and the answer appear.
+  document.getElementById('runTop').addEventListener('click', function () {
+    var run = document.getElementById('run');
+    run.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    run.click();
+  });
   document.getElementById('run').addEventListener('click', function () {
     errEl.textContent = '';
     var apr = parseFloat(document.getElementById('apr').value);

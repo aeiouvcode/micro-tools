@@ -79,7 +79,7 @@ footer a{color:var(--accent)}
  .billtable td:nth-child(2),.ptable td:nth-child(2){display:table-cell}
  .billtable th:nth-child(2),.ptable th:nth-child(2){display:table-cell}
 }
-</style><style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.82rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}</style>
+</style><style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.875rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}.suite-line a{display:inline-flex;align-items:center;min-height:44px}</style>
 </head>
 <body><main>
 <h1>Household split</h1>
@@ -157,7 +157,7 @@ footer a{color:var(--accent)}
 <!-- suite-nav -->
 <footer class="suite">
 <p class="suite-next">Next: <a href="move-out-settlement.html">Move-out settlement statement</a> · <a href="rent-proration.html">Rent proration calculator</a> · <a href="csv-money-reconciliation.html">CSV money reconciliation</a></p>
-<p class="suite-line"><a href="./">Free calculators and tools</a> · 42 tools · Updated 12 December 2026</p>
+<p class="suite-line"><a href="./">Free calculators and tools</a> · 50 tools · Updated 17 December 2026</p>
 </footer>
 <!-- /suite-nav -->
 </main>
@@ -182,6 +182,10 @@ function unitWord(n, currency) {
     return n === 1n ? u.one : u.many;
 }
 const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const WAITING = {
+    people: 'people',
+    bills: 'bills',
+};
 const UNITS = {
     '₹': { one: 'paisa', many: 'paise' },
     '$': { one: 'cent', many: 'cents' },
@@ -189,7 +193,6 @@ const UNITS = {
     '£': { one: 'penny', many: 'pence' },
 };
 const ERRORS = {
-    noPeople: 'Add at least one person to the household.',
     noName: 'Every person needs a name.',
     dupName: 'Two people have the same name. Give each person a different name.',
     dateOutside: 'A date falls outside the month. Check the join and leave dates.',
@@ -199,7 +202,6 @@ const ERRORS = {
     billNegative: 'A bill amount cannot be negative.',
     billBad: 'A bill amount does not read as a number.',
     badMonth: 'Pick a month to split.',
-    noBills: 'Add at least one shared bill.',
     badCurrency: 'Pick a currency.',
     badAbsorber: 'The person covering the remainder is not in this household.',
 };
@@ -236,26 +238,7 @@ function divRound(num, den) {
     if (r === 0n) return q;
     return r * 2n >= den ? q + 1n : q;
 }
-function formatMoney(paise, currency = '₹') {
-    const neg = paise < 0n;
-    const abs = neg ? -paise : paise;
-    const whole = (abs / 100n).toString();
-    const frac = (abs % 100n).toString().padStart(2, '0');
-    let grouped;
-    if (whole.length <= 3) grouped = whole;
-    else {
-        const last3 = whole.slice(-3);
-        let rest = whole.slice(0, -3);
-        const parts = [];
-        while (rest.length > 2) {
-            parts.unshift(rest.slice(-2));
-            rest = rest.slice(0, -2);
-        }
-        if (rest) parts.unshift(rest);
-        grouped = parts.join(',') + ',' + last3;
-    }
-    return `${neg ? '-' : ''}${currency}${grouped}.${frac}`;
-}
+{ formatMoney };
 function formatDays(n) {
     return n === 1 ? '1 day' : `${n} days`;
 }
@@ -283,7 +266,7 @@ function computeHousehold(input) {
     const currency = input && input.currency ? String(input.currency) : '₹';
     if (!UNITS[currency]) errors.push(ERRORS.badCurrency);
     const peopleIn = (input && Array.isArray(input.people) ? input.people : []).slice(0, MAX_PEOPLE);
-    if (peopleIn.length === 0) errors.push(ERRORS.noPeople);
+    if (peopleIn.length === 0) return { errors: [], waiting: WAITING.people };
     const names = [];
     for (const p of peopleIn) {
         const name = String((p && p.name) || '').trim();
@@ -295,13 +278,15 @@ function computeHousehold(input) {
     if (absorber && !names.some((n) => n.toLowerCase() === absorber.toLowerCase())) errors.push(ERRORS.badAbsorber);
     const isAbsorber = (name) => absorber !== '' && name.toLowerCase() === absorber.toLowerCase();
     const billsIn = (input && Array.isArray(input.bills) ? input.bills : []).slice(0, MAX_BILLS);
-    if (billsIn.length === 0) errors.push(ERRORS.noBills);
+    if (billsIn.length === 0) return { errors: [], waiting: WAITING.bills };
     const bills = [];
     for (const b of billsIn) {
         const name = String((b && b.name) || '').trim();
         if (!name) errors.push(ERRORS.billNoName);
         const amount = parseMoney(b && b.amount);
-        if (amount == null) errors.push(ERRORS.billBad);
+        const rawAmount = String((b && b.amount) == null ? '' : b.amount).trim();
+        if (/^[-\u2212]/.test(rawAmount)) errors.push(ERRORS.billNegative);
+        else if (amount == null) errors.push(ERRORS.billBad);
         else if (amount < 0n) errors.push(ERRORS.billNegative);
         bills.push({ name, amount: amount == null ? 0n : amount });
     }
@@ -427,6 +412,23 @@ function householdText(result, meta) {
     if (meta && meta.url) out.push(meta.url);
     return out.join('\n');
 }
+function formatMoney(paise, currency = '₹') {
+  const negative = paise < 0n;
+  const magnitude = negative ? -paise : paise;
+  const whole = (magnitude / 100n).toString();
+  const fraction = (magnitude % 100n).toString().padStart(2, '0');
+  const grouped = currency === '₹'
+    ? (whole.length > 3 ? whole.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + whole.slice(-3) : whole)
+    : whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return `${negative ? '−' : ''}${currency}${grouped}.${fraction}`;
+}
+const amount = (paise, currency = '₹') => formatMoney(paise < 0n ? -paise : paise, currency);
+function formatRupees(rupees, currency = '₹') {
+  const value = typeof rupees === 'string' ? Number(rupees.replace(/[\s,]/g, '')) : Number(rupees);
+  if (!Number.isFinite(value)) throw new Error('formatRupees: a rupee figure must be a finite number');
+  const paise = BigInt(Math.round(Math.abs(value) * 100)) * (value < 0 ? -1n : 1n);
+  return formatMoney(paise, currency);
+}
 </script>
 <script>
 (function(){
@@ -525,7 +527,7 @@ function householdText(result, meta) {
     var select = byId('absorber');
     var wanted = select.value;
     var names = values.people.map(function(p){ return (p.name || '').trim(); }).filter(Boolean);
-    var html = '<option value="">Nobody yet: show the remainder open</option>';
+    var html = '<option value="">Nobody yet: remainder open</option>';
     for (var i = 0; i < names.length; i += 1) {
       html += '<option value="' + names[i].replace(/[&<>"]/g, '') + '">' + names[i].replace(/[&<>]/g, '') + '</option>';
     }

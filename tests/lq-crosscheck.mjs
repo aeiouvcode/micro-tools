@@ -54,7 +54,9 @@ for (const c of oracle.cases) {
   const diff = sched.balancePaise - BigInt(c.expected.balancePaise);
   const magnitude = diff < 0n ? -diff : diff;
   if (magnitude > worstBalance) worstBalance = magnitude;
-  if (magnitude > 100n) balanceMiss += 1;
+  // EXACT, NOT WITHIN A RUPEE. The largest balance difference over 5,000 cases has always been 0, so the tolerance
+  // bought nothing and made the check blind to a paisa-level error - the class cc-oracle.py was built to find.
+  if (magnitude !== 0n) balanceMiss += 1;
 
   const monthly = c.days > 31 ? null : monthlyInterestPaise(sched.balancePaise, BigInt(c.rateMicro));
   const daily = dailyInterestPaise(sched.balancePaise, BigInt(c.rateMicro), c.days);
@@ -62,7 +64,7 @@ for (const c of oracle.cases) {
   if (monthly !== expectedMonthly || daily !== BigInt(c.expected.dailyPaise)) interestMiss += 1;
 }
 report('P1 largest balance difference from the oracle', `${worstBalance} paise`);
-check('P1 balance matches the oracle in every case (no difference above one rupee)', balanceMiss === 0, { misses: balanceMiss });
+check('P1 balance matches the oracle exactly in every case', balanceMiss === 0, { misses: balanceMiss });
 check('P1 accrued interest matches the oracle on both bases in every case', interestMiss === 0, { misses: interestMiss });
 
 // ---- P1b: two figures computed by hand, outside the repo, on the rate scale emiPaise pins -----

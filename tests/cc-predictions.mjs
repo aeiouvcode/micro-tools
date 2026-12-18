@@ -24,7 +24,13 @@ const rows3 = [
 // What the order does change is which line carries the interest, so that is what is asserted now.
 const s3 = survey({ apr: 42, statementDate: '2026-12-31', rows: rows3 });
 const totalsPerOrder = s3.map((c) => c.per.map((p) => p.total));
-const totalsFlat = totalsPerOrder.every((t) => Math.max(...t) - Math.min(...t) <= 0.01);
+// INVARIANCE IS AN EQUALITY, NOT A TOLERANCE. "The total does not depend on allocation order" means the same input
+// gives the same output; allowing a paisa of drift permits exactly the non-invariance the assertion exists to rule out.
+// Compared in integer paise, so float noise cannot decide it either way.
+const totalsFlat = totalsPerOrder.every((t) => {
+  const paise = t.map((x) => Math.round(x * 100));
+  return Math.max(...paise) === Math.min(...paise);
+});
 const splitsDiffer = s3.every((c) => new Set(c.per.map((p) => p.lines.map((l) => l.interest).join(','))).size > 1);
 console.log('P3 totals by allocation order', JSON.stringify(totalsPerOrder[0]),
   totalsFlat ? 'INVARIANT (as corrected)' : 'MOVED (the old prediction)');

@@ -37,6 +37,14 @@ export function unitWord(n, currency) {
 
 const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
+/** The not-ready states the engine can name. An unfinished form is not a refusal, so it comes back as one of
+ * these rather than as a message: a value nobody branches on is invisible and a branch for a value nobody
+ * produces is dead, so the set is declared here and the check requires it to match what is actually produced. */
+export const WAITING = {
+    people: 'people',
+    bills: 'bills',
+};
+
 export const UNITS = {
     '₹': { one: 'paisa', many: 'paise' },
     '$': { one: 'cent', many: 'cents' },
@@ -45,7 +53,6 @@ export const UNITS = {
 };
 
 export const ERRORS = {
-    noPeople: 'Add at least one person to the household.',
     noName: 'Every person needs a name.',
     dupName: 'Two people have the same name. Give each person a different name.',
     dateOutside: 'A date falls outside the month. Check the join and leave dates.',
@@ -55,7 +62,6 @@ export const ERRORS = {
     billNegative: 'A bill amount cannot be negative.',
     billBad: 'A bill amount does not read as a number.',
     badMonth: 'Pick a month to split.',
-    noBills: 'Add at least one shared bill.',
     badCurrency: 'Pick a currency.',
     badAbsorber: 'The person covering the remainder is not in this household.',
 };
@@ -101,26 +107,10 @@ export function divRound(num, den) {
 }
 
 /** Indian grouping: 123456789 -> "12,34,567.89". */
-export function formatMoney(paise, currency = '₹') {
-    const neg = paise < 0n;
-    const abs = neg ? -paise : paise;
-    const whole = (abs / 100n).toString();
-    const frac = (abs % 100n).toString().padStart(2, '0');
-    let grouped;
-    if (whole.length <= 3) grouped = whole;
-    else {
-        const last3 = whole.slice(-3);
-        let rest = whole.slice(0, -3);
-        const parts = [];
-        while (rest.length > 2) {
-            parts.unshift(rest.slice(-2));
-            rest = rest.slice(0, -2);
-        }
-        if (rest) parts.unshift(rest);
-        grouped = parts.join(',') + ',' + last3;
-    }
-    return `${neg ? '-' : ''}${currency}${grouped}.${frac}`;
-}
+// The formatter lives in money.mjs, which each builder inlines into the page it writes.
+import { formatMoney } from './money.mjs';
+
+export { formatMoney };
 
 export function formatDays(n) {
     return n === 1 ? '1 day' : `${n} days`;
@@ -157,7 +147,11 @@ export function computeHousehold(input) {
     if (!UNITS[currency]) errors.push(ERRORS.badCurrency);
 
     const peopleIn = (input && Array.isArray(input.people) ? input.people : []).slice(0, MAX_PEOPLE);
-    if (peopleIn.length === 0) errors.push(ERRORS.noPeople);
+    // An empty household is a form the reader has not finished, not a mistake they made. Saying so HERE, before
+    // any message is pushed, removes the class rather than the symptom: there is no empty-household error to drop,
+    // so a caller cannot surface one and a future caller cannot forget to. The page keeps its own waiting text;
+    // this only means the engine no longer computes a refusal nobody asked for.
+    if (peopleIn.length === 0) return { errors: [], waiting: WAITING.people };
     const names = [];
     for (const p of peopleIn) {
         const name = String((p && p.name) || '').trim();
@@ -171,13 +165,20 @@ export function computeHousehold(input) {
     const isAbsorber = (name) => absorber !== '' && name.toLowerCase() === absorber.toLowerCase();
 
     const billsIn = (input && Array.isArray(input.bills) ? input.bills : []).slice(0, MAX_BILLS);
-    if (billsIn.length === 0) errors.push(ERRORS.noBills);
+    // The same shape as the empty household, for the same reason: the page short-circuits on an empty bill
+    // list before it ever calls this, so a refusal computed here was a message no reader could see either.
+    if (billsIn.length === 0) return { errors: [], waiting: WAITING.bills };
     const bills = [];
     for (const b of billsIn) {
         const name = String((b && b.name) || '').trim();
         if (!name) errors.push(ERRORS.billNoName);
         const amount = parseMoney(b && b.amount);
-        if (amount == null) errors.push(ERRORS.billBad);
+        // parseMoney reads digits only, so a minus sign never got as far as the negative branch and a
+        // reader who typed -250 was told the amount "does not read as a number". The sign is read here,
+        // before the number is, so the sentence written for a negative amount can actually be seen.
+        const rawAmount = String((b && b.amount) == null ? '' : b.amount).trim();
+        if (/^[-\u2212]/.test(rawAmount)) errors.push(ERRORS.billNegative);
+        else if (amount == null) errors.push(ERRORS.billBad);
         else if (amount < 0n) errors.push(ERRORS.billNegative);
         bills.push({ name, amount: amount == null ? 0n : amount });
     }

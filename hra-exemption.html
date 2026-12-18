@@ -4,10 +4,20 @@
 <meta charset="utf-8"><meta name="nav" content="Everyday">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HRA calculator: moved to rent receipts and the HRA claim</title>
-<meta name="description" content="This calculator has been retired. The working HRA page is rent receipts and the HRA claim, which applies rule 279's eight-city list.">
+<meta name="description" content="This calculator has been retired. The working HRA page is rent receipts and the HRA claim, which applies rule 279's current city list.">
 <link rel="canonical" href="https://aeiouvcode.github.io/micro-tools/rent-receipt-hra-check.html">
 <link rel="icon" href="favicon.ico">
+<!-- DEPLOY ORDER: this page must not be published unless rent-receipt-hra-check.html is live at the same
+     path. Check it with a live fetch of the target before any deploy; a tombstone that links to a 404 leaves
+     the reader worse off than the page it replaced. Retired 16 December 2026 on main's decision. Why: this page was a second HRA engine, in a different
+     design system from the four-page money set, and it stated the four-metro rule that rule 279 replaced
+     with eight cities - contradicting rent-receipt-hra-check, which is right. Bringing it into the set
+     would have meant a re-skin plus a second engine built to duplicate a correct one. The URL stays alive
+     because five pages and unknown external links point at it; the five internal links were repointed. -->
 <style>
+  /* The base size, declared rather than left to the browser default: an element that reaches 16px only
+     because nothing set its size measures as clean while the rule that should have set it is missing. */
+  body{font-size:16px}
 :root{--paper:#faf7f2;--ink:#22201d;--muted:#6b6459;--line:#ded6c9;--accent:#8a3b2a}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 ui-serif,Georgia,"Times New Roman",serif}
@@ -17,14 +27,21 @@ p{margin:0 0 14px}
 a{color:var(--accent)}
 .moved{border:1px solid var(--line);border-radius:12px;padding:18px;background:#fffdf9}
 </style>
+<style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.875rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}.suite-line a{display:inline-flex;align-items:center;min-height:44px}</style>
 </head>
 <body>
 <main>
 <h1>The HRA calculator has moved</h1>
 <div class="moved">
-<p>This page is retired. It applied the four-metro list - Delhi, Mumbai, Kolkata and Chennai - that rule 279 of the Income-tax Rules, 2026 replaced with eight cities on 1 April 2026.</p>
-<p>The working calculator is <a href="rent-receipt-hra-check.html">Rent receipts and the HRA claim</a>. It works the exemption from the three limbs, shows which one limits it, and applies the current city list.</p>
+<p>This page is retired. The working one is <a href="rent-receipt-hra-check.html">Rent receipts and the HRA claim</a>, which works the exemption from the three limbs, shows which one limits it, and applies the city list the rules have now.</p>
+<p>If that link does not open, the replacement has not been published yet. This page&rsquo;s city list is out of date either way: it names four cities on the 50 per cent list where the rules now name eight, so do not use the figure this page used to give.</p>
 </div>
+<!-- suite-nav -->
+<footer class="suite">
+<p class="suite-line"><a href="./">Free calculators and tools</a> · 50 tools · Updated 17 December 2026</p>
+<p class="suite-rates">Rates checked 11 December 2026: HRA least of three: 50 percent of salary in a metro, 40 percent elsewhere, rent less 10 percent of salary.</p>
+</footer>
+<!-- /suite-nav -->
 </main>
 </body>
 </html>

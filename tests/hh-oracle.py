@@ -69,6 +69,55 @@ def split(household):
                        'adjustedSum': sum(p['adjustedTotal'] for p in per_person)}}
 
 
+# ---------------------------------------------------------------- the error corpus
+# The crosscheck used to skip every error result, so no error path in the engine had ever been
+# compared. This mode builds inputs that break exactly one rule each and DECLARES the code that
+# breaking that rule must produce, so the engine's error set is compared instead of filtered out.
+# The mutations are built here, from a household this file already considers valid, so the corpus
+# does not come from the engine it is checking.
+BASE = {
+    'month': '2026-12',
+    'currency': '\u20b9',
+    'people': [{'name': 'Asha'}, {'name': 'Bilal'}, {'name': 'Chen'}],
+    'bills': [{'name': 'Rent', 'amount': '1200.00'}, {'name': 'Power', 'amount': '899.50'}],
+}
+
+
+def mutate(fn):
+    h = json.loads(json.dumps(BASE))
+    fn(h)
+    return h
+
+
+def set_people(i, entry):
+    def f(h):
+        h['people'][i] = entry
+    return f
+
+
+ERROR_CASES = [
+    ('month-missing', lambda h: h.pop('month'), ['badMonth']),
+    ('month-malformed', lambda h: h.update(month='2026-13'), ['badMonth']),
+    ('month-out-of-range', lambda h: h.update(month='1899-05'), ['badMonth']),
+    ('currency-unknown', lambda h: h.update(currency='X'), ['badCurrency']),
+    # The engine now says what it is waiting for instead of refusing an unfinished form, so this case
+    # declares the waiting state rather than an error. The check was written against the refusal first.
+    ('no-people', lambda h: h.update(people=[]), [], 'people'),
+    ('no-name', set_people(1, {'name': '   '}), ['noName']),
+    ('dup-name', set_people(1, {'name': 'asha'}), ['dupName']),
+    ('bad-absorber', lambda h: h.update(absorber='Nobody'), ['badAbsorber']),
+    ('no-bills', lambda h: h.update(bills=[]), [], 'bills'),
+    # Both empty: the people state is named first, and that precedence is declared rather than incidental.
+    ('no-people-no-bills', lambda h: h.update(people=[], bills=[]), [], 'people'),
+    ('bill-no-name', lambda h: h['bills'][0].update(name=''), ['billNoName']),
+    ('bill-bad', lambda h: h['bills'][0].update(amount='twelve'), ['billBad']),
+    ('bill-negative', lambda h: h['bills'][0].update(amount='-250.00'), ['billNegative']),
+    ('date-outside', set_people(0, {'name': 'Asha', 'from': '0'}), ['dateOutside']),
+    ('date-past-end', set_people(0, {'name': 'Asha', 'to': '32'}), ['dateOutside']),
+    ('date-order', set_people(0, {'name': 'Asha', 'from': '20', 'to': '10'}), ['dateOrder']),
+]
+
+
 NAMES = ['Asha', 'Bilal', 'Chen', 'Divya', 'Eshan', 'Farah', 'Gopal', 'Hema']
 
 
@@ -104,6 +153,13 @@ def gen(rng):
 
 
 if __name__ == '__main__':
+    if len(sys.argv) > 1 and sys.argv[1] == '--errors':
+        out = []
+        for name, fn, expect, *rest in ERROR_CASES:
+            out.append({'name': name, 'input': mutate(fn), 'expect': expect,
+                        'waiting': rest[0] if rest else None})
+        json.dump(out, sys.stdout)
+        sys.exit(0)
     seed = int(sys.argv[1]) if len(sys.argv) > 1 else 20261210
     count = int(sys.argv[2]) if len(sys.argv) > 2 else 5000
     rng = random.Random(seed)

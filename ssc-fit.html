@@ -6,6 +6,9 @@
 <title>SSC photo and signature size: hit the KB window on your phone</title>
 <meta name="description" content="Make an SSC upload file that lands inside the size window the portal asks for: photograph 20 KB to 50 KB at 3.5 x 4.5 cm, signature 10 KB to 20 KB. Runs on your phone, nothing is uploaded, and every figure says which SSC document it comes from.">
 <style>
+  /* The base size, declared rather than left to the browser default: an element that reaches 16px only
+     because nothing set its size measures as clean while the rule that should have set it is missing. */
+  body{font-size:16px}
 :root{--paper:#faf7f2;--ink:#22201d;--muted:#6b6459;--line:#ded6c9;--card:#fffdf9;--ok:#1f5a33;--bad:#8d2b2b;--warn:#8a4b12;--accent:#8a3b2a}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 ui-serif,Georgia,"Times New Roman",serif}
@@ -13,7 +16,7 @@ main{max-width:720px;margin:0 auto;padding:26px 16px 64px}
 h1{font-size:clamp(1.5rem,5vw,2.1rem);line-height:1.15;margin:0 0 6px}
 h2{font-size:1.02rem;margin:26px 0 8px}
 .sub{color:var(--muted);margin:0 0 18px}
-.framing{font-size:1rem;color:var(--muted);margin:0 0 10px;max-width:62ch}
+.framing{font-size:16px;color:var(--muted);margin:0 0 10px;max-width:62ch}
 @media(min-width:640px){main p,main li,main ul{max-width:64ch}}
 label{display:block;font-size:16px;color:var(--muted);margin:10px 0 4px}
 input[type=file]{width:100%;font-size:16px;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
@@ -29,6 +32,9 @@ button.go{background:var(--accent);color:#fff;border-color:var(--accent);width:1
 .note{font-size:.9rem;color:var(--muted)}
 .preview{width:100%;max-width:260px;border:1px solid var(--line);border-radius:10px;background:#fff;margin:10px 0}
 table{width:100%;border-collapse:collapse;margin:10px 0;font-size:1rem}
+/* At 320 the four-column table's minimum content width ran 40px past the viewport. Fixed layout shares the width
+   between the columns and lets a long cell wrap; the type stays where it is, because the table was not too big. */
+@media (max-width:380px){table{table-layout:fixed}th,td{overflow-wrap:anywhere;word-break:break-word}}
 th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-weight:650}
 code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
@@ -84,7 +90,7 @@ li{margin:0 0 6px}
 </tbody>
 </table>
 <p class="note" id="order">The two signature heights disagree. The <strong>2022 notice is the most recent</strong> of these and says 2.0 cm; the 2021 instructions and the 2019 FAQ predate it and say 3.0 cm. Where they differ the later document is the one most likely to govern, and the notice for your own examination is the one that actually does - so read it, and use this page to fit whichever it says. This page does not pick for you, because it cannot see which examination you are applying for.</p>
-<p class="note" id="checked" data-checked="2026-12-16">Checked against ssc.nic.in and ssc.gov.in on <strong>16 December 2026</strong>. These figures change when the Commission publishes a new notice. If that date looks old to you, treat every number above as unverified and read the notice for your examination - the fitter below still works, it is only the window that would be stale.</p>
+<p class="note" id="checked" data-checked="2026-12-17">Checked against ssc.nic.in and ssc.gov.in on <strong>17 December 2026</strong>. These figures change when the Commission publishes a new notice. If that date looks old to you, treat every number above as unverified and read the notice for your examination - the fitter below still works, it is only the window that would be stale.</p>
 <p class="note">The two signature heights disagree, in SSC's own documents, and this page does not choose between them. It fits whichever one you pick, and says which.</p>
 
 <h2>Why the pixel count is a choice and not a fact</h2>
@@ -100,7 +106,7 @@ li{margin:0 0 6px}
 <p class="note">Sources read on 16 December 2026: ssc.nic.in notice 12.08.2022; instructions 24.09.2021; FAQ 08.03.2019; ssc.gov.in instructions 15.08.2024. The LTI and disability-certificate windows in the 2018 instructions are not handled here.</p>
 <!-- suite-nav -->
 <footer class="suite">
-<p class="suite-line"><a href="./">Free calculators and tools</a> · 46 tools · Updated 16 December 2026</p>
+<p class="suite-line"><a href="./">Free calculators and tools</a> · 50 tools · Updated 17 December 2026</p>
 </footer>
 <!-- /suite-nav -->
 </main>

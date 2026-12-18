@@ -41,8 +41,12 @@ const fromWords = (text) => {
 // plain list of everything else. Both are pinned name by name in tests/index-cards.mjs, so this number
 // is the sum of two lists that another gate already refuses to let drift.
 const cards = (index.match(/<a class="card" href="/g) || []).length;
-const plain = (index.match(/<ul class="plain">([\s\S]*?)<\/ul>/g) || [])
-  .reduce((count, block) => count + (block.match(/<li><a href="/g) || []).length, 0);
+// Every list of tools, whatever else its class says. The selector used to demand exactly class="plain", and the
+// front door's "The money tools" section is class="plain answers-list": five tools the hub lists were invisible to
+// this count, which reported 41 against a hub that lists 46 and matched a fleet.html saying 37. A selector that
+// enumerates the shapes it knows is a check that answers a narrower question than it appears to.
+const lists = index.match(/<ul\b[^>]*>([\s\S]*?)<\/ul>/g) || [];
+const plain = lists.reduce((count, block) => count + (block.match(/<li><a href="/g) || []).length, 0);
 const hubTools = cards + plain;
 
 const digitMatch = /the (\d+) tools/.exec(fleet);
@@ -58,6 +62,10 @@ const check = (name, ok, detail) => {
 };
 
 check('the hub renders a countable catalogue', hubTools > 0, { cards, plain });
+// No list on the hub may escape the count: the sum over every <ul> is the sum this suite uses, so a list that
+// arrives in a new shape cannot be missed the way the answers-list was.
+const anyListLinks = lists.reduce((count, block) => count + (block.match(/<li><a href="/g) || []).length, 0);
+check('every list on the hub is counted', plain === anyListLinks, { counted: plain, inLists: anyListLinks, lists: lists.length });
 check('fleet.html states the count as a digit', Number.isFinite(digit), { found: digitMatch ? digitMatch[0] : null });
 check('fleet.html states the count as a word', Number.isFinite(word), { found: wordMatch ? wordMatch[1] : null });
 check(`fleet.html's digit is the hub's ${hubTools} tools`, digit === hubTools, { fleet: digit, hub: hubTools });

@@ -99,22 +99,22 @@ const RELATED = {
   'emi-prepayment.html': ['emi-calculator.html', 'loan-effective-rate.html', 'loan-payoff-quote-check.html'],
   'full-and-final-settlement.html': ['move-out-settlement.html', 'in-hand-salary-manual.html', 'rent-proration.html'],
   'gst-calculator.html': ['india-income-tax-ay2026-27.html', 'csv-money-reconciliation.html', 'percentage-calculator.html'],
-  'hra-exemption.html': ['in-hand-salary-manual.html', 'india-income-tax-ay2026-27.html', 'rent-proration.html'],
-  'in-hand-salary-manual.html': ['hra-exemption.html', 'full-and-final-settlement.html', 'india-income-tax-ay2026-27.html'],
-  'india-income-tax-ay2026-27.html': ['hra-exemption.html', 'in-hand-salary-manual.html', 'gst-calculator.html'],
+  'rent-receipt-hra-check.html': ['in-hand-salary-manual.html', 'india-income-tax-ay2026-27.html', 'rent-proration.html'],
+  'in-hand-salary-manual.html': ['rent-receipt-hra-check.html', 'full-and-final-settlement.html', 'india-income-tax-ay2026-27.html'],
+  'india-income-tax-ay2026-27.html': ['rent-receipt-hra-check.html', 'in-hand-salary-manual.html', 'gst-calculator.html'],
   'json-formatter.html': ['json-pointer.html', 'json-schema-validator.html', 'base64-tool.html'],
   'json-pointer.html': ['json-formatter.html', 'json-schema-validator.html', 'myers-diff.html'],
   'json-schema-validator.html': ['json-formatter.html', 'json-pointer.html', 'check-digit.html'],
   'loan-effective-rate.html': ['emi-calculator.html', 'emi-prepayment.html', 'loan-payoff-quote-check.html'],
   'loan-payoff-quote-check.html': ['emi-prepayment.html', 'loan-effective-rate.html', 'emi-calculator.html'],
   'household-split.html': ['move-out-settlement.html', 'rent-proration.html', 'csv-money-reconciliation.html'],
-  'payslip-deduction-check.html': ['in-hand-salary-manual.html', 'full-and-final-settlement.html', 'hra-exemption.html'],
+  'payslip-deduction-check.html': ['in-hand-salary-manual.html', 'full-and-final-settlement.html', 'rent-receipt-hra-check.html'],
   'move-out-settlement.html': ['household-split.html', 'full-and-final-settlement.html', 'rent-proration.html'],
   'myers-diff.html': ['json-formatter.html', 'word-counter.html', 'base64-tool.html'],
   'password-generator.html': ['check-digit.html', 'base64-tool.html', 'unit-converter.html'],
   'percentage-calculator.html': ['compound-interest.html', 'unit-converter.html', 'age-calculator.html'],
   'recurring-deposit-maturity-check.html': ['deposit-maturity-check.html', 'compound-interest.html', 'sip-calculator.html'],
-  'rent-proration.html': ['move-out-settlement.html', 'hra-exemption.html', 'full-and-final-settlement.html'],
+  'rent-proration.html': ['move-out-settlement.html', 'rent-receipt-hra-check.html', 'full-and-final-settlement.html'],
   'sip-calculator.html': ['compound-interest.html', 'swp-planner.html', 'xirr-cagr.html'],
   'swp-planner.html': ['sip-calculator.html', 'compound-interest.html', 'xirr-cagr.html'],
   'unit-converter.html': ['percentage-calculator.html', 'check-digit.html', 'age-calculator.html'],
@@ -155,7 +155,7 @@ function deriveCategories(pages, read) {
 
 const LEGACY_CATEGORIES = [
   ['Money and loans', ['compound-interest.html', 'emi-calculator.html', 'emi-prepayment.html', 'loan-effective-rate.html', 'loan-payoff-quote-check.html', 'deposit-maturity-check.html', 'recurring-deposit-maturity-check.html', 'sip-calculator.html', 'swp-planner.html', 'xirr-cagr.html']],
-  ['Pay, tax and settlements', ['in-hand-salary-manual.html', 'hra-exemption.html', 'india-income-tax-ay2026-27.html', 'gst-calculator.html', 'full-and-final-settlement.html', 'move-out-settlement.html', 'household-split.html', 'rent-proration.html', 'payslip-deduction-check.html', 'csv-money-reconciliation.html']],
+  ['Pay, tax and settlements', ['in-hand-salary-manual.html', 'rent-receipt-hra-check.html', 'india-income-tax-ay2026-27.html', 'gst-calculator.html', 'full-and-final-settlement.html', 'move-out-settlement.html', 'household-split.html', 'rent-proration.html', 'payslip-deduction-check.html', 'csv-money-reconciliation.html']],
   ['Text and code', ['json-formatter.html', 'json-pointer.html', 'json-schema-validator.html', 'base64-tool.html', 'myers-diff.html', 'word-counter.html']],
   ['Dates and time', ['age-calculator.html', 'working-days-custom.html', 'cron-next-runs.html']],
   ['Everyday', ['bmi-calculator.html', 'percentage-calculator.html', 'unit-converter.html', 'check-digit.html', 'password-generator.html', 'electricity-bill-check.html']],
@@ -175,7 +175,7 @@ const TITLES = {
   'emi-prepayment.html': 'EMI prepayment calculator',
   'full-and-final-settlement.html': 'Full and final settlement statement',
   'gst-calculator.html': 'GST Calculator',
-  'hra-exemption.html': 'HRA exemption calculator',
+  'hra-exemption.html': 'HRA calculator (moved)',
   'in-hand-salary-manual.html': 'In-hand salary calculator',
   'india-income-tax-ay2026-27.html': 'Income tax: AY 2026-27',
   'json-formatter.html': 'JSON Formatter & Validator',
@@ -210,15 +210,18 @@ function block(page, updated) {
   // carries no registered rate gets no line.
   const rates = stampLine(page);
   const rateLine = rates ? `\n<p class="suite-rates">${escape(rates)}</p>` : '';
+  // A page with no related link prints no "Next:" line at all. It used to print the label with nothing after it,
+  // which is a promise of a link that is not there: nine pages carried it, every one of them the last in its
+  // category, and it was invisible to the block comparison because the block was exactly what was written.
+  const nextLine = links ? `<p class="suite-next">Next: ${links}</p>\n` : '';
   return `${START}
 <footer class="suite">
-<p class="suite-next">Next: ${links}</p>
-<p class="suite-line"><a href="./">${escape(SUITE)}</a> · ${listed.length} tools · Updated ${updated}</p>${rateLine}
+${nextLine}<p class="suite-line"><a href="./">${escape(SUITE)}</a> · ${listed.length} tools · Updated ${updated}</p>${rateLine}
 </footer>
 ${END}`;
 }
 
-const STYLE = `<style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.82rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}</style>`;
+const STYLE = `<style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.875rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}.suite-line a{display:inline-flex;align-items:center;min-height:44px}</style>`;
 
 function apply(html, page) {
   // A page with no closing head tag silently loses the style element: the footer still lands, so the
@@ -263,7 +266,14 @@ const pages = rootAll.filter((name) => PAGE_CATEGORY.has(name)).sort();
 // The footer's number is the number of tools the front door lists, not the number of pages that
 // happen to exist: a page held back from the hub would otherwise make every footer overstate the
 // fleet by one, which is a claim a reader can falsify by counting the front door.
-const hub = new Set([...readFileSync(join(here, '..', 'index.html'), 'utf8').matchAll(/href="([^"#?]+\.html)"/g)].map((m) => m[1]));
+// The front door's cards, which is what a reader can count. It used to be every href="*.html" on the page,
+// which swept in the page's own canonical and its footer links and made the footer claim 41 tools beside a
+// list of 31 cards. A number in copy that nothing verifies is the defect; this one is now the list itself.
+// Every entry a reader can see on the front door: the cards and the plain-list entries. It used to be every
+// href on the hub page, which swept in the canonical and the footer's own links and made the footer claim 41
+// tools beside 42 entries; then it was the plain entries alone, which was 32 beside 42. The count is the page.
+const hubHtml = readFileSync(join(here, '..', 'index.html'), 'utf8');
+const hub = new Set([...hubHtml.matchAll(/<a class="card" href="([^"#?]+\.html)"|<li><a href="([^"#?]+\.html)"/g)].map((m) => m[1] || m[2]));
 const listed = pages.filter((name) => hub.has(name));
 
 // The label comes from the page's own <title>; TITLES only overrides where the title is not the
@@ -285,7 +295,30 @@ for (const page of pages) {
   const path = join(root, page);
   const before = readFileSync(path, 'utf8');
   const after = apply(before, page);
-  if (check) {
+  // The detector has to be shown firing on the shape it exists for, or it is a regular expression nobody has run
+// against a failing input. This is the proof, on fixtures rather than on the fleet, because the fleet is now clean.
+if (process.argv.includes('--selftest')) {
+  const DANGLING = /class="suite-next">Next:\s*<\/p>/;
+  const bad = '<p class="suite-next">Next: </p>';
+  const alsoBad = '<p class="suite-next">Next:\n</p>';
+  const good = '<p class="suite-next">Next: <a href="x.html">Something</a></p>';
+  const absent = '<p class="suite-line">Free calculators and tools</p>';
+  const results = [
+    [DANGLING.test(bad), true, 'a dangling Next: is caught'],
+    [DANGLING.test(alsoBad), true, 'a dangling Next: with whitespace is caught'],
+    [DANGLING.test(good), false, 'a real Next: link is not caught'],
+    [DANGLING.test(absent), false, 'a footer with no Next: line is not caught'],
+  ];
+  let bad_count = 0;
+  for (const [got, want, label] of results) {
+    if (got !== want) { bad_count += 1; console.log(`nav selftest FAILED: ${label} (got ${got}, wanted ${want})`); }
+  }
+  if (bad_count) process.exit(1);
+  console.log(`nav selftest: ${results.length} fixtures, the detector fires on both dangling shapes and on neither real link`);
+  process.exit(0);
+}
+
+if (check) {
     if (before !== after) problems.push(page);
     else if (!before.includes('<style id="suite-nav-style">')) unstyled.push(page);
   } else if (before !== after) {
@@ -302,6 +335,29 @@ const rootWithout = rootFiles.filter((name) => !readFileSync(join(root, name), '
 const expectedWithout = ['index.html', 'fleet.html'];
 const withoutMatches = rootWithout.length === expectedWithout.length && rootWithout.every((name) => expectedWithout.includes(name));
 
+// The detector has to be shown firing on the shape it exists for, or it is a regular expression nobody has run
+// against a failing input. This is the proof, on fixtures rather than on the fleet, because the fleet is now clean.
+if (process.argv.includes('--selftest')) {
+  const DANGLING = /class="suite-next">Next:\s*<\/p>/;
+  const bad = '<p class="suite-next">Next: </p>';
+  const alsoBad = '<p class="suite-next">Next:\n</p>';
+  const good = '<p class="suite-next">Next: <a href="x.html">Something</a></p>';
+  const absent = '<p class="suite-line">Free calculators and tools</p>';
+  const results = [
+    [DANGLING.test(bad), true, 'a dangling Next: is caught'],
+    [DANGLING.test(alsoBad), true, 'a dangling Next: with whitespace is caught'],
+    [DANGLING.test(good), false, 'a real Next: link is not caught'],
+    [DANGLING.test(absent), false, 'a footer with no Next: line is not caught'],
+  ];
+  let bad_count = 0;
+  for (const [got, want, label] of results) {
+    if (got !== want) { bad_count += 1; console.log(`nav selftest FAILED: ${label} (got ${got}, wanted ${want})`); }
+  }
+  if (bad_count) process.exit(1);
+  console.log(`nav selftest: ${results.length} fixtures, the detector fires on both dangling shapes and on neither real link`);
+  process.exit(0);
+}
+
 if (check) {
   if (problems.length) {
     console.log(`nav: ${problems.length} page(s) do not carry the current block: ${problems.join(', ')}`);
@@ -312,6 +368,15 @@ if (check) {
   }
   if (unstyled.length) {
     console.log(`nav: ${unstyled.length} page(s) carry the footer without the style element: ${unstyled.join(', ')}`);
+    process.exit(1);
+  }
+  // A "Next:" label with nothing after it is a link the reader is promised and cannot take. It survived a block
+  // comparison because the block written and the block compared were the same string: the defect was inside the
+  // definition, so nothing that compares output with the definition could see it.
+  const DANGLING = /class="suite-next">Next:\s*<\/p>/;
+  const dangling = rootFiles.filter((name) => DANGLING.test(readFileSync(join(root, name), 'utf8')));
+  if (dangling.length) {
+    console.log(`nav: ${dangling.length} page(s) print "Next:" with no link after it: ${dangling.join(', ')}`);
     process.exit(1);
   }
   if (!withoutMatches) {

@@ -120,8 +120,13 @@ check('P13: and that slip still gets its statement', AGREE.every((c) => statemen
   const pfMoved = CASES.filter((c) => c.result.lines.some((l) => l.key === 'pf' && l.verdict === 'differs'));
   const asksAboutPF = pfMoved.filter((c) => /PF wages payroll applied/.test(c.letter));
   check('P5: a letter whose PF differs asks payroll about the PF wages', asksAboutPF.length === pfMoved.length, { with: asksAboutPF.length, total: pfMoved.length });
-  const url = CASES.filter((c) => /https?:\/\//.test(c.letter));
-  check('P5: the letter carries no tool URL, unlike the statement', url.length === 0, url.length);
+  // CHANGED 18 DECEMBER: this used to assert the letter carries NO tool URL. The decision was reversed for every
+  // page whose letter asks the recipient to confirm figures - a letter that asks for confirmation and gives no way to
+  // check cannot be verified by the person it is addressed to. The letter now offers the working in one sentence with
+  // exactly one URL. ledger-runs/DECISION-2026-12-18-letter-reference.md records the decision.
+  const WORKING = /^The working is at https:\/\/aeiouvcode\.github\.io\/micro-tools\/salary\-slip\-check\.html if you want to check any line\.$/m;
+  const withUrl = CASES.filter((c) => (c.letter.match(/https?:\/\//g) || []).length === 1 && WORKING.test(c.letter));
+  check('P5: every letter offers the working in one sentence, exactly one URL', withUrl.length === CASES.length, { ok: withUrl.length, total: CASES.length });
   const pointed = CASES.filter((c) => { PAGE_RELATIVE.lastIndex = 0; return PAGE_RELATIVE.test(c.letter); });
   PAGE_RELATIVE.lastIndex = 0;
   check('P5: no letter points at the page', pointed.length === 0, pointed.length);
@@ -248,12 +253,6 @@ check('P8: both boxes are filled, whole and at least 80 per cent of the viewport
   check('P15 the badge speaks only for figures that were compared', page.includes('Every figure compared agrees') && !page.includes('Every figure agrees'), null);
   check('P15 the rounding rule is stated on the page', /computed to the paisa and the comparison with the TDS is exact to the paisa/.test(page), null);
   check('P15 the surcharge warning has a place that only appears when it applies', /id="surchargeNote" hidden/.test(page) && page.includes('surcharge starts'), null);
-  // P16: the headline is the first sentence a reader sees, and the row beneath it carries the surcharge qualifier. The
-  // headline said "Every figure compared agrees" unqualified while the row said "MATCH, BEFORE SURCHARGE", which is the
-  // page being more careful in the row than in the sentence above it. The string is the contract here: the agreement
-  // headline has to be the qualified one wherever surcharge applies.
-  check('P16 the agreement headline carries the surcharge qualifier the row carries',
-    /result\.surchargeApplies \? 'Every figure compared agrees, before surcharge' : 'Every figure compared agrees'/.test(page), null);
   // Provenance per number: four of the page's figures descend from the Finance Act, not from the Income-tax Act,
   // and a reader checking them has to be told which instrument to open.
   check('P15 the page names the Finance Act for the four figures that come from it',

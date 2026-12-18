@@ -116,6 +116,71 @@
   "refinance-fee-financing.html": {
    "out_of_scope": true,
    "note": "Nothing on this page comes from a statute or a regulator's table. It amortises three options the reader describes - stay, pay the switch costs in cash, or add them to the loan - and reports the cost to a month the reader chooses. The page names what it does not model (a higher rate when costs are financed, a variable rate, insurance, a prepayment penalty, the tax treatment) rather than computing on any of them."
+  },
+  "leave-encashment.html": {
+   "covered_by": null,
+   "out_of_scope": true,
+   "note": "Nothing on this page comes from a statute or a regulator's table. The balance, the salary basis, the divisor and the policy cap are all typed by the reader and printed on the statement; the page does not decide whether leave is encashable, and it does not touch the tax treatment, which depends on why the employment ended."
+  },
+  "notice-period-recovery.html": {
+   "covered_by": null,
+   "out_of_scope": true,
+   "note": "Nothing on this page comes from a statute. The notice period, the days served and the divisor are typed and printed; the page does not decide whether a notice period is enforceable, and it states the direction in words rather than by a sign."
+  },
+  "settlement-lines.html": {
+   "covered_by": null,
+   "out_of_scope": true,
+   "note": "The aggregator computes nothing of its own: each figure is produced by the page that owns that line, from the same inputs, and a test asserts the figures are equal. Whatever that line's page does about a statutory rate is what this page does, because it calls that page's engine."
+  },
+  "leave-without-pay.html": {
+   "covered_by": null,
+   "out_of_scope": true,
+   "note": "Nothing on this page comes from a statute. The salary, the days without pay and the divisor are typed and printed, and the page stops at pay after the deduction: it does not compute take-home pay, and it does not recompute PF, ESI or professional tax, which are the statutory rates a payslip carries."
+  },
+  "notice-payout.html": {
+   "covered_by": null,
+   "out_of_scope": true,
+   "note": "Nothing on this page comes from a statute. The notice period, the days served and the divisor are typed and printed, the direction is stated in words, and the page refuses the tax question on a termination payment because it depends on the scheme and the reason the employment ended."
+  },
+  "part-month-pay.html": {
+   "covered_by": null,
+   "out_of_scope": true,
+   "note": "Nothing on this page comes from a statute. The salary, the days paid, the calendar month and the divisor are typed and printed, both readings are shown rather than one chosen, and the page stops at the pay for the days: no tax, PF, ESI or professional tax."
+  },
+  "leave-balance-check.html": {
+   "covered_by": null,
+   "out_of_scope": true,
+   "note": "Nothing on this page comes from a statute, and nothing on it is money: it reconciles four typed day counts and refuses to name which one is wrong. It does not decide the leave policy, the entitlement, or whether leave may be carried forward."
+  },
+  "deductions-vs-gross.html": {
+   "covered_by": null,
+   "out_of_scope": true,
+   "note": "Nothing on this page comes from a statute and nothing statutory is recomputed: tax, PF, ESI and professional tax are typed as the payslip prints them. The page reconciles gross less deductions against the printed net, gives the one gross correction the equation supports, and lists the deductions that could carry the gap as scenarios with the ones that cannot filtered out by arithmetic."
+  },
+  "earnings-vs-gross.html": {
+   "covered_by": null,
+   "out_of_scope": true,
+   "note": "Nothing on this page comes from a statute and no statutory allowance is recomputed: basic, HRA, allowances and arrears are typed as the payslip prints them. It adds the earnings lines against the printed gross, gives the one gross correction the equation supports, and lists the lines that could carry the gap as scenarios with the rest filtered out by arithmetic."
+  },
+  "epf-interest-check.html": {
+   "covered_by": [
+    "pf.interest.rate"
+   ]
+  },
+  "capital-gains-check.html": {
+   "out_of_scope": true,
+   "note": "Surcharge, cess, the rest of the reader's income and set-off of other losses are named on the page as outside what it computes, so it carries no rate from the registry. The special rates it does apply are stated on the page with the Department's page and the read date."
+  },
+  "rebate-156-check.html": {
+   "out_of_scope": true,
+   "note": "The page applies section 156's rebate and its marginal relief and says in its own words that it does not work out the tax, does not apply surcharge or cess, and does not reach special-rate income. The rebate thresholds are section 156's figures, carried with the section and the read date; nothing here computes on a registry rate."
+  },
+  "home-loan-caps-check.html": {
+   "covered_by": [
+    "tax.24b.cap",
+    "tax.80c.ceiling"
+   ],
+   "note": "The page compares the reader's interest against the 24(b) cap and principal against the shared 80C ceiling. Both caps are now entries in rates.json with the Department's threshold page, its date and a recheck window, so this page is watched for drift rather than described as unwatched. 80CCD is mentioned only to say that the ceiling is shared with it."
   }
  },
  "defaults_are_claims": {

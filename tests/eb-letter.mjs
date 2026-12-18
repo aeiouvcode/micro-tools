@@ -56,19 +56,23 @@ const CASES = [];
       others: '',
     };
     const probe = checkBill(input);
-    if (probe.errors && probe.errors.length) continue;
+    // THIS SKIP IS A GENERATOR FILTER, NOT A CHECK SKIPPING A RESULT, and the difference is the whole point of the
+    // sweep: the draws are random, so some are invalid by construction. They are counted and printed rather than
+    // silently dropped, so a reader can see how much of the population was discarded and whether it is growing.
+    if (probe.errors && probe.errors.length) { discardedDraws += 1; continue; }
     // Three classes: the printed total is the arithmetic (match), the arithmetic rounded (rounding), and a
     // printed figure that follows a convention the page cannot see (differs).
     const off = [0n, 40n, 5000n, -5000n, 15000n][Math.floor(next() * 5)];
     input.printed = String(Number(formatMoney(probe.total + off, '₹').replace(/[₹,]/g, '')));
     const result = checkBill(input);
-    if (result.errors && result.errors.length) continue;
+    if (result.errors && result.errors.length) { discardedDraws += 1; continue; }
     if (result.total == null) continue;
     CASES.push({ input, result, letter: ebillMessage(result), statement: statementText(result, { date: '2026-12-12', url: 'https://aeiouvcode.github.io/micro-tools/electricity-bill-check.html' }) });
   }
 }
+let discardedDraws = 0;
 const byVerdict = CASES.reduce((acc, c) => { acc[c.result.verdict] = (acc[c.result.verdict] || 0) + 1; return acc; }, {});
-console.log(`     ${CASES.length} bills produced a letter: ${JSON.stringify(byVerdict)}`);
+console.log(`     ${CASES.length} bills produced a letter: ${JSON.stringify(byVerdict)}; ${discardedDraws} random draw(s) discarded as invalid before a letter existed`);
 check('the generator reached every verdict class the letter has a sentence for', byVerdict[VERDICTS.match] > 0 && byVerdict[VERDICTS.differs] > 0, byVerdict);
 
 // ---- P1: the letter's two figures are the statement's own strings ----
@@ -123,8 +127,13 @@ check('the generator reached every verdict class the letter has a sentence for',
   check('P4: no letter states a right, a law, or accuses the board', accused.length === 0, accused.slice(0, 2).map((c) => (c.letter.match(LAW_ACCUSE) || [])[0]));
   const oneQuestion = CASES.filter((c) => (c.letter.match(/\?/g) || []).length === 1);
   check('P5: every letter carries exactly one question', oneQuestion.length === CASES.length, { withOne: oneQuestion.length, total: CASES.length });
-  const withUrl = CASES.filter((c) => /https?:\/\//.test(c.letter));
-  check('P5: the letter carries no tool URL, unlike the statement', withUrl.length === 0, withUrl.slice(0, 1).map((c) => c.letter.slice(0, 120)));
+  // CHANGED 18 DECEMBER: this used to assert the letter carries NO tool URL. The decision was reversed for every
+  // page whose letter asks the recipient to confirm figures - a letter that asks for confirmation and gives no way to
+  // check cannot be verified by the person it is addressed to. The letter now offers the working in one sentence with
+  // exactly one URL. ledger-runs/DECISION-2026-12-18-letter-reference.md records the decision.
+  const WORKING = /^The working is at https:\/\/aeiouvcode\.github\.io\/micro-tools\/electricity\-bill\-check\.html if you want to check any line\.$/m;
+  const withUrl = CASES.filter((c) => (c.letter.match(/https?:\/\//g) || []).length === 1 && WORKING.test(c.letter));
+  check('P5: every letter offers the working in one sentence, exactly one URL', withUrl.length === CASES.length, { ok: withUrl.length, total: CASES.length });
 }
 
 // ---- P9: determinism ----

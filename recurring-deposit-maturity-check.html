@@ -47,7 +47,7 @@ ul.lines li .what{flex:1 1 auto;min-width:0}
 ul.lines li .what b{display:block;font-weight:600;overflow-wrap:anywhere}
 ul.lines li .what small{display:block;color:var(--muted);font-size:.85rem;overflow-wrap:anywhere}
 ul.lines li .amt{flex:0 0 auto;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600;text-align:right;max-width:52%}
-ul.lines li .amt em{display:block;font-style:normal;font-size:.8125rem;font-weight:700;letter-spacing:.02em}
+ul.lines li .amt em{display:block;white-space:normal;overflow-wrap:anywhere;font-style:normal;font-size:.78rem;font-weight:700;letter-spacing:.02em}
 ul.lines li .amt em.match{color:var(--ok)}
 ul.lines li .amt em.differs{color:var(--warn)}
 ul.lines li .amt em.cannot-check{color:var(--muted)}
@@ -63,7 +63,7 @@ ul.lines li.total{border-top:2px solid var(--ink);margin-top:4px;padding-top:12p
 button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:9px;padding:14px 18px;min-height:48px;cursor:pointer;width:100%}
 button.secondary{background:#fff;color:var(--accent);border:1px solid var(--accent)}
 button[disabled]{opacity:.55;cursor:default}
-.said{color:var(--muted);font-size:.9rem;margin:10px 0 0}
+.said{color:var(--muted);font-size:16px;margin:10px 0 0}
 details{border-top:1px solid var(--line);padding:12px 0 0;margin:0 0 12px}
 summary{font-weight:600;cursor:pointer;min-height:32px}
 details p,details li{color:var(--ink);font-size:.95rem}
@@ -88,13 +88,12 @@ table.sched th:nth-child(1),table.sched td:nth-child(1){width:10%}
 table.sched th:nth-child(2),table.sched td:nth-child(2){width:36%}
 table.sched th:nth-child(3),table.sched td:nth-child(3){width:54%;white-space:nowrap;overflow-wrap:normal}
 table.sched th:first-child,table.sched td:first-child{text-align:left}
-table.sched th{font-size:.8125rem;color:var(--muted);font-weight:600}
+table.sched th{font-size:.8rem;color:var(--muted);font-weight:600}
 .schedbox{max-height:280px;overflow-y:auto;overflow-x:hidden;border:1px solid var(--line);border-radius:10px;padding:0 10px;margin:14px 0 0;background:var(--card)}
 .convention{color:var(--ink);font-size:.93rem;margin:14px 0 0;padding:12px 14px;background:var(--soft);border:1px solid var(--line);border-radius:10px}
 .convention:empty{display:none}
 </style>
-<style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.82rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}footer { text-wrap: balance; }
-</style>
+<style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.875rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}.suite-line a{display:inline-flex;align-items:center;min-height:44px}</style>
 </head>
 <body>
 <main>
@@ -144,7 +143,7 @@ table.sched th{font-size:.8125rem;color:var(--muted);font-weight:600}
           <option value="10">10%</option>
           <option value="20">20%</option>
           <option value="custom">Another whole rate I type</option>
-          <option value="amount">The amount on my Form 26AS</option>
+          <option value="amount">Amount on my Form 26AS</option>
         </select>
         <p class="err" id="err-tdsMode"></p>
         <p class="hint">The page does not assume a rate and does not work out your tax position. It uses the figure you give.</p>
@@ -233,7 +232,7 @@ table.sched th{font-size:.8125rem;color:var(--muted);font-weight:600}
 <!-- suite-nav -->
 <footer class="suite">
 <p class="suite-next">Next: <a href="deposit-maturity-check.html">Deposit maturity check</a> · <a href="compound-interest.html">Compound Interest Calculator</a> · <a href="sip-calculator.html">SIP Calculator</a></p>
-<p class="suite-line"><a href="./">Free calculators and tools</a> · 42 tools · Updated 12 December 2026</p>
+<p class="suite-line"><a href="./">Free calculators and tools</a> · 50 tools · Updated 18 December 2026</p>
 <p class="suite-rates">Rates checked 12 December 2026: TDS on deposit interest 10% where PAN is given and 20% where no valid PAN.</p>
 </footer>
 <!-- /suite-nav -->
@@ -435,6 +434,8 @@ function rdMessage(result, meta = {}) {
     out.push('Could you confirm which convention and which day count produced the credited figure, so I can check it against them?');
   }
   out.push('');
+  out.push('');
+  out.push(`The working is at https://aeiouvcode.github.io/micro-tools/recurring-deposit-maturity-check.html if you want to check any line.`);
   out.push('Thank you,');
   return out.join('\n');
 }

@@ -48,13 +48,55 @@ for (const row of oracle) {
 }
 check('P1 every line equals the Fraction oracle over 5,000 bills', p1 === 0, `${p1} mismatches over ${p1Compared} slab-line comparisons`);
 
+// ---------------------------------------------------------------- P16, the error mode
+// This file skipped every error result at five sites - `if (got.errors.length) continue` - so the engine's
+// error paths were filtered out of every comparison and NO refusal had ever been compared by the suite that
+// exists to compare them. This mode compares them: same input, the contract's own expected set, exact set
+// equality in both directions, no duplicate message, and no figures in an answer that refused.
+const codeOf = new Map(Object.entries(ERRORS).map(([k, v]) => [v, k]));
+const errorCases = JSON.parse(execFileSync('python3', [oraclePath('eb-oracle.py'), '--errors'], { maxBuffer: 1 << 28 }).toString());
+let p16 = 0, p16Ran = 0;
+const p16Seen = new Set();
+for (const c of errorCases) {
+    p16Ran += 1;
+    const got = checkBill(c.input);
+    const known = got.errors.map((m) => codeOf.get(m));
+    const codes = known.map((code, i) => code || `UNKNOWN:${got.errors[i]}`);
+    for (const code of known) if (code) p16Seen.add(code);
+    const want = [...c.expect].sort().join(',');
+    const have = [...new Set(codes)].sort().join(',');
+    if (have !== want) { p16 += 1; console.log(`FAIL P16 ${c.name}: expected [${want}], got [${have}]`); }
+    if (new Set(got.errors).size !== got.errors.length) { p16 += 1; console.log(`FAIL P16 ${c.name}: the same message twice in one answer`); }
+    const figures = ['total', 'printed', 'energy', 'duty', 'slabLines', 'verdict'].filter((k) => got[k] !== undefined);
+    if (figures.length) { p16 += 1; console.log(`FAIL P16 ${c.name}: an answer that refused carried figures: ${figures.join(',')}`); }
+}
+check(`P16 ${errorCases.length} error cases produce exactly the contract's set, and no figures`,
+    p16 === 0, `${p16} disagreement(s) over ${p16Ran} cases`);
+// A message no case can produce is a message a reader can never see. A message whose branch is a guard is
+// declared here WITH its reason, and the unreachable set must be EXACTLY this list in both directions.
+const GUARDS = {};
+const unreachable = Object.keys(ERRORS).filter((k) => !p16Seen.has(k));
+const declared = Object.keys(GUARDS);
+const undeclared = unreachable.filter((k) => !declared.includes(k));
+const stale = declared.filter((k) => !unreachable.includes(k));
+check('P16 every error message is either reached by a case or declared as an unreachable guard with its reason',
+    undeclared.length === 0 && stale.length === 0,
+    undeclared.length ? `unreachable and undeclared: ${undeclared.join(',')}`
+        : stale.length ? `declared unreachable but a case now produces it: ${stale.join(',')}`
+            : `${p16Seen.size} of ${Object.keys(ERRORS).length} reachable, ${declared.length} declared guard`);
+
+// A refusal inside the oracle's own corpus is a disagreement about validity, not something to step over: the
+// oracle built this input as a valid bill and the engine refused it. Every site that used to skip those now
+// counts them, so the corpus cannot quietly lose its refused rows.
+let refused = 0;
+
 // ---------------------------------------------------------------- P2, the lines add to the total
 // The sum is taken over the printed lines and compared with the printed total read from the input,
 // never against the engine's own total figure.
 let p2 = 0, p2Checked = 0;
 for (const row of oracle) {
     const got = checkBill(row.input);
-    if (got.errors.length) continue;
+    if (got.errors.length) { refused += 1; continue; }
     p2Checked += 1;
     const linesSum = got.slabLines.reduce((s, l) => s + l.amount, 0n) + got.fixedCharged + got.othersSum + got.duty;
     if (linesSum !== got.total) p2 += 1;
@@ -124,7 +166,7 @@ check('pro-rated fixed charges use the days the reader typed', pro.fixedCharged 
 const texts = [];
 for (const row of oracle.slice(0, 200)) {
     const got = checkBill(row.input);
-    if (got.errors.length) continue;
+    if (got.errors.length) { refused += 1; continue; }
     texts.push(statementText(got, { provider: 'State board', date: '10 Dec 2026', url: 'https://example.invalid/tool' }));
 }
 const hits = texts.flatMap((t) => termsIn(t));
@@ -137,7 +179,7 @@ check('P4 control: the scan flags an accusing sentence',
 let p5 = 0, p5Checked = 0;
 for (const row of oracle.slice(0, 200)) {
     const got = checkBill(row.input);
-    if (got.errors.length) continue;
+    if (got.errors.length) { refused += 1; continue; }
     const text = statementText(got, { provider: 'State board', date: '10 Dec 2026', url: 'https://example.invalid/tool' });
     p5Checked += 1;
     const need = [got.info.label, formatUnits(got.units), formatMoney(got.total, got.currency),
@@ -151,7 +193,7 @@ check('P5 every sampled statement carries the month, units, totals, verdict, dat
 const cells = [];
 for (const row of oracle.slice(0, 200)) {
     const got = checkBill(row.input);
-    if (got.errors.length) continue;
+    if (got.errors.length) { refused += 1; continue; }
     cells.push(formatMoney(got.total), formatMoney(got.printed), formatMoney(got.energy), formatMoney(got.duty));
     for (const l of got.slabLines) cells.push(formatMoney(l.amount), formatMoney(l.rate));
 }
@@ -163,7 +205,7 @@ const hashOf = () => {
     const h = createHash('sha256');
     for (const row of oracle.slice(0, 200)) {
         const got = checkBill(row.input);
-        if (got.errors.length) continue;
+        if (got.errors.length) { refused += 1; continue; }
         h.update(statementText(got, { provider: 'State board', date: '10 Dec 2026', url: 'https://example.invalid/tool' }));
     }
     return h.digest('hex');
@@ -171,6 +213,9 @@ const hashOf = () => {
 const runTz = (tz) => execFileSync('node', [new URL('eb-hash.mjs', import.meta.url).pathname], { env: { ...process.env, TZ: tz } }).toString();
 const hashes = ['UTC', 'Asia/Calcutta', 'America/Los_Angeles'].map(runTz);
 check('P8 the statement hash is identical under three timezones', new Set(hashes).size === 1 && hashes[0] === hashOf(), hashes.join(' '));
+
+check('P16b the oracle corpus never contains a bill this engine refuses', refused === 0,
+    `${refused} refused input(s) skipped out of the oracle's 5,000`);
 
 console.log(failures === 0 ? '\nall checks passed' : `\n${failures} check(s) failed`);
 process.exit(failures === 0 ? 0 : 1);

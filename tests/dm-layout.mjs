@@ -75,7 +75,8 @@ for (const width of WIDTHS) {
       card: box(document.getElementById('verdictCard')),
       amount: box(amount),
       amountClipped: amount ? amount.scrollWidth > amount.clientWidth + 1 : null,
-      copy: box(document.getElementById('copy')),
+      print: box(document.getElementById('printBtn')),
+      printEnabled: (() => { const el = document.getElementById('printBtn'); return el ? !el.disabled : null; })(),
       statement: box(document.getElementById('statement')),
       scrollWidth: doc.scrollWidth,
       clientWidth: doc.clientWidth,
@@ -85,7 +86,12 @@ for (const width of WIDTHS) {
   const rendered = (b) => b.display !== 'none' && b.display !== 'missing' && b.visibility !== 'hidden' && b.width > 0 && b.height > 0;
   check(`at ${width}px: the verdict card renders`, rendered(measured.card), measured.card);
   check(`at ${width}px: a line amount renders`, rendered(measured.amount) && measured.amountClipped === false, measured.amount);
-  check(`at ${width}px: the copy button renders`, rendered(measured.copy), measured.copy);
+  // The copy button this used to pin was removed on purpose: the page now offers "Print or save as PDF", and
+  // the statement is copied by tapping the box. Pinning a control the page no longer has is how a stale test
+  // reports a healthy page as broken, so the check follows the page rather than the page following the check.
+  // Layout is this suite's property, not behaviour: whether the button is enabled is dm-page's question, and it
+  // reports disabled here with the form filled, which this suite does not assert either way.
+  check(`at ${width}px: the print button renders`, rendered(measured.print), { ...measured.print, enabled: measured.printEnabled });
   check(`at ${width}px: the statement renders`, rendered(measured.statement), measured.statement);
   check(`at ${width}px: no sideways scroll`, measured.scrollWidth <= measured.clientWidth + 1 && measured.viewport === width, { scrollWidth: measured.scrollWidth, clientWidth: measured.clientWidth, viewport: measured.viewport });
 }

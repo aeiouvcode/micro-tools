@@ -196,23 +196,10 @@ const CASES = [
       return null;
     },
   },
-  {
-    id: 'hra-exemption',
-    tool: 'hra-exemption.html',
-    set: { basic: '600000', da: '0', commission: '0', hra: '300000', rent: '350000', city: 'metro' },
-    read: { a: 'a', b: 'b', c: 'c', exempt: 'exempt', taxable: 'taxable' },
-    // Salary 6,00,000; the three tests are HRA received 3,00,000, 50% of salary 3,00,000, and rent
-    // less 10% of salary 3,50,000 - 60,000 = 2,90,000. The exemption is the smallest, 2,90,000, and
-    // the taxable part is the HRA less that.
-    expect: { a: 300000, b: 300000, c: 290000, exempt: 290000, taxable: 10000 },
-    self: (n) => {
-      const tolerance = 0.015;
-      const smallest = Math.min(n.a, n.b, n.c);
-      if (Math.abs(smallest - n.exempt) > tolerance) return `the three tests are ${n.a}, ${n.b} and ${n.c}, whose smallest is ${smallest}, not the ${n.exempt} exemption displayed (tolerance ${tolerance})`;
-      if (Math.abs(n.exempt + n.taxable - 300000) > tolerance) return `exempt ${n.exempt} + taxable ${n.taxable} is not the 300000 of HRA typed (tolerance ${tolerance})`;
-      return null;
-    },
-  },
+  // hra-exemption was retired on 16 December 2026: it was a second HRA engine stating the four-metro
+  // rule that rule 279 replaced with eight cities, and rent-receipt-hra-check is the working page. The URL
+  // stays alive as a pointer, so there is no engine left on it to probe. rh-page and rh-crosscheck cover
+  // the working page.
   {
     id: 'percentage-calculator',
     tool: 'percentage-calculator.html',

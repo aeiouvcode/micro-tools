@@ -101,7 +101,12 @@ if (existsSync(fontPath)) {
   font = match[1];
 }
 
-const engine = readFileSync(enginePath, 'utf8')
+// The engine imports the one money formatter, so the page carries that module too: inlined ahead of the engine and
+// stripped the same way, and its import line removed so the page stays a classic script with no module syntax.
+// The parentheses matter: without them the chain binds to the second operand only and the engine's own export
+// lines survive, which is how this patch first failed.
+const engine = (readFileSync(enginePath, 'utf8') + '\n' + readFileSync(join(root, 'money.mjs'), 'utf8'))
+  .replace(/^import .*$/gm, '')
   .replace(/^export /gm, '')
   .replace(/\/\*\*[\s\S]*?\*\//g, '')
   .replace(/^[ \t]*\/\/.*\n/gm, '')

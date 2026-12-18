@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The rebate on tax: section 156 limits, and the relief just above them</title>
+<meta name="description" content="Work out the rebate under section 156 of the Income-tax Act, 2025 - Rs 5,00,000 and Rs 12,500, or Rs 12,00,000 and Rs 60,000 under the section 202(1) rates - including the relief that applies just above the limit. Nothing is uploaded.">
+<meta name="nav" content="Pay, tax and settlements">
+<link rel="canonical" href="https://aeiouvcode.github.io/micro-tools/rebate-156-check.html"><link rel="icon" href="favicon.ico">
+<style>
+  :root{--paper:#faf7f2;--ink:#22201d;--muted:#6b6459;--line:#ded6c9;--card:#fffdf9;--bad:#8d2b2b;--ok:#1f5a33}
+  *{box-sizing:border-box}
+  /* The base size, declared rather than left to the browser default: an element that reaches 16px only because
+     nothing set its size measures as clean while the rule that should have set it is missing. */
+  body{font-size:16px}
+  body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 ui-serif,Georgia,"Times New Roman",serif}
+  .wrap{max-width:680px;margin:0 auto;padding:26px 18px 48px}
+  h1{font-size:clamp(1.45rem,5vw,2rem);line-height:1.15;margin:0 0 6px}
+  h2{font-size:1.05rem;margin:0 0 6px;line-height:1.25}
+  .sub{color:var(--muted);margin:0 0 18px;font-size:16px}
+  .framing{color:var(--muted);margin:0 0 8px;max-width:62ch;font-size:16px}
+  label{display:block;font-size:16px;font-weight:600;margin:14px 0 5px}
+  input{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+  /* A select is not styled by the input rule, and the browser's own 13.3px text with its short box is a control
+     a reader has to squint at and hit: same size and same target as every other control. */
+  select{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:16px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:400px){.row{grid-template-columns:1fr}}
+  .card{margin:20px 0 0;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+  /* The verdict figure can be fifteen digits with a large income typed in; it breaks inside its own box rather
+     than widening the page at 320. */
+  .figure{font-size:1.9rem;font-variant-numeric:tabular-nums;margin:10px 0 2px;line-height:1.1;overflow-wrap:anywhere}
+  .card p{margin:8px 0 0;font-size:16px}
+  table.lines{width:100%;border-collapse:collapse;margin:18px 0 0;font-variant-numeric:tabular-nums;font-size:16px}
+  table.lines th,table.lines td{text-align:left;padding:8px 0;border-bottom:1px solid var(--line);font-size:16px;vertical-align:top}
+  table.lines td.amt{text-align:right;white-space:nowrap}
+  table.lines tr.total th,table.lines tr.total td{border-bottom:0;font-weight:700}
+  .pc{font-weight:400;color:var(--muted)}
+  /* Four instalments as lines rather than a table: at 320 a three-column table of money strings forces the page
+     wider than the screen, and a table that scrolls sideways on a phone is a table the reader cannot read. */
+  .lines{margin:18px 0 0}
+  .line{display:grid;grid-template-columns:minmax(96px,auto) 1fr;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .line .when{font-weight:600}
+  .line .what{font-variant-numeric:tabular-nums}
+  .line .short{grid-column:2;font-variant-numeric:tabular-nums;color:var(--muted)}
+  .err{color:var(--bad);margin:10px 0 0;font-size:16px;min-height:1.6em}
+  /* A provenance line carries a URL, and a URL is one unbreakable token: on a 320px screen it pushed the whole
+     page 100px wider than the viewport while every element's own box stayed inside it. Wrap anywhere, in the line
+     whose job is to be copied and checked rather than read for rhythm. */
+  .provenance{color:var(--muted);margin:26px 0 0;font-size:16px;overflow-wrap:anywhere}
+  footer{margin-top:28px;color:var(--muted);font-size:16px}
+  a{color:inherit}
+</style>
+<style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.875rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}.suite-line a{display:inline-flex;align-items:center;min-height:44px}</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>The rebate on tax, and the limit just above it</h1>
+  <p class="sub">Section 156 of the Income-tax Act, 2025 - the section that section 87A of the 1961 Act became.</p>
+  <p class="framing" id="framing">This is the check on the figures in the form below. Those figures are this page's worked example, not your return.</p>
+
+  <form id="f" novalidate>
+    <label for="regime">Which rates was the tax worked out under?</label>
+    <select id="regime">
+      <option value="new">New regime, section 202(1)</option>
+      <option value="old">Old regime, lower rebate limit</option>
+    </select>
+    <div class="row">
+      <div><label for="income">Total income (₹)</label><input id="income" inputmode="decimal" value="1205000"></div>
+      <div><label for="taxPayable">Tax payable before the rebate (₹)</label><input id="taxPayable" inputmode="decimal" value="61500"></div>
+    </div>
+    <p class="framing">The tax payable is an input because the rebate is worked out from it. Take it from your own computation or from the Department's calculator; this page carries no slab table, because a slab table is a second set of figures needing its own source and its own date.</p>
+    <p class="err" id="err" role="status"></p>
+  </form>
+
+  <div class="card" id="verdictCard">
+    <h2 id="verdictHead">Type the income and the tax</h2>
+    <div class="figure" id="verdictFigure" aria-live="polite">—</div>
+    <p id="verdictWhy">Nothing has been worked out yet.</p>
+  </div>
+
+  <div class="lines" id="lines">
+    <div class="line"><span class="when">Income</span><span class="what" id="lIncome">—</span></div>
+    <div class="line"><span class="when">Limit</span><span class="what" id="lLimit">—</span></div>
+    <div class="line"><span class="when">Tax before</span><span class="what" id="lTax">—</span></div>
+    <div class="line"><span class="when">Rebate</span><span class="what" id="lRebate">—</span></div>
+    <div class="line"><span class="when">Tax after</span><span class="what" id="lAfter">—</span></div>
+  </div>
+
+  <p class="provenance" id="provenance">Where the figures and the rules come from: Income-tax Act, 2025, section 156 (incometaxindia.gov.in, the section text as published by the Income Tax Department), carrying section 156 of the 2025 Act as it stands for the current year, read on 17 December 2026. Checked against an independent rebate calculation in tests/rb-page.mjs, written from the section text rather than from this engine, over the cases in tests/rb-page.mjs, including the limit exactly, a rupee above it, the marginal-relief band and a year with no rebate.</p>
+  <p class="provenance" id="asOf">Applies to a resident individual, for the year whose rates the reader selects. Figures from the Income-tax Act, 2025 as published by the Income Tax Department. Built on 17 December 2026. If you are reading this after that date, check the figures against the source above before relying on them.</p>
+  <footer>
+    <p>This page is for a resident individual, which is who section 156 applies to. It does not work out the tax itself, does not apply surcharge or cess, and does not reach special-rate income such as long-term gains under section 112A.</p>
+  </footer>
+</div>
+<script>// The one money formatter. Indian grouping is the last three digits, then pairs to the left of them; western
+// grouping is threes the whole way. Fourteen pages printed money through a copy of this rule and one copy had lost
+// the last-three step, so 100 printed as 1,00 on a live page. This file is where the rule lives; each builder inlines
+// it into the page it writes, so a page still ships one copy of one function without a second request.
+// tests/money-format.mjs asserts the rendered string at every boundary from 99 upward.
+
+/** Format integer paise as money, grouping rupees the Indian way unless the currency says otherwise. */
+function formatMoney(paise, currency = '₹') {
+  const negative = paise < 0n;
+  const magnitude = negative ? -paise : paise;
+  const whole = (magnitude / 100n).toString();
+  const fraction = (magnitude % 100n).toString().padStart(2, '0');
+  const grouped = currency === '₹'
+    ? (whole.length > 3 ? whole.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + whole.slice(-3) : whole)
+    : whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return `${negative ? '−' : ''}${currency}${grouped}.${fraction}`;
+}
+
+/** The same figure without its sign, for a difference that is stated in words as above or below. */
+var amount = (paise, currency = '₹') => formatMoney(paise < 0n ? -paise : paise, currency);
+
+/**
+ * The unit is in the name, deliberately. A consolidation that hands a figure to a formatter has one way to be wrong
+ * that no arithmetic check catches: passing rupees where paise were expected, or the reverse, which renders a figure a
+ * hundred times out with no error anywhere. So there is no bare entry: a caller picks the one that names the unit it
+ * holds, and a reader of the call site can see which. This takes rupees as a number or a string, rounds half away from
+ * zero to the paisa, and hands paise to the one formatter.
+ */
+function formatRupees(rupees, currency = '₹') {
+  const value = typeof rupees === 'string' ? Number(rupees.replace(/[\s,]/g, '')) : Number(rupees);
+  if (!Number.isFinite(value)) throw new Error('formatRupees: a rupee figure must be a finite number');
+  const paise = BigInt(Math.round(Math.abs(value) * 100)) * (value < 0 ? -1n : 1n);
+  return formatMoney(paise, currency);
+}
+
+// The check-page shell: the apparatus every check page carries, written once instead of rebuilt per page.
+//
+// Measured on 17 December 2026: 22 pages carried a verdict block, 30 a live region, 34 a letter box, 27 a copy
+// control and 21 a privacy line, and no two counts agreed. The apparatus was being re-implemented page by page, and
+// arriving at it after the fact was about three quarters of a page's cost. This file is where the parts that can be
+// written once live. It does not own art direction: every page keeps its own look.
+//
+//   - the letter block's state machine, so "there is nothing to send" and "nothing to copy yet" are decided once;
+//   - the provenance record, which a builder must supply or the page does not build.
+// The money formatter already lives in money.mjs and is inlined by the builders; there is one of it.
+
+var SHELL_VERSION = '2026-12-17.1';
+
+/**
+ * The letter block's three states. The heading for the no-letter state is fixed and the function never accepts the
+ * verdict sentence, which is the structural form of the rule the passbook page learned over three commits: where a
+ * verdict region already states the verdict, the block states the consequence and cannot restate the verdict because
+ * it is never given it.
+ *
+ *   'letter'       - there is something to send: the box, the copy control, the reader's own label.
+ *   'none-to-send' - the check ran and the answer is that nothing needs querying: heading only.
+ *   'empty'        - the check has not run: one line saying so, and copy disabled.
+ */
+function letterBlock(state, opts) {
+  const voice = (opts && opts.voice) || 'example';
+  if (state === 'letter') {
+    return {
+      heading: 'The statement to send', note: '', noteHidden: true, blockHidden: false,
+      copyDisabled: false, copyLabel: voice === 'reader' ? 'Copy it for me' : 'Copy the example',
+    };
+  }
+  if (state === 'none-to-send') {
+    return {
+      heading: 'There is nothing to send', note: '', noteHidden: true, blockHidden: true,
+      copyDisabled: true, copyLabel: 'Nothing to copy yet',
+    };
+  }
+  if (state === 'empty') {
+    const note = opts && opts.emptyNote;
+    if (!note) throw new Error('letterBlock: the empty state needs emptyNote, because it is the only state that explains itself');
+    return {
+      heading: 'The statement to send', note, noteHidden: false, blockHidden: true,
+      copyDisabled: true, copyLabel: 'Nothing to copy yet',
+    };
+  }
+  throw new Error('letterBlock: unknown state ' + state);
+}
+
+/**
+ * The provenance record every check page must carry, as fields rather than as a paragraph someone remembers to
+ * write. A builder calls this with what it has; a missing field throws and the page does not build, which is what
+ * turns "five of fifty-eight pages say how they were checked" into the default.
+ */
+function provenance(record) {
+  const required = [
+    ['source', 'the source the figures or the rule come from'],
+    ['sourceDate', 'the date that source carries'],
+    ['checkedOn', 'the date it was read'],
+    ['secondImplementation', 'the independent implementation it was checked against'],
+    ['corpus', 'the corpus that check ran over'],
+  ];
+  const missing = required.filter(([key]) => !record || !String(record[key] || '').trim()).map(([key, what]) => key + ' (' + what + ')');
+  if (missing.length) throw new Error('provenance: a check page cannot ship without ' + missing.join(', '));
+  return {
+    source: String(record.source).trim(),
+    sourceDate: String(record.sourceDate).trim(),
+    checkedOn: String(record.checkedOn).trim(),
+    secondImplementation: String(record.secondImplementation).trim(),
+    corpus: String(record.corpus).trim(),
+  };
+}
+
+// The rebate on tax for a resident individual, section 156 of the Income-tax Act, 2025 - which is what section 87A
+// of the 1961 Act became. The page is written against the section text, not against a remembered summary of it.
+//
+// The tax itself is an input, not something this engine derives: the rebate is computed from the tax payable, and a
+// page that also carried a slab table would be carrying figures this lane has not read for the year it names. So the
+// reader brings the tax payable - from their own computation or the Department's calculator - and this page answers
+// the rebate question, including the marginal relief, which is the part people get wrong.
+
+
+var RULES = {
+  plainLimitPaise: 50000000n,          // 156(1): Rs 5,00,000 for any resident individual
+  plainCapPaise: 1250000n,             // Rs 12,500
+  newLimitPaise: 120000000n,           // 156(2)(a): Rs 12,00,000 under the section 202(1) rates
+  newCapPaise: 6000000n,               // Rs 60,000
+  act: 'Income-tax Act, 2025',
+  section: '156',
+};
+
+const toPaise = (rupees) => {
+  const s = String(rupees).trim().replace(/[,₹\s]/g, '');
+  if (!/^\d+(\.\d{0,2})?$/.test(s)) return null;
+  const [whole, frac = ''] = s.split('.');
+  return BigInt(whole) * 100n + BigInt((frac + '00').slice(0, 2));
+};
+
+function compute(input) {
+  const income = toPaise(input.income);
+  if (income === null) return { fault: 'Give the total income as an amount, with up to two decimal places.' };
+  if (income <= 0n) return { fault: 'A total income of zero has no tax to rebate.' };
+  const tax = toPaise(input.taxPayable);
+  if (tax === null) return { fault: 'Give the tax payable before the rebate as an amount, with up to two decimal places.' };
+  const regime = String(input.regime || '').trim();
+  if (regime !== 'new' && regime !== 'old') return { fault: 'Say which rates the tax was worked out under: the section 202(1) rates, or the rates that carry the lower rebate limit.' };
+
+  const underNew = regime === 'new';
+  const limit = underNew ? RULES.newLimitPaise : RULES.plainLimitPaise;
+  const cap = underNew ? RULES.newCapPaise : RULES.plainCapPaise;
+
+  let rebate = 0n;
+  let reason;
+  if (income <= limit) {
+    rebate = tax < cap ? tax : cap;
+    reason = income === limit ? 'at-the-limit' : 'under-the-limit';
+  } else if (underNew) {
+    // 156(2)(b): where the tax payable exceeds the amount by which the income goes over Rs 12,00,000, the rebate is
+    // that excess. So crossing the limit costs at most the crossing.
+    const excess = income - limit;
+    rebate = tax > excess ? tax - excess : 0n;
+    reason = rebate > 0n ? 'marginal-relief' : 'over-the-limit';
+  } else {
+    rebate = 0n;
+    reason = 'over-the-limit';
+  }
+  if (rebate > tax) rebate = tax;   // 156(3)
+
+  return { fault: null, income, tax, regime, limit, cap, rebate, taxAfter: tax - rebate, reason, excess: income > limit ? income - limit : 0n };
+}</script>
+<script>
+(function () {
+  var ids = ['regime', 'income', 'taxPayable'];
+  var el = {};
+  ids.forEach(function (id) { el[id] = document.getElementById(id); });
+  var out = { head: document.getElementById('verdictHead'), figure: document.getElementById('verdictFigure'),
+    why: document.getElementById('verdictWhy'), err: document.getElementById('err') };
+  function money(paise) { return formatMoney(paise < 0n ? -paise : paise); }
+  function render() {
+    var r = compute({ regime: el.regime.value, income: el.income.value, taxPayable: el.taxPayable.value });
+    if (r.fault) {
+      out.err.textContent = r.fault;
+      out.head.textContent = 'The rebate cannot be worked out yet';
+      out.figure.textContent = '—';
+      out.why.textContent = r.fault;
+      ['lIncome', 'lLimit', 'lTax', 'lRebate', 'lAfter'].forEach(function (id) { document.getElementById(id).textContent = '—'; });
+      return;
+    }
+    out.err.textContent = '';
+    document.getElementById('lIncome').textContent = money(r.income);
+    document.getElementById('lLimit').textContent = money(r.limit) + (r.regime === 'new' ? ' (section 202(1) rates)' : '');
+    document.getElementById('lTax').textContent = money(r.tax);
+    document.getElementById('lRebate').textContent = money(r.rebate);
+    document.getElementById('lAfter').textContent = money(r.taxAfter);
+    if (r.reason === 'under-the-limit' || r.reason === 'at-the-limit') {
+      out.head.textContent = r.reason === 'at-the-limit' ? 'The income is exactly at the limit, so the whole tax is rebated up to the cap' : 'The income is inside the limit, so the whole tax is rebated up to the cap';
+      out.figure.textContent = money(r.rebate);
+      out.why.textContent = 'At this income the rebate is the tax payable or ' + money(r.cap) + ', whichever is less, so ' + money(r.rebate) + ' comes off and ' + money(r.taxAfter) + ' is left before cess.';
+      return;
+    }
+    if (r.reason === 'marginal-relief') {
+      out.head.textContent = 'The income is over the limit, and the relief caps what crossing it costs';
+      out.figure.textContent = money(r.taxAfter);
+      out.why.textContent = 'The income is ' + money(r.excess) + ' over the limit. The tax of ' + money(r.tax) + ' is more than that, so the rebate is the difference - ' + money(r.rebate) + ' - and ' + money(r.taxAfter) + ' is left. Crossing the limit by that much costs that much, no more.';
+      return;
+    }
+    out.head.textContent = 'The income is over the limit and there is no rebate';
+    out.figure.textContent = money(r.taxAfter);
+    out.why.textContent = r.regime === 'new'
+      ? 'The income is ' + money(r.excess) + ' over the limit and the tax of ' + money(r.tax) + ' is not more than that, so no relief applies and the whole tax stands.'
+      : 'This rebate applies up to ' + money(r.limit) + ' under these rates, and the income is above it, so no rebate applies.';
+  }
+  ids.forEach(function (id) { el[id].addEventListener('input', render); el[id].addEventListener('change', render); });
+  render();
+})();
+</script>
+<!-- suite-nav -->
+<footer class="suite">
+<p class="suite-line"><a href="./">Free calculators and tools</a> · 50 tools · Updated 17 December 2026</p>
+</footer>
+<!-- /suite-nav -->
+</body>
+</html>

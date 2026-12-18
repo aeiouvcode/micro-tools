@@ -10,7 +10,7 @@ const oraclePath = (name) => new URL(name, import.meta.url).pathname;
 import { createHash } from 'node:crypto';
 import {
     computeHousehold, statementText, householdText, formatMoney, driftSentence,
-    DRIFT_TOLERANCE_PAISE, DRIFT_WORDS, ERRORS, parseMoney,
+    DRIFT_TOLERANCE_PAISE, DRIFT_WORDS, ERRORS, WAITING, parseMoney,
 } from '../household.mjs';
 
 let failures = 0;
@@ -51,6 +51,10 @@ for (const row of oracle) {
     if (got.totals.adjustedSum !== BigInt(row.expected.totals.adjustedSum)) p1 += 1;
 }
 check('P1 every share equals the Fraction oracle over 5,000 households', p1 === 0, `${p1} mismatches over ${p1Compared} share comparisons`);
+// The remaining skips in this file are converted rather than left beside P16. A refusal inside the oracle's own corpus
+// is a disagreement about validity - the oracle built this household as valid and the engine refused it - so it is
+// counted and reported, not stepped over.
+let refused = 0;
 
 // ---------------------------------------------------------------- P2, the identity, stated precisely
 // The test sums the lines it is handed and compares against the bill it reads from the input itself.
@@ -60,7 +64,7 @@ const billAmounts = (input) => input.bills.map((b) => parseMoney(b.amount));
 let p2 = 0, p2Checked = 0, p2Closed = 0;
 for (const row of oracle) {
     const got = computeHousehold(row.input);
-    if (got.errors.length) continue;
+    if (got.errors.length) { refused += 1; continue; }
     const amounts = billAmounts(row.input);
     for (let i = 0; i < amounts.length; i += 1) {
         p2Checked += 1;
@@ -95,7 +99,7 @@ let p3Open = 0, p3Absorbed = 0, p3Neither = 0;
 let p3NotFinal = 0, p3NotFinalChecked = 0;
 for (const row of oracle) {
     const got = computeHousehold(row.input);
-    if (got.errors.length) continue;
+    if (got.errors.length) { refused += 1; continue; }
     const text = householdText(got, {});
     const statement = statementText(got.perPerson[0], got, {});
     if (got.totals.drift !== 0n && !got.absorber) {
@@ -127,7 +131,7 @@ const samples = [];
 for (let i = 0; i < 200; i += 1) {
     const row = oracle[i];
     const got = computeHousehold(row.input);
-    if (got.errors.length) continue;
+    if (got.errors.length) { refused += 1; continue; }
     for (const p of got.perPerson) samples.push(statementText(p, got, { household: 'Flat 4B', date: '10 Dec 2026', url: 'https://example.invalid/tool' }));
     samples.push(householdText(got, { household: 'Flat 4B', date: '10 Dec 2026', url: 'https://example.invalid/tool' }));
 }
@@ -141,7 +145,7 @@ let p6 = 0, p6Checked = 0;
 for (let i = 0; i < 200; i += 1) {
     const row = oracle[i];
     const got = computeHousehold(row.input);
-    if (got.errors.length) continue;
+    if (got.errors.length) { refused += 1; continue; }
     const person = got.perPerson[i % got.perPerson.length];
     const text = statementText(person, got, { household: 'Flat 4B', date: '10 Dec 2026', url: 'https://example.invalid/tool' });
     p6Checked += 1;
@@ -157,14 +161,19 @@ const moneyCells = [];
 for (let i = 0; i < 200; i += 1) {
     const row = oracle[i];
     const got = computeHousehold(row.input);
-    if (got.errors.length) continue;
+    if (got.errors.length) { refused += 1; continue; }
     for (const b of got.bills) {
         moneyCells.push(formatMoney(b.amount), formatMoney(b.sum), formatMoney(b.drift));
         for (const s of b.shares) moneyCells.push(formatMoney(s.share));
     }
     for (const p of got.perPerson) moneyCells.push(formatMoney(p.total));
 }
-const badGrouping = moneyCells.filter((c) => !/^-?₹(\d{1,2}(,\d{2})*,\d{3}|\d{1,3})\.\d{2}$/.test(c));
+// The minus is the house one, U+2212, which every other money page prints: the invoice, the hospital bill and the
+// refinance card all render a negative as the U+2212 minus. This regex allowed only the ASCII hyphen, so when household
+// moved onto the one formatter its negative cells read as ungrouped - 334 of 8223 - while the digits were grouped
+// correctly and the figure was the same number in a different glyph. The assertion was narrower than the house
+// convention, and the page is now the same as the other thirteen.
+const badGrouping = moneyCells.filter((c) => !/^[\u2212-]?₹(\d{1,2}(,\d{2})*,\d{3}|\d{1,3})\.\d{2}$/.test(c));
 check('P7 every money cell is grouped the Indian way', badGrouping.length === 0, `${badGrouping.length} of ${moneyCells.length} ungrouped`);
 
 // ---------------------------------------------------------------- P9, determinism and identical bytes
@@ -173,7 +182,7 @@ const hashOf = () => {
     for (let i = 0; i < 200; i += 1) {
         const row = oracle[i];
         const got = computeHousehold(row.input);
-        if (got.errors.length) continue;
+        if (got.errors.length) { refused += 1; continue; }
         for (const p of got.perPerson) h.update(statementText(p, got, { household: 'Flat 4B', date: '10 Dec 2026', url: 'https://example.invalid/tool' }));
     }
     return h.digest('hex');
@@ -220,11 +229,77 @@ for (const row of oracle) {
 }
 check('P15 with an absorber named every bill closes exactly', p15 === 0, `${p15} of ${p15Bills} bills failed`);
 
+// ---------------------------------------------------------------- P16, the error mode
+// This file used to skip every error result: ten `if (got.errors.length) continue` lines, so the
+// crosscheck compared only the results that computed cleanly and NO error path in this engine had ever
+// been compared by the suite that exists to compare it. This mode compares error results as part of
+// the result: same input, the contract's own expected set, exact set equality in both directions, and
+// no figures in an answer that refused.
+const codeOf = new Map(Object.entries(ERRORS).map(([k, v]) => [v, k]));
+const errorCases = JSON.parse(execFileSync('python3', [oraclePath('hh-oracle.py'), '--errors'], { maxBuffer: 1 << 28 }).toString());
+let p16 = 0, p16Ran = 0;
+const p16Seen = new Set();
+const p16Waits = new Set();
+for (const c of errorCases) {
+    p16Ran += 1;
+    const got = computeHousehold(c.input);
+    const known = got.errors.map((m) => codeOf.get(m));
+    const codes = known.map((c, i) => c || `UNKNOWN:${got.errors[i]}`);
+    for (const code of known) if (code) p16Seen.add(code);
+    const want = [...c.expect].sort().join(',');
+    const have = [...new Set(codes)].sort().join(',');
+    if (have !== want) { p16 += 1; console.log(`FAIL P16 ${c.name}: expected [${want}], got [${have}]`); }
+    if (new Set(got.errors).size !== got.errors.length) { p16 += 1; console.log(`FAIL P16 ${c.name}: the same message twice in one answer`); }
+    const figures = ['bills', 'perPerson', 'totals', 'totalDays', 'days', 'info', 'people'].filter((k) => got[k] !== undefined);
+    if (figures.length) { p16 += 1; console.log(`FAIL P16 ${c.name}: an answer that refused carried figures: ${figures.join(',')}`); }
+    // A not-ready answer is the third shape: no refusal and no figures, just what the engine is waiting for.
+    if (c.waiting) {
+        if (got.waiting !== c.waiting) { p16 += 1; console.log(`FAIL P16 ${c.name}: expected to be waiting for "${c.waiting}", got ${JSON.stringify(got.waiting)}`); }
+        p16Waits.add(got.waiting);
+        if (got.errors.length) { p16 += 1; console.log(`FAIL P16 ${c.name}: waiting was refused instead: ${got.errors.join(' ')}`); }
+    } else if (got.waiting !== undefined) {
+        p16 += 1; console.log(`FAIL P16 ${c.name}: an answer that should compute is waiting for "${got.waiting}"`);
+    }
+}
+check(`P16 ${errorCases.length} error cases produce exactly the contract's set, and no figures`,
+    p16 === 0, `${p16} disagreement(s) over ${p16Ran} cases`);
+// Reachability: a message no case can produce is a message a reader can never see. It is a dead control
+// in the copy, and it is invisible to every test that only ever reads the messages it happens to get.
+// The not-ready states get the same two-sided treatment as the messages: every value the engine produces must be
+// declared in WAITING, and every value declared must be produced by a case. A state nobody branches on is invisible;
+// a branch for a state nobody produces is dead. Both fail here.
+const waitingDeclared = Object.values(WAITING);
+const waitingProduced = [...p16Waits].filter((v) => v !== undefined);
+const waitingUndeclared = waitingProduced.filter((v) => !waitingDeclared.includes(v));
+const waitingUnproduced = waitingDeclared.filter((v) => !waitingProduced.includes(v));
+check('P16 every not-ready state is declared and every declared state is produced by a case',
+    waitingUndeclared.length === 0 && waitingUnproduced.length === 0,
+    waitingUndeclared.length ? `produced and undeclared: ${waitingUndeclared.join(',')}`
+        : waitingUnproduced.length ? `declared and never produced: ${waitingUnproduced.join(',')}`
+            : `${waitingDeclared.length} declared, ${waitingProduced.length} produced`);
+
+// A message whose branch is a guard rather than a reachable state is declared here WITH its reason, one line
+// each. Declaring is not skipping: the check requires the unreachable set to be EXACTLY this list, so a new dead
+// message fails the run, and a declared one that becomes reachable fails it too.
+const GUARDS = {
+    zeroDays: 'the only paths that return zero days are dateOrder and dateOutside, which already carry a more specific sentence; the branch that pushes this is the division-by-zero guard',
+};
+const unreachable = Object.keys(ERRORS).filter((k) => !p16Seen.has(k));
+const declared = Object.keys(GUARDS);
+const undeclared = unreachable.filter((k) => !declared.includes(k));
+const stale = declared.filter((k) => !unreachable.includes(k));
+check('P16 every error message is either reached by a case or declared as an unreachable guard with its reason',
+    undeclared.length === 0 && stale.length === 0,
+    undeclared.length ? `unreachable and undeclared: ${undeclared.join(',')}`
+        : stale.length ? `declared unreachable but a case now produces it: ${stale.join(',')}`
+            : `${p16Seen.size} of ${Object.keys(ERRORS).length} reachable, ${declared.length} declared guard`);
+
+
 // ---------------------------------------------------------------- the sum line agrees with its parts
 let sumLine = 0, sumCases = 0;
 for (let i = 0; i < 200; i += 1) {
     const got = computeHousehold(oracle[i].input);
-    if (got.errors.length) continue;
+    if (got.errors.length) { refused += 1; continue; }
     sumCases += 1;
     const parts = got.perPerson.reduce((s, p) => s + p.total, 0n);
     const text = householdText(got, {});
@@ -239,6 +314,9 @@ check('the shares-sum line equals the sum of the person totals, and differs from
 const moved = DRIFT_WORDS.some('2', 'paise', 'less');
 check('the drift rule and the sentence share one constant', DRIFT_TOLERANCE_PAISE === 0n && moved.length > 0,
     `tolerance ${DRIFT_TOLERANCE_PAISE}`);
+
+check('the oracle corpus never contains a household this engine refuses', refused === 0,
+    `${refused} refused input(s) skipped out of the oracle's 5,000`);
 
 console.log(failures === 0 ? '\nall checks passed' : `\n${failures} check(s) failed`);
 process.exit(failures === 0 ? 0 : 1);

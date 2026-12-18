@@ -5,6 +5,9 @@
 <meta name="description" content="Compare paying refinance costs in cash today against adding them to the new loan, and against staying put: cost to a month you choose, monthly payment and balance, for all three. Private, no sign-up.">
 <link rel="canonical" href="https://aeiouvcode.github.io/micro-tools/refinance-fee-financing.html">
 <style>
+  /* The base size, declared rather than left to the browser default: an element that reaches 16px
+     only because nothing set its size measures as clean while the rule that should have set it is missing. */
+  body{font-size:16px}
 :root{--bg:#f6f5ef;--ink:#2d3227;--muted:#69705f;--accent:#746a38;--line:#e1e0cf;--card:#fff;--bad:#8d2b2b}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -26,7 +29,7 @@ th,td{padding:8px 5px;border-bottom:1px solid var(--line);text-align:right;font-
 th:first-child,td:first-child{text-align:left}
 #statement{display:block;width:100%;min-height:170px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto;resize:vertical}
 footer{color:var(--muted);font-size:.77rem;margin-top:30px}
-.about{font-size:.91rem;margin-top:30px}
+.about{font-size:1rem;margin-top:30px}
 @media(max-width:430px){.grid{grid-template-columns:1fr}}
 @media(max-width:410px){.grid{gap:7px}.card{padding:10px}.card strong{font-size:1.05rem}
   table{font-size:.78rem}th,td{padding:7px 3px;overflow-wrap:anywhere}
@@ -98,7 +101,11 @@ var ROWS = [
   ['Cash paid by that month', function (o) { return formatMoney(o.cashToHorizonPaise + o.cashFeePaise); }],
   ['Balance you owe then', function (o) { return formatMoney(o.balanceAtHorizonPaise); }],
   ['Cost to that month', function (o) { return formatMoney(o.costToHorizonPaise); }],
-  ['Interest and fees over the whole term', function (o) { return formatMoney(o.fullCostPaise); }]
+  ['Interest and fees over the whole term', function (o) { return formatMoney(o.fullCostPaise); },
+    // The rounding rule, stated where the total is shown, because a total that is not the sum of the rows a reader can
+    // see is a page whose arithmetic does not add up. Decided 17 December: interest is rounded to the paisa each period
+    // and the total is the sum of those rounded periods, which is what a lender charges and what the rows add to.
+    'Each month\u2019s interest and the instalment are each rounded to the paisa, half up, and the total is the sum of the rounded months.']
 ];
 
 function paint() {

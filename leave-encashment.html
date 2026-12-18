@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="nav" content="Pay, tax and settlements">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leave encashment: are the days and the rate on your settlement right?</title>
+<meta name="description" content="Work out leave encashment on a settlement: the days that may be encashed, any the policy leaves behind, the daily rate on the divisor the letter uses, and the amount against what the letter credits. Nothing is uploaded.">
+<link rel="canonical" href="https://aeiouvcode.github.io/micro-tools/leave-encashment.html"><link rel="icon" href="favicon.ico">
+<style>
+  /* The base size, declared rather than left to the browser default: an element that reaches 16px
+     only because nothing set its size measures as clean while the rule that should have set it is missing. */
+  body{font-size:16px}
+:root{--paper:#faf7f2;--ink:#22201d;--muted:#6b6459;--line:#ded6c9;--card:#fffdf9;--ok:#1f5a33;--bad:#8d2b2b;--warn:#8a4b12;--accent:#8a3b2a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 ui-serif,Georgia,"Times New Roman",serif}
+main{max-width:720px;margin:0 auto;padding:26px 16px 64px}
+h1{font-size:clamp(1.5rem,5vw,2.1rem);line-height:1.15;margin:0 0 6px}
+h2{font-size:1.02rem;margin:26px 0 8px}
+.sub{color:var(--muted);margin:0 0 18px}
+label{display:block;font-size:16px;color:var(--muted);margin:10px 0 4px}
+.framing{font-size:16px;color:var(--muted);margin:0 0 8px;max-width:62ch}
+input,select,button,textarea{font:inherit;font-size:16px}
+input[type=text],input[type=number],select,textarea{width:100%;min-height:48px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-size:16px}
+textarea{min-height:180px;line-height:1.5}
+input:focus,input:focus-visible,select:focus,select:focus-visible,textarea:focus,textarea:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+::selection{background:rgba(138,59,42,.22);color:var(--ink)}
+input,select,textarea{caret-color:var(--accent)}
+button:disabled{background:var(--line);color:var(--muted);cursor:not-allowed}
+input[aria-invalid="true"],select[aria-invalid="true"]{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad) inset}
+.row{display:grid;gap:10px}
+.row.two{grid-template-columns:1fr 1fr}
+@media(max-width:520px){.row.two{grid-template-columns:1fr}}
+.line{border:1px solid var(--line);border-radius:10px;padding:10px;margin:0 0 8px;background:var(--card)}
+.line .head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:1rem;color:var(--muted)}
+.line .amt{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:650}
+.line.key{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+button{border:0;background:var(--accent);color:#fff;border-radius:10px;padding:9px 15px;min-height:48px;font-weight:650;cursor:pointer}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:8px}
+.verdict{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:14px;margin:14px 0}
+.verdict .big{font-size:1.5rem;font-variant-numeric:tabular-nums;font-weight:650;margin:2px 0 4px}
+.verdict .which{color:var(--muted);margin:0}
+.note{font-size:.9rem;color:var(--muted)}
+.flag{color:var(--warn)}
+.bad{color:var(--bad)}
+.good{color:var(--ok)}
+ul{padding-left:1.15em}
+li{margin:0 0 6px}
+details{margin:10px 0 0}
+summary{cursor:pointer;color:var(--accent)}
+hr{border:0;border-top:1px solid var(--line);margin:26px 0}
+</style>
+<style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.875rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}.suite-line a{display:inline-flex;align-items:center;min-height:44px}</style>
+</head>
+<body>
+<main>
+<h1>Leave encashment</h1>
+<p class="sub">Work out what the unused leave on a settlement is worth: the days that may be encashed, any the policy leaves behind, and the daily rate on the divisor the letter uses. Nothing is uploaded.</p>
+
+<p class="framing" id="framing">This is the check on the figures in the form below. Those figures are this page's worked example, not your settlement.</p>
+
+<h2>The settlement</h2>
+<div class="row two">
+  <div>
+    <label for="balance">Leave balance (days)</label>
+    <input type="text" id="balance" inputmode="decimal" value="20" autocomplete="off">
+  </div>
+  <div>
+    <label for="encashed">Days the letter encashes</label>
+    <input type="text" id="encashed" inputmode="decimal" value="20" autocomplete="off">
+  </div>
+</div>
+<div class="row two">
+  <div>
+    <label for="salary">Salary the encashment is worked out on, per month (₹)</label>
+    <input type="text" id="salary" inputmode="decimal" value="50000" autocomplete="off">
+  </div>
+  <div>
+    <label for="divisor">Days in the month divisor the letter uses</label>
+    <input type="text" id="divisor" inputmode="numeric" value="30" autocomplete="off">
+  </div>
+</div>
+<div class="row two">
+  <div>
+    <label for="cap">Most days the policy allows to be encashed (leave empty if it sets no limit)</label>
+    <input type="text" id="cap" inputmode="decimal" placeholder="no limit" autocomplete="off">
+  </div>
+  <div>
+    <label for="letter">Encashment the letter states (₹)</label>
+    <input type="text" id="letter" inputmode="decimal" placeholder="leave empty if it states none" autocomplete="off">
+  </div>
+</div>
+<p class="note">The divisor, the salary basis and the cap are the letter's and the policy's numbers, not this page's: type the ones that apply and the statement prints them back. A daily rate is only meaningful against the divisor it was worked out on.</p>
+
+<div class="verdict" id="verdict" aria-live="polite">
+  <p class="which" id="verdictLead">Fill in the balance and the salary to see the figure.</p>
+  <p class="big" id="verdictAmount">-</p>
+  <p class="which" id="verdictWhich"></p>
+</div>
+
+<h2>How the days were counted</h2>
+<div id="days"></div>
+
+<h2>The letter against the arithmetic</h2>
+<p id="letterLine" class="note">-</p>
+
+<h2>The statement to send</h2>
+<p class="note" id="copyHelp"><strong>Tap the box and its whole text is selected; copy it.</strong> That path works on every phone and browser, whether or not the browser lets a page use the clipboard.</p>
+<label for="statement">Paste this into the email to payroll</label>
+<textarea id="statement" readonly></textarea>
+<p><button type="button" id="copy">Copy it for me</button> <span class="note" id="copyMsg" role="status"></span></p>
+<p class="note" id="storeNote">The figures stay in this tab until it closes or you clear them. They are never sent anywhere.</p>
+<button type="button" class="ghost" id="clearSaved">Clear these figures</button>
+
+<h2>What this checks, and what it does not</h2>
+<ul>
+  <li>It works out the days that may be encashed - the balance, or the policy's cap when that is smaller - and states any days the cap leaves behind as a number, because a reader told only the amount cannot see that some of their days went unpaid.</li>
+  <li>It compares the days the letter encashes with the days the policy allows, separately from the money, so a difference in days and a difference in the amount are two findings rather than one.</li>
+  <li>It works the amount out as a daily rate on the divisor you type, with one rounding at the end, and half days are carried as half days rather than rounded away.</li>
+  <li>It does not decide whether leave is encashable at all, or what the policy says beyond the cap you type.</li>
+  <li>It does not decide the tax treatment of encashment. Whether it is taxed depends on why the employment ended, and that is your tax question, not this page's.</li>
+  <li>It does not compute gratuity, notice recovery or the final net, and it does not read the settlement letter.</li>
+</ul>
+
+<details>
+  <summary>Why the divisor changes the answer</summary>
+  <p class="note">The same balance gives a different amount on a 30-day month and a 26-day one, because the daily rate is the salary divided by the divisor. Twenty days on 50,000 a month is 33,333.33 on a 30-day divisor and 38,461.54 on a 26-day one. That is why the divisor is asked for and printed rather than assumed.</p>
+</details>
+
+<hr>
+<p class="note">Every figure above is computed on your device from what you typed. Nothing is sent anywhere.</p>
+<!-- suite-nav -->
+<footer class="suite">
+<p class="suite-line"><a href="./">Free calculators and tools</a> · 50 tools · Updated 17 December 2026</p>
+</footer>
+<!-- /suite-nav -->
+</main>
+<script>// The one money formatter. Indian grouping is the last three digits, then pairs to the left of them; western
+// grouping is threes the whole way. Fourteen pages printed money through a copy of this rule and one copy had lost
+// the last-three step, so 100 printed as 1,00 on a live page. This file is where the rule lives; each builder inlines
+// it into the page it writes, so a page still ships one copy of one function without a second request.
+// tests/money-format.mjs asserts the rendered string at every boundary from 99 upward.
+
+/** Format integer paise as money, grouping rupees the Indian way unless the currency says otherwise. */
+function formatMoney(paise, currency = '₹') {
+  const negative = paise < 0n;
+  const magnitude = negative ? -paise : paise;
+  const whole = (magnitude / 100n).toString();
+  const fraction = (magnitude % 100n).toString().padStart(2, '0');
+  const grouped = currency === '₹'
+    ? (whole.length > 3 ? whole.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + whole.slice(-3) : whole)
+    : whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return `${negative ? '−' : ''}${currency}${grouped}.${fraction}`;
+}
+
+/** The same figure without its sign, for a difference that is stated in words as above or below. */
+var amount = (paise, currency = '₹') => formatMoney(paise < 0n ? -paise : paise, currency);
+
+/**
+ * The unit is in the name, deliberately. A consolidation that hands a figure to a formatter has one way to be wrong
+ * that no arithmetic check catches: passing rupees where paise were expected, or the reverse, which renders a figure a
+ * hundred times out with no error anywhere. So there is no bare entry: a caller picks the one that names the unit it
+ * holds, and a reader of the call site can see which. This takes rupees as a number or a string, rounds half away from
+ * zero to the paisa, and hands paise to the one formatter.
+ */
+function formatRupees(rupees, currency = '₹') {
+  const value = typeof rupees === 'string' ? Number(rupees.replace(/[\s,]/g, '')) : Number(rupees);
+  if (!Number.isFinite(value)) throw new Error('formatRupees: a rupee figure must be a finite number');
+  const paise = BigInt(Math.round(Math.abs(value) * 100)) * (value < 0 ? -1n : 1n);
+  return formatMoney(paise, currency);
+}
+
+// The arithmetic of leave encashment on a full and final settlement.
+//
+// A balance of days, a policy that may cap how many of them can be paid, a salary, and the divisor the daily rate is
+// worked out on. This module does that arithmetic in integer paise and nothing else. The divisor, the salary basis and
+// the cap are typed by the reader and printed back, never derived here.
+//
+// Two things it refuses to do quietly: it never encashes more days than the balance, and it states the days a cap
+// leaves behind, because a reader who is told only the amount cannot see that some of their days were not paid.
+
+/** Rupees (a number, or a string as typed) to integer paise, half away from zero. */
+function toPaise(value) {
+  if (value === null || value === undefined || String(value).trim() === '') return null;
+  const cleaned = String(value).replace(/[\s,]/g, '').replace(/^[₹$€£]/, '');
+  if (!/^-?\d*(?:\.\d*)?$/.test(cleaned) || cleaned === '' || cleaned === '-' || cleaned === '.') return null;
+  const negative = cleaned.startsWith('-');
+  const [whole, fraction = ''] = (negative ? cleaned.slice(1) : cleaned).split('.');
+  if (fraction.length > 2) return null;
+  const minor = BigInt(whole || '0') * 100n + BigInt((fraction + '00').slice(0, 2));
+  return negative ? -minor : minor;
+}
+
+/** A number of days as typed: up to one decimal, because half days are real leave. */
+function toDayCount(value) {
+  if (value === null || value === undefined || String(value).trim() === '') return null;
+  const cleaned = String(value).trim();
+  if (!/^\d{1,3}(?:\.\d)?$/.test(cleaned)) return null;
+  const tenths = Math.round(Number(cleaned) * 10);
+  if (tenths < 0 || tenths > 3660) return null;
+  return BigInt(tenths);
+}
+
+/** A whole number of days for the divisor, 1 to 31. */
+function toDays(value) {
+  if (value === null || value === undefined || String(value).trim() === '') return null;
+  const cleaned = String(value).trim();
+  if (!/^\d{1,2}$/.test(cleaned)) return null;
+  const n = Number(cleaned);
+  if (n < 1 || n > 31) return null;
+  return BigInt(n);
+}
+
+/**
+ * The encashment.
+ *
+ * balanceTenths, encashedTenths, capTenths: days in tenths of a day.
+ * salaryMonthlyPaise: the salary the encashment is worked out on.
+ * divisorDays: the days in the month divisor the letter uses.
+ * letterPaise: what the letter credits, or null.
+ */
+function leaveEncashment({
+  balanceTenths,
+  encashedTenths,
+  salaryMonthlyPaise,
+  divisorDays,
+  capTenths = null,
+  letterPaise = null,
+}) {
+  if (balanceTenths === null || balanceTenths === undefined) return null;
+  if (encashedTenths === null || encashedTenths === undefined) return null;
+  if (salaryMonthlyPaise === null || salaryMonthlyPaise === undefined) return null;
+  if (divisorDays === null || divisorDays === undefined) return null;
+
+  const balance = BigInt(balanceTenths);
+  const encashed = BigInt(encashedTenths);
+  const divisor = BigInt(divisorDays);
+  if (divisor === 0n) return null;
+
+  const cap = capTenths === null || capTenths === undefined ? null : BigInt(capTenths);
+  // The days the policy allows: the balance, or the cap when the cap is smaller. This is what the figure is computed
+  // on - the days that may be encashed, not the days the letter happens to name.
+  const encashable = cap !== null && cap < balance ? cap : balance;
+  const paid = encashable;
+  const beyondCap = cap !== null && balance > cap ? balance - cap : 0n;
+  // The letter's own day count against what the policy allows, stated separately from the money.
+  const daysOverAllowed = encashed > encashable ? encashed - encashable : 0n;
+  const daysUnderAllowed = encashable > encashed ? encashable - encashed : 0n;
+
+  // salary ÷ divisor × days, one rounding at the end: salary × days ÷ (divisor × 10), since days are tenths.
+  const salary = BigInt(salaryMonthlyPaise);
+  const numerator = salary * paid;
+  const denominator = divisor * 10n;
+  const encashmentPaise = (2n * numerator + denominator) / (2n * denominator);
+
+  const letter = letterPaise === null || letterPaise === undefined ? null : BigInt(letterPaise);
+  let verdict = 'UNVERIFIED';
+  let differencePaise = null;
+  if (letter !== null) {
+    differencePaise = encashmentPaise - letter;
+    verdict = differencePaise === 0n ? 'MATCH' : 'DIFFERS';
+  }
+
+  return {
+    balanceTenths: balance,
+    encashedTenths: encashed,
+    paidTenths: paid,
+    capTenths: cap,
+    encashableTenths: encashable,
+    beyondCapTenths: beyondCap,
+    daysOverAllowedTenths: daysOverAllowed,
+    daysUnderAllowedTenths: daysUnderAllowed,
+    capped: cap !== null && cap < balance,
+    moreEncashedThanHeld: encashed > balance,
+    divisorDays: divisor,
+    salaryMonthlyPaise: salary,
+    encashmentPaise,
+    letterPaise: letter,
+    differencePaise,
+    verdict,
+  };
+}
+
+/** Days in tenths as a readable figure: 12.5, 20, 0.5. */
+function daysText(tenths) {
+  const value = Number(tenths) / 10;
+  return Number.isInteger(value) ? String(value) : value.toFixed(1);
+}</script>
+<script>
+(function () {
+  'use strict';
+  var byId = function (id) { return document.getElementById(id); };
+  var STORE = 'leave-encashment.form.v1';
+  var FIELDS = ['balance', 'encashed', 'salary', 'divisor', 'cap', 'letter'];
+  var DEFAULTS = { balance: '20', encashed: '20', salary: '50000', divisor: '30', cap: '', letter: '' };
+  var edited = false;
+
+  function readClaim() {
+    return leaveEncashment({
+      balanceTenths: toDayCount(byId('balance').value),
+      encashedTenths: toDayCount(byId('encashed').value),
+      salaryMonthlyPaise: toPaise(byId('salary').value),
+      divisorDays: toDays(byId('divisor').value),
+      capTenths: byId('cap').value.trim() === '' ? null : toDayCount(byId('cap').value),
+      letterPaise: byId('letter').value.trim() === '' ? null : toPaise(byId('letter').value)
+    });
+  }
+
+  function statementText(result) {
+    var lines = [];
+    lines.push('Leave encashment on my settlement, computed from the figures on the letter.');
+    lines.push('');
+    lines.push('Leave balance: ' + daysText(result.balanceTenths) + ' days.');
+    lines.push('Days the letter encashes: ' + daysText(result.encashedTenths) + ' days.');
+    if (result.capped) {
+      lines.push('The policy allows at most ' + daysText(result.capTenths) + ' days, so ' + daysText(result.encashableTenths) + ' may be encashed and ' + daysText(result.beyondCapTenths) + ' days stay with me.');
+    }
+    lines.push('Salary the encashment is worked out on: ' + formatMoney(result.salaryMonthlyPaise) + ' a month.');
+    lines.push('Divisor used for the daily rate: ' + result.divisorDays + ' days in the month.');
+    lines.push('Encashment worked out: ' + formatMoney(result.encashmentPaise) + ' for ' + daysText(result.paidTenths) + ' days.');
+    if (result.daysOverAllowedTenths > 0n) {
+      lines.push('The letter names ' + daysText(result.daysOverAllowedTenths) + ' days more than the policy allows.');
+    }
+    if (result.daysUnderAllowedTenths > 0n) {
+      lines.push('The letter names ' + daysText(result.daysUnderAllowedTenths) + ' days fewer than the policy allows.');
+    }
+    lines.push('');
+    if (result.verdict === 'UNVERIFIED') {
+      lines.push('The letter states no encashment figure, so there is nothing to compare with.');
+    } else if (result.verdict === 'MATCH') {
+      lines.push('The letter credits ' + formatMoney(result.letterPaise) + ', which matches this figure.');
+    } else {
+      lines.push('The letter credits ' + formatMoney(result.letterPaise) + ', which is ' + formatMoney(result.differencePaise < 0n ? -result.differencePaise : result.differencePaise) + (result.differencePaise > 0n ? ' less than' : ' more than') + ' this figure.');
+      lines.push('Could you confirm the leave balance, the days encashed and the divisor the daily rate was worked out on?');
+    }
+    lines.push('');
+    lines.push('Every figure above is arithmetic on the figures I typed; the divisor and the cap are printed above.');
+    return lines.join('\n');
+  }
+
+  function render() {
+    var result = readClaim();
+    var lead = byId('verdictLead');
+    var amount = byId('verdictAmount');
+    var which = byId('verdictWhich');
+    var letterLine = byId('letterLine');
+    var daysHost = byId('days');
+    var statement = byId('statement');
+
+    if (!result) {
+      lead.textContent = 'Fill in the balance and the salary to see the figure.';
+      amount.textContent = '-';
+      which.textContent = '';
+      daysHost.innerHTML = '';
+      letterLine.textContent = '-';
+      letterLine.className = 'note';
+      statement.value = '';
+      statement.style.height = '';
+      return;
+    }
+
+    lead.textContent = 'Encashed on these figures:';
+    amount.textContent = formatMoney(result.encashmentPaise);
+    which.textContent = result.capped
+      ? daysText(result.encashableTenths) + ' days may be encashed, and ' + daysText(result.beyondCapTenths) + ' days beyond the policy cap stay with you.'
+      : daysText(result.encashableTenths) + ' days encashed, with nothing left behind by a cap.';
+
+    daysHost.innerHTML = '';
+    var rows = [
+      ['Leave balance', daysText(result.balanceTenths) + ' days'],
+      ['Days the policy allows to be encashed', daysText(result.encashableTenths) + ' days'],
+      ['Divisor for the daily rate', result.divisorDays + ' days in the month'],
+      ['Daily rate', formatMoney((2n * result.salaryMonthlyPaise + result.divisorDays) / (2n * result.divisorDays))]
+    ];
+    if (result.capped) rows.splice(2, 0, ['Days the cap leaves behind', daysText(result.beyondCapTenths) + ' days']);
+    rows.forEach(function (pair) {
+      var box = document.createElement('div');
+      box.className = 'line' + (pair[0] === 'Days the policy allows to be encashed' ? ' key' : '');
+      var head = document.createElement('div');
+      head.className = 'head';
+      var name = document.createElement('span');
+      name.textContent = pair[0];
+      var amt = document.createElement('span');
+      amt.className = 'amt';
+      amt.textContent = pair[1];
+      head.appendChild(name);
+      head.appendChild(amt);
+      box.appendChild(head);
+      daysHost.appendChild(box);
+    });
+
+    if (result.verdict === 'UNVERIFIED') {
+      letterLine.className = 'note flag';
+      letterLine.textContent = 'The letter states no encashment figure, so there is nothing to compare with. That is not agreement.';
+    } else if (result.verdict === 'MATCH') {
+      letterLine.className = 'note good';
+      letterLine.textContent = 'The letter credits ' + formatMoney(result.letterPaise) + '. That matches the arithmetic.';
+    } else {
+      letterLine.className = 'note bad';
+      letterLine.textContent = 'The letter credits ' + formatMoney(result.letterPaise) + ', which is ' + formatMoney(result.differencePaise < 0n ? -result.differencePaise : result.differencePaise) + (result.differencePaise > 0n ? ' less than' : ' more than') + ' the arithmetic. The difference is the finding, not an error in either figure.';
+    }
+
+    statement.value = statementText(result);
+    statement.style.height = 'auto';
+    statement.style.height = (statement.scrollHeight + 4) + 'px';
+    save();
+  }
+
+  function save() {
+    if (!edited) return;
+    var figures = {};
+    FIELDS.forEach(function (id) { figures[id] = byId(id).value; });
+    try { sessionStorage.setItem(STORE, JSON.stringify(figures)); } catch (error) { /* a blocked store must not break the page */ }
+  }
+
+  function restore() {
+    var saved = null;
+    try { saved = JSON.parse(sessionStorage.getItem(STORE) || 'null'); } catch (error) { saved = null; }
+    if (!saved) return false;
+    var any = false;
+    FIELDS.forEach(function (id) {
+      if (typeof saved[id] === 'string') { byId(id).value = saved[id]; any = true; }
+    });
+    if (!any) return false;
+    edited = true;
+    byId('framing').textContent = 'This is the check on the figures in the form below.';
+    return true;
+  }
+
+  FIELDS.forEach(function (id) {
+    byId(id).addEventListener('input', function () { edited = true; render(); });
+    byId(id).addEventListener('change', function () { edited = true; render(); });
+  });
+
+  byId('clearSaved').addEventListener('click', function () {
+    try { sessionStorage.removeItem(STORE); } catch (error) { /* nothing to clear */ }
+    edited = false;
+    FIELDS.forEach(function (id) { byId(id).value = DEFAULTS[id]; });
+    byId('framing').textContent = "This is the check on the figures in the form below. Those figures are this page's worked example, not your settlement.";
+    render();
+  });
+
+  byId('copy').addEventListener('click', function () {
+    var box = byId('statement');
+    var msg = byId('copyMsg');
+    var done = function () { msg.textContent = 'Copied.'; };
+    var failed = function () { msg.textContent = 'Selected the text - copy it now.'; };
+    box.focus();
+    box.select();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(box.value).then(done, function () {
+        try { document.execCommand('copy') ? done() : failed(); } catch (e) { failed(); }
+      });
+    } else {
+      try { document.execCommand('copy') ? done() : failed(); } catch (e) { failed(); }
+    }
+  });
+
+  restore();
+  render();
+})();
+</script>
+</body>
+</html>

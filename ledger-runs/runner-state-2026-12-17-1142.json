@@ -1,0 +1,125 @@
+{
+ "key": "c67c73994f6e6370ebc0e2709531e5a9ad900c3e|origin/main|slice10",
+ "slices": [
+  {
+   "from": 1,
+   "ran": 10,
+   "passed": 10,
+   "fails": 0,
+   "at": "2026-12-17T06:09:16.125Z",
+   "cache": "8 of 9 cacheable suite(s) served from cache because their own inputs are unchanged; 1 UNCACHED BY CONSTRUCTION (declared inputs dominate, so the cache could not hit); 2 re-ran because an input changed: worked.mjs (credit-card-interest-check.html changed); index-cards.mjs (credit-card-interest-check.html, refinance-fee-financing.html changed)"
+  },
+  {
+   "from": 11,
+   "ran": 10,
+   "passed": 10,
+   "fails": 0,
+   "at": "2026-12-17T06:09:16.628Z",
+   "cache": "8 of 10 cacheable suite(s) served from cache because their own inputs are unchanged; 2 re-ran because an input changed: generators-idempotent.mjs (cc-interest.mjs, credit-card-interest-check.html, refinance-fee-financing.html, tests/updated.json changed); nav --check (credit-card-interest-check.html, refinance-fee-financing.html, tests/updated.json changed)"
+  },
+  {
+   "from": 21,
+   "ran": 10,
+   "passed": 10,
+   "fails": 0,
+   "at": "2026-12-17T06:09:24.888Z",
+   "cache": "6 of 10 cacheable suite(s) served from cache because their own inputs are unchanged; 3 re-ran because an input changed: nav dangling-link detector selftest (credit-card-interest-check.html, refinance-fee-financing.html, tests/updated.json changed); build-cc --check (credit card) (cc-interest.mjs, credit-card-interest-check.html changed); the credit card page by dispatched touch at 412x915 (credit-card-interest-check.html changed)"
+  },
+  {
+   "from": 31,
+   "ran": 10,
+   "passed": 10,
+   "fails": 0,
+   "at": "2026-12-17T06:09:25.010Z",
+   "cache": "9 of 10 cacheable suite(s) served from cache because their own inputs are unchanged; 1 re-ran because an input changed: money-format.mjs (credit-card-interest-check.html, refinance-fee-financing.html changed)"
+  },
+  {
+   "from": 41,
+   "ran": 10,
+   "passed": 10,
+   "fails": 0,
+   "at": "2026-12-17T06:11:11.025Z",
+   "cache": "9 of 10 cacheable suite(s) served from cache because their own inputs are unchanged; 1 re-ran because an input changed: oracle selftest (credit-card-interest-check.html changed)"
+  },
+  {
+   "from": 51,
+   "ran": 10,
+   "passed": 10,
+   "fails": 0,
+   "at": "2026-12-17T06:11:11.121Z",
+   "cache": "10 of 10 cacheable suite(s) served from cache because their own inputs are unchanged"
+  },
+  {
+   "from": 61,
+   "ran": 10,
+   "passed": 10,
+   "fails": 0,
+   "at": "2026-12-17T06:11:13.265Z",
+   "cache": "8 of 10 cacheable suite(s) served from cache because their own inputs are unchanged; 2 re-ran because an input changed: cc-letter.mjs (cc-interest.mjs, credit-card-interest-check.html changed); fee-engine.mjs (refinance-fee-financing.html changed)"
+  },
+  {
+   "from": 71,
+   "ran": 10,
+   "passed": 10,
+   "fails": 0,
+   "at": "2026-12-17T06:11:13.444Z",
+   "cache": "8 of 10 cacheable suite(s) served from cache because their own inputs are unchanged; 2 re-ran because an input changed: build-fee-financing --check (refinance fee financing) (refinance-fee-financing.html, tests/template-fee-financing.html changed); rates-drift.mjs (credit-card-interest-check.html, refinance-fee-financing.html changed)"
+  },
+  {
+   "from": 81,
+   "ran": 10,
+   "passed": 10,
+   "fails": 0,
+   "at": "2026-12-17T06:11:36.390Z",
+   "cache": "6 of 9 cacheable suite(s) served from cache because their own inputs are unchanged; 1 UNCACHED BY CONSTRUCTION (declared inputs dominate, so the cache could not hit); 4 re-ran because an input changed: analytics-flag.mjs (credit-card-interest-check.html, refinance-fee-financing.html changed); no-external.mjs (credit-card-interest-check.html, refinance-fee-financing.html changed); cc-page.mjs (credit-card-interest-check.html, tests/cc-page.mjs changed); runner self-test (tests/cc-oracle-crosscheck.mjs, tests/cc-page.mjs, tests/known-red.json, tests/run-all.mjs changed)"
+  },
+  {
+   "from": 91,
+   "ran": 10,
+   "passed": 10,
+   "fails": 0,
+   "at": "2026-12-17T06:11:36.508Z",
+   "cache": "9 of 10 cacheable suite(s) served from cache because their own inputs are unchanged; 1 re-ran because an input changed: cc-predictions.mjs (cc-interest.mjs changed)"
+  },
+  {
+   "from": 101,
+   "ran": 10,
+   "passed": 10,
+   "fails": 0,
+   "at": "2026-12-17T06:11:37.545Z",
+   "cache": "8 of 10 cacheable suite(s) served from cache because their own inputs are unchanged; 2 re-ran because an input changed: served: the last deploy, read back from the live site (credit-card-interest-check.html changed); hash-structural: every page date against the manifest (credit-card-interest-check.html, refinance-fee-financing.html, tests/updated.json changed)"
+  },
+  {
+   "from": 111,
+   "ran": 10,
+   "passed": 10,
+   "fails": 0,
+   "at": "2026-12-17T06:11:55.304Z",
+   "cache": "8 of 10 cacheable suite(s) served from cache because their own inputs are unchanged; 2 re-ran because an input changed: conflict-markers: no file carries conflict markers (cc-interest.mjs, credit-card-interest-check.html, refinance-fee-financing.html, tests/cc-crosscheck.mjs, tests/cc-oracle.py, tests/cc-page.mjs, tests/known-red.json, tests/run-all.mjs, tests/template-fee-financing.html, tests/updated.json changed); css-audit: every rule in every stylesheet proved in effect or named (credit-card-interest-check.html, refinance-fee-financing.html changed)"
+  },
+  {
+   "from": 121,
+   "ran": 10,
+   "passed": 10,
+   "fails": 0,
+   "at": "2026-12-17T06:11:55.400Z",
+   "cache": "10 of 10 cacheable suite(s) served from cache because their own inputs are unchanged"
+  },
+  {
+   "from": 131,
+   "ran": 10,
+   "passed": 10,
+   "fails": 0,
+   "at": "2026-12-17T06:11:55.496Z",
+   "cache": "10 of 10 cacheable suite(s) served from cache because their own inputs are unchanged"
+  },
+  {
+   "from": 141,
+   "ran": 8,
+   "passed": 8,
+   "fails": 0,
+   "at": "2026-12-17T06:11:55.594Z",
+   "cache": "8 of 8 cacheable suite(s) served from cache because their own inputs are unchanged"
+  }
+ ]
+}

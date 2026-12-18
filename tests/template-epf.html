@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="nav" content="Pay, tax and settlements">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EPF passbook interest check: is the interest credited right?</title>
+<meta name="description" content="Work out the interest a provident fund passbook should have been credited, month by month under para 60 of the EPF Scheme, and see whether the figure in the book is right. Nothing is uploaded.">
+<link rel="canonical" href="https://aeiouvcode.github.io/micro-tools/epf-interest-check.html"><link rel="icon" href="favicon.ico">
+<style>
+  /* The base size, declared rather than left to the browser default: an element that reaches 16px
+     only because nothing set its size measures as clean while the rule that should have set it is missing. */
+  body{font-size:16px}
+:root{--paper:#faf7f2;--ink:#22201d;--muted:#6b6459;--line:#ded6c9;--card:#fffdf9;--ok:#1f5a33;--bad:#8d2b2b;--warn:#8a4b12;--accent:#8a3b2a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 ui-serif,Georgia,"Times New Roman",serif}
+main{max-width:720px;margin:0 auto;padding:26px 16px 64px}
+@media(min-width:640px){main{max-width:720px}main p,main li,main ul,.sub,.framing,.note,.hint,.flag,.about p,.about li{max-width:64ch}}
+/* Desktop: fields and answer side by side rather than a 720px column widened. Below 1024 the wrapper is a
+   block, so the order and the phone render are exactly as they were. */
+@media(min-width:1024px){
+  main{max-width:1040px}
+  .desk{display:grid;grid-template-columns:minmax(0,0.84fr) minmax(0,1.16fr);gap:36px;align-items:start}
+  .desk-out{position:sticky;top:20px}
+}
+h1{font-size:1.5rem;line-height:1.2;margin:0 0 6px}
+h2{font-size:1rem;margin:26px 0 8px}
+.sub{color:var(--muted);margin:0 0 18px}
+label{display:block;font-size:16px;color:var(--muted);margin:10px 0 4px}
+.framing{font-size:1rem;color:var(--muted);margin:0 0 8px;max-width:62ch}
+input,select,button,textarea{font:inherit;font-size:16px}
+input[type=text],input[type=number],select,textarea{width:100%;min-height:48px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-size:16px}
+textarea{min-height:180px;line-height:1.5;resize:none}
+input:focus,input:focus-visible,select:focus,select:focus-visible,textarea:focus,textarea:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+::selection{background:rgba(138,59,42,.22);color:var(--ink)}
+input,select,textarea{caret-color:var(--accent)}
+button:disabled{background:var(--line);color:var(--muted);cursor:not-allowed}
+input[aria-invalid="true"],select[aria-invalid="true"]{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad) inset}
+.row{display:grid;gap:10px}
+.row.two{grid-template-columns:1fr 1fr}
+@media(max-width:520px){.row.two{grid-template-columns:1fr}}
+.line{border:1px solid var(--line);border-radius:10px;padding:10px;margin:0 0 8px;background:var(--card)}
+.line .head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:1rem;color:var(--muted)}
+.line .amt{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:650}
+.line.key{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+button{border:0;background:var(--accent);color:#fff;border-radius:10px;padding:9px 15px;min-height:48px;font-weight:650;cursor:pointer}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:8px}
+.verdict{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:14px;margin:14px 0}
+#stickyVerdict{display:none}
+@media(max-width:639px){
+  #stickyVerdict{display:block;position:sticky;top:0;z-index:20;margin:0 -16px 10px;padding:9px 16px 10px;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 6px rgba(0,0,0,.07)}
+  #stickyVerdict p{margin:0;max-width:none}
+  #stickyVerdict .sv-amount{font-size:24px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.15}
+  #stickyVerdict .sv-which{font-size:16px;line-height:1.3;color:var(--muted)}
+}
+.verdict .big{font-size:34px;line-height:1.1;font-weight:650;font-variant-numeric:tabular-nums;margin:6px 0 8px;color:var(--ink)}
+.verdict .which{color:var(--muted);margin:0}
+.note{font-size:.875rem;color:var(--muted)}
+.flag{color:var(--warn)}
+.bad{color:var(--bad)}
+.good{color:var(--ok)}
+ul{padding-left:1.15em}
+li{margin:0 0 6px}
+details{margin:10px 0 0}
+summary{cursor:pointer;color:var(--accent)}
+hr{border:0;border-top:1px solid var(--line);margin:26px 0}
+.seal{border-top:1px solid var(--line);margin:26px 0 6px;padding-top:12px;color:var(--ink);font-size:16px;line-height:1.5}
+.seal strong{letter-spacing:.01em}
+/* Twelve months in six rows of two: a single column of twelve was a long scroll on a phone, and a field inside a
+   bordered row was two boxes for one value. Each cell is one tap target at 44px, which is the floor the phone gate
+   measures. */
+.months{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 0}
+@media(max-width:359px){.months{grid-template-columns:1fr}}
+.month{border:1px solid var(--line);border-radius:10px;padding:4px 10px;background:var(--card)}
+.month label{margin:0;font-size:16px}
+.month input{border:0;background:transparent;width:100%;min-height:44px;padding:0;font-size:16px;font-variant-numeric:tabular-nums;font-weight:650}
+</style>
+</head>
+<body>
+<main>
+<h1>EPF passbook interest check</h1>
+<p class="sub">Work out the interest a provident fund passbook should have been credited, month by month, and see whether the figure in the book is right. Nothing is uploaded.</p>
+<p class="note" id="independent"><strong>An independent check, not affiliated with the EPFO, and it cannot see your account.</strong> Everything here is arithmetic on the numbers you type.</p>
+
+<div id="stickyVerdict" aria-hidden="true">
+  <p class="sv-amount" id="stickyAmount">-</p>
+  <p class="sv-which" id="stickyWhich"></p>
+</div>
+<p class="framing" id="framing">This is the check on the figures in the form below. Those figures are this page's worked example, not your passbook.</p>
+
+<div class="desk">
+<div class="desk-in">
+<h2>The year</h2>
+<div class="row two">
+  <div>
+    <label for="opening">Balance at credit on the last day of the year before (₹)</label>
+    <input type="text" id="opening" inputmode="decimal" value="200000" autocomplete="off">
+  </div>
+  <div>
+    <label for="rate">Rate of interest for the year (per cent)</label>
+    <input type="text" id="rate" inputmode="decimal" value="8.25" autocomplete="off">
+  </div>
+</div>
+<p class="note" id="rateNote">The rate is prefilled with 8.25 per cent, the rate the EPFO declared for 2025-26 in its Head Office letter No. INV-11/2/2021-INV/E-41960/2519 dated 01.07.2026 (1 July 2026) - read in a reproduction of the order rather than on the EPFO's own site, which is said plainly in the note under the statement. The passbook prints the rate it was credited at: type that one if it is different, and the page will use yours.</p>
+
+<h2>What was credited each month</h2>
+<p class="note">Twelve months, April to March. The passbook's monthly lines, added together if it splits the employee and employer shares. Leave a month at nothing if nothing was credited in it.</p>
+<div class="months" id="contribs"></div>
+
+<h2>Any withdrawal</h2>
+<div class="row two">
+  <div>
+    <label for="withdrawal">Amount withdrawn (₹)</label>
+    <input type="text" id="withdrawal" inputmode="decimal" placeholder="none" autocomplete="off">
+  </div>
+  <div>
+    <label for="withdrawalMonth">Taken in</label>
+    <select id="withdrawalMonth">
+      <option value="0" selected>no withdrawal</option>
+      <option value="1">April</option><option value="2">May</option><option value="3">June</option>
+      <option value="4">July</option><option value="5">August</option><option value="6">September</option>
+      <option value="7">October</option><option value="8">November</option><option value="9">December</option>
+      <option value="10">January</option><option value="11">February</option><option value="12">March</option>
+    </select>
+  </div>
+</div>
+<p class="note">A sum withdrawn earns interest up to the last day of the month before it was taken, and not for the month it was taken in. That is the Scheme's rule, not this page's choice.</p>
+
+<h2>The figure in the passbook</h2>
+<label for="credited">Interest the passbook credits for the year (₹)</label>
+<input type="text" id="credited" inputmode="decimal" placeholder="the figure being checked" autocomplete="off">
+<p class="note">This is the number the check is about. Without it the page shows what the interest should be; with it, it says whether the book agrees.</p>
+</div>
+
+<div class="desk-out">
+<div class="verdict" id="verdict" aria-live="polite">
+  <p class="which" id="verdictLead">Fill in the opening balance and the months to see the interest the Scheme gives.</p>
+  <p class="big" id="verdictAmount">-</p>
+  <p class="which" id="verdictWhich"></p>
+</div>
+<p class="note" id="closingLine" hidden></p>
+<p class="note bad" id="faultLine" hidden></p>
+</div>
+</div>
+
+<h2>How the balance ran</h2>
+<p class="note">The balances this page derived from the months you typed. Check them against the passbook: if a line differs, the difference is in the months above, not in the interest.</p>
+<div id="balances"></div>
+
+<h2 id="sendHeading">The statement to send</h2>
+<p class="note" id="nothingToSend" hidden></p>
+<div id="sendBlock">
+<p class="note" id="copyHelp"><strong>Tap the box and its whole text is selected; copy it.</strong> That path works on every phone and browser, whether or not the browser lets a page use the clipboard.</p>
+<label for="statement">Paste this into the email to payroll or to the EPFO grievance</label>
+<textarea id="statement" readonly></textarea>
+<p><button type="button" id="copy">Copy it for me</button> <span class="note" id="copyMsg" role="status"></span></p>
+</div>
+<p class="note" id="storeNote">The figures stay in this tab until it closes or you clear them. They are never sent anywhere.</p>
+<button type="button" class="ghost" id="clearSaved">Clear these figures</button>
+
+<p class="seal" id="anchorLine"><strong>How this was checked.</strong> The arithmetic follows para 60(2)(a) of the Employees' Provident Fund Scheme, 1952, whose text was read on 16 December 2026 at indiankanoon.org: interest on a monthly running balance, the opening balance for twelve months, a sum withdrawn only up to the month before it was taken, a sum credited from the first day of the month after it was credited, and the total rounded to the nearest rupee with fifty paise counting as the next higher rupee. It is checked against a second implementation written from that paragraph rather than from this page's code, over 400 generated passbooks to the paisa. The rate is the EPFO's declared rate for 2025-26, 8.25 per cent, from Head Office letter No. INV-11/2/2021-INV/E-41960/2519 dated 01.07.2026 (1 July 2026), read in a reproduction of the order; the order's own file has not been read. Checked 16 December 2026.</p>
+
+<h2>What this checks, and what it does not</h2>
+<ul>
+  <li>It works out the interest the Scheme's method gives on the months you type, and compares it with the figure the passbook credits.</li>
+  <li>It shows what multiplying each month's closing balance by a twelfth of the rate would give, because that is the arithmetic most people do by hand and it is higher than the Scheme's figure. If the gap is that difference, the page says so instead of calling it a shortfall.</li>
+  <li>It allows six rupees fifty paise for rounding: twelve months of fifty paise, plus fifty paise at the year's total, which is the widest gap a month-by-month rounding can open.</li>
+  <li><strong>It does not decide the rate for your year.</strong> The rate is the one you type, prefilled with the declared rate for 2025-26 and labelled with the letter it comes from. A different year has a different rate, and the page uses yours.</li>
+  <li>It does not know about a transfer in, a settlement, or an account that closed mid-year. If the credited figure cannot be produced from these months at all, it says so and names what to check rather than calling the passbook wrong.</li>
+  <li>It does not reproduce the EPFO's own computation. It reproduces one stated method exactly and shows the other, which is enough to tell a reader whether the figure is defensible.</li>
+</ul>
+
+<details>
+<summary>Where the numbers come from</summary>
+<p class="note">Para 60(2)(a) of the Employees' Provident Fund Scheme, 1952 - read 16 December 2026 at indiankanoon.org/doc/146511126/ - sets out the four parts of the credit and the rounding. The rate is from the EPFO Head Office letter of 01.07.2026 declaring the Central Government's approval under para 60(1) to credit 8.25 per cent for 2025-26, which records as its authority a Ministry of Labour and Employment letter dated 17.06.2026. Both are stored in this project with their fetch dates.</p>
+</details>
+
+<p class="note" id="footerNote">Independent check, not affiliated with the EPFO. Computed on your device; nothing is sent anywhere.</p>
+</main>
+<script>
+__ENGINE__
+</script>
+<script>
+(function () {
+  'use strict';
+  var byId = function (id) { return document.getElementById(id); };
+  var MONTHS = ['April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December', 'January', 'February', 'March'];
+  var STORE = 'epf-interest-check.form.v1';
+  var FIELDS = ['opening', 'rate', 'credited', 'withdrawal', 'withdrawalMonth'];
+  var DEFAULTS = { opening: '200000', rate: '8.25', credited: '', withdrawal: '', withdrawalMonth: '0' };
+  // Whether the reader has put their own figures in. A dirty flag, not value equality: a reader whose own opening
+  // balance is the example's must still be told the figures are theirs.
+  var readerOwn = false;
+
+  (function buildMonths() {
+    var html = '';
+    for (var i = 0; i < 12; i += 1) {
+      html += '<div class="month"><label for="contrib-' + i + '">' + MONTHS[i] + '</label>'
+        + '<input type="text" id="contrib-' + i + '" inputmode="decimal" value="5000" autocomplete="off"></div>';
+    }
+    byId('contribs').innerHTML = html;
+  })();
+
+  function contributions() {
+    var out = [];
+    for (var i = 0; i < 12; i += 1) out.push(toMonthPaise(byId('contrib-' + i).value));
+    return out;
+  }
+
+  function readInputs() {
+    var amount = byId('withdrawal').value.trim() === '' ? 0n : toPaise(byId('withdrawal').value);
+    var month = Number(byId('withdrawalMonth').value);
+    var withdrawals = [];
+    if (month > 0 && amount !== null && amount > 0n) withdrawals.push({ month: month, paise: amount });
+    return {
+      openingPaise: toPaise(byId('opening').value),
+      rateHundredths: toRateHundredths(byId('rate').value),
+      contributionsPaise: contributions(),
+      withdrawals: withdrawals,
+      creditedPaise: byId('credited').value.trim() === '' ? null : toPaise(byId('credited').value)
+    };
+  }
+
+  function rateLabel(rateHundredths) {
+    return (Number(rateHundredths) / 100) + ' per cent a year';
+  }
+
+  function verdictSentence(result, voice) {
+    var own = voice === 'reader';
+    var figure = function (paise) { return formatMoney(paise < 0n ? -paise : paise); };
+    if (result.verdict === null) {
+      return own
+        ? 'Type the interest the passbook credits and this line will say whether it agrees.'
+        : 'Type the interest a passbook credits and this line will say whether it agrees.';
+    }
+    if (result.verdict === 'MATCH') return 'The figure in the passbook is right: it matches this arithmetic to the rupee.';
+    if (result.verdict === 'MATCH_ROUNDING') {
+      return 'The figure in the passbook matches within rounding: the gap is ' + figure(result.differencePaise)
+        + ', inside the six rupees fifty paise a month-by-month rounding can move.';
+    }
+    if (result.verdict === 'CONVENTION_SHORT') {
+      return 'The passbook credits ' + figure(result.differencePaise) + ' less than this, which is exactly what multiplying each month\u2019s closing balance gives: a convention, not a shortfall.';
+    }
+    if (result.verdict === 'CONVENTION_HIGHER') {
+      return 'The passbook credits ' + figure(result.differencePaise) + ' more than this, which is exactly what multiplying each month\u2019s closing balance gives: the other convention, and it works in '
+        + (own ? 'your' : 'the reader\u2019s') + ' favour.';
+    }
+    if (result.verdict === 'SHORT') {
+      return 'The passbook credits ' + figure(result.differencePaise) + ' less than this arithmetic, which is more than the convention or rounding explains. Check the months above against the book before reading it as a shortfall.';
+    }
+    return 'The passbook credits ' + figure(result.differencePaise) + ' more than this arithmetic, which is more than the convention explains. A month or a transfer may be missing from the months above.';
+  }
+
+  function faultSentence(fault) {
+    return 'These are not the numbers from a passbook. Row ' + fault.row + ': ' + fault.reason
+      + '. Nothing is worked out until the months above are a real account.';
+  }
+
+  function statementText(result, voice, inputs) {
+    var own = voice === 'reader';
+    var lines = [];
+    lines.push(own
+      ? 'I have checked the interest credited to my provident fund passbook for the year against the method in the EPF Scheme. The figures are below.'
+      : 'Interest on a provident fund passbook for the year, computed from the month-wise contributions on it. A worked example, not your passbook.');
+    lines.push('Independent check, not affiliated with the EPFO.');
+    lines.push('');
+    lines.push('Opening balance for the year: ' + formatMoney(inputs.openingPaise) + '.');
+    lines.push('Credited during the year, twelve months: ' + formatMoney(result.totalContributions) + '.');
+    if (result.totalWithdrawals > 0n) lines.push('Withdrawn during the year: ' + formatMoney(result.totalWithdrawals) + '.');
+    lines.push('Rate used: ' + rateLabel(inputs.rateHundredths) + '.');
+    lines.push('Interest by the method in para 60 of the EPF Scheme: ' + formatMoney(result.schemePaise) + '.');
+    lines.push('Interest if each month\u2019s closing balance is multiplied by a twelfth of the rate: ' + formatMoney(result.closingPaise) + '.');
+    if (result.creditedPaise !== null) lines.push('Interest the passbook credits: ' + formatMoney(result.creditedPaise) + '.');
+    lines.push(verdictSentence(result, voice));
+    if (Number(inputs.rateHundredths) === 825) {
+      lines.push('The rate is the one the EPFO declared for 2025-26 in Head Office letter No. INV-11/2/2021-INV/E-41960/2519 dated 01.07.2026 (1 July 2026).');
+    }
+    return lines.join('\n');
+  }
+
+  function renderBalances(result) {
+    var html = '';
+    for (var i = 0; i < 12; i += 1) {
+      html += '<div class="line"><div class="head"><span>' + MONTHS[i] + '</span><span class="amt">'
+        + formatMoney(result.monthlyBalances[i]) + '</span></div></div>';
+    }
+    byId('balances').innerHTML = html;
+  }
+
+  function render() {
+    var voice = readerOwn ? 'reader' : 'example';
+    byId('framing').textContent = readerOwn
+      ? 'This is the check on the figures in the form below. Your own figures, once you type them, replace the example.'
+      : 'This is the check on the figures in the form below. Those figures are this page\u2019s worked example, not your passbook.';
+
+    var inputs = readInputs();
+    var lead = byId('verdictLead');
+    var amount = byId('verdictAmount');
+    var which = byId('verdictWhich');
+    var closingLine = byId('closingLine');
+    var faultLine = byId('faultLine');
+    var statement = byId('statement');
+    var copy = byId('copy');
+
+    var fault = inputFault({ openingPaise: inputs.openingPaise, contributionsPaise: inputs.contributionsPaise, withdrawals: inputs.withdrawals });
+    if (fault) {
+      lead.textContent = 'These are not the numbers from a passbook.';
+      amount.textContent = '-';
+      which.textContent = '';
+      faultLine.hidden = false;
+      faultLine.textContent = faultSentence(fault);
+      closingLine.hidden = true;
+      byId('balances').innerHTML = '';
+      setSendBlock('empty');
+      byId('stickyAmount').textContent = '-';
+      byId('stickyWhich').textContent = '';
+      return;
+    }
+    faultLine.hidden = true;
+
+    var result = passbookInterest(inputs);
+    if (!result) {
+      lead.textContent = 'Fill in the opening balance and the months to see the interest the Scheme gives.';
+      amount.textContent = '-';
+      which.textContent = '';
+      closingLine.hidden = true;
+      byId('balances').innerHTML = '';
+      setSendBlock('empty');
+      byId('stickyAmount').textContent = '-';
+      byId('stickyWhich').textContent = '';
+      return;
+    }
+
+    lead.textContent = readerOwn
+      ? 'The interest the Scheme gives on the months you typed, at the rate you typed:'
+      : 'The interest the Scheme gives on the example months, at the rate shown:';
+    amount.textContent = formatMoney(result.schemePaise);
+    which.textContent = verdictSentence(result, voice);
+    byId('stickyAmount').textContent = amount.textContent;
+    byId('stickyWhich').textContent = which.textContent;
+
+    if (result.conventionGapExactPaise > 0n) {
+      closingLine.hidden = false;
+      closingLine.textContent = 'Multiplying each month\u2019s closing balance by a twelfth of the rate gives '
+        + formatMoney(result.closingPaise) + ', ' + formatMoney(result.conventionGapExactPaise)
+        + ' more. That is the number to expect if the balance is multiplied month by month instead of credited the Scheme\u2019s way.';
+    } else {
+      closingLine.hidden = true;
+    }
+
+    renderBalances(result);
+    if (result.verdict === null) setSendBlock('empty');
+    else if (result.verdict === 'MATCH') setSendBlock('match');
+    else if (result.verdict === 'MATCH_ROUNDING') setSendBlock('rounding');
+    else {
+      setSendBlock('send');
+      statement.value = statementText(result, voice, inputs);
+      fitStatement();
+      copy.disabled = false;
+      copy.textContent = readerOwn ? 'Copy it for me' : 'Copy the example';
+    }
+  }
+
+  // The statement is the thing the reader sends, so it is shown whole. A fixed-height box with a 709-character
+  // statement inside it clipped 300px of it at 390 and 108px at 1280 with nothing saying there was more, which is
+  // the same defect as text lost to a width change: the reader copies a box that ends mid-sentence.
+  function fitStatement() {
+    var box = byId('statement');
+    if (!box) return;
+    if (!box.value) { box.style.height = ''; return; }
+    box.style.height = 'auto';
+    // scrollHeight counts the content and the padding, not the two 1px borders; without them the box lands 2px
+    // short and the last line sits under the fold of its own control.
+    box.style.height = (box.scrollHeight + box.offsetHeight - box.clientHeight) + 'px';
+  }
+
+  // The letter exists only where it has a recipient. A passbook that agrees has nothing to query, so the block
+  // says so in one line and the working above it - the balances and both figures - stays exactly where it was.
+  // "There is nothing to send" is not "there is nothing here".
+  function setSendBlock(state) {
+    // The shell decides what the block shows; the page only applies it. 'match' and 'rounding' are the states where
+    // the check ran and found nothing to query, so the block states that consequence and nothing else.
+    var plan = letterBlock(
+      state === 'match' || state === 'rounding' ? 'none-to-send' : (state === 'empty' ? 'empty' : 'letter'),
+      {
+        voice: readerOwn ? 'reader' : 'example',
+        emptyNote: 'Nothing to check yet: type the interest the passbook credits, and this page will say whether it agrees.'
+      }
+    );
+    byId('sendHeading').textContent = plan.heading;
+    var note = byId('nothingToSend');
+    note.hidden = plan.noteHidden;
+    note.textContent = plan.note;
+    byId('sendBlock').hidden = plan.blockHidden;
+    var copy = byId('copy');
+    copy.disabled = plan.copyDisabled;
+    copy.textContent = plan.copyLabel;
+    if (plan.blockHidden) {
+      byId('statement').value = '';
+      fitStatement();
+      byId('copyMsg').textContent = '';
+    }
+  }
+
+  function save() {
+    try {
+      var data = {};
+      FIELDS.forEach(function (id) { data[id] = byId(id).value; });
+      data.contribs = [];
+      for (var i = 0; i < 12; i += 1) data.contribs.push(byId('contrib-' + i).value);
+      localStorage.setItem(STORE, JSON.stringify(data));
+    } catch (e) { /* storage refused: the page works without it */ }
+  }
+
+  function restore() {
+    var raw = null;
+    try { raw = localStorage.getItem(STORE); } catch (e) { return false; }
+    if (!raw) return false;
+    try {
+      var data = JSON.parse(raw);
+      FIELDS.forEach(function (id) { if (typeof data[id] === 'string') byId(id).value = data[id]; });
+      if (Array.isArray(data.contribs)) {
+        for (var i = 0; i < 12; i += 1) if (typeof data.contribs[i] === 'string') byId('contrib-' + i).value = data.contribs[i];
+      }
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function onEdit() { readerOwn = true; save(); render(); }
+
+  document.addEventListener('input', onEdit);
+  document.addEventListener('change', onEdit);
+
+  byId('clearSaved').addEventListener('click', function () {
+    readerOwn = false;
+    try { localStorage.removeItem(STORE); } catch (e) { /* nothing to clear */ }
+    FIELDS.forEach(function (id) { byId(id).value = DEFAULTS[id]; });
+    for (var i = 0; i < 12; i += 1) byId('contrib-' + i).value = '5000';
+    render();
+  });
+
+  byId('copy').addEventListener('click', function () {
+    var text = byId('statement').value;
+    var msg = byId('copyMsg');
+    if (!text) { msg.textContent = 'Nothing to copy yet.'; return; }
+    var done = function () { msg.textContent = readerOwn ? 'Copied.' : 'Copied the example. Type your own figures and it will copy yours.'; };
+    var failed = function () { msg.textContent = 'Selected the text - copy it now.'; };
+    // The same path the other money pages use: select the box first, so the copy works from the selection when the
+    // clipboard API is refused. A browser that refuses writeText still copies the selection with execCommand, and one
+    // that refuses both leaves the reader with the text selected and a line saying so, which is the honest fallback.
+    var box = byId('statement');
+    box.focus();
+    box.select();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () {
+        try { document.execCommand('copy') ? done() : failed(); } catch (e) { failed(); }
+      });
+    } else {
+      try { document.execCommand('copy') ? done() : failed(); } catch (e) { failed(); }
+    }
+  });
+
+  byId('statement').addEventListener('focus', function () { this.select(); });
+  window.addEventListener('resize', fitStatement);
+
+  if (restore()) readerOwn = true;
+  render();
+})();
+</script>
+</body>
+</html>

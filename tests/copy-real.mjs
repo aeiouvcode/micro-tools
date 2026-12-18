@@ -64,24 +64,49 @@ const owes = await page.evaluate(async () => {
   try { out.clipboard = await navigator.clipboard.readText(); out.read = 'ok'; } catch (e) { out.read = 'refused: ' + e.name; }
   return out;
 });
-const owesOk = owes.read === 'ok'
-  && owes.label === 'The tenant still owes'
-  && owes.clipboard.includes('Net the tenant still owes: ' + owes.net)
-  && owes.clipboard.includes('balance is due from the tenant');
+// THE CONTRACT IS THE LETTER, NOT THE STATEMENT. This check was written when the button copied the statement and it
+// stayed that way while the page moved on: #copy is now "Copy the letter" and composes a message to the landlord
+// (settlementMessage(), line 526), so asserting clipboard === statement.value was asserting a behaviour the page had
+// deliberately replaced. Nothing ran this check, so the mismatch sat here - a stale expectation in a file nobody ran is
+// indistinguishable from a page defect, and the first thing to establish was which one it was. It was the check.
+//
+// The letter's shape is asserted from the page's own builder: a Subject line, "The figures I have are:", one "- label:
+// figure" line per line item, then exactly one of three verdict sentences chosen by the sign of the net. The figures are
+// asserted against the card's own numbers so this stays a check of the COPY PATH; the one hardcoded figure is the
+// fixture's independently verified expectation, so a page whose arithmetic drifts fails here too rather than quietly
+// agreeing with itself.
+const letterOk = result.read === 'ok'
+  && (result.clipboard || '').startsWith('Subject: the settlement for my move-out on 18 Mar 2026')
+  && result.clipboard.includes('The figures I have are:')
+  && result.clipboard.includes('- Deposit paid: ₹90,000.00')
+  && result.clipboard.includes('- Cleaning (deduction): −₹3,500.00')
+  && result.clipboard.includes('(18 of 31 days)')
+  && result.clipboard.includes('That leaves ₹60,370.97 due back to me.')
+  && result.clipboard.includes('tell me which line and on what basis?')
+  // THE EXACT SENTENCE, not a substring of it: a truncated or reworded copy has to fail rather than pass on "The working
+  // is at". This is the line the recipient uses to check every other line in the letter.
+  && result.clipboard.includes('The working is at https://aeiouvcode.github.io/micro-tools/move-out-settlement.html if you want to check any line.')
+  && result.msg === 'Copied. Paste it into a message to the landlord.';
 
-const ok = result.read === 'ok' && result.clipboard === before && before.length > 0 && owesOk;
+const owesOk = owes.read === 'ok'
+  && owes.clipboard.startsWith('Subject: the settlement for my move-out on 18 Mar 2026')
+  && owes.clipboard.includes('That leaves ₹86,129.03 due from me.')
+  && owes.clipboard.includes('- Damage (deduction): −₹60,000.00');
+
+const ok = letterOk && owesOk;
 console.log(JSON.stringify({
   clipboardRead: result.read,
-  identicalToRenderedStatement: result.clipboard === before,
+  letterMatchesStatementFixture: result.clipboard.includes('That leaves ₹60,370.97 due back to me.'),
   clipboardChars: (result.clipboard || '').length,
   statementChars: before.length,
-  hasUrl: (result.clipboard || '').includes('https://aeiouvcode.github.io/micro-tools/move-out-settlement.html'),
+  hasSubject: (result.clipboard || '').startsWith('Subject: the settlement for my move-out on 18 Mar 2026'),
   hasDayCount: (result.clipboard || '').includes('(18 of 31 days)'),
   hasNet: (result.clipboard || '').includes(result.net),
   cardNet: result.net,
   readerMessage: result.msg,
   firstLines: (result.clipboard || '').split('\n').slice(0, 3),
   owesCase: { label: owes.label, net: owes.net, read: owes.read, saysItInWords: owesOk },
+  letterOk,
 }, null, 2));
 await browser.close();
 server.kill();

@@ -9,26 +9,29 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Age Calculator","description":"Birth-date-anchored calendar age with clamped month ends and February 28 for non-leap February 29 birthdays. Calendar totals and next-birthday countdown. Offline, no sign-up.","url":"https://aeiouvcode.github.io/micro-tools/age-calculator.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":"en"}</script>
 <meta name="theme-color" content="#faf5f3">
 <style>
+  /* The base size, declared rather than left to the browser default: an element that reaches 16px only
+     because nothing set its size measures as clean while the rule that should have set it is missing. */
+  body{font-size:16px}
   *{box-sizing:border-box;margin:0;padding:0}
   html{-webkit-text-size-adjust:100%}
   body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#faf5f3;color:#2b2320;line-height:1.55;min-height:100vh}
   .wrap{max-width:680px;margin:0 auto;padding:28px 18px 48px}
   h1{font-size:1.45rem;font-weight:700;letter-spacing:-.01em}
-  .sub{color:#7d6f68;font-size:.92rem;margin:4px 0 20px}
+  .sub{color:#7d6f68;font-size:16px;margin:4px 0 20px}
   label{display:block;font-size:16px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#7d6f68;margin:14px 0 5px}
   input{width:100%;min-height:50px;padding:10px 14px;font-size:17px;font-family:inherit;color:#2b2320;background:#fff;border:1px solid #e3d6cf;border-radius:10px}
   input:focus{outline:2px solid #c2564b;outline-offset:1px;border-color:#c2564b}
   .hero{margin-top:18px;background:#fff;border:1px solid #e3d6cf;border-radius:14px;padding:18px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center}
   .hero b{display:block;font-size:2rem;font-weight:700;color:#c2564b;font-variant-numeric:tabular-nums}
-  .hero span{font-size:.8125rem;letter-spacing:.06em;text-transform:uppercase;color:#7d6f68}
+  .hero span{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:#7d6f68}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
   .cell{background:#fff;border:1px solid #e3d6cf;border-radius:12px;padding:12px;text-align:center}
   .cell b{display:block;font-size:1.15rem;font-variant-numeric:tabular-nums}
-  .cell span{font-size:.8125rem;letter-spacing:.06em;text-transform:uppercase;color:#7d6f68}
+  .cell span{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:#7d6f68}
   .bday{margin-top:12px;background:#b94c42;color:#fff;border-radius:12px;padding:14px;text-align:center;font-size:.98rem}
-  .about{margin-top:34px;font-size:.9rem;color:#5c514b}
+  .about{margin-top:34px;font-size:16px;color:#5c514b}
   .about h2{font-size:1.02rem;color:#2b2320;margin:18px 0 6px}
-  footer{margin-top:30px;font-size:.8125rem;color:#b3a49c;text-align:center}
+  footer{margin-top:30px;font-size:.78rem;color:#b3a49c;text-align:center}
 
 .sub{color:#5f544f;opacity:1}
 label[for="dob"]{color:#5f544f;opacity:1}
@@ -37,8 +40,7 @@ footer{color:#887d77;opacity:1}
 
 footer{color:#706662}
 </style>
-<style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.82rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}footer { text-wrap: balance; }
-</style>
+<style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.875rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}.suite-line a{display:inline-flex;align-items:center;min-height:44px}</style>
 </head>
 <body>
 <div class="wrap">
@@ -48,7 +50,7 @@ footer{color:#706662}
   <input id="dob" type="date">
   <label for="asof">Age at date (defaults to today)</label>
   <input id="asof" type="date">
-  <p id="err" role="status" style="color:#9a2929;font-size:.9rem;margin-top:10px;min-height:1.55em"></p>
+  <p id="err" role="status" style="color:#9a2929;font-size:16px;margin-top:10px;min-height:1.55em"></p>
   <div class="hero">
     <div><b id="y">-</b><span>Years</span></div>
     <div><b id="m">-</b><span>Months</span></div>
@@ -132,7 +134,7 @@ if(typeof document!=="undefined"&&document.getElementById){
 <!-- suite-nav -->
 <footer class="suite">
 <p class="suite-next">Next: <a href="working-days-custom.html">Working days calculator</a> · <a href="bmi-calculator.html">BMI Calculator</a> · <a href="percentage-calculator.html">Percentage Calculator</a></p>
-<p class="suite-line"><a href="./">Free calculators and tools</a> · 42 tools · Updated 12 December 2026</p>
+<p class="suite-line"><a href="./">Free calculators and tools</a> · 50 tools · Updated 17 December 2026</p>
 </footer>
 <!-- /suite-nav -->
 </body>

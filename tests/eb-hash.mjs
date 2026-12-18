@@ -7,7 +7,9 @@ const oracle = JSON.parse(execFileSync('python3', [new URL('eb-oracle.py', impor
 const h = createHash('sha256');
 for (const row of oracle.slice(0, 200)) {
     const got = checkBill(row.input);
-    if (got.errors.length) continue;
+    // A HASH THAT SKIPS REFUSALS IS A HASH OF THE CLEAN CASES ONLY, and nothing in the file said so. The refusal
+    // itself goes into the digest, so a change to an error message moves the hash like any other output.
+    if (got.errors.length) { h.update(JSON.stringify(got.errors)); continue; }
     h.update(statementText(got, { provider: 'State board', date: '10 Dec 2026', url: 'https://example.invalid/tool' }));
 }
 process.stdout.write(h.digest('hex'));

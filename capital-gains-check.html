@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capital gains on shares and equity funds: STCG 20%, LTCG 12.5%</title>
+<meta name="description" content="Work out the tax on a sale of listed shares or equity fund units on or after 23 July 2024: short-term at 20%, long-term at 12.5% on the amount above the Rs 1,25,000 yearly exemption. Nothing is uploaded.">
+<meta name="nav" content="Money and loans">
+<link rel="canonical" href="https://aeiouvcode.github.io/micro-tools/capital-gains-check.html"><link rel="icon" href="favicon.ico">
+<style>
+  :root{--paper:#faf7f2;--ink:#22201d;--muted:#6b6459;--line:#ded6c9;--card:#fffdf9;--bad:#8d2b2b;--ok:#1f5a33}
+  *{box-sizing:border-box}
+  /* The base size, declared rather than left to the browser default: an element that reaches 16px only because
+     nothing set its size measures as clean while the rule that should have set it is missing. */
+  body{font-size:16px}
+  body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 ui-serif,Georgia,"Times New Roman",serif}
+  .wrap{max-width:680px;margin:0 auto;padding:26px 18px 48px}
+  h1{font-size:clamp(1.45rem,5vw,2rem);line-height:1.15;margin:0 0 6px}
+  h2{font-size:1.05rem;margin:0 0 6px;line-height:1.25}
+  .sub{color:var(--muted);margin:0 0 18px;font-size:16px}
+  .framing{color:var(--muted);margin:0 0 8px;max-width:62ch;font-size:16px}
+  label{display:block;font-size:16px;font-weight:600;margin:14px 0 5px}
+  input{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+  /* A select is not styled by the input rule, and the browser's own 13.3px text with its short box is a control
+     a reader has to squint at and hit: same size and same target as every other control. */
+  select{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:16px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:400px){.row{grid-template-columns:1fr}}
+  .card{margin:20px 0 0;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+  .figure{font-size:1.9rem;font-variant-numeric:tabular-nums;margin:10px 0 2px;line-height:1.1}
+  .card p{margin:8px 0 0;font-size:16px}
+  table.lines{width:100%;border-collapse:collapse;margin:18px 0 0;font-variant-numeric:tabular-nums;font-size:16px}
+  table.lines th,table.lines td{text-align:left;padding:8px 0;border-bottom:1px solid var(--line);font-size:16px;vertical-align:top}
+  table.lines td.amt{text-align:right;white-space:nowrap}
+  table.lines tr.total th,table.lines tr.total td{border-bottom:0;font-weight:700}
+  .err{color:var(--bad);margin:10px 0 0;font-size:16px;min-height:1.6em}
+  /* A provenance line carries a URL, and a URL is one unbreakable token: on a 320px screen it pushed the whole
+     page 100px wider than the viewport while every element's own box stayed inside it. Wrap anywhere, in the line
+     whose job is to be copied and checked rather than read for rhythm. */
+  .provenance{color:var(--muted);margin:26px 0 0;font-size:16px;overflow-wrap:anywhere}
+  footer{margin-top:28px;color:var(--muted);font-size:16px}
+  a{color:inherit}
+</style>
+<style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.875rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}.suite-line a{display:inline-flex;align-items:center;min-height:44px}</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Capital gains on shares and equity funds</h1>
+  <p class="sub">Listed equity shares, equity-oriented fund units and business trust units, sold on or after 23 July 2024.</p>
+  <p class="framing" id="framing">This is the check on the figures in the form below. Those figures are this page's worked example, not your portfolio.</p>
+
+  <form id="f" novalidate>
+    <div class="row">
+      <div><label for="buy">Date bought</label><input id="buy" type="date" value="2023-02-15"></div>
+      <div><label for="sell">Date sold</label><input id="sell" type="date" value="2024-09-10"></div>
+    </div>
+    <div class="row">
+      <div><label for="sale">Sale value (₹)</label><input id="sale" inputmode="decimal" value="250000"></div>
+      <div><label for="cost">Cost (₹)</label><input id="cost" inputmode="decimal" value="150000"></div>
+    </div>
+    <label for="used">Long-term gain you have already used this year (₹)</label>
+    <input id="used" inputmode="decimal" value="0">
+    <p class="err" id="err" role="status"></p>
+  </form>
+
+  <div class="card" id="verdictCard">
+    <h2 id="verdictHead">Type the dates and the two amounts</h2>
+    <div class="figure" id="verdictFigure" aria-live="polite">—</div>
+    <p id="verdictWhy">Nothing has been worked out yet.</p>
+  </div>
+
+  <table class="lines" id="lines">
+    <tbody>
+      <tr><th scope="row">Sale value</th><td class="amt" id="lSale">—</td></tr>
+      <tr><th scope="row">Cost</th><td class="amt" id="lCost">—</td></tr>
+      <tr><th scope="row">Gain</th><td class="amt" id="lGain">—</td></tr>
+      <tr><th scope="row">Held</th><td class="amt" id="lHeld">—</td></tr>
+      <tr><th scope="row">Exemption left this year</th><td class="amt" id="lExempt">—</td></tr>
+      <tr><th scope="row">Taxable gain</th><td class="amt" id="lTaxable">—</td></tr>
+      <tr class="total"><th scope="row">Tax</th><td class="amt" id="lTax">—</td></tr>
+    </tbody>
+  </table>
+
+  <p class="provenance" id="provenance">Where the figures and the rules come from: Income Tax Department, 'Sale of Shares - Taxation & Capital Gains' (incometaxindia.gov.in/sale-of-shares), carrying rates for transfers on or after 23-07-2024, read on 17 December 2026. Checked against an integer-paise oracle written separately in tests/cg-page.mjs, not sharing this engine, over the boundary cases and the worked cases in tests/cg-page.mjs.</p>
+  <p class="provenance" id="asOf">Applies to sales on or after 23 July 2024, in the year the page names. Figures from the Income-tax Act as published by the Income Tax Department for the year of the sale. Built on 17 December 2026. If you are reading this after that date, check the figures against the source above before relying on them.</p>
+  <footer><p id="footNote">Rates and the exemption come from the Income Tax Department's own page on the sale of shares, read on 17 December 2026. This page computes tax on one sale; surcharge, cess, the rest of your income and any set-off of other losses are outside it.</p></footer>
+</div>
+<script>// The one money formatter. Indian grouping is the last three digits, then pairs to the left of them; western
+// grouping is threes the whole way. Fourteen pages printed money through a copy of this rule and one copy had lost
+// the last-three step, so 100 printed as 1,00 on a live page. This file is where the rule lives; each builder inlines
+// it into the page it writes, so a page still ships one copy of one function without a second request.
+// tests/money-format.mjs asserts the rendered string at every boundary from 99 upward.
+
+/** Format integer paise as money, grouping rupees the Indian way unless the currency says otherwise. */
+function formatMoney(paise, currency = '₹') {
+  const negative = paise < 0n;
+  const magnitude = negative ? -paise : paise;
+  const whole = (magnitude / 100n).toString();
+  const fraction = (magnitude % 100n).toString().padStart(2, '0');
+  const grouped = currency === '₹'
+    ? (whole.length > 3 ? whole.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + whole.slice(-3) : whole)
+    : whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return `${negative ? '−' : ''}${currency}${grouped}.${fraction}`;
+}
+
+/** The same figure without its sign, for a difference that is stated in words as above or below. */
+var amount = (paise, currency = '₹') => formatMoney(paise < 0n ? -paise : paise, currency);
+
+/**
+ * The unit is in the name, deliberately. A consolidation that hands a figure to a formatter has one way to be wrong
+ * that no arithmetic check catches: passing rupees where paise were expected, or the reverse, which renders a figure a
+ * hundred times out with no error anywhere. So there is no bare entry: a caller picks the one that names the unit it
+ * holds, and a reader of the call site can see which. This takes rupees as a number or a string, rounds half away from
+ * zero to the paisa, and hands paise to the one formatter.
+ */
+function formatRupees(rupees, currency = '₹') {
+  const value = typeof rupees === 'string' ? Number(rupees.replace(/[\s,]/g, '')) : Number(rupees);
+  if (!Number.isFinite(value)) throw new Error('formatRupees: a rupee figure must be a finite number');
+  const paise = BigInt(Math.round(Math.abs(value) * 100)) * (value < 0 ? -1n : 1n);
+  return formatMoney(paise, currency);
+}
+
+// The check-page shell: the apparatus every check page carries, written once instead of rebuilt per page.
+//
+// Measured on 17 December 2026: 22 pages carried a verdict block, 30 a live region, 34 a letter box, 27 a copy
+// control and 21 a privacy line, and no two counts agreed. The apparatus was being re-implemented page by page, and
+// arriving at it after the fact was about three quarters of a page's cost. This file is where the parts that can be
+// written once live. It does not own art direction: every page keeps its own look.
+//
+//   - the letter block's state machine, so "there is nothing to send" and "nothing to copy yet" are decided once;
+//   - the provenance record, which a builder must supply or the page does not build.
+// The money formatter already lives in money.mjs and is inlined by the builders; there is one of it.
+
+var SHELL_VERSION = '2026-12-17.1';
+
+/**
+ * The letter block's three states. The heading for the no-letter state is fixed and the function never accepts the
+ * verdict sentence, which is the structural form of the rule the passbook page learned over three commits: where a
+ * verdict region already states the verdict, the block states the consequence and cannot restate the verdict because
+ * it is never given it.
+ *
+ *   'letter'       - there is something to send: the box, the copy control, the reader's own label.
+ *   'none-to-send' - the check ran and the answer is that nothing needs querying: heading only.
+ *   'empty'        - the check has not run: one line saying so, and copy disabled.
+ */
+function letterBlock(state, opts) {
+  const voice = (opts && opts.voice) || 'example';
+  if (state === 'letter') {
+    return {
+      heading: 'The statement to send', note: '', noteHidden: true, blockHidden: false,
+      copyDisabled: false, copyLabel: voice === 'reader' ? 'Copy it for me' : 'Copy the example',
+    };
+  }
+  if (state === 'none-to-send') {
+    return {
+      heading: 'There is nothing to send', note: '', noteHidden: true, blockHidden: true,
+      copyDisabled: true, copyLabel: 'Nothing to copy yet',
+    };
+  }
+  if (state === 'empty') {
+    const note = opts && opts.emptyNote;
+    if (!note) throw new Error('letterBlock: the empty state needs emptyNote, because it is the only state that explains itself');
+    return {
+      heading: 'The statement to send', note, noteHidden: false, blockHidden: true,
+      copyDisabled: true, copyLabel: 'Nothing to copy yet',
+    };
+  }
+  throw new Error('letterBlock: unknown state ' + state);
+}
+
+/**
+ * The provenance record every check page must carry, as fields rather than as a paragraph someone remembers to
+ * write. A builder calls this with what it has; a missing field throws and the page does not build, which is what
+ * turns "five of fifty-eight pages say how they were checked" into the default.
+ */
+function provenance(record) {
+  const required = [
+    ['source', 'the source the figures or the rule come from'],
+    ['sourceDate', 'the date that source carries'],
+    ['checkedOn', 'the date it was read'],
+    ['secondImplementation', 'the independent implementation it was checked against'],
+    ['corpus', 'the corpus that check ran over'],
+  ];
+  const missing = required.filter(([key]) => !record || !String(record[key] || '').trim()).map(([key, what]) => key + ' (' + what + ')');
+  if (missing.length) throw new Error('provenance: a check page cannot ship without ' + missing.join(', '));
+  return {
+    source: String(record.source).trim(),
+    sourceDate: String(record.sourceDate).trim(),
+    checkedOn: String(record.checkedOn).trim(),
+    secondImplementation: String(record.secondImplementation).trim(),
+    corpus: String(record.corpus).trim(),
+  };
+}
+
+// Tax on a sale of listed equity shares, equity-oriented fund units or business trust units, for a transfer on or
+// after 23 July 2024. Two rates, one exemption, one holding line, and the exemption is per year, which is the part
+// a single sale cannot know by itself - so the reader brings what they have already used.
+//
+// Money is integer paise throughout, the way money.mjs states it, and tax is rounded once at the end.
+
+
+var RULES = {
+  shortRateNumerator: 200n,         // Section 111A, 20%: 200 parts per thousand, so both rates share a denominator
+  longRateNumerator: 125n,          // Section 112A, 12.5%
+  rateDenominator: 1000n,           // both rates are carried as parts per thousand so the maths stays integer
+  longExemptionPaise: 12500000n,    // Rs 1,25,000 in paise
+  holdingMonths: 12,
+  effectiveFrom: '2024-07-23',
+};
+
+const toPaise = (rupees) => {
+  const s = String(rupees).trim().replace(/[,₹\s]/g, '');
+  if (!/^\d+(\.\d{0,2})?$/.test(s)) return null;
+  const [whole, frac = ''] = s.split('.');
+  return BigInt(whole) * 100n + BigInt((frac + '00').slice(0, 2));
+};
+
+const parseDate = (iso) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || '').trim());
+  if (!m) return null;
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const date = new Date(Date.UTC(y, mo - 1, d));
+  if (date.getUTCFullYear() !== y || date.getUTCMonth() !== mo - 1 || date.getUTCDate() !== d) return null;
+  return { y, m: mo, d, t: date.getTime() };
+};
+
+// Long-term means held for MORE than twelve months: a sale on the same day-of-month twelve months later is still
+// short-term, which is the boundary the official page states as "not more than 24 months ... reduced to 12".
+const term = (buy, sell) => {
+  const months = (sell.y - buy.y) * 12 + (sell.m - buy.m) - (sell.d < buy.d ? 1 : 0);
+  return months > RULES.holdingMonths ? 'long' : 'short';
+};
+
+function compute(input) {
+  const buy = parseDate(input.buyDate);
+  const sell = parseDate(input.sellDate);
+  if (!buy || !sell) return { fault: 'Give both dates as real calendar dates.' };
+  if (sell.t < buy.t) return { fault: 'The sale date is before the purchase date.' };
+  if (sell.t < Date.parse(RULES.effectiveFrom + 'T00:00:00Z')) {
+    return { fault: 'This check covers sales on or after 23 July 2024. An earlier sale was taxed under the rules that applied then, and this page would give you the wrong answer.' };
+  }
+  const sale = toPaise(input.saleValue);
+  const cost = toPaise(input.costValue);
+  const used = toPaise(input.longUsed || '0');
+  if (sale === null || cost === null || used === null) return { fault: 'Give the sale value, the cost and the exemption already used as amounts, with up to two decimal places.' };
+
+  const gain = sale - cost;
+  const held = term(buy, sell);
+  const remaining = RULES.longExemptionPaise > used ? RULES.longExemptionPaise - used : 0n;
+  const taxable = held === 'long' ? (gain > remaining ? gain - remaining : 0n) : (gain > 0n ? gain : 0n);
+  const rateNumerator = held === 'long' ? RULES.longRateNumerator : RULES.shortRateNumerator;
+  // One rounding, at the end: half a paise rounds up.
+  const tax = taxable > 0n ? (taxable * rateNumerator + RULES.rateDenominator / 2n) / RULES.rateDenominator : 0n;
+
+  return {
+    fault: null, gain, held, remaining, taxable, tax,
+    ratePercent: Number(rateNumerator) / Number(RULES.rateDenominator) * 100,
+    sale, cost, used,
+    effectiveOnGain: gain > 0n ? Number(tax) / Number(gain) * 100 : 0,
+  };
+}</script>
+<script>
+(function () {
+  var f = document.getElementById('f');
+  var ids = ['buy', 'sell', 'sale', 'cost', 'used'];
+  var el = {};
+  ids.forEach(function (id) { el[id] = document.getElementById(id); });
+  var out = {
+    head: document.getElementById('verdictHead'), figure: document.getElementById('verdictFigure'),
+    why: document.getElementById('verdictWhy'), err: document.getElementById('err'),
+    sale: document.getElementById('lSale'), cost: document.getElementById('lCost'), gain: document.getElementById('lGain'),
+    held: document.getElementById('lHeld'), exempt: document.getElementById('lExempt'),
+    taxable: document.getElementById('lTaxable'), tax: document.getElementById('lTax')
+  };
+  var DASH = '—';
+  function money(paise) { return formatMoney(paise < 0n ? -paise : paise); }
+  function render() {
+    var r = compute({
+      buyDate: el.buy.value, sellDate: el.sell.value,
+      saleValue: el.sale.value, costValue: el.cost.value, longUsed: el.used.value
+    });
+    if (r.fault) {
+      out.err.textContent = r.fault;
+      out.head.textContent = 'The figures above cannot be worked out yet';
+      out.figure.textContent = DASH;
+      out.why.textContent = r.fault;
+      ['sale', 'cost', 'gain', 'held', 'exempt', 'taxable', 'tax'].forEach(function (k) { out[k].textContent = DASH; });
+      return;
+    }
+    out.err.textContent = '';
+    out.sale.textContent = money(r.sale);
+    out.cost.textContent = money(r.cost);
+    out.gain.textContent = (r.gain < 0n ? '−' : '') + money(r.gain);
+    out.held.textContent = r.held === 'long' ? 'More than 12 months, so long-term' : '12 months or less, so short-term';
+    out.exempt.textContent = money(r.remaining);
+    out.taxable.textContent = money(r.taxable);
+    out.tax.textContent = money(r.tax);
+    if (r.gain <= 0n) {
+      out.head.textContent = 'There is a loss, so this sale carries no tax';
+      out.figure.textContent = money(0n);
+      out.why.textContent = 'A loss of ' + money(r.gain) + ' is not taxed here. It can be set against other gains, and that is outside this page.';
+      return;
+    }
+    if (r.held === 'long') {
+      out.head.textContent = r.tax > 0n
+        ? 'Long-term: 12.5% on the part of the gain above the ₹1,25,000 yearly exemption'
+        : 'Long-term, and the gain sits inside the ₹1,25,000 exemption';
+    } else {
+      out.head.textContent = 'Short-term: 20% of the whole gain, with no exemption';
+    }
+    out.figure.textContent = money(r.tax);
+    out.why.textContent = 'A gain of ' + money(r.gain) + ' on ' + (r.held === 'long' ? 'a holding of more than 12 months' : 'a holding of 12 months or less')
+      + (r.held === 'long' ? ', taxed at 12.5% on ' + money(r.taxable) + ' after the ' + money(r.remaining) + ' of the exemption you have left' : ', taxed at 20%')
+      + '. That is ' + (Math.round(r.effectiveOnGain * 100) / 100) + '% of the gain.';
+  }
+  ids.forEach(function (id) { el[id].addEventListener('input', render); el[id].addEventListener('change', render); });
+  f.addEventListener('submit', function (e) { e.preventDefault(); render(); });
+  render();
+})();
+</script>
+<!-- suite-nav -->
+<footer class="suite">
+<p class="suite-line"><a href="./">Free calculators and tools</a> · 50 tools · Updated 17 December 2026</p>
+</footer>
+<!-- /suite-nav -->
+</body>
+</html>

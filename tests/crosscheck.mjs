@@ -7,13 +7,23 @@
 // embedded in move-out-settlement.html, extracted from the file the browser
 // actually loads. A difference between them is a failure here.
 import { readFileSync, existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const oraclePath = process.argv[2] || join(tmpdir(), 'oracle-cases.json');
 if (!existsSync(oraclePath)) {
-  // A harness that cannot find its fixture must say so and stop, not pass quietly.
-  throw new Error(`crosscheck: no oracle cases at ${oraclePath}. Run: python3 tests/oracle.py ${oraclePath}`);
+  // Generate the cases rather than refuse. This check compares three independent implementations of the move-out
+  // settlement, and until 17 December it had never run because it needed a manual `python3 tests/oracle.py` first -
+  // a check with a manual first step is a check that does not run, and an oracle nothing reads is a document. The
+  // generator is deterministic and takes about a second, so the suite makes its own fixture.
+  try {
+    execFileSync('python3', [fileURLToPath(new URL('./oracle.py', import.meta.url)), oraclePath], { encoding: 'utf8' });
+  } catch (error) {
+    throw new Error(`crosscheck: could not generate the oracle cases with python3 tests/oracle.py: ${String((error && error.message) || error).slice(0, 200)}`);
+  }
+  if (!existsSync(oraclePath)) throw new Error(`crosscheck: oracle.py ran but wrote no cases to ${oraclePath}`);
 }
 const cases = JSON.parse(readFileSync(oraclePath, 'utf8'));
 const html = readFileSync(new URL('../move-out-settlement.html', import.meta.url), 'utf8');

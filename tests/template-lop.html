@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="nav" content="Pay, tax and settlements">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leave without pay: is the deduction on your payslip right?</title>
+<meta name="description" content="Check a leave-without-pay deduction on a payslip: the days, the divisor the payslip uses, the deduction as arithmetic on those, and the pay left after it. It stops there - no tax, no PF, no take-home guess. Nothing is uploaded.">
+<link rel="canonical" href="https://aeiouvcode.github.io/micro-tools/leave-without-pay.html"><link rel="icon" href="favicon.ico">
+<style>
+  /* The base size, declared rather than left to the browser default: an element that reaches 16px
+     only because nothing set its size measures as clean while the rule that should have set it is missing. */
+  body{font-size:16px}
+:root{--paper:#faf7f2;--ink:#22201d;--muted:#6b6459;--line:#ded6c9;--card:#fffdf9;--ok:#1f5a33;--bad:#8d2b2b;--warn:#8a4b12;--accent:#8a3b2a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 ui-serif,Georgia,"Times New Roman",serif}
+main{max-width:720px;margin:0 auto;padding:26px 16px 64px}
+h1{font-size:clamp(1.5rem,5vw,2.1rem);line-height:1.15;margin:0 0 6px}
+h2{font-size:1.02rem;margin:26px 0 8px}
+.sub{color:var(--muted);margin:0 0 18px}
+label{display:block;font-size:16px;color:var(--muted);margin:10px 0 4px}
+.framing{font-size:16px;color:var(--muted);margin:0 0 8px;max-width:62ch}
+input,select,button,textarea{font:inherit;font-size:16px}
+input[type=text],input[type=number],select,textarea{width:100%;min-height:48px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-size:16px}
+textarea{min-height:180px;line-height:1.5}
+input:focus,input:focus-visible,select:focus,select:focus-visible,textarea:focus,textarea:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+::selection{background:rgba(138,59,42,.22);color:var(--ink)}
+input,select,textarea{caret-color:var(--accent)}
+button:disabled{background:var(--line);color:var(--muted);cursor:not-allowed}
+input[aria-invalid="true"],select[aria-invalid="true"]{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad) inset}
+.row{display:grid;gap:10px}
+.row.two{grid-template-columns:1fr 1fr}
+@media(max-width:520px){.row.two{grid-template-columns:1fr}}
+.line{border:1px solid var(--line);border-radius:10px;padding:10px;margin:0 0 8px;background:var(--card)}
+.line .head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:1rem;color:var(--muted)}
+.line .amt{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:650}
+.line.key{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+button{border:0;background:var(--accent);color:#fff;border-radius:10px;padding:9px 15px;min-height:48px;font-weight:650;cursor:pointer}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:8px}
+.verdict{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:14px;margin:14px 0}
+.verdict .big{font-size:1.5rem;font-variant-numeric:tabular-nums;font-weight:650;margin:2px 0 4px}
+.verdict .which{color:var(--muted);margin:0}
+.note{font-size:.9rem;color:var(--muted)}
+.flag{color:var(--warn)}
+.bad{color:var(--bad)}
+.good{color:var(--ok)}
+ul{padding-left:1.15em}
+li{margin:0 0 6px}
+details{margin:10px 0 0}
+summary{cursor:pointer;color:var(--accent)}
+hr{border:0;border-top:1px solid var(--line);margin:26px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Leave without pay</h1>
+<p class="sub">Check the deduction for days without pay on a payslip: the days, the divisor the payslip uses, and what is left of the month's salary afterwards. Nothing is uploaded.</p>
+
+<p class="framing" id="framing">This is the check on the figures in the form below. Those figures are this page's worked example, not your payslip.</p>
+
+<h2>The payslip</h2>
+<div class="row two">
+  <div>
+    <label for="salary">Salary the deduction is worked out on, per month (₹)</label>
+    <input type="text" id="salary" inputmode="decimal" value="60000" autocomplete="off">
+  </div>
+  <div>
+    <label for="lop">Days without pay</label>
+    <input type="text" id="lop" inputmode="decimal" value="3" autocomplete="off">
+  </div>
+</div>
+<div class="row two">
+  <div>
+    <label for="divisor">Days in the month divisor the payslip uses</label>
+    <input type="text" id="divisor" inputmode="numeric" value="30" autocomplete="off">
+  </div>
+  <div>
+    <label for="payslip">Deduction the payslip states (₹)</label>
+    <input type="text" id="payslip" inputmode="decimal" placeholder="leave empty if it states none" autocomplete="off">
+  </div>
+</div>
+<p class="note">The divisor is the payslip's own number, not this page's: three days cost different amounts on a 30-day and a 31-day divisor, so type the one that applies and the statement prints it back. Half days are fine.</p>
+
+<div class="verdict" id="verdict" aria-live="polite">
+  <p class="which" id="verdictLead">Fill in the salary and the days without pay to see the deduction.</p>
+  <p class="big" id="verdictAmount">-</p>
+  <p class="which" id="verdictWhich"></p>
+</div>
+
+<h2>How the deduction was worked out</h2>
+<div id="rows"></div>
+
+<h2>The payslip against the arithmetic</h2>
+<p id="payslipLine" class="note">-</p>
+
+<h2>The statement to send</h2>
+<p class="note" id="copyHelp"><strong>Tap the box and its whole text is selected; copy it.</strong> That path works on every phone and browser, whether or not the browser lets a page use the clipboard.</p>
+<label for="statement">Paste this into the email to payroll</label>
+<textarea id="statement" readonly></textarea>
+<p><button type="button" id="copy">Copy it for me</button> <span class="note" id="copyMsg" role="status"></span></p>
+<p class="note" id="storeNote">The figures stay in this tab until it closes or you clear them. They are never sent anywhere.</p>
+<button type="button" class="ghost" id="clearSaved">Clear these figures</button>
+
+<h2>What this checks, and what it does not</h2>
+<ul>
+  <li>It works the deduction out as the salary times the days without pay over the divisor the payslip uses, with one rounding at the end, and it prints that divisor on the statement.</li>
+  <li>It shows the pay left for the month after the deduction. That is the salary less the deduction and nothing else.</li>
+  <li><strong>It does not compute take-home pay.</strong> Income tax rates change by year, a static page cannot know when, and a figure built on last year's slabs is confidently wrong about the number a person most wants. The page stops at pay after the deduction, before any tax.</li>
+  <li>It does not recompute PF, ESI or professional tax. Those are statutory rates and they stay outside the answer: the payslip's own figures are what you type.</li>
+  <li>It does not decide whether the days without pay were justified, or whether leave was applied for.</li>
+  <li>It does not read the payslip.</li>
+</ul>
+
+<details>
+  <summary>Why the divisor changes the answer</summary>
+  <p class="note">Three days without pay on 60,000 a month is 6,000 on a 30-day divisor and 5,806.45 on a 31-day one, because a day's pay is the salary divided by the divisor. The difference is small per month and real across a year, which is why the divisor is asked for and printed rather than assumed.</p>
+</details>
+
+<hr>
+<p class="note">Every figure above is computed on your device from what you typed. Nothing is sent anywhere.</p>
+</main>
+<script>__ENGINE__</script>
+<script>
+(function () {
+  'use strict';
+  var byId = function (id) { return document.getElementById(id); };
+  var STORE = 'leave-without-pay.form.v1';
+  var FIELDS = ['salary', 'lop', 'divisor', 'payslip'];
+  var DEFAULTS = { salary: '60000', lop: '3', divisor: '30', payslip: '' };
+  var edited = false;
+
+  function readClaim() {
+    return leaveWithoutPay({
+      salaryMonthlyPaise: toPaise(byId('salary').value),
+      lopTenths: toDayCount(byId('lop').value),
+      divisorDays: toDays(byId('divisor').value),
+      payslipPaise: byId('payslip').value.trim() === '' ? null : toPaise(byId('payslip').value)
+    });
+  }
+
+  function statementText(result) {
+    var lines = [];
+    lines.push('Leave without pay on my payslip, computed from the figures on it.');
+    lines.push('');
+    lines.push('Salary the deduction is worked out on: ' + formatMoney(result.salaryMonthlyPaise) + ' a month.');
+    lines.push('Days without pay: ' + daysText(result.lopTenths) + '.');
+    lines.push('Divisor used for a day\'s pay: ' + result.divisorDays + ' days in the month.');
+    lines.push('Deduction worked out: ' + formatMoney(result.deductionPaise) + '.');
+    lines.push('Pay left for the month after the deduction: ' + formatMoney(result.payAfterPaise) + '.');
+    lines.push('');
+    if (result.verdict === 'UNVERIFIED') {
+      lines.push('The payslip states no deduction figure, so there is nothing to compare with.');
+    } else if (result.verdict === 'MATCH') {
+      lines.push('The payslip deducts ' + formatMoney(result.payslipPaise) + ', which matches this figure.');
+    } else {
+      lines.push('The payslip deducts ' + formatMoney(result.payslipPaise) + ', which is ' + formatMoney(result.differencePaise < 0n ? -result.differencePaise : result.differencePaise) + (result.differencePaise > 0n ? ' less than' : ' more than') + ' this figure.');
+      lines.push('Could you confirm the days recorded without pay and the divisor a day\'s pay is worked out on?');
+    }
+    lines.push('');
+    lines.push('This is the deduction and the pay after it. It is not a take-home figure: tax, PF, ESI and professional tax are outside it.');
+    return lines.join('\n');
+  }
+
+  function render() {
+    var result = readClaim();
+    var lead = byId('verdictLead');
+    var amount = byId('verdictAmount');
+    var which = byId('verdictWhich');
+    var payslipLine = byId('payslipLine');
+    var rowsHost = byId('rows');
+    var statement = byId('statement');
+
+    if (!result) {
+      lead.textContent = 'Fill in the salary and the days without pay to see the deduction.';
+      amount.textContent = '-';
+      which.textContent = '';
+      rowsHost.innerHTML = '';
+      payslipLine.textContent = '-';
+      payslipLine.className = 'note';
+      statement.value = '';
+      statement.style.height = '';
+      return;
+    }
+
+    lead.textContent = 'Deducted for the days without pay:';
+    amount.textContent = formatMoney(result.deductionPaise);
+    which.textContent = daysText(result.lopTenths) + ' day' + (result.lopTenths === 10n ? '' : 's') + ' without pay at ' + formatMoney((2n * result.salaryMonthlyPaise + result.divisorDays) / (2n * result.divisorDays)) + ' a day, on a ' + result.divisorDays + '-day divisor.';
+
+    rowsHost.innerHTML = '';
+    [
+      ['Days without pay', daysText(result.lopTenths) + ' days'],
+      ['Divisor for a day\'s pay', result.divisorDays + ' days in the month'],
+      ['A day\'s pay', formatMoney((2n * result.salaryMonthlyPaise + result.divisorDays) / (2n * result.divisorDays))],
+      ['Pay left for the month', formatMoney(result.payAfterPaise)]
+    ].forEach(function (pair) {
+      var box = document.createElement('div');
+      box.className = 'line' + (pair[0] === 'Pay left for the month' ? ' key' : '');
+      var head = document.createElement('div');
+      head.className = 'head';
+      var name = document.createElement('span');
+      name.textContent = pair[0];
+      var amt = document.createElement('span');
+      amt.className = 'amt';
+      amt.textContent = pair[1];
+      head.appendChild(name);
+      head.appendChild(amt);
+      box.appendChild(head);
+      rowsHost.appendChild(box);
+    });
+
+    if (result.verdict === 'UNVERIFIED') {
+      payslipLine.className = 'note flag';
+      payslipLine.textContent = 'The payslip states no deduction figure, so there is nothing to compare with. That is not agreement.';
+    } else if (result.verdict === 'MATCH') {
+      payslipLine.className = 'note good';
+      payslipLine.textContent = 'The payslip deducts ' + formatMoney(result.payslipPaise) + '. That matches the arithmetic.';
+    } else {
+      payslipLine.className = 'note bad';
+      payslipLine.textContent = 'The payslip deducts ' + formatMoney(result.payslipPaise) + ', which is ' + formatMoney(result.differencePaise < 0n ? -result.differencePaise : result.differencePaise) + (result.differencePaise > 0n ? ' less than' : ' more than') + ' the arithmetic. The difference is the finding, not an error in either figure.';
+    }
+
+    statement.value = statementText(result);
+    statement.style.height = 'auto';
+    statement.style.height = (statement.scrollHeight + 4) + 'px';
+    save();
+  }
+
+  function save() {
+    if (!edited) return;
+    var figures = {};
+    FIELDS.forEach(function (id) { figures[id] = byId(id).value; });
+    try { sessionStorage.setItem(STORE, JSON.stringify(figures)); } catch (error) { /* a blocked store must not break the page */ }
+  }
+
+  function restore() {
+    var saved = null;
+    try { saved = JSON.parse(sessionStorage.getItem(STORE) || 'null'); } catch (error) { saved = null; }
+    if (!saved) return false;
+    var any = false;
+    FIELDS.forEach(function (id) {
+      if (typeof saved[id] === 'string') { byId(id).value = saved[id]; any = true; }
+    });
+    if (!any) return false;
+    edited = true;
+    byId('framing').textContent = 'This is the check on the figures in the form below.';
+    return true;
+  }
+
+  FIELDS.forEach(function (id) {
+    byId(id).addEventListener('input', function () { edited = true; render(); });
+    byId(id).addEventListener('change', function () { edited = true; render(); });
+  });
+
+  byId('clearSaved').addEventListener('click', function () {
+    try { sessionStorage.removeItem(STORE); } catch (error) { /* nothing to clear */ }
+    edited = false;
+    FIELDS.forEach(function (id) { byId(id).value = DEFAULTS[id]; });
+    byId('framing').textContent = "This is the check on the figures in the form below. Those figures are this page's worked example, not your payslip.";
+    render();
+  });
+
+  byId('copy').addEventListener('click', function () {
+    var box = byId('statement');
+    var msg = byId('copyMsg');
+    var done = function () { msg.textContent = 'Copied.'; };
+    var failed = function () { msg.textContent = 'Selected the text - copy it now.'; };
+    box.focus();
+    box.select();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(box.value).then(done, function () {
+        try { document.execCommand('copy') ? done() : failed(); } catch (e) { failed(); }
+      });
+    } else {
+      try { document.execCommand('copy') ? done() : failed(); } catch (e) { failed(); }
+    }
+  });
+
+  restore();
+  render();
+})();
+</script>
+</body>
+</html>

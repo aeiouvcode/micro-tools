@@ -254,7 +254,7 @@ __ENGINE__
     var select = byId('absorber');
     var wanted = select.value;
     var names = values.people.map(function(p){ return (p.name || '').trim(); }).filter(Boolean);
-    var html = '<option value="">Nobody yet: show the remainder open</option>';
+    var html = '<option value="">Nobody yet: remainder open</option>';
     for (var i = 0; i < names.length; i += 1) {
       html += '<option value="' + names[i].replace(/[&<>"]/g, '') + '">' + names[i].replace(/[&<>]/g, '') + '</option>';
     }

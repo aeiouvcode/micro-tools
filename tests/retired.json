@@ -1,77 +1,7 @@
 {
- "note": "Scripts in tests/ that the runner does not run. run-all enumerates this directory and fails if a script is neither a suite, nor loaded by a suite, nor named here, because a script that looks runnable and is not run is a trap: index-nav.mjs rewrote the deployed front door into a design the other tests reject and nothing said so, and nav-measure.mjs crashed on every run. Both were deleted on 13 December 2026.",
+ "note": "Scripts in tests/ that the runner does not run. run-all enumerates this directory and fails if a script is neither a suite, nor loaded by a suite, nor named here, because a script that looks runnable and is not run is a trap: index-nav.mjs rewrote the deployed front door into a design the other tests reject and nothing said so, and nav-measure.mjs crashed on every run. Both were deleted on 13 December 2026. Every entry in decisions, helpers and retired carries a marker, and run-all refuses an entry without one.",
  "retired": [],
- "pending_decision": {
-  "why": "These scripts exist in tests/ and no suite in run-all.mjs runs them, directly or as a load. Most look like whole per-page suites from the lanes before this one. They are NOT retired: nobody has decided that. They are listed here so the gap is visible instead of silent, and this list is meant to shrink to nothing, one decision at a time.",
-  "scripts": [
-   "build-eb.mjs",
-   "build-hh.mjs",
-   "build-ps.mjs",
-   "build-rd.mjs",
-   "cc-crosscheck.mjs",
-   "cc-midpoint.mjs",
-   "cc-mutants.mjs",
-   "cc-oracle.py",
-   "claim-oracle.py",
-   "claim-page.mjs",
-   "copy-path.mjs",
-   "copy-real.mjs",
-   "csv-reconciliation.mjs",
-   "dbg.mjs",
-   "dm-oracle.py",
-   "eb-hash.mjs",
-   "eb-oracle.py",
-   "eb-page.mjs",
-   "ff-oracle.py",
-   "ff-page.mjs",
-   "fixtures.mjs",
-   "hash-structural.mjs",
-   "hh-hash.mjs",
-   "hh-oracle.py",
-   "hh-page.mjs",
-   "lq-oracle.py",
-   "lq-page.mjs",
-   "packet-check.mjs",
-   "page-paths.mjs",
-   "rates-check.mjs",
-   "rd-oracle.py",
-   "rd-page.mjs",
-   "served.mjs",
-   "statement-wording.mjs"
-  ]
- },
  "decisions": [
-  {
-   "scripts": [
-    "rate-rounding.mjs",
-    "rate-solve.mjs",
-    "gst-midpoint.mjs",
-    "tax-oracle.mjs",
-    "claim-crosscheck.mjs"
-   ],
-   "verdict": "run in run-all from 13 December 2026",
-   "why": "measured green on that date, no fixture needed"
-  },
-  {
-   "scripts": [
-    "dm-crosscheck.mjs",
-    "ff-crosscheck.mjs",
-    "lq-crosscheck.mjs",
-    "rd-crosscheck.mjs",
-    "cc-predictions.mjs"
-   ],
-   "verdict": "run in run-all from 13 December 2026",
-   "why": "measured green on that date"
-  },
-  {
-   "scripts": [
-    "eb-crosscheck.mjs",
-    "hh-crosscheck.mjs",
-    "claim-crosscheck.mjs"
-   ],
-   "verdict": "run in run-all; oracle and helper paths resolved from the script, not the working directory",
-   "why": "they shelled out to python3 tests/<oracle>.py, so they failed with a stack trace whenever the runner was started from inside tests/. That was a defect in the check, not the page."
-  },
   {
    "scripts": [
     "cc-crosscheck.mjs",
@@ -79,44 +9,137 @@
     "cc-mutants.mjs"
    ],
    "verdict": "UNMEASURED",
-   "why": "Credit-card arithmetic is unmeasured: the fixture /tmp/cc-cases.json was lost, no script in tests/ writes it, and the page cannot validate itself. Regenerating the fixture from the page was rejected on 13 December 2026 because a cross-check whose input is the thing it measures is not a cross-check. It needs an independent oracle written from the published rules, or a hand-worked case set with the derivation recorded beside each case. Until one exists these three stay out of run-all and the credit-card arithmetic stays an honest gap."
-  },
-  {
-   "scripts": [
-    "layout.mjs",
-    "ff-layout.mjs",
-    "pw-layout.mjs"
-   ],
-   "verdict": "run in run-all from 13 December 2026",
-   "why": "measured green on that date: layout 10/10 direction-and-width combinations, ff-layout 10/10, pw-layout all checks passed"
-  },
-  {
-   "scripts": [
-    "dm-layout.mjs"
-   ],
-   "verdict": "not run; holds one real finding and one stale assertion",
-   "why": "STALE: 'the copy button renders' fails at all five widths because the deposit page no longer has that control. REAL: at 320px a nine-figure amount makes the page scroll sideways (scrollWidth 350 against clientWidth 320). The real finding is a live-page defect recorded for a later pass; the suite stays out of run-all until the stale assertion is removed, because a suite that is red for a reason nobody can act on stops being read."
+   "why": "Credit-card arithmetic is unmeasured: the fixture /tmp/cc-cases.json was lost, no script in tests/ writes it, and the page cannot validate itself. Regenerating the fixture from the page was rejected on 13 December 2026 because a cross-check whose input is the thing it measures is not a cross-check. It needs an independent oracle written from the published rules, or a hand-worked case set with the derivation recorded beside each case. Until one exists these three stay out of run-all and the credit-card arithmetic stays an honest gap.",
+   "marker": "UNMEASURED"
   },
   {
    "scripts": [
     "lq-layout.mjs"
    ],
    "verdict": "retire the copy-button assertion, keep the verdict-card one, rewrite against the current design",
-   "why": "Two controls it pins no longer exist: the copy button was replaced on purpose by \"The figures, to keep\", and the statement block it expects is display:none by default at every width. Five failures, one cause, and the cause is the check. The verdict-card and line-amount assertions inside it are worth keeping, so the file is left untouched and recorded here rather than half-repaired: it needs rewriting against the current page, not deleting."
-  },
-  {
-   "scripts": [
-    "rd-layout.mjs"
-   ],
-   "verdict": "not run; one real finding",
-   "why": "REAL: at 320px with 120 instalments the page scrolls sideways (scrollWidth 347 against clientWidth 320). Same class as the deposit page at nine figures. Recorded as a live-page defect rather than a stale assertion."
+   "why": "Two controls it pins no longer exist: the copy button was replaced on purpose by \"The figures, to keep\", and the statement block it expects is display:none by default at every width. Five failures, one cause, and the cause is the check. The verdict-card and line-amount assertions inside it are worth keeping, so the file is left untouched and recorded here rather than half-repaired: it needs rewriting against the current page, not deleting.",
+   "marker": "RETIRED"
   },
   {
    "scripts": [
     "phone-first.mjs"
    ],
    "verdict": "exits non-zero on any failing page now; still needs the 16px policy encoded before it can run",
-   "why": "It printed \"7 of 44 pages fail\" and exited 0 because the exit was gated on --check. That is fixed: it exits non-zero whenever a page fails, so it cannot pass while printing failures. It still cannot join the suite, because the rule it enforces is one number for all text: the owner has set the policy as body text 16px minimum and secondary text 14px minimum with high contrast, and the script does not yet tell the two apart. Until it does, its seven failures mix real body-text violations with labels that are allowed to be smaller."
+   "why": "It printed \"7 of 44 pages fail\" and exited 0 because the exit was gated on --check. That is fixed: it exits non-zero whenever a page fails, so it cannot pass while printing failures. It still cannot join the suite, because the rule it enforces is one number for all text: the owner has set the policy as body text 16px minimum and secondary text 14px minimum with high contrast, and the script does not yet tell the two apart. Until it does, its seven failures mix real body-text violations with labels that are allowed to be smaller.",
+   "marker": "WIRED"
+  },
+  {
+   "scripts": [
+    "css-sweep.mjs"
+   ],
+   "decision": "not a suite: a one-shot maintenance script that removes declarations the audit proved never reach an element, run by hand after an audit, not on every pass",
+   "marker": "UNMEASURED",
+   "why": "A sweep over the fleet's stylesheets that no suite runs and that has no recorded verdict either way. It is unmeasured rather than retired: nobody has decided it should not run, and nothing has shown it passing."
+  },
+  {
+   "scripts": [
+    "reflow.mjs"
+   ],
+   "verdict": "diagnostic, not a suite: run by hand after any type change",
+   "why": "It compares two revisions of the same page tree and has nothing to assert on a single checkout, so it cannot be a suite in a run that has no before-revision. It earned its place on 17 December by catching a dropped font-size declaration that the floor gate reported as clean. Called as: node tests/reflow.mjs <rev>.",
+   "marker": "HELPER"
+  },
+  {
+   "scripts": [
+    "build-gates.mjs"
+   ],
+   "verdict": "loaded by the builders, not run on its own",
+   "why": "It holds the two gates every money page passes before it is written: a visible period-and-build-date line, and a provenance record whose source carries a URL and a read date. It has no output of its own to assert, so it is exercised through build-cg.mjs and build-at.mjs.",
+   "marker": "HELPER"
+  },
+  {
+   "marker": "REAL",
+   "scripts": [
+    "cc-mutants.mjs"
+   ],
+   "why": "Run on 17 December: exit 1 with 'cc-mutants: 8 of 8 checks as intended, 1 did not run' in 27s. All eight injected defects are caught and the real page passes the same harness, so the mutation gate works; the red is a ninth variant that never ran. Recorded red rather than promoted, so the missing mutant stays visible instead of being averaged into a green count."
+  },
+  {
+   "marker": "REAL",
+   "scripts": [
+    "cc-oracle.py"
+   ],
+   "why": "A 308-line exact-fraction oracle for credit card interest that no suite invokes - a real subprocess or import reference does not exist. Either the crosscheck that should compare the engine against it was never written, or the oracle is dead. Recorded as an uncovered gap rather than deleted, because an independent implementation is the one thing that can catch an engine and its tests sharing the same mistake."
+  }
+ ],
+ "helpers": [
+  {
+   "marker": "HELPER",
+   "scripts": [
+    "build-ff.mjs",
+    "build-lq.mjs"
+   ],
+   "why": "Page builders, not tests: they write a page that nav.mjs and the page suites then check. They are named in nav.mjs's own advice line and nothing imports them, which is why the reference rule leaves them unaccounted - correctly, because a builder is not a load of a test."
+  },
+  {
+   "marker": "HELPER",
+   "scripts": [
+    "oracle.py"
+   ],
+   "why": "The independent Python implementation of the move-out settlement, written from PRE-REGISTRATION.md in exact fractions. It emits the case list on stdout; crosscheck.mjs compares the page's engine against it."
+  },
+  {
+   "marker": "HELPER",
+   "scripts": [
+    "suite-key.mjs",
+    "touch-hook.cjs"
+   ],
+   "why": "Imported by run-all.mjs: suite-key.mjs computes a suite's cache key from its own inputs, and touch-hook.cjs is the preload that records which files a suite read. Neither is a test, and both are loaded by real import/require, so the reference rule finds them - listed here only so the accounting check has the marker and the reason rather than a guess."
+  },
+  {
+   "marker": "HELPER",
+   "scripts": [
+    "claim-oracle.py"
+   ],
+   "why": "An oracle loaded by real subprocess calls, not a test: claim-crosscheck.mjs and statement-wording.mjs both execFileSync python3 on it to compare the claim comparison against an independent implementation. It sat in UNMEASURED because the runner's reference rule only counts a literal path, and statement-wording.mjs passes 'tests/claim-oracle.py' while claim-crosscheck.mjs resolves it through a helper - both real, neither matched. Running it by hand confirmed it answers."
+  },
+  {
+   "marker": "HELPER",
+   "scripts": [
+    "cc-crosscheck.mjs",
+    "cc-midpoint.mjs"
+   ],
+   "why": "Both are consumers of the case file tests/cc-oracle.py writes, and both are now run by tests/cc-oracle-crosscheck.mjs - the crosscheck compares the engine against the oracle's expectations, and the midpoint check proves the constructed half-paisa family exists and that the old float rounding got 10 of its 60 exact half-paisa totals wrong. They sat in UNMEASURED because a script that needs a generated input looks unrunnable; it was runnable, it just needed its input made first."
+  },
+  {
+   "marker": "HELPER",
+   "scripts": [
+    "build-eb.mjs",
+    "build-hh.mjs",
+    "build-ps.mjs",
+    "build-rd.mjs",
+    "dbg.mjs"
+   ],
+   "why": "Builders and a debug harness, not tests: build-eb, build-hh, build-ps and build-rd each write a page that a page suite then checks, and each passes --check byte for byte today; dbg.mjs is a scratch harness that reads the move-out page. They sat in UNMEASURED because nothing runs them from run-all, which is true of every builder in this repo and is why the other build-* scripts are already listed here."
+  }
+ ],
+ "unmeasured": [
+  {
+   "marker": "UNMEASURED",
+   "since": "2026-12-18",
+   "scripts": [
+    "review-2026-12-16.mjs",
+    "reflow.mjs",
+    "build-cg.mjs",
+    "build-at.mjs",
+    "build-gates.mjs",
+    "build-rb.mjs",
+    "build-hl.mjs"
+   ],
+   "why": "These scripts exist in tests/ and no suite in run-all.mjs runs them. THE LIST SHRANK ON 18 DECEMBER, and how it shrank is the point: reading the LINE that names each script rather than grepping for its filename showed that eight of them are spawned by their own crosscheck suites (dm/eb/ff/hh/lq/rd oracles through execFileSync or spawnSync python3, and eb-hash and hh-hash through execFileSync node under three TZ values), so those eight were stale entries describing an earlier tree and are off the list. hh-page.mjs was named only in a comment at hh-crosscheck.mjs:2 and nothing ran it; run by hand it printed 'all checks passed', so it is now suite 162 rather than an unmeasured entry - a live green check that nothing runs is indistinguishable from one that would fail until the day its page changes. Evidence and the full read are in ledger-runs/UNMEASURED-18-SURVEY.md. WHAT REMAINS IS DECIDED, NOT UNMEASURED, and each reason is here: the five builders (build-at, build-cg, build-rb, build-hl, build-gates) are covered by G2's 32-builder --check, which is where builder currency belongs; build-gates is imported by three of those builders. review-2026-12-16.mjs is the design review instrument: its measure was wrong twice in its first hour (a single-line element reporting its whole length as one line's worth, and inline fragments counted as lines) and an instrument that has not yet been trusted should not gate a push - turning it into a gate is the recommended next unit. reflow.mjs compares two revisions of the same page tree and has nothing to assert on a single checkout, so it is a diagnostic run by hand after any type change. copy-real.mjs LEFT THIS LIST ON 18 DECEMBER, and it is the case that shows why a check nobody runs is worth promoting: it ran, it failed, and the failure was the CHECK rather than the page - it still asserted that #copy hands over the statement, while the page had moved to copying a composed letter. Its expectations now describe the letter the page builds, it passes, and it is suite 163. A stale expectation in a file nobody runs is indistinguishable from a page defect until someone runs it."
+  },
+  {
+   "marker": "UNMEASURED",
+   "since": "2026-12-17",
+   "scripts": [
+    "rates-check.mjs"
+   ],
+   "why": "Run once by hand on 17 December: exit 2 in 48s with 'unverified: pf.admin.rate: source unreachable (HTTP 403)' and 'wrote nothing; the registry was the only input'. It re-reads each rate's source over the network, so it cannot run in a hermetic runner and its verdict depends on the network's mood. Either it takes a cached copy of each source with the date it was read, or it is a hand-run instrument with that stated - it is not a suite until it is deterministic."
   }
  ]
 }

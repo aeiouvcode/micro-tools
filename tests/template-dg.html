@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="nav" content="Pay, tax and settlements">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deductions against gross: does the payslip net add up?</title>
+<meta name="description" content="Reconcile a payslip: gross less every deduction against the net it prints, the gap when they disagree, the gross that would make it hold, and which deductions could carry the gap at all. Nothing is uploaded.">
+<link rel="canonical" href="https://aeiouvcode.github.io/micro-tools/deductions-vs-gross.html"><link rel="icon" href="favicon.ico">
+<style>
+  /* The base size, declared rather than left to the browser default: an element that reaches 16px
+     only because nothing set its size measures as clean while the rule that should have set it is missing. */
+  body{font-size:16px}
+:root{--paper:#faf7f2;--ink:#22201d;--muted:#6b6459;--line:#ded6c9;--card:#fffdf9;--ok:#1f5a33;--bad:#8d2b2b;--warn:#8a4b12;--accent:#8a3b2a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 ui-serif,Georgia,"Times New Roman",serif}
+main{max-width:720px;margin:0 auto;padding:26px 16px 64px}
+h1{font-size:clamp(1.5rem,5vw,2.1rem);line-height:1.15;margin:0 0 6px}
+h2{font-size:1.02rem;margin:26px 0 8px}
+.sub{color:var(--muted);margin:0 0 18px}
+label{display:block;font-size:16px;color:var(--muted);margin:10px 0 4px}
+.framing{font-size:16px;color:var(--muted);margin:0 0 8px;max-width:62ch}
+input,select,button,textarea{font:inherit;font-size:16px}
+input[type=text],input[type=number],select,textarea{width:100%;min-height:48px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-size:16px}
+textarea{min-height:180px;line-height:1.5}
+input:focus,input:focus-visible,select:focus,select:focus-visible,textarea:focus,textarea:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+::selection{background:rgba(138,59,42,.22);color:var(--ink)}
+input,select,textarea{caret-color:var(--accent)}
+button:disabled{background:var(--line);color:var(--muted);cursor:not-allowed}
+input[aria-invalid="true"],select[aria-invalid="true"]{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad) inset}
+.row{display:grid;gap:10px}
+.row.two{grid-template-columns:1fr 1fr}
+@media(max-width:520px){.row.two{grid-template-columns:1fr}}
+.line{border:1px solid var(--line);border-radius:10px;padding:10px;margin:0 0 8px;background:var(--card)}
+.line .head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:1rem;color:var(--muted)}
+.line .amt{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:650;white-space:nowrap}
+/* A figure split across two lines is hard to read as a figure, and at 320 the value column is the thing a reader is
+   scanning for. Below 430 the label sits above its value rather than beside it, so the value always has the full
+   width to itself. */
+@media(max-width:380px){
+  .line .head{display:block}
+  .line .head .amt{display:block;margin-top:2px}
+  #correctionsCard .head{display:block}
+}
+/* The gap box is a label and a figure in one line; at 320 it had room for neither, so below 380 it goes full width
+   with the figure under the label rather than squeezing into a column it cannot fill. */
+.line.key{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+button{border:0;background:var(--accent);color:#fff;border-radius:10px;padding:9px 15px;min-height:48px;font-weight:650;cursor:pointer}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:8px}
+.verdict{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:14px;margin:14px 0}
+.verdict .big{font-size:1.5rem;font-variant-numeric:tabular-nums;font-weight:650;margin:2px 0 4px}
+.verdict .which{color:var(--muted);margin:0}
+.note{font-size:.9rem;color:var(--muted)}
+.flag{color:var(--warn)}
+.bad{color:var(--bad)}
+.good{color:var(--ok)}
+ul{padding-left:1.15em}
+li{margin:0 0 6px}
+details{margin:10px 0 0}
+summary{cursor:pointer;color:var(--accent)}
+hr{border:0;border-top:1px solid var(--line);margin:26px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Deductions against gross</h1>
+<p class="sub">Reconcile a payslip: the gross it prints, less every deduction on it, against the net it prints. Nothing is uploaded.</p>
+
+<p class="framing" id="framing">This is the check on the figures in the form below. Those figures are this page's worked example, not your payslip.</p>
+
+<h2>The payslip</h2>
+<div class="row two">
+  <div>
+    <label for="gross">Gross the payslip prints (₹)</label>
+    <input type="text" id="gross" inputmode="decimal" value="100000" autocomplete="off">
+  </div>
+  <div>
+    <label for="net">Net the payslip prints (₹)</label>
+    <input type="text" id="net" inputmode="decimal" value="76000" autocomplete="off">
+  </div>
+</div>
+
+<h2>The deductions on it</h2>
+<div id="lines"></div>
+<p><button type="button" id="addLine">Add a deduction</button></p>
+<p class="note">Type each deduction as the payslip prints it. Nothing here recomputes a statutory deduction: tax, PF, ESI and professional tax are the payslip's own figures.</p>
+
+<div class="verdict" id="verdict" aria-live="polite">
+  <p class="which" id="verdictLead">Fill in the gross, a deduction and the net to reconcile them.</p>
+  <p class="big" id="verdictAmount">-</p>
+  <p class="which" id="verdictWhich"></p>
+</div>
+
+<h2>The arithmetic</h2>
+<div id="rows"></div>
+
+<h2>What would have to be true</h2>
+<div class="line key" id="correctionsCard">
+  <div class="head"><span>If one figure is wrong, here is what it would have to be</span><span class="amt money" id="correctionsNote" hidden></span></div>
+  <p class="sub" id="correctionsIntro"></p>
+</div>
+<div id="corrections"></div>
+
+<h2>The statement to send</h2>
+<p class="note" id="copyHelp"><strong>Tap the box and its whole text is selected; copy it.</strong> That path works on every phone and browser, whether or not the browser lets a page use the clipboard.</p>
+<label for="statement">Paste this into the email to payroll</label>
+<textarea id="statement" readonly></textarea>
+<p><button type="button" id="copy">Copy it for me</button> <span class="note" id="copyMsg" role="status"></span></p>
+<p class="note" id="storeNote">The figures stay in this tab until it closes or you clear them. They are never sent anywhere.</p>
+<button type="button" class="ghost" id="clearSaved">Clear these figures</button>
+
+<h2>What this checks, and what it does not</h2>
+<ul>
+  <li>It adds the deductions, takes them off the gross, and compares that with the net the payslip prints. When they differ it gives the gap as an amount.</li>
+  <li>It gives the <strong>gross</strong> that would make the equation hold. That is the one single-figure correction the arithmetic supports, because the gross stands alone on its side of it.</li>
+  <li>It lists, for each deduction, what that deduction would have to be <strong>if it alone carried the whole gap</strong> - a scenario, not a correction. With more than one deduction, any of them or any group of them could carry the gap, and this page does not guess which.</li>
+  <li>It narrows that list by arithmetic: a deduction smaller than the gap would have to go negative to carry it, so it is counted out and the count is stated.</li>
+  <li><strong>It does not recompute any statutory deduction</strong> - tax, PF, ESI and professional tax are the payslip's own figures - and it does not compute take-home pay.</li>
+  <li>It does not decide whether a deduction is lawful or correctly labelled, and it does not read the payslip.</li>
+</ul>
+
+<details>
+  <summary>Why a scenario list rather than a culprit</summary>
+  <p class="note">The equation is gross less the deductions equals the net. If it fails, the arithmetic knows only that the figures are inconsistent. With one deduction there is one correction to try; with five there are five, and any pair of them could carry the gap between them. What the page can do is remove the deductions that cannot carry it at all, and hand you the rest as questions you can answer by looking at the payslip.</p>
+</details>
+
+<hr>
+<p class="note">Every figure above is computed on your device from what you typed. Nothing is sent anywhere.</p>
+</main>
+<script>__ENGINE__</script>
+<script>
+(function () {
+  'use strict';
+  var byId = function (id) { return document.getElementById(id); };
+  var STORE = 'deductions-vs-gross.form.v1';
+  var edited = false;
+  var EXAMPLES = [['Provident fund', '20000'], ['Professional tax', '5000']];
+
+  function lineRow(index, label, amount) {
+    var row = document.createElement('div');
+    row.className = 'line';
+    var head = document.createElement('div');
+    head.className = 'head';
+    var name = document.createElement('label');
+    name.setAttribute('for', 'desc-' + index);
+    name.textContent = 'Deduction ' + (index + 1);
+    head.appendChild(name);
+    row.appendChild(head);
+    var grid = document.createElement('div');
+    grid.className = 'row two';
+    var labelWrap = document.createElement('div');
+    var labelInput = document.createElement('input');
+    labelInput.type = 'text';
+    labelInput.id = 'desc-' + index;
+    labelInput.value = label || '';
+    labelInput.placeholder = 'what the payslip calls it';
+    labelInput.setAttribute('aria-label', 'Name of deduction ' + (index + 1));
+    labelWrap.appendChild(labelInput);
+    var amountWrap = document.createElement('div');
+    var amountInput = document.createElement('input');
+    amountInput.type = 'text';
+    amountInput.id = 'amt-' + index;
+    amountInput.inputMode = 'decimal';
+    amountInput.value = amount || '';
+    amountInput.placeholder = '0';
+    amountInput.setAttribute('aria-label', 'Amount of deduction ' + (index + 1));
+    amountWrap.appendChild(amountInput);
+    grid.appendChild(labelWrap);
+    grid.appendChild(amountWrap);
+    row.appendChild(grid);
+    return row;
+  }
+
+  // Copy that reads like English at every count. "None of the 2 is ruled out" is true and reads badly, and this is the
+  // sentence a reader meets exactly where they are deciding whether to trust the page.
+  function countWords(n) {
+    return ({ 0: 'no', 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten' })[Number(n)] || String(n);
+  }
+  function filterSentence(result) {
+    const total = result.lines.length;
+    const cannot = Number(result.couldNotCarryCount);
+    if (cannot === 0) {
+      if (total === 1) return 'The one deduction is at least as large as the gap, so it is not ruled out.';
+      if (total === 2) return 'Both deductions are at least as large as the gap, so neither is ruled out.';
+      return 'All ' + total + ' deductions are at least as large as the gap, so none is ruled out.';
+    }
+    if (total === 2) return 'One of the two deductions cannot carry it at all, because the gap is larger than that deduction.';
+    return countWords(cannot).replace(/^./, (c) => c.toUpperCase()) + ' of the ' + countWords(total) + ' deductions cannot carry it at all, because the gap is larger than ' + (cannot === 1 ? 'that deduction' : 'those deductions') + '.';
+  }
+
+  function readClaim() {
+    var lines = [];
+    Array.prototype.forEach.call(byId('lines').children, function (row) {
+      var labelInput = row.querySelector('input[type=text]');
+      var amountInput = row.querySelectorAll('input[type=text]')[1];
+      var paise = toPaise(amountInput.value);
+      if (paise === null) return;
+      lines.push({ label: labelInput.value.trim() || 'an unnamed deduction', paise: paise });
+    });
+    if (!lines.length) return null;
+    return deductionReconciliation({
+      grossPaise: toPaise(byId('gross').value),
+      deductions: lines,
+      netPaise: toPaise(byId('net').value)
+    });
+  }
+
+  function statementText(result) {
+    var lines = [];
+    lines.push('Deductions on my payslip, checked against the gross and the net it prints.');
+    lines.push('');
+    lines.push('Gross: ' + formatMoney(result.grossPaise) + '.');
+    result.lines.forEach(function (line) { lines.push('  less ' + line.label + ': ' + formatMoney(line.paise)); });
+    lines.push('Total deducted: ' + formatMoney(result.totalDeductedPaise) + '.');
+    lines.push('Gross less the deductions: ' + formatMoney(result.impliedNetPaise) + '.');
+    lines.push('Net printed on the payslip: ' + formatMoney(result.netPaise) + '.');
+    lines.push('');
+    if (result.reconciles) {
+      lines.push('The figures agree.');
+    } else {
+      lines.push('The figures do not agree: the net printed is ' + formatMoney(result.gapPaise < 0n ? -result.gapPaise : result.gapPaise) + (result.gapPaise > 0n ? ' more' : ' less') + ' than that.');
+      lines.push('The gross would have to be ' + formatMoney(result.grossCorrectionPaise) + ' for the equation to hold.');
+      lines.push('');
+      lines.push(filterSentence(result));
+      result.scenarios.forEach(function (scenario) {
+        lines.push('  if ' + scenario.label + ' alone carried the whole gap it would have to be ' + formatMoney(scenario.wouldHaveToBePaise) + (scenario.couldCarry ? '' : ' (not possible: it would be negative)'));
+      });
+      lines.push('');
+      lines.push('Could you confirm which figure on the payslip is right?');
+    }
+    lines.push('');
+    lines.push('This is the payslip\'s own arithmetic: no statutory deduction is recomputed and the net is the one it prints.');
+    return lines.join('\n');
+  }
+
+  function render() {
+    var result = readClaim();
+    var lead = byId('verdictLead');
+    var amount = byId('verdictAmount');
+    var which = byId('verdictWhich');
+    var rowsHost = byId('rows');
+    var correctionsHost = byId('corrections');
+    var statement = byId('statement');
+
+    if (!result) {
+      lead.textContent = 'Fill in the gross, a deduction and the net to reconcile them.';
+      amount.textContent = '-';
+      which.textContent = '';
+      rowsHost.innerHTML = '';
+      correctionsHost.innerHTML = '';
+      byId('correctionsNote').textContent = '';
+      byId('correctionsIntro').textContent = '';
+      statement.value = '';
+      statement.style.height = '';
+      return;
+    }
+
+    lead.textContent = result.reconciles ? 'The payslip adds up:' : 'The payslip does not add up, and the gap is:';
+    amount.textContent = result.reconciles ? formatMoney(result.impliedNetPaise) : formatMoney(result.gapPaise < 0n ? -result.gapPaise : result.gapPaise);
+    which.textContent = result.reconciles
+      ? 'Gross less the deductions comes to the net the payslip prints.'
+      : 'Gross less the deductions comes to ' + formatMoney(result.impliedNetPaise) + ', against the ' + formatMoney(result.netPaise) + ' the payslip prints.';
+
+    rowsHost.innerHTML = '';
+    [
+      ['Gross', formatMoney(result.grossPaise), false],
+      ['Total deducted', formatMoney(result.totalDeductedPaise), false],
+      ['Gross less the deductions', formatMoney(result.impliedNetPaise), true],
+      ['Net printed on the payslip', formatMoney(result.netPaise), false]
+    ].forEach(function (row) {
+      var box = document.createElement('div');
+      box.className = 'line';
+      var head = document.createElement('div');
+      head.className = 'head';
+      var name = document.createElement('span');
+      name.textContent = row[0];
+      var amt = document.createElement('span');
+      amt.className = row[2] ? 'amt money key' : 'amt money';
+      amt.textContent = row[1];
+      head.appendChild(name);
+      head.appendChild(amt);
+      box.appendChild(head);
+      rowsHost.appendChild(box);
+    });
+
+    correctionsHost.innerHTML = '';
+    if (result.reconciles) {
+      byId('correctionsNote').textContent = '';
+      byId('correctionsIntro').textContent = 'Nothing to correct: the figures hold, so no other figure would have to be different.';
+    } else {
+      // The box heading says what the box is; the gap is stated once, above it.
+      byId('correctionsNote').textContent = '';
+      byId('correctionsIntro').textContent = 'The gross is the one figure the equation can correct on its own. Beyond that, any deduction or group of deductions could carry the gap, so each line below is a scenario - what that deduction alone would have to be. ' + filterSentence(result);
+      var grossBox = document.createElement('div');
+      grossBox.className = 'line';
+      var grossHead = document.createElement('div');
+      grossHead.className = 'head';
+      var grossName = document.createElement('span');
+      grossName.textContent = 'The gross would have to be';
+      var grossAmt = document.createElement('span');
+      grossAmt.className = 'amt money';
+      grossAmt.textContent = formatMoney(result.grossCorrectionPaise);
+      grossHead.appendChild(grossName);
+      grossHead.appendChild(grossAmt);
+      grossBox.appendChild(grossHead);
+      correctionsHost.appendChild(grossBox);
+
+      result.scenarios.forEach(function (scenario) {
+        var box = document.createElement('div');
+        box.className = 'line';
+        var head = document.createElement('div');
+        head.className = 'head';
+        var name = document.createElement('span');
+        name.textContent = 'If ' + scenario.label + ' alone carried the gap, it would have to be';
+        var amt = document.createElement('span');
+        amt.className = 'amt money';
+        amt.textContent = formatMoney(scenario.wouldHaveToBePaise);
+        head.appendChild(name);
+        head.appendChild(amt);
+        box.appendChild(head);
+        if (!scenario.couldCarry) {
+          var note = document.createElement('p');
+          note.className = 'note bad';
+          note.textContent = 'Not possible: the gap exceeds this deduction, so carrying it would make the deduction negative.';
+          box.appendChild(note);
+        }
+        correctionsHost.appendChild(box);
+      });
+    }
+
+    statement.value = statementText(result);
+    statement.style.height = 'auto';
+    statement.style.height = (statement.scrollHeight + 4) + 'px';
+    save();
+  }
+
+  function save() {
+    if (!edited) return;
+    var figures = { gross: byId('gross').value, net: byId('net').value, lines: [] };
+    Array.prototype.forEach.call(byId('lines').children, function (row) {
+      var inputs = row.querySelectorAll('input[type=text]');
+      figures.lines.push([inputs[0].value, inputs[1].value]);
+    });
+    try { sessionStorage.setItem(STORE, JSON.stringify(figures)); } catch (error) { /* a blocked store must not break the page */ }
+  }
+
+  function addLine(label, amount) {
+    var host = byId('lines');
+    host.appendChild(lineRow(host.children.length, label, amount));
+    Array.prototype.forEach.call(host.querySelectorAll('input'), function (input) {
+      input.addEventListener('input', function () { edited = true; render(); });
+    });
+  }
+
+  function restore() {
+    var saved = null;
+    try { saved = JSON.parse(sessionStorage.getItem(STORE) || 'null'); } catch (error) { saved = null; }
+    if (!saved || !Array.isArray(saved.lines)) return false;
+    byId('lines').innerHTML = '';
+    saved.lines.forEach(function (pair) { addLine(pair[0], pair[1]); });
+    if (typeof saved.gross === 'string') byId('gross').value = saved.gross;
+    if (typeof saved.net === 'string') byId('net').value = saved.net;
+    edited = true;
+    byId('framing').textContent = 'This is the check on the figures in the form below.';
+    return true;
+  }
+
+  ['gross', 'net'].forEach(function (id) {
+    byId(id).addEventListener('input', function () { edited = true; render(); });
+    byId(id).addEventListener('change', function () { edited = true; render(); });
+  });
+
+  byId('addLine').addEventListener('click', function () {
+    edited = true;
+    addLine('', '');
+    render();
+  });
+
+  byId('clearSaved').addEventListener('click', function () {
+    try { sessionStorage.removeItem(STORE); } catch (error) { /* nothing to clear */ }
+    edited = false;
+    byId('gross').value = '100000';
+    byId('net').value = '76000';
+    byId('lines').innerHTML = '';
+    EXAMPLES.forEach(function (pair) { addLine(pair[0], pair[1]); });
+    byId('framing').textContent = "This is the check on the figures in the form below. Those figures are this page's worked example, not your payslip.";
+    render();
+  });
+
+  byId('copy').addEventListener('click', function () {
+    var box = byId('statement');
+    var msg = byId('copyMsg');
+    var done = function () { msg.textContent = 'Copied.'; };
+    var failed = function () { msg.textContent = 'Selected the text - copy it now.'; };
+    box.focus();
+    box.select();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(box.value).then(done, function () {
+        try { document.execCommand('copy') ? done() : failed(); } catch (e) { failed(); }
+      });
+    } else {
+      try { document.execCommand('copy') ? done() : failed(); } catch (e) { failed(); }
+    }
+  });
+
+  if (!restore()) {
+    EXAMPLES.forEach(function (pair) { addLine(pair[0], pair[1]); });
+  }
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="nav" content="Everyday">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loan schedule check: slabs, fixed charges and duty against the printed total</title>
+<meta name="description" content="Rebuild a loan repayment schedule from the EMI your bank charges and check whether the interest it states for a year follows from your principal and rate. Private, no sign-up.">
+<link rel="canonical" href="https://aeiouvcode.github.io/micro-tools/electricity-bill-check.html"><link rel="icon" href="favicon.ico">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Electricity bill check","description":"Recheck an electricity bill line by line: telescope the slabs you type, add fixed and other charges, apply the duty on the base the bill states, and see MATCH, DIFFERS by a stated amount, or UNVERIFIED.","url":"https://aeiouvcode.github.io/micro-tools/electricity-bill-check.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":"en"}</script>
+<style>
+:root{--bg:#faf7f2;--paper:#faf7f2;--card:#fffdf9;--ink:#22201d;--muted:#6b6459;--line:#ded6c9;--accent:#8a3b2a;--warn:#8a4b12;--ok:#1f5a33;--bad:#8d2b2b}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:ui-serif,Georgia,"Times New Roman",serif;font-size:16px;line-height:1.55;padding:20px 16px 44px}
+main{max-width:760px;margin:0 auto}
+@media(min-width:640px){main{max-width:760px}.sub,.framing,.note,.hint,.flag,.about p,.about li,main li,main ul{max-width:32rem}}
+h1{font-size:clamp(1.5rem,5vw,2.1rem);line-height:1.15;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 22px}
+h2{font-size:1.08rem;margin:28px 0 10px}
+h3{font-size:1rem;margin:18px 0 6px}
+label,.lbl{display:block;font-weight:600;font-size:16px;margin:0 0 6px}
+input,select,textarea{font:inherit;color:inherit}
+input[type=text],input[type=date],select,input[type=month]{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:16px}
+input:focus,select:focus,textarea:focus,button:focus{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:grid;gap:14px;margin:0 0 14px}
+@media(min-width:560px){.two{grid-template-columns:1fr 1fr}}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:10px 14px 12px;margin:0 0 14px;background:#fff}
+legend{font-weight:600;font-size:16px;padding:0 6px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-weight:600;margin:0;min-height:44px}
+.opt input{margin:4px 0 0;width:24px;height:24px;flex:0 0 auto}
+.opt small{display:block;color:var(--muted);font-weight:400;font-size:.88rem}
+.err{color:var(--warn);font-size:.9rem;margin:6px 0 0}
+.err:empty{display:none}
+.hint{color:var(--muted);font-size:.9rem;margin:8px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+.net{font-size:2.1rem;font-weight:700;line-height:1.15;margin:2px 0 6px;word-break:break-word}
+.dir{margin:0}
+.meta{color:var(--muted);font-size:.9rem;margin:10px 0 0}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th:nth-child(1),td:nth-child(1){width:46%}
+th:nth-child(2),td:nth-child(2){width:24%}
+th:nth-child(3),td:nth-child(3){width:30%}
+td .amt{white-space:nowrap}
+.fx-inline{display:none}
+@media(max-width:430px){
+ th:nth-child(2),td:nth-child(2){display:none}
+ th:nth-child(1),td:nth-child(1){width:58%}
+ th:nth-child(3),td:nth-child(3){width:42%}
+ .fx-inline{display:block}
+}
+th,td{text-align:left;padding:10px 10px 10px 0;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+th:last-child,td:last-child{padding-right:0}
+th{font-size:.82rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600}
+th:last-child,td:last-child{text-align:right}
+td small,th small{white-space:normal}
+td small{display:block;color:var(--muted);font-size:.82rem}
+tfoot td{font-weight:700;border-bottom:none;padding-top:14px}
+tfoot small{font-weight:400}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:14px 18px;min-height:48px;cursor:pointer;width:100%}
+button.ghost{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+textarea{width:100%;min-height:280px;padding:12px;border:1px solid var(--line);border-radius:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:16px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto;background:#fff}
+.addrow{display:grid;grid-template-columns:1fr 108px 44px;gap:8px;margin:0 0 8px}
+.addrow input{min-height:44px}
+.addrow button{width:44px;min-height:44px;padding:0;background:#fff;color:var(--muted);border:1px solid var(--line);font-size:1.1rem}
+footer{margin-top:34px;color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);padding-top:14px}
+footer a{color:var(--accent)}
+.about p{margin:6px 0}
+</style>
+<style>
+/* The suite's shared table rules drop a middle column under 430px, which suits a three-column page
+   and would hide this page's amounts. This table says what it shows. */
+.ebtable th:nth-child(1),.ebtable td:nth-child(1){width:56%}
+.ebtable th:nth-child(2),.ebtable td:nth-child(2){width:44%;display:table-cell}
+@media(max-width:430px){
+ .ebtable td:nth-child(2),.ebtable th:nth-child(2){display:table-cell}
+}
+.verdict{display:inline-block;font-weight:700;letter-spacing:.04em;font-size:.95rem;padding:6px 12px;border:1px solid var(--accent);border-radius:999px;color:var(--accent);margin:0 0 10px}
+.verdict[data-kind=match]{color:#1f5a33;border-color:#1f5a33;background:#e2f0e6}
+.verdict[data-kind=differs]{color:#8d2b2b;border-color:#8d2b2b;background:#f7e4e2}
+.verdict[data-kind=cannot]{color:#8a4b12;border-color:#8a4b12;background:#f8eeda}
+.lstable th:nth-child(1),.lstable td:nth-child(1){width:56%}
+.lstable th:nth-child(2),.lstable td:nth-child(2){width:44%;display:table-cell}
+@media(max-width:430px){
+ .lstable td:nth-child(2),.lstable th:nth-child(2){display:table-cell}
+}
+.difference{font-weight:700;margin:14px 0 10px;font-size:1.02rem}
+</style><style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.82rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}</style>
+</head>
+<body><main>
+<h1>Loan schedule check</h1>
+<p class="sub">Type the loan terms and the EMI your bank charges, then the interest its schedule states for one year. The page rebuilds the schedule from your own EMI and says whether that year's interest follows from it.</p>
+
+<h2>The loan</h2>
+<div class="row two">
+  <div><label for="principal">Loan amount</label>
+    <input id="principal" type="text" inputmode="decimal" autocomplete="off" placeholder="2500000">
+    <p class="err" id="err-principal" role="alert"></p></div>
+  <div><label for="rate">Annual rate, percent</label>
+    <input id="rate" type="text" inputmode="decimal" autocomplete="off" placeholder="8.6">
+    <p class="err" id="err-rate" role="alert"></p></div>
+</div>
+<div class="row two">
+  <div><label for="months">Term, in months</label>
+    <input id="months" type="text" inputmode="numeric" autocomplete="off" placeholder="240">
+    <p class="err" id="err-months" role="alert"></p></div>
+  <div><label for="emi">EMI the schedule charges</label>
+    <input id="emi" type="text" inputmode="decimal" autocomplete="off" placeholder="21854.07">
+    <p class="err" id="err-emi" role="alert"></p></div>
+</div>
+
+<h2>The figure on the schedule</h2>
+<div class="row two">
+  <div><label for="year">Which year of the schedule</label>
+    <input id="year" type="text" inputmode="numeric" autocomplete="off" placeholder="1">
+    <p class="err" id="err-year" role="alert"></p></div>
+  <div><label for="stated">Interest the schedule states for that year</label>
+    <input id="stated" type="text" inputmode="decimal" autocomplete="off" placeholder="213092.39">
+    <p class="err" id="err-stated" role="alert"></p></div>
+</div>
+
+<h2>What the arithmetic says</h2>
+<div class="card">
+  <div aria-live="polite">
+  <span class="verdict" id="verdict" data-kind="cannot">NOTHING TO CHECK</span>
+  <p class="headline" id="headline">Type the loan, the EMI and the year's interest to see whether they agree.</p>
+  <p class="meta" id="meta"></p>
+  </div>
+  <div class="scroll"><table class="lstable">
+    <thead><tr><th>What the schedule states</th><th>Amount</th></tr></thead>
+    <tbody id="rowsStated"></tbody>
+  </table></div>
+  <p class="difference" id="difference"></p>
+  <div class="scroll"><table class="lstable">
+    <thead><tr><th>What this EMI and rate give</th><th>Amount</th></tr></thead>
+    <tbody id="rowsComputed"></tbody>
+  </table></div>
+</div>
+
+<h2>The letter</h2>
+<p class="hint">Nothing leaves this page. If the figures disagree, this paragraph names both and asks the question.</p>
+<textarea id="message" readonly></textarea>
+<p><button type="button" class="ghost" id="copy">Copy it for me</button> <span class="note" id="copyMsg" role="status"></span></p>
+
+<div class="about">
+<h2>What this checks, and what it does not</h2>
+<p>It checks one thing: whether the interest the schedule states for a year follows from the loan amount, the rate and the EMI the schedule itself charges. Each month's interest is the opening balance times the rate divided by twelve hundred, and each month's principal is the EMI less that interest.</p>
+<p>It does not decide whether the rate is the one you agreed, whether a floating rate was reset on the right date, or whether a charge on the schedule is lawful. It states arithmetic, and the agreement and the lender decide the rest.</p>
+<p>It does not read a PDF. The figures are typed, and nothing is uploaded.</p>
+<p>A schedule that does not clear the loan within its own term is reported before any interest comparison, because the interest on a schedule that never closes is not a figure worth agreeing with.</p>
+</div>
+<footer>Runs entirely on your device &middot; No uploads &middot; No tracking</footer>
+<!-- suite-nav -->
+<footer class="suite">
+<p class="suite-line"><a href="./">Free calculators and tools</a> · 42 tools · Updated 16 December 2026</p>
+</footer>
+<!-- /suite-nav -->
+</main>
+<script>
+(function(){
+  'use strict';
+  function byId(id){ return document.getElementById(id); }
+  function num(text){ var t = String(text == null ? '' : text).replace(/[^0-9.\\-]/g, ''); return t === '' || t === '-' ? NaN : Number(t); }
+  function inr(n){ if (!isFinite(n)) return '-'; return '₹' + new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n); }
+
+  // The engine, lifted from loan-schedule.mjs by hand and kept identical: the cross-check suite proves the
+  // module against an exact-Fraction oracle, and tests/ls-page.mjs proves this copy against the module.
+  function monthInterest(balance, annualRate){ return balance * annualRate / 1200; }
+  function scheduleFromEmi(principal, annualRate, months, emi){
+    var rows = [], yearInterest = {}, balance = principal;
+    for (var month = 1; month <= months; month += 1) {
+      var interest = monthInterest(balance, annualRate);
+      var principalPart = Math.min(balance, emi - interest);
+      balance = balance - principalPart;
+      rows.push({ month: month, interest: interest, principal: principalPart });
+      var year = Math.ceil(month / 12);
+      yearInterest[year] = (yearInterest[year] || 0) + interest;
+    }
+    var last = rows[rows.length - 1];
+    return { rows: rows, yearInterest: yearInterest, closing: balance, finalPayment: last ? last.interest + last.principal : 0 };
+  }
+  function yearOf(schedule, year, months){
+    var from = (year - 1) * 12 + 1, to = Math.min(year * 12, months);
+    if (from > months) return { interest: 0, months: 0, from: 0, to: 0 };
+    return { interest: schedule.yearInterest[year] || 0, months: to - from + 1, from: from, to: to };
+  }
+
+  function read(){
+    return {
+      principal: num(byId('principal').value),
+      rate: num(byId('rate').value),
+      months: Math.round(num(byId('months').value)),
+      emi: num(byId('emi').value),
+      year: Math.round(num(byId('year').value)),
+      stated: num(byId('stated').value)
+    };
+  }
+
+  function problem(v){
+    if (!(v.principal > 0)) return ['principal', 'Enter the loan amount.'];
+    if (!(v.rate >= 0) || v.rate > 60) return ['rate', 'Enter an annual rate between 0 and 60 per cent.'];
+    if (!(v.months >= 1) || v.months > 600) return ['months', 'Enter a term between 1 and 600 months.'];
+    if (!(v.emi > 0)) return ['emi', 'Enter the EMI the schedule charges.'];
+    if (!(v.year >= 1) || v.year > Math.ceil(v.months / 12)) return ['year', 'That year is outside the term.'];
+    return null;
+  }
+
+  function paint(){
+    var v = read();
+    ['principal','rate','months','emi','year','stated'].forEach(function(k){ var e = byId('err-' + k); if (e) e.textContent = ''; });
+    var verdict = byId('verdict'), headline = byId('headline'), meta = byId('meta'), message = byId('message');
+    var bad = problem(v);
+    if (bad) {
+      var el = byId('err-' + bad[0]); if (el) el.textContent = bad[1];
+      verdict.textContent = 'NOTHING TO CHECK'; verdict.setAttribute('data-kind', 'cannot');
+      headline.textContent = 'Type the loan, the EMI and the year’s interest to see whether they agree.';
+      meta.textContent = ''; byId('rowsStated').innerHTML = ''; byId('rowsComputed').innerHTML = ''; byId('difference').textContent = ''; message.value = '';
+      return;
+    }
+    var schedule = scheduleFromEmi(v.principal, v.rate, v.months, v.emi);
+    var span = yearOf(schedule, v.year, v.months);
+    var computed = span.interest;
+    var closes = Math.abs(schedule.closing) < 0.005;
+    var difference = v.stated - computed;
+    var kind, word, line, note;
+
+    if (!closes) {
+      kind = 'cannot'; word = 'DOES NOT CLOSE';
+      line = 'This EMI leaves ' + inr(schedule.closing) + ' outstanding after ' + v.months + ' months.';
+      note = 'A schedule that does not clear the loan in its own term is the first thing to fix, whatever its interest says.';
+    } else if (!isFinite(v.stated)) {
+      kind = 'cannot'; word = 'NO FIGURE';
+      line = 'The arithmetic gives ' + inr(computed) + ' of interest for year ' + v.year + '.';
+      note = 'Type the figure the schedule states to compare it.';
+    } else if (Math.abs(difference) <= 1) {
+      kind = 'match'; word = 'MATCH';
+      line = 'The schedule’s ' + inr(v.stated) + ' agrees with the ' + inr(computed) + ' this EMI and rate give for year ' + v.year + '.';
+      note = 'A difference inside one rupee is the schedule’s rounding to the paisa, not a difference in the charge.';
+    } else {
+      kind = 'differs'; word = 'DIFFERS';
+      line = 'The schedule states ' + inr(v.stated) + ', which is ' + inr(Math.abs(difference)) + ' ' + (difference > 0 ? 'above' : 'below') + ' the ' + inr(computed) + ' this EMI and rate give for year ' + v.year + '.';
+      note = 'That is larger than the one rupee a schedule may round by, so one of these figures is not the other’s arithmetic.';
+    }
+    verdict.textContent = word; verdict.setAttribute('data-kind', kind);
+    headline.textContent = line; meta.textContent = note;
+
+    var line = function(rows){ return rows.map(function(row){ return '<tr><td>' + row[0] + '</td><td class="amt">' + row[1] + '</td></tr>'; }).join(''); };
+    // Two sides, each under its own heading, so no figure is attributed to the wrong party: the left table is
+    // what the reader's schedule says, the right table is what the arithmetic says, and the difference is the
+    // conclusion between them rather than a row belonging to either.
+    byId('rowsStated').innerHTML = line([
+      ['Interest for year ' + v.year, isFinite(v.stated) ? inr(v.stated) : 'not stated'],
+      ['EMI it charges', inr(v.emi)]
+    ]);
+    byId('rowsComputed').innerHTML = line([
+      ['Interest for year ' + v.year + ', months ' + span.from + ' to ' + span.to, inr(computed)],
+      ['Last payment this EMI produces', inr(schedule.finalPayment)],
+      ['Balance left after ' + v.months + ' months', inr(schedule.closing)]
+    ]);
+    byId('difference').textContent = isFinite(v.stated)
+      ? 'Difference: ' + inr(difference) + (Math.abs(difference) <= 1 ? ', inside the one rupee a schedule may round by' : (difference > 0 ? ', the schedule states more' : ', the schedule states less'))
+      : 'No figure from the schedule to compare yet.';
+
+    message.value = kind === 'differs'
+      ? 'Hello,\n\nI have the repayment schedule for my loan of ' + inr(v.principal) + ' at ' + v.rate + '% over ' + v.months + ' months, with an EMI of ' + inr(v.emi) + '. The schedule states ' + inr(v.stated) + ' of interest for year ' + v.year + ', which is ' + inr(Math.abs(difference)) + ' ' + (difference > 0 ? 'more' : 'less') + ' than the ' + inr(computed) + ' the same EMI and rate give on a reducing balance.\n\nCould you confirm which figure is right, and send a corrected schedule if it is the one on the schedule?\n\nThank you.'
+      : '';
+  }
+
+  ['principal','rate','months','emi','year','stated'].forEach(function(id){
+    var el = byId(id);
+    if (el) { el.addEventListener('input', paint); el.addEventListener('change', paint); }
+  });
+
+  byId('copy').addEventListener('click', function(){
+    var text = byId('message').value, out = byId('copyMsg');
+    if (!text) { out.textContent = 'There is nothing to copy until the figures disagree.'; return; }
+    var done = function(){ out.textContent = 'Copied. Paste it into a message to your lender.'; };
+    var fallback = function(){
+      var area = byId('message'); area.removeAttribute('readonly'); area.select();
+      var ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      area.setAttribute('readonly','readonly');
+      out.textContent = ok ? 'Copied. Paste it into a message to your lender.' : 'Select the text above and copy it.';
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+  });
+
+  window.__loanSchedulePage = { paint: paint, read: read, scheduleFromEmi: scheduleFromEmi, yearOf: yearOf };
+  // A filled example, so the page opens showing what it does. The figures are the pre-registration's first
+  // case: 25,00,000 at 8.6% over 240 months.
+  (function seed(){
+    byId('principal').value = '2500000';
+    byId('rate').value = '8.6';
+    byId('months').value = '240';
+    byId('emi').value = '21854.07';
+    byId('year').value = '1';
+    byId('stated').value = '213092.39';
+    paint();
+  })();
+})();
+</script>
+</body>
+</html>

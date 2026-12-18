@@ -1,0 +1,4 @@
+{
+ "note": "Checks that are known to fail, and stay visible on every run instead of being wired into a green count or quietly deleted. Each entry is printed at the end of every run-all run with its numbers and the question that is still open, and is never counted in the suites that passed. An entry comes off this list the run it goes green. Every entry also carries an expiry date: a run refuses an entry whose date has passed, so the list cannot become the permanent home for a defect. Re-justifying is allowed - a new date and a stated reason - but silently ageing is not.",
+ "entries": []
+}

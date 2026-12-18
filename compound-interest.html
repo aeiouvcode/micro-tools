@@ -9,29 +9,32 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Compound Interest Calculator","description":"Free compound interest calculator with yearly to daily compounding and optional monthly contributions. Year-wise growth table. Exact math, no sign-up, runs offline.","url":"https://aeiouvcode.github.io/micro-tools/compound-interest.html","applicationCategory":"FinanceApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":"en"}</script>
 <meta name="theme-color" content="#f6f4f8">
 <style>
+  /* The base size, declared rather than left to the browser default: an element that reaches 16px only
+     because nothing set its size measures as clean while the rule that should have set it is missing. */
+  body{font-size:16px}
   *{box-sizing:border-box;margin:0;padding:0}
   html{-webkit-text-size-adjust:100%}
   body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#f6f4f8;color:#26232b;line-height:1.55;min-height:100vh}
   .wrap{max-width:680px;margin:0 auto;padding:28px 18px 48px}
   h1{font-size:1.45rem;font-weight:700;letter-spacing:-.01em}
-  .sub{color:#6e6878;font-size:.92rem;margin:4px 0 20px}
+  .sub{color:#6e6878;font-size:16px;margin:4px 0 20px}
   label{display:block;font-size:16px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#6e6878;margin:14px 0 5px}
   input,select{width:100%;min-height:50px;padding:10px 14px;font-size:17px;font-family:inherit;color:#26232b;background:#fff;border:1px solid #d8d2e0;border-radius:10px}
   input:focus,select:focus{outline:2px solid #8a4a72;outline-offset:1px;border-color:#8a4a72}
   .hero{margin-top:18px;background:#8a4a72;color:#fff;border-radius:14px;padding:20px;text-align:center}
-  .hero small{font-size:.8125rem;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+  .hero small{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
   .hero b{display:block;font-size:2.1rem;font-weight:700;font-variant-numeric:tabular-nums}
   .split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
   .cell{background:#fff;border:1px solid #d8d2e0;border-radius:12px;padding:12px;text-align:center}
   .cell b{display:block;font-size:1.2rem;font-variant-numeric:tabular-nums}
-  .cell span{font-size:.8125rem;letter-spacing:.06em;text-transform:uppercase;color:#6e6878}
+  .cell span{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:#6e6878}
   table{width:100%;border-collapse:collapse;margin-top:16px;font-size:.85rem;background:#fff;border-radius:12px;overflow:hidden}
   th,td{padding:8px 10px;text-align:right;border-bottom:1px solid #eee9f2;font-variant-numeric:tabular-nums}
   th:first-child,td:first-child{text-align:left}
-  th{background:#f1ecf5;font-size:.8125rem;letter-spacing:.05em;text-transform:uppercase;color:#6e6878}
-  .about{margin-top:34px;font-size:.9rem;color:#544e5c}
+  th{background:#f1ecf5;font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;color:#6e6878}
+  .about{margin-top:34px;font-size:16px;color:#544e5c}
   .about h2{font-size:1.02rem;color:#26232b;margin:18px 0 6px}
-  footer{margin-top:30px;font-size:.8125rem;color:#a49cad;text-align:center}
+  footer{margin-top:30px;font-size:.78rem;color:#a49cad;text-align:center}
 
 .hero small{color:#fff;opacity:1}
 footer{color:#7d7783;opacity:1}
@@ -39,8 +42,7 @@ table{min-width:420px}
 
 footer{color:#66626b}
 </style>
-<style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.82rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}footer { text-wrap: balance; }
-</style>
+<style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.875rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}.suite-line a{display:inline-flex;align-items:center;min-height:44px}</style>
 </head>
 <body>
 <div class="wrap">
@@ -62,12 +64,12 @@ footer{color:#66626b}
     <option value="12" selected>Monthly</option>
     <option value="365">Daily</option>
   </select>
-  <p id="err" role="status" style="color:#9a2929;font-size:.9rem;min-height:24px"></p><div class="hero"><small>Final amount</small><b id="fv">-</b></div>
+  <p id="err" role="status" style="color:#9a2929;font-size:16px;min-height:24px"></p><div class="hero"><small>Final amount</small><b id="fv">-</b></div>
   <div class="split">
     <div class="cell"><b id="dep">-</b><span>Total deposited</span></div>
     <div class="cell"><b id="int">-</b><span>Interest earned</span></div>
   </div>
-  <p style="font-size:.85rem">Swipe the table sideways on small screens for every column.</p><div style="overflow-x:auto;max-width:100%" role="region" aria-label="Compound growth schedule" tabindex="0">
+  <p style="font-size:1rem">Swipe the table sideways on small screens for every column.</p><div style="overflow-x:auto;max-width:100%" role="region" aria-label="Compound growth schedule" tabindex="0">
   <table>
     <thead><tr><th>Month</th><th>Deposited</th><th>Interest</th><th>Balance</th></tr></thead>
     <tbody id="rows"></tbody>
@@ -89,7 +91,7 @@ if(typeof document!=='undefined'&&document.getElementById){var ids=['p','c','r',
 </script><!-- suite-nav -->
 <footer class="suite">
 <p class="suite-next">Next: <a href="sip-calculator.html">SIP Calculator</a> · <a href="xirr-cagr.html">XIRR &amp; CAGR calculator</a> · <a href="swp-planner.html">SWP withdrawal planner</a></p>
-<p class="suite-line"><a href="./">Free calculators and tools</a> · 42 tools · Updated 12 December 2026</p>
+<p class="suite-line"><a href="./">Free calculators and tools</a> · 50 tools · Updated 17 December 2026</p>
 </footer>
 <!-- /suite-nav -->
 </body></html>

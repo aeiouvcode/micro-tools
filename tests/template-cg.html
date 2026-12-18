@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capital gains on shares and equity funds: STCG 20%, LTCG 12.5%</title>
+<meta name="description" content="Work out the tax on a sale of listed shares or equity fund units on or after 23 July 2024: short-term at 20%, long-term at 12.5% on the amount above the Rs 1,25,000 yearly exemption. Nothing is uploaded.">
+<meta name="nav" content="Money and loans">
+<link rel="canonical" href="https://aeiouvcode.github.io/micro-tools/capital-gains-check.html"><link rel="icon" href="favicon.ico">
+<style>
+  :root{--paper:#faf7f2;--ink:#22201d;--muted:#6b6459;--line:#ded6c9;--card:#fffdf9;--bad:#8d2b2b;--ok:#1f5a33}
+  *{box-sizing:border-box}
+  /* The base size, declared rather than left to the browser default: an element that reaches 16px only because
+     nothing set its size measures as clean while the rule that should have set it is missing. */
+  body{font-size:16px}
+  body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 ui-serif,Georgia,"Times New Roman",serif}
+  .wrap{max-width:680px;margin:0 auto;padding:26px 18px 48px}
+  h1{font-size:clamp(1.45rem,5vw,2rem);line-height:1.15;margin:0 0 6px}
+  h2{font-size:1.05rem;margin:0 0 6px;line-height:1.25}
+  .sub{color:var(--muted);margin:0 0 18px;font-size:16px}
+  .framing{color:var(--muted);margin:0 0 8px;max-width:62ch;font-size:16px}
+  label{display:block;font-size:16px;font-weight:600;margin:14px 0 5px}
+  input{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+  /* A select is not styled by the input rule, and the browser's own 13.3px text with its short box is a control
+     a reader has to squint at and hit: same size and same target as every other control. */
+  select{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:16px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:400px){.row{grid-template-columns:1fr}}
+  .card{margin:20px 0 0;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+  .figure{font-size:1.9rem;font-variant-numeric:tabular-nums;margin:10px 0 2px;line-height:1.1}
+  .card p{margin:8px 0 0;font-size:16px}
+  table.lines{width:100%;border-collapse:collapse;margin:18px 0 0;font-variant-numeric:tabular-nums;font-size:16px}
+  table.lines th,table.lines td{text-align:left;padding:8px 0;border-bottom:1px solid var(--line);font-size:16px;vertical-align:top}
+  table.lines td.amt{text-align:right;white-space:nowrap}
+  table.lines tr.total th,table.lines tr.total td{border-bottom:0;font-weight:700}
+  .err{color:var(--bad);margin:10px 0 0;font-size:16px;min-height:1.6em}
+  /* A provenance line carries a URL, and a URL is one unbreakable token: on a 320px screen it pushed the whole
+     page 100px wider than the viewport while every element's own box stayed inside it. Wrap anywhere, in the line
+     whose job is to be copied and checked rather than read for rhythm. */
+  .provenance{color:var(--muted);margin:26px 0 0;font-size:16px;overflow-wrap:anywhere}
+  footer{margin-top:28px;color:var(--muted);font-size:16px}
+  a{color:inherit}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Capital gains on shares and equity funds</h1>
+  <p class="sub">Listed equity shares, equity-oriented fund units and business trust units, sold on or after 23 July 2024.</p>
+  <p class="framing" id="framing">This is the check on the figures in the form below. Those figures are this page's worked example, not your portfolio.</p>
+
+  <form id="f" novalidate>
+    <div class="row">
+      <div><label for="buy">Date bought</label><input id="buy" type="date" value="2023-02-15"></div>
+      <div><label for="sell">Date sold</label><input id="sell" type="date" value="2024-09-10"></div>
+    </div>
+    <div class="row">
+      <div><label for="sale">Sale value (₹)</label><input id="sale" inputmode="decimal" value="250000"></div>
+      <div><label for="cost">Cost (₹)</label><input id="cost" inputmode="decimal" value="150000"></div>
+    </div>
+    <label for="used">Long-term gain you have already used this year (₹)</label>
+    <input id="used" inputmode="decimal" value="0">
+    <p class="err" id="err" role="status"></p>
+  </form>
+
+  <div class="card" id="verdictCard">
+    <h2 id="verdictHead">Type the dates and the two amounts</h2>
+    <div class="figure" id="verdictFigure" aria-live="polite">—</div>
+    <p id="verdictWhy">Nothing has been worked out yet.</p>
+  </div>
+
+  <table class="lines" id="lines">
+    <tbody>
+      <tr><th scope="row">Sale value</th><td class="amt" id="lSale">—</td></tr>
+      <tr><th scope="row">Cost</th><td class="amt" id="lCost">—</td></tr>
+      <tr><th scope="row">Gain</th><td class="amt" id="lGain">—</td></tr>
+      <tr><th scope="row">Held</th><td class="amt" id="lHeld">—</td></tr>
+      <tr><th scope="row">Exemption left this year</th><td class="amt" id="lExempt">—</td></tr>
+      <tr><th scope="row">Taxable gain</th><td class="amt" id="lTaxable">—</td></tr>
+      <tr class="total"><th scope="row">Tax</th><td class="amt" id="lTax">—</td></tr>
+    </tbody>
+  </table>
+
+  <p class="provenance" id="provenance">__PROVENANCE__</p>
+  <p class="provenance" id="asOf">__PERIOD__</p>
+  <footer><p id="footNote">Rates and the exemption come from the Income Tax Department's own page on the sale of shares, read on 17 December 2026. This page computes tax on one sale; surcharge, cess, the rest of your income and any set-off of other losses are outside it.</p></footer>
+</div>
+<script>__ENGINE__</script>
+<script>
+(function () {
+  var f = document.getElementById('f');
+  var ids = ['buy', 'sell', 'sale', 'cost', 'used'];
+  var el = {};
+  ids.forEach(function (id) { el[id] = document.getElementById(id); });
+  var out = {
+    head: document.getElementById('verdictHead'), figure: document.getElementById('verdictFigure'),
+    why: document.getElementById('verdictWhy'), err: document.getElementById('err'),
+    sale: document.getElementById('lSale'), cost: document.getElementById('lCost'), gain: document.getElementById('lGain'),
+    held: document.getElementById('lHeld'), exempt: document.getElementById('lExempt'),
+    taxable: document.getElementById('lTaxable'), tax: document.getElementById('lTax')
+  };
+  var DASH = '—';
+  function money(paise) { return formatMoney(paise < 0n ? -paise : paise); }
+  function render() {
+    var r = compute({
+      buyDate: el.buy.value, sellDate: el.sell.value,
+      saleValue: el.sale.value, costValue: el.cost.value, longUsed: el.used.value
+    });
+    if (r.fault) {
+      out.err.textContent = r.fault;
+      out.head.textContent = 'The figures above cannot be worked out yet';
+      out.figure.textContent = DASH;
+      out.why.textContent = r.fault;
+      ['sale', 'cost', 'gain', 'held', 'exempt', 'taxable', 'tax'].forEach(function (k) { out[k].textContent = DASH; });
+      return;
+    }
+    out.err.textContent = '';
+    out.sale.textContent = money(r.sale);
+    out.cost.textContent = money(r.cost);
+    out.gain.textContent = (r.gain < 0n ? '−' : '') + money(r.gain);
+    out.held.textContent = r.held === 'long' ? 'More than 12 months, so long-term' : '12 months or less, so short-term';
+    out.exempt.textContent = money(r.remaining);
+    out.taxable.textContent = money(r.taxable);
+    out.tax.textContent = money(r.tax);
+    if (r.gain <= 0n) {
+      out.head.textContent = 'There is a loss, so this sale carries no tax';
+      out.figure.textContent = money(0n);
+      out.why.textContent = 'A loss of ' + money(r.gain) + ' is not taxed here. It can be set against other gains, and that is outside this page.';
+      return;
+    }
+    if (r.held === 'long') {
+      out.head.textContent = r.tax > 0n
+        ? 'Long-term: 12.5% on the part of the gain above the ₹1,25,000 yearly exemption'
+        : 'Long-term, and the gain sits inside the ₹1,25,000 exemption';
+    } else {
+      out.head.textContent = 'Short-term: 20% of the whole gain, with no exemption';
+    }
+    out.figure.textContent = money(r.tax);
+    out.why.textContent = 'A gain of ' + money(r.gain) + ' on ' + (r.held === 'long' ? 'a holding of more than 12 months' : 'a holding of 12 months or less')
+      + (r.held === 'long' ? ', taxed at 12.5% on ' + money(r.taxable) + ' after the ' + money(r.remaining) + ' of the exemption you have left' : ', taxed at 20%')
+      + '. That is ' + (Math.round(r.effectiveOnGain * 100) / 100) + '% of the gain.';
+  }
+  ids.forEach(function (id) { el[id].addEventListener('input', render); el[id].addEventListener('change', render); });
+  f.addEventListener('submit', function (e) { e.preventDefault(); render(); });
+  render();
+})();
+</script>
+</body>
+</html>

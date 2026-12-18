@@ -98,6 +98,22 @@ const boundaryCount = Object.values(seenMidpoint).reduce((a, b) => a + b, 0);
 check('at least one case per divisor family sits exactly on a half paisa', boundaryCount >= 3, seenMidpoint);
 check('the old float rounding fails on this family, so the gate can fail', caught >= 1, { caught });
 
+// THE SCALE CASE, because the first version of the half-up fix used toPrecision(12) and would have silently destroyed
+// paise at a crore. A significant-digit budget shrinks with magnitude, so the helper is tested at the top of the range a
+// home loan reaches: ten crore and a half paisa must round UP to ten crore and one paisa.
+{
+  const { halfUpPaise } = await import('../cc-interest.mjs');
+  check('half up at 69.325 is 6933 paise (the binary-noise case)', halfUpPaise(69.325) === 6933, String(halfUpPaise(69.325)));
+  check('half up at ten crore and a half paisa is 10000000001 paise, not truncated', halfUpPaise(100000000.005) === 10000000001, String(halfUpPaise(100000000.005)));
+  // Where twelve significant digits actually break: at 1,000 crore the paise are gone, because a 12-digit budget has no
+  // room for them above about 10^10 rupees. Measured rather than assumed - the first version of this check asserted the
+  // failure at 10 crore and the twelve-digit budget passed there, so the threshold is named by the number that shows it.
+  const twelveDigitBudget = (x) => Math.round(Number((x * 100).toPrecision(12)));
+  check('the twelve-digit budget this replaced fails at 1,000 crore, so the check can fail',
+    twelveDigitBudget(10000000000.005) !== 1000000000001, String(twelveDigitBudget(10000000000.005)));
+  check('fifteen significant digits keeps the paisa at 1,000 crore too', halfUpPaise(10000000000.005) === 1000000000001, String(halfUpPaise(10000000000.005)));
+}
+
 console.log(`cc-midpoint: ${cases.length} constructed cases, ${boundaryCount} exact half-paisa totals, ` +
   `${caught} of them rounded wrong by the old float method, ${fails} failures`);
 process.exit(fails ? 1 : 0);

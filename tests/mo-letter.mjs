@@ -117,8 +117,21 @@ console.log(`     ${CASES.length} settlements produced a letter`);
   check('P4: no letter states a right, a law or advice', legal.length === 0, legal.slice(0, 2).map((c) => (c.letter.match(LAW_ADVICE) || [])[0]));
   const asked = CASES.filter((c) => /Could you confirm whether this agrees with your calculation, and if a line differs, tell me which line and on what basis\?/.test(c.letter));
   check('P5: every letter asks the one question the recipient can answer', asked.length === CASES.length, { asked: asked.length, total: CASES.length });
-  const noUrl = CASES.filter((c) => /https?:\/\//.test(c.letter));
-  check('P5: the letter carries no tool URL, unlike the statement', noUrl.length === 0, noUrl.slice(0, 1).map((c) => c.letter.slice(0, 120)));
+  // CHANGED 18 DECEMBER, and the reason is the point of the check itself. This used to assert that a letter carries NO
+  // tool URL, on the reasoning that a letter is prose you send and a URL in it reads like a footer. The decision was
+  // reversed because the letter asks the recipient to check the arithmetic and gave them no way to do it: a landlord
+  // holding 841 characters of figures could not see the working behind them. So the assertion flips from "no URL" to
+  // "exactly one URL, inside the sentence that offers the working, and never a bare one on its own line".
+  // ledger-runs/DECISION-2026-12-18-letter-reference.md records the decision; this check is what holds it.
+  const WORKING = /^The working is at https:\/\/aeiouvcode\.github\.io\/micro-tools\/move-out-settlement\.html if you want to check any line\.$/m;
+  const bare = CASES.filter((c) => /^\s*https?:\/\//m.test(c.letter));
+  check('P5: no letter carries a bare URL on its own line', bare.length === 0, bare.slice(0, 1).map((c) => c.letter.slice(0, 120)));
+  const withWorking = CASES.filter((c) => (c.letter.match(/https?:\/\//g) || []).length === 1 && WORKING.test(c.letter));
+  check('P5: every letter offers the working in one sentence, exactly one URL', withWorking.length === CASES.length, { ok: withWorking.length, total: CASES.length });
+  // THE OTHER DIRECTION, because a letter with no URL passes whether or not the statement still has its line: without
+  // this, deleting the provenance line everywhere would satisfy the check above and lose the thing it exists for.
+  const statementUrl = CASES.filter((c) => (String(c.statement).match(/https?:\/\//g) || []).length !== 1);
+  check('P5: the statement carries exactly one provenance URL', statementUrl.length === 0, statementUrl.slice(0, 1).map((c) => ({ urls: (String(c.statement).match(/https?:\/\//g) || []).length })));
 }
 
 // ---- P9: determinism ----

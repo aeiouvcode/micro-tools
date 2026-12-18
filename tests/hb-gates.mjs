@@ -178,6 +178,71 @@ check('P9: when it cannot copy it leaves the whole statement selected', /Copied/
 check('P9: the textarea the reader would select holds the whole statement', copyOutcome.selection === statement, { length: copyOutcome.selection.length });
 console.log('note: the clipboard write is unproven here and cannot be proven headless (Chrome denies it); closing it needs a real browser with a real tap and paste, on the real-touch list, not in this suite. P9 is claimed for the statement content, the standing instruction and the tap-to-select path.');
 
+// P9b: a refused async clipboard must still end in a copy, not in an instruction to copy by hand. Headless Chrome
+// denies the real write, which is why P9 could not assert it - so this stubs writeText to reject and execCommand to
+// record what was selected, and asserts the fallback reaches execCommand with the whole statement. Before this the
+// page passed P9 while copying nothing on any browser that refuses the async API: it selected the text and stopped,
+// where the salary page lifts readonly, selects and runs execCommand before it asks anyone to copy by hand.
+{
+  await page.evaluate(() => {
+    window.__fallback = { text: null, calls: 0 };
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: function () { return Promise.reject(new Error('refused')); } },
+    });
+    document.execCommand = function () {
+      var el = document.getElementById('statement');
+      window.__fallback.calls += 1;
+      window.__fallback.text = el.value.substring(el.selectionStart, el.selectionEnd);
+      return true;
+    };
+  });
+  await page.click('#copy');
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  const fb = await page.evaluate(() => ({
+    calls: window.__fallback.calls,
+    copied: window.__fallback.text,
+    whole: document.getElementById('statement').value,
+    message: document.getElementById('copyMsg').textContent.trim(),
+  }));
+  check('P9b: a refused async clipboard still copies through execCommand', fb.calls > 0 && fb.copied === fb.whole && fb.whole.length > 0, { calls: fb.calls, copied: (fb.copied || '').length, whole: fb.whole.length });
+  check('P9b: and it tells the reader it copied rather than asking them to', /Copied/i.test(fb.message), fb.message);
+}
+
+// P12: the controls carry the suite's control style, measured on the rendered page rather than read from the source.
+// A stray brace in the stylesheet silently dropped the whole button rule once, and the page rendered raw browser
+// buttons while every other check stayed green - the shape of the controls is a thing a person sees, so it is measured.
+{
+  const controls = await page.evaluate(() => ['#addLine', '#clearSaved', '#copy'].map((sel) => {
+    const el = document.querySelector(sel);
+    if (!el) return { sel, missing: true };
+    const cs = getComputedStyle(el);
+    return {
+      sel,
+      radius: cs.borderTopLeftRadius,
+      border: parseFloat(cs.borderTopWidth),
+      color: cs.color,
+      weight: cs.fontWeight,
+      height: Math.round(el.getBoundingClientRect().height),
+      bg: cs.backgroundColor,
+    };
+  }));
+  // The live page drew its secondary control at 8px and its primaries at 10px; both are drawn, neither is a browser
+  // default, and the shape difference is part of the hierarchy rather than an accident.
+  for (const c of controls) {
+    const radiusOk = c.sel === '#clearSaved' ? c.radius === '8px' : c.radius === '10px';
+    check(`P12: ${c.sel} is drawn as a control, not a browser default`, !c.missing && radiusOk && Number(c.weight) >= 600 && c.height >= 44, c);
+  }
+  // A hierarchy, not one shape repeated three times. The primary controls carry the accent fill and no border; the
+  // secondary carries a transparent ground and a hairline in the accent. Before this every button on the page resolved
+  // to the same filled rectangle, so the class that was supposed to make one of them secondary did nothing at all.
+  const primary = controls.filter((c) => c.sel !== '#clearSaved');
+  const secondary = controls.find((c) => c.sel === '#clearSaved');
+  check('P12: the primary controls carry the accent fill and no border', primary.every((c) => c.border === 0 && c.bg !== 'rgba(0, 0, 0, 0)'), primary);
+  check('P12: the secondary control is transparent with a hairline border', secondary && secondary.border > 0 && secondary.bg === 'rgba(0, 0, 0, 0)', secondary);
+  check('P12: the secondary control is visibly lighter than the primary', secondary && secondary.bg !== primary[0].bg, { secondary: secondary && secondary.bg, primary: primary[0].bg });
+}
+
 // P11: contrast on every pair the page actually uses, at the smallest size it uses them.
 const PAIRS = [
   ['body text on the page', 'body', null],

@@ -1,0 +1,28 @@
+{
+ "note": "Pages that pass tests/phone-first.mjs today. The gate is one-way: these must keep passing, and pages are added as they come up to the floor. Generated 16 December 2026.",
+ "pages": [
+  "credit-card-interest-check.html",
+  "csv-money-reconciliation.html",
+  "deposit-maturity-check.html",
+  "electricity-bill-check.html",
+  "epf-interest-check.html",
+  "gratuity-check.html",
+  "household-split.html",
+  "hra-exemption.html",
+  "invoice-cash-now.html",
+  "loan-payoff-quote-check.html",
+  "loan-refinance-break-even.html",
+  "loan-schedule-check.html",
+  "move-out-settlement.html",
+  "notice-period-recovery.html",
+  "payslip-deduction-check.html",
+  "rent-receipt-hra-check.html",
+  "ssc-fit.html"
+ ],
+ "debt": {
+  "asOf": "2026-12-16",
+  "belowFloor": 41,
+  "note": "The ratchet has a direction: this count may not rise, and if it has not fallen within staleAfterDays the gate says so in its own output. Update asOf and belowFloor in the same commit that shrinks it."
+ },
+ "staleAfterDays": 14
+}

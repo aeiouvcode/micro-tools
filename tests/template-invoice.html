@@ -5,6 +5,9 @@
 <meta name="description" content="Compare factoring an invoice, offering the customer a discount to pay today, and waiting: cash today, cash at collection, total received and the annualised cost of the early money. Private, no sign-up.">
 <link rel="canonical" href="https://aeiouvcode.github.io/micro-tools/invoice-cash-now.html">
 <style>
+  /* The base size, declared rather than left to the browser default: an element that reaches 16px
+     only because nothing set its size measures as clean while the rule that should have set it is missing. */
+  body{font-size:16px}
 :root{--bg:#f6f5ef;--ink:#2d3227;--muted:#69705f;--accent:#746a38;--line:#e1e0cf;--card:#fff;--bad:#8d2b2b}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -68,7 +71,7 @@ footer{color:var(--muted);font-size:.77rem;margin-top:30px}
   <div><label for="upfront">Fee withheld upfront (&#8377;)</label><input id="upfront" inputmode="decimal" value="500"></div>
   <div><label for="discount">Discount offered for paying today, per cent</label><input id="discount" inputmode="decimal" value="1.5"></div>
   <div><label for="mode">How fee blocks are billed</label>
-    <select id="mode"><option value="started">Every block started, charged in full</option><option value="daily">Pro rata by the day</option></select></div>
+    <select id="mode"><option value="started">Every block, charged in full</option><option value="daily">Pro rata by the day</option></select></div>
 </div>
 <p class="err" id="err" role="status"></p>
 

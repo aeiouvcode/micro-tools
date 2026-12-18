@@ -168,12 +168,22 @@ check('P5: it asks a question', /\?/.test(text), text);
   const page = await browser.newPage();
   await page.setViewport({ width: 390, height: 900, deviceScaleFactor: 2, isMobile: true });
   await page.goto(`${origin}/${PAGE}`, { waitUntil: 'load' });
+  // CONTROLS ARE IDENTIFIED BY ROLE AND ATTRIBUTE, NOT BY THEIR WORDS. This probe counted buttons whose text matched
+  // /copy/i and asserted there were none, so it PASSED on a page that had a copy control whose label did not say
+  // "copy" - a probe counting words instead of controls, going green on exactly the defect it exists to catch. The
+  // page also carried a note telling the reader to tap the box and copy it by hand, which is what a missing control
+  // looks like from the reader's side. The control is restored in the settlement page's shape and this now requires
+  // it by id, which is what the script and the markup actually agree on.
   const shape = await page.evaluate(() => ({
     boxes: document.querySelectorAll('textarea').length,
-    copyButtons: [...document.querySelectorAll('button')].filter((b) => /copy/i.test(b.textContent || '')).length,
+    copyControls: document.querySelectorAll('button#copy, [data-copies], #copyRow button#copy').length,
+    // A control that exists and does nothing is the same defect as one that is not there, so the state it starts in is
+    // asserted too: disabled until there is a message, which is also what proves the script's byId('copy') calls have
+    // an element to reach - before this, they were setting .disabled on null on every render.
+    copyStartsDisabled: (document.getElementById('copy') || {}).disabled === true,
     headings: [...document.querySelectorAll('h2')].map((h) => h.textContent.trim()).filter((t) => /message|statement/i.test(t)),
   }));
-  check('P7: two boxes, no copy button', shape.boxes === 2 && shape.copyButtons === 0, shape);
+  check('P7: two boxes and one copy control, disabled until there is a message', shape.boxes === 2 && shape.copyControls === 1 && shape.copyStartsDisabled === true, shape);
   check('P7: the two headings name the two artefacts', shape.headings.join(' | ') === 'The message to send | The statement, to keep', shape.headings);
   await browser.close();
   server.close();

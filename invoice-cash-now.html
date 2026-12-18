@@ -5,6 +5,9 @@
 <meta name="description" content="Compare factoring an invoice, offering the customer a discount to pay today, and waiting: cash today, cash at collection, total received and the annualised cost of the early money. Private, no sign-up.">
 <link rel="canonical" href="https://aeiouvcode.github.io/micro-tools/invoice-cash-now.html">
 <style>
+  /* The base size, declared rather than left to the browser default: an element that reaches 16px
+     only because nothing set its size measures as clean while the rule that should have set it is missing. */
+  body{font-size:16px}
 :root{--bg:#f6f5ef;--ink:#2d3227;--muted:#69705f;--accent:#746a38;--line:#e1e0cf;--card:#fff;--bad:#8d2b2b}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -16,7 +19,7 @@ label{display:block;font-size:16px;font-weight:650;margin:14px 0 5px}
 input,select,textarea,button{font:inherit;min-height:48px;border-radius:10px}
 input,select{width:100%;background:#fff;border:1px solid var(--line);color:var(--ink);padding:11px 12px;font-size:16px}
 .card{padding:14px;border:1px solid var(--line);border-radius:13px;background:#fff}
-.card small{display:block;color:var(--muted);font-size:.8125rem}
+.card small{display:block;color:var(--muted);font-size:.79rem}
 .card strong{display:block;font-size:1.2rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .note{color:var(--muted);font-size:.88rem}
 .err{color:var(--bad);min-height:20px;font-size:.9rem;margin:6px 0}
@@ -25,7 +28,7 @@ table{border-collapse:collapse;width:100%;font-size:.86rem}
 th,td{padding:8px 5px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
 th:first-child,td:first-child{text-align:left}
 #statement{display:block;width:100%;min-height:170px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto;resize:vertical}
-footer{color:var(--muted);font-size:.8125rem;margin-top:30px}
+footer{color:var(--muted);font-size:.77rem;margin-top:30px}
 /* Prose is body text, so it sits on the 16px floor rather than under it. The .note lines stay secondary at 14px
    because they are captions and caveats, which the policy allows. */
 .about{font-size:1rem;margin-top:30px}
@@ -54,7 +57,7 @@ footer{color:var(--muted);font-size:.8125rem;margin-top:30px}
   #delay td:nth-child(2)::before{content:'Factor fees  ';color:var(--muted)}
   #delay td:nth-child(3)::before{content:'Reserve released  ';color:var(--muted)}
   #delay td:nth-child(4)::before{content:'Annualised  ';color:var(--muted)}}
-</style><style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.82rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}</style>
+</style><style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.875rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}.suite-line a{display:inline-flex;align-items:center;min-height:44px}</style>
 </head><body><main class="wrap">
 <h1>Invoice cash now</h1>
 <p class="sub">Factor the invoice, offer the customer a discount to pay today, or wait. Three ways to be paid, and they do not pay the same money at the same time.</p>
@@ -69,7 +72,7 @@ footer{color:var(--muted);font-size:.8125rem;margin-top:30px}
   <div><label for="upfront">Fee withheld upfront (&#8377;)</label><input id="upfront" inputmode="decimal" value="500"></div>
   <div><label for="discount">Discount offered for paying today, per cent</label><input id="discount" inputmode="decimal" value="1.5"></div>
   <div><label for="mode">How fee blocks are billed</label>
-    <select id="mode"><option value="started">Every block started, charged in full</option><option value="daily">Pro rata by the day</option></select></div>
+    <select id="mode"><option value="started">Every block, charged in full</option><option value="daily">Pro rata by the day</option></select></div>
 </div>
 <p class="err" id="err" role="status"></p>
 
@@ -95,16 +98,14 @@ footer{color:var(--muted);font-size:.8125rem;margin-top:30px}
 <p>Factoring pays you part of the invoice today and the rest when the customer pays, keeping a fee. A discount gets you almost all of it today in exchange for giving up a percentage. Waiting gets you all of it later and nothing today. The <strong>annualised equivalent</strong> compounds the cost over the funding period: <strong>(1 + cost / cash today)<sup>365 / days</sup> &#8722; 1</strong>. It exists to make a 45-day fee comparable with a yearly one, not to describe a lender's APR, an investment return, or a series of transactions.</p>
 <p>The fee is charged on the <strong>invoice face value</strong>, not on the advance, and a block-billed fee charges every block started in full. Both are stated in the table above because both change the answer.</p>
 <p><strong>Not modelled, and said plainly:</strong> a fee charged on the advance instead of the invoice, taxes, minimum-volume and tiered pricing, disputes, default, recourse buybacks, and the fact that a customer may decline the discount. The discount option assumes the customer takes it and pays today.</p>
-<style>.crosslink{border-left:3px solid var(--accent);padding:10px 0 10px 14px;margin:16px 0}.crosslink a{color:var(--accent)}footer { text-wrap: balance; }
-</style>
+<style>.crosslink{border-left:3px solid var(--accent);padding:10px 0 10px 14px;margin:16px 0}.crosslink a{color:var(--accent)}</style>
 <p class="crosslink" id="crosslink"><strong>Borrowing instead?</strong> The <a href="loan-offer-comparison.html">loan offer comparison</a> works out the effective annual rate when a fee is withheld, and the <a href="loan-refinance-break-even.html">refinance break-even check</a> whether a switch survives its costs.</p>
 <p>Nothing you type leaves the page.</p>
 </section>
 <footer>Runs entirely on your device &middot; No uploads &middot; No tracking</footer>
 <!-- suite-nav -->
 <footer class="suite">
-<p class="suite-next">Next: </p>
-<p class="suite-line"><a href="./">Free calculators and tools</a> · 42 tools · Updated 13 December 2026</p>
+<p class="suite-line"><a href="./">Free calculators and tools</a> · 50 tools · Updated 17 December 2026</p>
 </footer>
 <!-- /suite-nav -->
 </main>

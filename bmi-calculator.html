@@ -9,19 +9,22 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Adult BMI Calculator","description":"Adult BMI calculator with WHO categories and Asian public-health action points, not Indian diagnostic cutoffs. Metric and imperial, local-first.","url":"https://aeiouvcode.github.io/micro-tools/bmi-calculator.html","applicationCategory":"HealthApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":"en"}</script>
 <meta name="theme-color" content="#f3f6f4">
 <style>
+  /* The base size, declared rather than left to the browser default: an element that reaches 16px only
+     because nothing set its size measures as clean while the rule that should have set it is missing. */
+  body{font-size:16px}
   *{box-sizing:border-box;margin:0;padding:0}
   html{-webkit-text-size-adjust:100%}
   body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#f3f6f4;color:#212825;line-height:1.55;min-height:100vh}
   .wrap{max-width:680px;margin:0 auto;padding:28px 18px 48px}
   h1{font-size:1.45rem;font-weight:700;letter-spacing:-.01em}
-  .sub{color:#5f6f66;font-size:.92rem;margin:4px 0 20px}
+  .sub{color:#5f6f66;font-size:16px;margin:4px 0 20px}
   .units{display:flex;gap:8px;margin-bottom:14px}
   .units button{flex:1;min-height:48px;font-size:16px;font-weight:600;font-family:inherit;border-radius:999px;border:1px solid #cfd9d3;background:#fff;color:#4d5c53;cursor:pointer}
   .units button.on{background:#5b7a99;border-color:#5b7a99;color:#fff}
   label{display:block;font-size:16px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#5f6f66;margin:12px 0 5px}
   input{width:100%;min-height:50px;padding:10px 14px;font-size:17px;font-family:inherit;color:#212825;background:#fff;border:1px solid #cfd9d3;border-radius:10px}
   input:focus{outline:2px solid #5b7a99;outline-offset:1px;border-color:#5b7a99}
-  .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
   .hero{margin-top:18px;background:#fff;border:1px solid #cfd9d3;border-radius:14px;padding:18px;text-align:center}
   .hero b{font-size:2.2rem;font-weight:700;color:#5b7a99;font-variant-numeric:tabular-nums}
   .hero span{display:block;font-size:.85rem;color:#4d5c53;margin-top:4px}
@@ -30,14 +33,17 @@
   .seg i{display:block;height:100%}
   .marker{position:relative;height:14px}
   .marker i{position:absolute;top:0;width:3px;height:14px;background:#212825;border-radius:2px;margin-left:-1.5px}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-  .cell{background:#fff;border:1px solid #cfd9d3;border-radius:12px;padding:12px;text-align:center}
+  .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:14px}
+  /* minmax(0,1fr), not 1fr: a grid track sized 1fr refuses to go below its content, so a wide figure pushed
+     the second column 2px past a 320 viewport. The track may now shrink and the figure breaks inside it. */
+  .cell{background:#fff;border:1px solid #cfd9d3;border-radius:12px;padding:12px;text-align:center;min-width:0}
+  .cell b{overflow-wrap:anywhere}
   .cell b{display:block;font-size:1.1rem;font-variant-numeric:tabular-nums}
-  .cell span{font-size:.8125rem;letter-spacing:.06em;text-transform:uppercase;color:#5f6f66}
+  .cell span{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:#5f6f66}
   .note{margin-top:12px;font-size:.82rem;color:#4d5c53}
-  .about{margin-top:34px;font-size:.9rem;color:#46554c}
+  .about{margin-top:34px;font-size:16px;color:#46554c}
   .about h2{font-size:1.02rem;color:#212825;margin:18px 0 6px}
-  footer{margin-top:30px;font-size:.8125rem;color:#98a59c;text-align:center}
+  footer{margin-top:30px;font-size:.78rem;color:#98a59c;text-align:center}
 
 
 footer{color:#747d77;opacity:1}
@@ -48,8 +54,7 @@ input[aria-invalid="true"]{border:2px solid #9a2929}
 .field-error{color:#9a2929;font-size:.85rem;margin-top:4px}
 .about a{color:#3a526c}
 </style>
-<style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.82rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}footer { text-wrap: balance; }
-</style>
+<style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.875rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}.suite-line a{display:inline-flex;align-items:center;min-height:44px}</style>
 </head>
 <body>
 <div class="wrap">
@@ -73,7 +78,7 @@ input[aria-invalid="true"]{border:2px solid #9a2929}
       <div><label for="inch">Height (in)</label><input id="inch" aria-invalid="false" aria-describedby="inch-err" inputmode="decimal" value="7"><p id="inch-err" class="field-error"></p></div>
     </div>
   </div>
-  <p id="err" role="status" style="color:#9a2929;font-size:.9rem;min-height:1.55em"></p>
+  <p id="err" role="status" style="color:#9a2929;font-size:16px;min-height:1.55em"></p>
   <div class="hero"><b id="bmi">-</b><span id="cat"></span></div>
   <div class="scale">
     <div class="seg"><i style="width:17%;background:#7ba3c4"></i><i style="width:25%;background:#8fae8b"></i><i style="width:17%;background:#d3a24b"></i><i style="width:41%;background:#b0584d"></i></div>
@@ -156,7 +161,10 @@ if(typeof document!=="undefined"&&document.getElementById){
     document.getElementById("cat").textContent=bmiCategory(b,false);
     document.getElementById("prime").textContent=!valid?"-":(Math.round(b/25*100)/100);
     document.getElementById("range").textContent=!valid?"-":(metric?(Math.round(r.low*10)/10+"-"+Math.round(r.high*10)/10+" kg"):(Math.round(r.low/0.45359237)+"-"+Math.round(r.high/0.45359237)+" lb"));
-    document.getElementById("asian").textContent=!valid?"":"Asian public-health action points: "+bmiCategory(b,true)+".";
+    var band=bmiCategory(b,true);
+    document.getElementById("asian").textContent=!valid?"":"Asian public-health action points: this reading is "
+      +band.charAt(0).toLowerCase()+band.slice(1)
+      +"; the 23 and 27.5 points are the WHO's Asian-population thresholds for increased and high risk, not Indian diagnostic cutoffs.";
     document.getElementById("mark").style.left=markerPct(b)+"%";
   }
   um.addEventListener("click",function(){metric=true;um.setAttribute("aria-pressed","true");ui.setAttribute("aria-pressed","false");um.classList.add("on");ui.classList.remove("on");document.getElementById("metric").style.display="";document.getElementById("imperial").style.display="none";render();});
@@ -168,7 +176,7 @@ if(typeof document!=="undefined"&&document.getElementById){
 <!-- suite-nav -->
 <footer class="suite">
 <p class="suite-next">Next: <a href="age-calculator.html">Age Calculator</a> · <a href="percentage-calculator.html">Percentage Calculator</a> · <a href="working-days-custom.html">Working days calculator</a></p>
-<p class="suite-line"><a href="./">Free calculators and tools</a> · 42 tools · Updated 12 December 2026</p>
+<p class="suite-line"><a href="./">Free calculators and tools</a> · 50 tools · Updated 17 December 2026</p>
 </footer>
 <!-- /suite-nav -->
 </body>

@@ -1,0 +1,125 @@
+{
+ "key": "223ba9d4f3158447415f1b5572b338440aadc12e|origin/main|slice10",
+ "slices": [
+  {
+   "from": 1,
+   "ran": 10,
+   "passed": 10,
+   "fails": 0,
+   "at": "2026-12-17T05:11:56.529Z",
+   "cache": "10 of 10 suite(s) served from cache because their own inputs are unchanged"
+  },
+  {
+   "from": 11,
+   "ran": 10,
+   "passed": 10,
+   "fails": 0,
+   "at": "2026-12-17T05:11:56.606Z",
+   "cache": "10 of 10 suite(s) served from cache because their own inputs are unchanged"
+  },
+  {
+   "from": 21,
+   "ran": 10,
+   "passed": 10,
+   "fails": 0,
+   "at": "2026-12-17T05:11:56.683Z",
+   "cache": "10 of 10 suite(s) served from cache because their own inputs are unchanged"
+  },
+  {
+   "from": 31,
+   "ran": 10,
+   "passed": 10,
+   "fails": 0,
+   "at": "2026-12-17T05:11:56.759Z",
+   "cache": "10 of 10 suite(s) served from cache because their own inputs are unchanged"
+  },
+  {
+   "from": 41,
+   "ran": 10,
+   "passed": 10,
+   "fails": 0,
+   "at": "2026-12-17T05:11:56.840Z",
+   "cache": "10 of 10 suite(s) served from cache because their own inputs are unchanged"
+  },
+  {
+   "from": 51,
+   "ran": 10,
+   "passed": 10,
+   "fails": 0,
+   "at": "2026-12-17T05:11:56.915Z",
+   "cache": "10 of 10 suite(s) served from cache because their own inputs are unchanged"
+  },
+  {
+   "from": 61,
+   "ran": 10,
+   "passed": 10,
+   "fails": 0,
+   "at": "2026-12-17T05:11:56.988Z",
+   "cache": "10 of 10 suite(s) served from cache because their own inputs are unchanged"
+  },
+  {
+   "from": 71,
+   "ran": 10,
+   "passed": 10,
+   "fails": 0,
+   "at": "2026-12-17T05:11:57.063Z",
+   "cache": "10 of 10 suite(s) served from cache because their own inputs are unchanged"
+  },
+  {
+   "from": 81,
+   "ran": 10,
+   "passed": 10,
+   "fails": 0,
+   "at": "2026-12-17T05:11:57.141Z",
+   "cache": "10 of 10 suite(s) served from cache because their own inputs are unchanged"
+  },
+  {
+   "from": 91,
+   "ran": 10,
+   "passed": 10,
+   "fails": 0,
+   "at": "2026-12-17T05:11:57.214Z",
+   "cache": "10 of 10 suite(s) served from cache because their own inputs are unchanged"
+  },
+  {
+   "from": 101,
+   "ran": 10,
+   "passed": 10,
+   "fails": 0,
+   "at": "2026-12-17T05:11:57.300Z",
+   "cache": "10 of 10 suite(s) served from cache because their own inputs are unchanged"
+  },
+  {
+   "from": 111,
+   "ran": 10,
+   "passed": 10,
+   "fails": 0,
+   "at": "2026-12-17T05:11:57.375Z",
+   "cache": "10 of 10 suite(s) served from cache because their own inputs are unchanged"
+  },
+  {
+   "from": 121,
+   "ran": 10,
+   "passed": 10,
+   "fails": 0,
+   "at": "2026-12-17T05:11:57.450Z",
+   "cache": "10 of 10 suite(s) served from cache because their own inputs are unchanged"
+  },
+  {
+   "from": 131,
+   "ran": 10,
+   "passed": 10,
+   "fails": 0,
+   "at": "2026-12-17T05:11:57.522Z",
+   "cache": "10 of 10 suite(s) served from cache because their own inputs are unchanged"
+  },
+  {
+   "from": 141,
+   "ran": 7,
+   "passed": 7,
+   "fails": 0,
+   "at": "2026-12-17T05:11:57.606Z",
+   "cache": "7 of 7 suite(s) served from cache because their own inputs are unchanged"
+  }
+ ]
+}

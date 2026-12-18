@@ -293,7 +293,17 @@ if __name__ == '__main__':
             expect[conv] = {'total': str(t), 'float': float(t), 'totalPaise': half_up_paise(t)}
             for alloc in ('oldest', 'largest', 'prorata'):
                 lines = per_line(c['apr'], c['statement'], c['rows'], conv, alloc)
-                expect[conv][alloc] = [float(x) for x in lines]
+                # ROUND EACH LINE TO PAISE, THEN PUSH THE RESIDUAL INTO THE LARGEST LINE. Rounding the parts
+                # independently leaves them a paisa short of the total this file itself computed, which is the
+                # defect that made the oracle disagree with a correct engine on case 422. The designated line is
+                # the largest one, first on a tie, so the placement is deterministic and reproducible by hand.
+                paise = [half_up_paise(x) for x in lines]
+                if paise:
+                    residual = half_up_paise(t) - sum(paise)
+                    if residual:
+                        k = max(range(len(paise)), key=lambda i: (paise[i], -i))
+                        paise[k] += residual
+                expect[conv][alloc] = [v / 100 for v in paise]
         c['expect'] = expect
         cases.append(c)
     # A CONSTRUCTED family: cases whose exact total lands exactly on a half paisa, solved for rather

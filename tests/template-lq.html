@@ -59,7 +59,7 @@ ul.lines li.total{border-top:2px solid var(--ink);margin-top:4px;padding-top:12p
 button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:14px 18px;min-height:48px;cursor:pointer;width:100%}
 button.secondary{background:#fff;color:var(--accent);border:1px solid var(--accent)}
 button[disabled]{opacity:.55;cursor:default}
-.said{color:var(--muted);font-size:.9rem;margin:10px 0 0}
+.said{color:var(--muted);font-size:16px;margin:10px 0 0}
 details{border-top:1px solid var(--line);padding:12px 0 0;margin:0 0 12px}
 summary{font-weight:600;cursor:pointer;min-height:32px}
 details p,details li{color:var(--ink);font-size:.95rem}
@@ -217,9 +217,11 @@ footer{margin:34px 0 0;color:var(--muted);font-size:.88rem;border-top:1px solid 
 <h2>The statement, to keep</h2>
 <p class="note"><strong>Tap the statement and the whole of it is selected; copy it.</strong> It is the longer record: every line of the quote beside the figure it was checked against.</p>
 <div class="buttons" id="copyRow">
+  <button type="button" id="copy" disabled>Copy the statement</button>
   <button type="button" id="printBtn" class="secondary" disabled>Print or save as PDF</button>
 </div>
 <textarea class="stmt" id="statement" readonly style="min-height:280px" placeholder="The statement appears here once there is a quote to check."></textarea>
+<p class="note" id="said" role="status" aria-live="polite"></p>
 
 <section class="about">
   <h2>What this page does, and what it will not do</h2>
@@ -292,6 +294,7 @@ footer{margin:34px 0 0;color:var(--muted);font-size:.88rem;border-top:1px solid 
     byId('message').value = '';
     byId('copy').disabled = true;
     byId('printBtn').disabled = true;
+    byId('copy').disabled = true;   // nothing to copy until there is a statement
     byId('said').textContent = '';
   }
 
@@ -430,6 +433,7 @@ footer{margin:34px 0 0;color:var(--muted);font-size:.88rem;border-top:1px solid 
     byId('message').value = payoffMessage(result);
     byId('copy').disabled = false;
     byId('printBtn').disabled = false;
+    byId('copy').disabled = false;
     byId('said').textContent = '';
   }
 
@@ -460,6 +464,21 @@ footer{margin:34px 0 0;color:var(--muted);font-size:.88rem;border-top:1px solid 
     var box = byId(id);
     if (!box) return;
     box.addEventListener('click', function () { this.select(); });
+  });
+
+  // THE COPY CONTROL THE PAGE LOST. fallbackCopy() was already here with no caller, which is what a removed button
+  // leaves behind - and the note above the statement told the reader to select it by hand, which is a workaround
+  // written after the control went missing. It copies the textarea's value, so what the reader sees and what they
+  // copy cannot drift, and it says what happened either way.
+  byId('copy').addEventListener('click', function () {
+    var text = byId('statement').value;
+    var say = function (ok) {
+      byId('said').textContent = ok ? 'Copied. Paste it where you need it.' : 'Select the text above and copy it.';
+    };
+    if (!text) { byId('said').textContent = 'There is nothing to copy yet.'; return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { say(true); }, function () { say(fallbackCopy(text)); });
+    } else { say(fallbackCopy(text)); }
   });
 
   byId('printBtn').addEventListener('click', function () { if (state.text) window.print(); });

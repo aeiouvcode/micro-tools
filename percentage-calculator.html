@@ -9,12 +9,15 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Percentage Calculator","description":"Free percentage calculator: find X% of Y, what percent one number is of another, percentage change, and percent increase or decrease. Instant answers, works offline, no sign-up.","url":"https://aeiouvcode.github.io/micro-tools/percentage-calculator.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":"en"}</script>
 <meta name="theme-color" content="#f4f6fa">
 <style>
+  /* The base size, declared rather than left to the browser default: an element that reaches 16px only
+     because nothing set its size measures as clean while the rule that should have set it is missing. */
+  body{font-size:16px}
   *{box-sizing:border-box;margin:0;padding:0}
   html{-webkit-text-size-adjust:100%}
   body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#f4f6fa;color:#1f2430;line-height:1.55;min-height:100vh}
   .wrap{max-width:680px;margin:0 auto;padding:28px 18px 48px}
   h1{font-size:1.45rem;font-weight:700;letter-spacing:-.01em}
-  .sub{color:#6d7484;font-size:.92rem;margin:4px 0 20px}
+  .sub{color:#6d7484;font-size:16px;margin:4px 0 20px}
   .modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
   .modes button{min-height:46px;font-size:16px;font-weight:600;font-family:inherit;border-radius:10px;border:1px solid #ccd4e2;background:#fff;color:#4a5164;cursor:pointer;padding:6px}
   .modes button.on{background:#3b5bdb;border-color:#3b5bdb;color:#fff}
@@ -23,11 +26,13 @@
   input:focus{outline:2px solid #3b5bdb;outline-offset:1px;border-color:#3b5bdb}
   .sentence{font-size:1.02rem;color:#4a5164;padding:14px 0 0}
   .result{margin-top:18px;background:#fff;border:1px solid #ccd4e2;border-radius:12px;padding:18px;text-align:center;min-height:76px}
+  /* A long product is one unbreakable token; it breaks inside the result box rather than widening the page. */
+  .result b,#out{overflow-wrap:anywhere;word-break:break-word}
   .result b{font-size:1.9rem;font-weight:700;color:#3b5bdb;font-variant-numeric:tabular-nums}
-  .result span{display:block;font-size:.8125rem;color:#6d7484;margin-top:2px}
-  .about{margin-top:34px;font-size:.9rem;color:#4a5164}
+  .result span{display:block;font-size:.8rem;color:#6d7484;margin-top:2px}
+  .about{margin-top:34px;font-size:16px;color:#4a5164}
   .about h2{font-size:1.02rem;color:#1f2430;margin:18px 0 6px}
-  footer{margin-top:30px;font-size:.8125rem;color:#9aa1b1;text-align:center}
+  footer{margin-top:30px;font-size:.78rem;color:#9aa1b1;text-align:center}
 
 .sub{color:#535864;opacity:1}
 #la{color:#535864;opacity:1}
@@ -36,8 +41,7 @@ footer{color:#757a87;opacity:1}
 
 footer{color:#60646f}
 </style>
-<style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.82rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}footer { text-wrap: balance; }
-</style>
+<style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.875rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}.suite-line a{display:inline-flex;align-items:center;min-height:44px}</style>
 </head>
 <body>
 <div class="wrap">
@@ -122,7 +126,7 @@ if(typeof document!=="undefined"&&document.getElementById){
 <!-- suite-nav -->
 <footer class="suite">
 <p class="suite-next">Next: <a href="compound-interest.html">Compound Interest Calculator</a> · <a href="unit-converter.html">Unit Converter</a> · <a href="age-calculator.html">Age Calculator</a></p>
-<p class="suite-line"><a href="./">Free calculators and tools</a> · 42 tools · Updated 12 December 2026</p>
+<p class="suite-line"><a href="./">Free calculators and tools</a> · 50 tools · Updated 17 December 2026</p>
 </footer>
 <!-- /suite-nav -->
 </body>

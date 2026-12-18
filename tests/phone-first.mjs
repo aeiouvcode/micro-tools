@@ -14,6 +14,12 @@
 //      token that is only ever used on a white card still fails on the page.
 //
 // Inline links inside a sentence are listed but not counted: WCAG exempts them from the target rule.
+//
+// Read the failures as rules, not as elements. On 17 December 28 pages were failing on 56 body elements and the
+// cause was six wrapper classes: every failing element was a paragraph INHERITING its size from .about, .framing,
+// .sub, .status or .said, so this gate correctly reported "p at 14.4px" on page after page while the thing to fix
+// sat in one class per page. A gate that names the failing element and not the failing rule makes a single defect
+// look like thirty. When the count looks bad, run PF_WHY=1 and read the selectors before writing any code.
 // Headless Chrome clamps --window-size to 500px, so the viewport is set through the DevTools protocol.
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync, readdirSync } from 'node:fs';
@@ -36,7 +42,78 @@ const MEASURE = `(() => {
     const r = el.getBoundingClientRect();
     return r.width > 0 && r.height > 0;
   };
-  const out = { fonts: [], targets: [], links: [], low: [], body: [], secondary: [], overflow: 0 };
+  const out = { fonts: [], targets: [], links: [], low: [], body: [], secondary: [], overflow: 0, inlineSized: [], noRule: [], srcCount: { rule: 0, inline: 0, inherit: 0, none: 0 } };
+  // Where does this element's size come from? A gate whose pass condition is "at least 16px" can be satisfied by
+  // deleting the rule that set the size: the element then inherits 16px from an ancestor and measures as clean.
+  // That happened here on 17 December - 46 pages, a dropped property name - and only a second quantity caught it.
+  // So every measured element is classified: a rule on the element itself, an inline style, a rule on an ancestor,
+  // or nothing at all up to <html>. "16px, inherited, no rule on this element and none on its wrapper" is a page
+  // whose size is a default rather than a decision, and it is named here whether or not it passes the floor.
+  // The rules are read from the page's own <style> text, not from CSSOM: a file:// page is an opaque origin, so
+  // document.styleSheets throws on cssRules and the classifier would call every element "no rule" - which is the
+  // answer it was built to detect, arrived at by accident. Parsed by hand instead, @media blocks included.
+  const sizeRules = [];
+  const parseRules = (text, active) => {
+    let i = 0;
+    while (i < text.length) {
+      const open = text.indexOf('{', i);
+      if (open === -1) break;
+      const sel = text.slice(i, open).replace(/\\/\\*[\\s\\S]*?\\*\\//g, '').trim();
+      let depth = 1, j = open + 1;
+      while (j < text.length && depth) { if (text[j] === '{') depth++; else if (text[j] === '}') depth--; j++; }
+      const body = text.slice(open + 1, j - 1);
+      if (sel.startsWith('@')) {
+        const cond = sel.replace(/^@[a-z-]+\\s*/i, '');
+        const isMedia = /^@media/i.test(sel);
+        const ok = !isMedia || !cond || matchMedia(cond).matches;
+        if (isMedia || /^@supports/i.test(sel)) parseRules(body, active && ok);
+      } else if (active) {
+        const m = /(?:^|;)\\s*font-size\\s*:\\s*([^;]+)/i.exec(body);
+        if (m) for (const one of sel.split(',')) sizeRules.push({ sel: one.trim(), v: m[1].trim() });
+      }
+      i = j;
+    }
+  };
+  const styleTexts = Array.from(document.querySelectorAll('style'));
+  for (const st of styleTexts) parseRules(st.textContent, true);
+  // Fail closed. A classifier that cannot read the rules answers "no rule" for every element, which is the exact
+  // finding it exists to produce - so an empty rule set on a page that has style text is an error, never a verdict.
+  // The first version of this read document.styleSheets, every cssRules access threw on an opaque file:// origin,
+  // and the instrument reported its own failure state as a fleet-wide defect. It must refuse to answer instead.
+  if (styleTexts.length && sizeRules.length === 0) {
+    out.classifierError = 'no font-size rules could be read from ' + styleTexts.length + ' style block(s)';
+  }
+  const rootPx = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const pxOf = (v, el) => {
+    const n = parseFloat(v);
+    if (!isFinite(n)) return null;
+    const parentPx = parseFloat(getComputedStyle(el.parentElement || document.body).fontSize);
+    if (v.endsWith('rem')) return n * rootPx;
+    if (v.endsWith('em')) return n * parentPx;
+    if (v.endsWith('%')) return n / 100 * parentPx;
+    if (v.endsWith('px')) return n;
+    return null;
+  };
+  const matchesSel = (el, sel) => { try { return el.matches(sel); } catch { return false; } };
+  const sourceOf = (el) => {
+    const size = parseFloat(getComputedStyle(el).fontSize);
+    const near = (px) => px !== null && Math.abs(px - size) < 0.6;
+    if (el.style && el.style.fontSize) return 'inline';
+    for (const r of sizeRules) if (matchesSel(el, r.sel) && near(pxOf(r.v, el))) return 'rule:' + r.sel;
+    let a = el.parentElement, hops = 0;
+    while (a && hops++ < 14) {
+      const who = a.id ? '#' + a.id : a.tagName.toLowerCase() + (typeof a.className === 'string' && a.className.trim() ? '.' + a.className.trim().split(/\\s+/)[0] : '');
+      for (const r of sizeRules) if (matchesSel(a, r.sel) && near(pxOf(r.v, a))) return 'inherit:' + who + '@' + r.sel;
+      a = a.parentElement;
+    }
+    return 'none';
+  };
+  // Type lives in three places on these pages: a stylesheet rule, a class rule, and an inline style on one element.
+  // A search over the first two comes back clean while the third is what fails, so the gate names every inline
+  // font-size whether or not it fails. A page carrying one is a page where the next sweep can miss something.
+  document.querySelectorAll('[style*="font-size"]').forEach((el) => {
+    if (shown(el)) out.inlineSized.push(el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + ' :: ' + String(el.getAttribute('style')).slice(0, 46));
+  });
   document.querySelectorAll('label,legend,input,select,textarea,button').forEach((el) => {
     if (!shown(el)) return;
     const fs = parseFloat(getComputedStyle(el).fontSize);
@@ -114,9 +191,18 @@ const MEASURE = `(() => {
       || /(note|muted|caption|hint|help|source|stamp|meta|fine|disclaimer|unit|(^|\s)cap(\s|$))/i.test(clsStr)
       || el.closest('footer, .note, figcaption, caption, thead') !== null
       || /^(₹|\$|%|per |p\.a\.|a year|a month|units?|days?|months?|years?)$/i.test(txt);
+    const src = sourceOf(el);
     if (size < 16) {
-      const row = [lab(el), Math.round(size * 10) / 10, Math.round(r * 100) / 100, txt.slice(0, 26)];
+      const row = [lab(el), Math.round(size * 10) / 10, Math.round(r * 100) / 100, txt.slice(0, 26), src];
       if (secondary) out.secondary.push(row); else out.body.push(row);
+    } else if (!secondary) {
+      // Above the floor and still worth naming: the size is the initial value because nothing sets it.
+      out.srcCount[src.startsWith('rule:') ? 'rule' : src === 'inline' ? 'inline' : src.startsWith('inherit:') ? 'inherit' : 'none']++;
+      // Headings are left out of the failure: a page that lets h1 take the user agent's 2em has not lost a rule,
+      // it never had one, and the size is still the reader's. Everything else that reaches the floor this way is
+      // a size nobody chose, and on 17 December the four pages failing the floor were exactly the four pages whose
+      // body text came from nothing at all.
+      if (src === 'none' && !/^H[1-6]$/.test(el.tagName)) out.noRule.push([lab(el), Math.round(size * 10) / 10, txt.slice(0, 26)]);
     }
   }
   const rootStyle = getComputedStyle(document.documentElement);
@@ -204,6 +290,8 @@ await cdp.send('Page.enable', {}, sessionId);
 await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true }, sessionId);
 
 let failed = 0;
+const fleetSrc = { rule: 0, inline: 0, inherit: 0, none: 0 };
+let fleetNoRule = 0;
 for (const p of pages) {
   cdp.events.length = 0;
   await cdp.send('Page.navigate', { url: 'file://' + resolve(p) }, sessionId);
@@ -212,6 +300,46 @@ for (const p of pages) {
   const { result } = await cdp.send('Runtime.evaluate', { expression: MEASURE, returnByValue: true }, sessionId);
   const o = JSON.parse(result.value);
   const name = p.split('/').pop();
+  // Second viewport: 320, the narrowest screen these pages are judged on. The 390 measure above cannot see a row
+  // that only overflows when the screen is 70px narrower, and on 17 December rent-proration ran 18px past a 320
+  // viewport while this gate reported it ok. Overflow at 320 is a failure like any other, not a note.
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 320, height: 700, deviceScaleFactor: 2, mobile: true }, sessionId);
+  await cdp.send('Page.navigate', { url: 'file://' + resolve(p) }, sessionId);
+  await cdp.waitEvent('Page.loadEventFired', sessionId);
+  await new Promise((r) => setTimeout(r, 120));
+  const narrow = await cdp.send('Runtime.evaluate', {
+    expression: 'document.documentElement.scrollWidth - document.documentElement.clientWidth', returnByValue: true,
+  }, sessionId);
+  const narrowOverflow = narrow.result.value;
+  // Third measure, and the one that was missing until 17 December: the page as the READER leaves it. A page can be
+  // clean as loaded and scroll sideways once a figure is in the box - gst-calculator ran 475px in a 320px viewport
+  // with a nine-figure amount, percentage-calculator 375, bmi-calculator 322, and this gate reported all three ok
+  // because it only ever measured the loaded state. Two fills, because a page's worst case is not always at nine
+  // digits: 999999999 and then 999999999999999, and the larger of the two overflows is the one reported. Typed text
+  // is the half of this defect that select-fit cannot see; select-fit covers the long text a page enumerates.
+  let filledOverflow = 0;
+  let filledWith = '';
+  for (const digits of ['999999999', '999999999999999']) {
+    await cdp.send('Runtime.evaluate', {
+      expression: `(() => {
+        for (const el of document.querySelectorAll('input')) {
+          if (el.readOnly || el.disabled) continue;
+          const t = (el.type || 'text').toLowerCase();
+          if (!['text', 'number', 'tel', 'search'].includes(t)) continue;
+          el.value = '${digits}';
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+          el.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        return true;
+      })()`, returnByValue: true,
+    }, sessionId);
+    await new Promise((r) => setTimeout(r, 90));
+    const f = await cdp.send('Runtime.evaluate', {
+      expression: 'document.documentElement.scrollWidth - document.documentElement.clientWidth', returnByValue: true,
+    }, sessionId);
+    if (f.result.value > filledOverflow) { filledOverflow = f.result.value; filledWith = digits.length + ' digits'; }
+  }
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true }, sessionId);
   // Two counts, never one number: a page can be clean on body text and dirty on a label, and a single total is
   // what made the old report unactionable.
   const bodyBad = o.body.length;
@@ -223,18 +351,25 @@ for (const p of pages) {
   // 14px. Counting it flips those four converted pages from ok to FAIL, so it is a unit of its own with six
   // one-line page fixes behind it, and it is recorded here rather than taken silently in a run that was
   // converting one page.
-  const bad = bodyBad + secondaryBad + o.targets.length + o.low.length + (o.overflow > 0 ? 1 : 0);
+  if (o.classifierError) console.log(`      CLASSIFIER ${o.classifierError} - the run is red because the check could not measure, not because it found this`);
+  const bad = bodyBad + secondaryBad + o.targets.length + o.low.length + (o.overflow > 0 ? 1 : 0) + (narrowOverflow > 0 ? 1 : 0) + (filledOverflow > 0 ? 1 : 0) + (o.noRule.length > 0 ? 1 : 0) + (o.classifierError ? 1 : 0);
   if (bad === 0) {
-    console.log(`${name.padEnd(42)} ok  (inline links under 44px: ${o.links.length}, exempt)`);
+    console.log(`${name.padEnd(42)} ok  (inline links under 44px: ${o.links.length}, exempt; 320 overflow: 0; 320 overflow when filled: 0; inline font-sizes: ${o.inlineSized.length})`);
     continue;
   }
   failed++;
   // The two counts that make a like-for-like comparison possible: every secondary node under 16px, and how many of
   // those are actual violations. A flat 16px floor would have failed all of them; the split fails only the ones
   // whose contrast does not clear 4.5:1.
-  console.log(`${name.padEnd(42)} FAIL  body<16: ${bodyBad}  secondary<16: ${o.secondary.length}  secondary violations: ${secondaryBad}  target<44: ${o.targets.length}  contrast: ${o.low.length}  overflow: ${o.overflow}`);
-  for (const [el, fs, r, t] of o.body.slice(0, 6)) console.log(`      BODY ${fs}px  ${el.padEnd(30)} ${JSON.stringify(t)}`);
-  for (const [el, fs, r, t] of o.secondary.slice(0, 6)) console.log(`      SECONDARY ${fs}px contrast ${r}  ${el.padEnd(24)} ${JSON.stringify(t)}`);
+  if (process.env.PF_WHY) for (const row of o.body) console.log('   WHY', name, JSON.stringify(row));
+  for (const k of ['rule', 'inline', 'inherit', 'none']) fleetSrc[k] += o.srcCount[k];
+  fleetNoRule += o.noRule.length;
+  if (process.env.PF_WHY) for (const row of o.noRule) console.log('   NORULE', name, JSON.stringify(row));
+  console.log(`${name.padEnd(42)} FAIL  inline font-sizes: ${o.inlineSized.length}  body<16: ${bodyBad}  size-from-nothing: ${o.noRule.length}  secondary<16: ${o.secondary.length}  secondary violations: ${secondaryBad}  target<44: ${o.targets.length}  contrast: ${o.low.length}  overflow: ${o.overflow}  overflow@320: ${narrowOverflow}  overflow@320 filled: ${filledOverflow}${filledOverflow > 0 ? ' (' + filledWith + ')' : ''}`);
+  for (const line of o.inlineSized.slice(0, 8)) console.log(`      INLINE ${line}`);
+  for (const [el, fs, t] of o.noRule.slice(0, 6)) console.log(`      NORULE ${fs}px  ${el.padEnd(24)} ${JSON.stringify(t)}  no rule sets this element's size, and none on any ancestor`);
+  for (const [el, fs, r, t, src] of o.body.slice(0, 6)) console.log(`      BODY ${fs}px  ${el.padEnd(30)} ${JSON.stringify(t)}  size from ${src}`);
+  for (const [el, fs, r, t, src] of o.secondary.slice(0, 6)) console.log(`      SECONDARY ${fs}px contrast ${r}  ${el.padEnd(24)} ${JSON.stringify(t)}  size from ${src}`);
   const seen = new Set();
   for (const [el, fs, t] of o.fonts) {
     const k = el + fs;
@@ -260,6 +395,9 @@ for (let attempt = 1; attempt <= 2; attempt += 1) {
   }
 }
 
+// No fleet total here on purpose. A headline count invites the reader to treat an unreconciled number as a
+// rounding error; every element either carries a provenance or is named in a page's failure list, and there is
+// no third bucket and no total that could hide one.
 console.log(`\nphone-first: ${failed} of ${pages.length} pages fail`);
 console.log('phone-first: body text below 16px and secondary text below 16px without 4.5:1 contrast are counted separately above; a page fails on either');
 // A report that prints a failure count and exits 0 is not a check. This exits non-zero on any failing page,

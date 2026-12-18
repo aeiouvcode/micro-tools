@@ -86,16 +86,31 @@ const caseOf = (balance, oldPct, oldMonths, newPct, newMonths, fees, horizon) =>
         [750000, 11, 84, 9.25, 84, 15000, 24],
     ];
     const mismatches = [];
+    const roundingGaps = [];
     CASES.forEach((c, i) => {
         const r = caseOf(...c);
         ['keep', 'cash', 'financed'].forEach((k) => {
             const mine = r.options[k];
             const row = oracle[i][k];
             const gap = (paise) => Math.abs(Number(paise) / 100 - Number(row[['cost', 'full', 'emi'][0]]));
-            const costGap = Math.abs(Number(mine.costToHorizonPaise) / 100 - Number(row.cost));
-            const fullGap = Math.abs(Number(mine.fullCostPaise) / 100 - Number(row.full));
-            const emiGap = Math.abs(Number(mine.emiPaise) / 100 - Number(row.emi));
-            if (costGap > 2 || fullGap > 2 || emiGap > 0.01) mismatches.push({ c, k, costGap, fullGap, emiGap });
+            // Integer paise, zero tolerance. The gaps here were measured in RUPEES with tolerances of 2 rupees and
+            // 0.01 rupees - a two-hundred-paisa blind spot on figures the engine already carries in integer paise -
+            // which is a tolerance chosen to make the test pass rather than derived from the quantity. The engine's
+            // own figures are paise, so the comparison is paise against the oracle's rupees converted once.
+            const paiseOf = (v) => Math.round(Number(v) * 100);
+            const costGap = Math.abs(Number(mine.costToHorizonPaise) - paiseOf(row.cost));
+            const fullGap = Math.abs(Number(mine.fullCostPaise) - paiseOf(row.full));
+            const emiGap = Math.abs(Number(mine.emiPaise) - paiseOf(row.emi));
+            if (costGap !== 0 || fullGap !== 0 || emiGap !== 0) mismatches.push({ c, k, costGap, fullGap, emiGap });
+            // THE EXACT FIGURE AS A BOUNDED CHECK, not an equality. Rounding each period to the paisa can move the total
+            // by at most half a paisa per period, so the gap to the exact-decimal total cannot exceed ceil(periods / 2)
+            // paise. The bound is derived from the arithmetic rather than chosen, and it can fail: a period off by more
+            // than rounding allows puts the gap outside it. The gap is printed so the reader can see it is small.
+            const periods = Number(row.periods);
+            const boundPaise = Math.ceil(periods / 2);
+            const gapPaise = Math.abs(Number(mine.fullCostPaise) - paiseOf(row.full_exact));
+            if (gapPaise > boundPaise) mismatches.push({ c, k, gapPaise, boundPaise, why: 'the rounding gap exceeds half a paisa per period, which rounding cannot explain' });
+            roundingGaps.push(`${k} ${gapPaise}/${boundPaise}p`);
         });
     });
     check('every figure agrees with an independent decimal schedule', mismatches.length === 0, mismatches);

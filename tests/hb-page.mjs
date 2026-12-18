@@ -43,10 +43,21 @@ const check = (name, ok, detail) => {
   console.log(`FAIL ${name}: ${JSON.stringify(detail)}`);
 };
 
+/** Open the page with an empty tab: the store is a feature with its own suite, not state these checks inherit. */
+const fresh = async () => {
+  await page.goto(origin + '/hospital-bill-check.html', { waitUntil: 'load', timeout: 60000 });
+  await page.evaluate(() => { try { sessionStorage.clear(); } catch (e) {} });
+  await page.reload({ waitUntil: 'load', timeout: 60000 });
+};
+
 /** Fill the bill and read back what the page shows. */
 const drive = async (printed) => {
   await page.setViewport({ width: 390, height: 900, deviceScaleFactor: 2, isMobile: true });
   await page.goto(origin + '/hospital-bill-check.html', { waitUntil: 'load', timeout: 60000 });
+  // The page keeps the reader's figures in the tab now, so a fixture that navigates twice inherits the last case's
+  // rows. This suite tests the check, not the store, so it starts from a clean tab; the store has its own suite.
+  await page.evaluate(() => { try { sessionStorage.clear(); } catch (e) {} });
+  await page.reload({ waitUntil: 'load', timeout: 60000 });
   return page.evaluate((printedTotal) => {
     const set = (id, value) => {
       const el = document.getElementById(id);
@@ -109,18 +120,32 @@ check('no field is in an error state on a valid bill', match.errors.length === 0
 // 2. A printed total 48.95 above the arithmetic is DIFFERS, and names both figures.
 const differs = await drive('15200.00');
 check('the verdict is DIFFERS when the printed total is 48.95 out', differs.word === 'DIFFERS', { word: differs.word, line: differs.line });
-check('DIFFERS names both figures and the difference', /15,151\.05/.test(differs.line) && /15,200\.00/.test(differs.line) && /48\.95/.test(differs.line), differs.line);
-check('DIFFERS says the gap is larger than rounding', /larger than the bill's rounding/.test(differs.line), differs.line);
+// The head is three parts: badge verdict, headline delta, meta diagnosis. The headline carries the gap and the
+// bill's figure with its direction and is one sentence; the computed total is in the breakdown, where the rows have
+// to show it; the diagnosis is the sentence that used to trail the headline.
+check('DIFFERS headline names the gap, its direction and the bill\'s figure', /48\.95 below/.test(differs.line) && /15,200\.00/.test(differs.line), differs.line);
+check('DIFFERS headline is one sentence', !/\.\s+[A-Z]/.test(differs.line) && /\.$/.test(differs.line), differs.line);
+check('DIFFERS leaves the computed total to the breakdown', !/15,151\.05/.test(differs.line) && differs.rows.some((row) => /15,151\.05/.test(row)), { line: differs.line, rows: differs.rows.length });
+// The phrase that distinguishes the right wording from the wrong one. "on the bill and not in the charges" matched
+// both "the charges above" - which the reorder made false - and "the charges you typed", so it could not hold the fix.
+check('DIFFERS meta carries the diagnosis the headline no longer does', /larger than the bill's rounding/.test(differs.meta) && /in the charges you typed/.test(differs.meta) && !/charges above/.test(differs.meta), differs.meta);
 
 // 3. One rupee out is MATCH, with the tolerance stated in words.
 const rounding = await drive('15152.05');
 check('one rupee out reads MATCH', rounding.word === 'MATCH', { word: rounding.word, line: rounding.line });
-check('the one-rupee tolerance is stated in words', /inside one rupee is the bill's rounding/.test(rounding.line), rounding.line);
+check('the one-rupee tolerance is stated in words, in the meta slot', /inside one rupee is the bill's rounding/.test(rounding.meta), { line: rounding.line, meta: rounding.meta });
+check('a rounding MATCH states the direction of the difference', /1\.00 below/.test(rounding.line), rounding.line);
 
 // 4. No printed total is absent, never a contradiction.
 const absent = await drive('');
 check('an absent printed total reads NO TOTAL STATED', absent.word === 'NO TOTAL STATED', { word: absent.word, line: absent.line });
-check('an absent total is not reported as a difference', /no total stated on the bill/.test(absent.meta), absent.meta);
+// The rule, not the old copy: the meta line carries only what the headline does not, so an absent total must not
+// appear as a difference anywhere in the card's head, and the head must state the computed total exactly once.
+const occurrences = (text, needle) => text.split(needle).length - 1;
+check('an absent total is not reported as a difference', !/difference/i.test(absent.line + ' ' + absent.meta) && !/away from/.test(absent.line), { line: absent.line, meta: absent.meta });
+check('the head states the computed total once', occurrences(match.line + ' ' + match.meta, '15,151.05') === 1, { line: match.line, meta: match.meta });
+check('the MATCH card carries no difference line', !/difference/i.test(match.meta), match.meta);
+check('the DIFFERS meta does not repeat the computed total', !/15,151\.05/.test(differs.meta) && differs.meta.length > 0, differs.meta);
 
 // 5. An invalid quantity is refused in its own message and clears the verdict.
 const invalid = await drive('15151.05');
@@ -142,7 +167,7 @@ check('a refused bill clears the statement', refused.statement === '', refused.s
 // 6. The phone layout at 320 and 390: nothing scrolls sideways.
 for (const width of [320, 390]) {
   await page.setViewport({ width, height: 900 });
-  await page.goto(origin + '/hospital-bill-check.html', { waitUntil: 'load' });
+  await fresh();
   const scroll = await page.evaluate(() => ({ doc: document.documentElement.scrollWidth, inner: window.innerWidth }));
   check(`no sideways scroll at ${width}px`, scroll.doc <= scroll.inner + 1, scroll);
 }
@@ -153,7 +178,7 @@ for (const width of [320, 390]) {
 // phantom charge the person never incurred - so the example has to clear itself, not rely on a note.
 {
   await page.setViewport({ width: 390, height: 900, deviceScaleFactor: 2, isMobile: true });
-  await page.goto(origin + '/hospital-bill-check.html', { waitUntil: 'load' });
+  await fresh();
   const seeded = await page.evaluate(() => {
     const row = document.querySelector('#lines .line');
     const inputs = row.querySelectorAll('input[type=text]');
@@ -197,7 +222,7 @@ for (const width of [320, 390]) {
 // second half: not only are the values gone, the verdict is the empty state rather than any MATCH or DIFFERS.
 {
   await page.setViewport({ width: 390, height: 900, deviceScaleFactor: 2, isMobile: true });
-  await page.goto(origin + '/hospital-bill-check.html', { waitUntil: 'load' });
+  await fresh();
   const before = await page.evaluate(() => document.getElementById('verdictWord').textContent.trim());
   const after = await page.evaluate(() => {
     const row = document.querySelector('#lines .line');

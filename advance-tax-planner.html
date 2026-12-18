@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Advance tax instalments: what was due by 15 June, September, December and March</title>
+<meta name="description" content="Work out what each advance-tax instalment asked for, 15% by 15 June, 45% by 15 September, 75% by 15 December and 100% by 15 March, and how far short of each one you were. Nothing is uploaded.">
+<meta name="nav" content="Pay, tax and settlements">
+<link rel="canonical" href="https://aeiouvcode.github.io/micro-tools/advance-tax-planner.html"><link rel="icon" href="favicon.ico">
+<style>
+  :root{--paper:#faf7f2;--ink:#22201d;--muted:#6b6459;--line:#ded6c9;--card:#fffdf9;--bad:#8d2b2b;--ok:#1f5a33}
+  *{box-sizing:border-box}
+  /* The base size, declared rather than left to the browser default: an element that reaches 16px only because
+     nothing set its size measures as clean while the rule that should have set it is missing. */
+  body{font-size:16px}
+  body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 ui-serif,Georgia,"Times New Roman",serif}
+  .wrap{max-width:680px;margin:0 auto;padding:26px 18px 48px}
+  h1{font-size:clamp(1.45rem,5vw,2rem);line-height:1.15;margin:0 0 6px}
+  h2{font-size:1.05rem;margin:0 0 6px;line-height:1.25}
+  .sub{color:var(--muted);margin:0 0 18px;font-size:16px}
+  .framing{color:var(--muted);margin:0 0 8px;max-width:62ch;font-size:16px}
+  label{display:block;font-size:16px;font-weight:600;margin:14px 0 5px}
+  input{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+  /* A select is not styled by the input rule, and the browser's own 13.3px text with its short box is a control
+     a reader has to squint at and hit: same size and same target as every other control. */
+  select{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:16px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:400px){.row{grid-template-columns:1fr}}
+  .card{margin:20px 0 0;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+  .figure{font-size:1.9rem;font-variant-numeric:tabular-nums;margin:10px 0 2px;line-height:1.1}
+  .card p{margin:8px 0 0;font-size:16px}
+  table.lines{width:100%;border-collapse:collapse;margin:18px 0 0;font-variant-numeric:tabular-nums;font-size:16px}
+  table.lines th,table.lines td{text-align:left;padding:8px 0;border-bottom:1px solid var(--line);font-size:16px;vertical-align:top}
+  table.lines td.amt{text-align:right;white-space:nowrap}
+  table.lines tr.total th,table.lines tr.total td{border-bottom:0;font-weight:700}
+  .pc{font-weight:400;color:var(--muted)}
+  /* Four instalments as lines rather than a table: at 320 a three-column table of money strings forces the page
+     wider than the screen, and a table that scrolls sideways on a phone is a table the reader cannot read. */
+  .lines{margin:18px 0 0}
+  .line{display:grid;grid-template-columns:minmax(96px,auto) 1fr;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .line .when{font-weight:600}
+  .line .what{font-variant-numeric:tabular-nums}
+  .line .short{grid-column:2;font-variant-numeric:tabular-nums;color:var(--muted)}
+  .err{color:var(--bad);margin:10px 0 0;font-size:16px;min-height:1.6em}
+  /* A provenance line carries a URL, and a URL is one unbreakable token: on a 320px screen it pushed the whole
+     page 100px wider than the viewport while every element's own box stayed inside it. Wrap anywhere, in the line
+     whose job is to be copied and checked rather than read for rhythm. */
+  .provenance{color:var(--muted);margin:26px 0 0;font-size:16px;overflow-wrap:anywhere}
+  footer{margin-top:28px;color:var(--muted);font-size:16px}
+  a{color:inherit}
+</style>
+<style id="suite-nav-style">.suite{margin:30px 0 0;padding-top:14px;border-top:1px solid currentColor;border-color:#d8d8d8;font-size:.875rem;line-height:1.6;color:#5c646e}.suite p{margin:0 0 6px}.suite a{color:inherit;text-decoration:underline}.suite-next a{font-weight:600}.suite-line a{display:inline-flex;align-items:center;min-height:44px}</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Advance tax: what each instalment asked for</h1>
+  <p class="sub">The four cumulative instalments of a financial year, and how far short of each one you were.</p>
+  <p class="framing" id="framing">This is the check on the figures in the form below. Those figures are this page's worked example, not your tax.</p>
+
+  <form id="f" novalidate>
+    <div class="row">
+      <div><label for="year">Financial year starts (April)</label><input id="year" inputmode="numeric" value="2026"></div>
+      <div><label for="tax">Estimated tax for the year (₹)</label><input id="tax" inputmode="decimal" value="120000"></div>
+    </div>
+    <p class="framing">Enter what you paid <strong>since the previous date</strong>, not the running total. Leave a box at 0 if you paid nothing in that period.</p>
+    <div class="row">
+      <div><label for="paid15">Paid by 15 June (₹)</label><input id="paid15" inputmode="decimal" value="20000"></div>
+      <div><label for="paid45">Paid by 15 September (₹)</label><input id="paid45" inputmode="decimal" value="30000"></div>
+    </div>
+    <div class="row">
+      <div><label for="paid75">Paid by 15 December (₹)</label><input id="paid75" inputmode="decimal" value="30000"></div>
+      <div><label for="paid100">Paid by 15 March (₹)</label><input id="paid100" inputmode="decimal" value="40000"></div>
+    </div>
+    <p class="err" id="err" role="status"></p>
+  </form>
+
+  <div class="card" id="verdictCard">
+    <h2 id="verdictHead">Type the tax and the four amounts</h2>
+    <div class="figure" id="verdictFigure" aria-live="polite">—</div>
+    <p id="verdictWhy">Nothing has been worked out yet.</p>
+  </div>
+
+  <div class="lines" id="lines">
+      <div class="line"><span class="when">15 June<br><span class="pc">15%</span></span><span class="what" id="r0due">—</span><span class="short" id="r0short">—</span></div>
+      <div class="line"><span class="when">15 September<br><span class="pc">45%</span></span><span class="what" id="r1due">—</span><span class="short" id="r1short">—</span></div>
+      <div class="line"><span class="when">15 December<br><span class="pc">75%</span></span><span class="what" id="r2due">—</span><span class="short" id="r2short">—</span></div>
+      <div class="line"><span class="when">15 March<br><span class="pc">100%</span></span><span class="what" id="r3due">—</span><span class="short" id="r3short">—</span></div>
+  </div>
+
+  <p class="provenance" id="provenance">Where the figures and the rules come from: Income Tax Department, 'Advance Tax' (incometaxindia.gov.in/documents/20117/0/Advance+Tax.pdf) and 'Interest and Fees', carrying the instalment schedule in force for the year this page names, read on 17 December 2026. Checked against an independent instalment calculation in tests/at-page.mjs, written from the schedule rather than from this engine, over the cases in tests/at-page.mjs, including a year paid in full, a single missed date and a zero payment.</p>
+  <p class="provenance" id="asOf">Applies to a financial year starting on or after 1 April 2024, and the instalment dates inside it. Figures from the Income-tax Act as published by the Income Tax Department for that year. Built on 17 December 2026. If you are reading this after that date, check the figures against the source above before relying on them.</p>
+  <footer>
+    <p>This page does not work out the interest for a short instalment. Section 234C charges 1% a month for underpayment at a specific instalment, and the number of months charged for each instalment is not a figure this page has read from an official source, so it states the shortfall and stops there rather than putting a rupee figure in front of you that you might pay against.</p>
+    <p>For the interest itself, the Income Tax Department publishes its own calculator for sections 234A, 234B and 234C: <a href="https://incometaxindia.gov.in/Pages/tools/income-tax-calculator-234ABC.aspx" rel="noopener">the Department's 234A/234B/234C calculator</a>. Take the shortfall from this page and let the Department's tool charge the interest.</p>
+  </footer>
+</div>
+<script>// The one money formatter. Indian grouping is the last three digits, then pairs to the left of them; western
+// grouping is threes the whole way. Fourteen pages printed money through a copy of this rule and one copy had lost
+// the last-three step, so 100 printed as 1,00 on a live page. This file is where the rule lives; each builder inlines
+// it into the page it writes, so a page still ships one copy of one function without a second request.
+// tests/money-format.mjs asserts the rendered string at every boundary from 99 upward.
+
+/** Format integer paise as money, grouping rupees the Indian way unless the currency says otherwise. */
+function formatMoney(paise, currency = '₹') {
+  const negative = paise < 0n;
+  const magnitude = negative ? -paise : paise;
+  const whole = (magnitude / 100n).toString();
+  const fraction = (magnitude % 100n).toString().padStart(2, '0');
+  const grouped = currency === '₹'
+    ? (whole.length > 3 ? whole.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + whole.slice(-3) : whole)
+    : whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return `${negative ? '−' : ''}${currency}${grouped}.${fraction}`;
+}
+
+/** The same figure without its sign, for a difference that is stated in words as above or below. */
+var amount = (paise, currency = '₹') => formatMoney(paise < 0n ? -paise : paise, currency);
+
+/**
+ * The unit is in the name, deliberately. A consolidation that hands a figure to a formatter has one way to be wrong
+ * that no arithmetic check catches: passing rupees where paise were expected, or the reverse, which renders a figure a
+ * hundred times out with no error anywhere. So there is no bare entry: a caller picks the one that names the unit it
+ * holds, and a reader of the call site can see which. This takes rupees as a number or a string, rounds half away from
+ * zero to the paisa, and hands paise to the one formatter.
+ */
+function formatRupees(rupees, currency = '₹') {
+  const value = typeof rupees === 'string' ? Number(rupees.replace(/[\s,]/g, '')) : Number(rupees);
+  if (!Number.isFinite(value)) throw new Error('formatRupees: a rupee figure must be a finite number');
+  const paise = BigInt(Math.round(Math.abs(value) * 100)) * (value < 0 ? -1n : 1n);
+  return formatMoney(paise, currency);
+}
+
+// The check-page shell: the apparatus every check page carries, written once instead of rebuilt per page.
+//
+// Measured on 17 December 2026: 22 pages carried a verdict block, 30 a live region, 34 a letter box, 27 a copy
+// control and 21 a privacy line, and no two counts agreed. The apparatus was being re-implemented page by page, and
+// arriving at it after the fact was about three quarters of a page's cost. This file is where the parts that can be
+// written once live. It does not own art direction: every page keeps its own look.
+//
+//   - the letter block's state machine, so "there is nothing to send" and "nothing to copy yet" are decided once;
+//   - the provenance record, which a builder must supply or the page does not build.
+// The money formatter already lives in money.mjs and is inlined by the builders; there is one of it.
+
+var SHELL_VERSION = '2026-12-17.1';
+
+/**
+ * The letter block's three states. The heading for the no-letter state is fixed and the function never accepts the
+ * verdict sentence, which is the structural form of the rule the passbook page learned over three commits: where a
+ * verdict region already states the verdict, the block states the consequence and cannot restate the verdict because
+ * it is never given it.
+ *
+ *   'letter'       - there is something to send: the box, the copy control, the reader's own label.
+ *   'none-to-send' - the check ran and the answer is that nothing needs querying: heading only.
+ *   'empty'        - the check has not run: one line saying so, and copy disabled.
+ */
+function letterBlock(state, opts) {
+  const voice = (opts && opts.voice) || 'example';
+  if (state === 'letter') {
+    return {
+      heading: 'The statement to send', note: '', noteHidden: true, blockHidden: false,
+      copyDisabled: false, copyLabel: voice === 'reader' ? 'Copy it for me' : 'Copy the example',
+    };
+  }
+  if (state === 'none-to-send') {
+    return {
+      heading: 'There is nothing to send', note: '', noteHidden: true, blockHidden: true,
+      copyDisabled: true, copyLabel: 'Nothing to copy yet',
+    };
+  }
+  if (state === 'empty') {
+    const note = opts && opts.emptyNote;
+    if (!note) throw new Error('letterBlock: the empty state needs emptyNote, because it is the only state that explains itself');
+    return {
+      heading: 'The statement to send', note, noteHidden: false, blockHidden: true,
+      copyDisabled: true, copyLabel: 'Nothing to copy yet',
+    };
+  }
+  throw new Error('letterBlock: unknown state ' + state);
+}
+
+/**
+ * The provenance record every check page must carry, as fields rather than as a paragraph someone remembers to
+ * write. A builder calls this with what it has; a missing field throws and the page does not build, which is what
+ * turns "five of fifty-eight pages say how they were checked" into the default.
+ */
+function provenance(record) {
+  const required = [
+    ['source', 'the source the figures or the rule come from'],
+    ['sourceDate', 'the date that source carries'],
+    ['checkedOn', 'the date it was read'],
+    ['secondImplementation', 'the independent implementation it was checked against'],
+    ['corpus', 'the corpus that check ran over'],
+  ];
+  const missing = required.filter(([key]) => !record || !String(record[key] || '').trim()).map(([key, what]) => key + ' (' + what + ')');
+  if (missing.length) throw new Error('provenance: a check page cannot ship without ' + missing.join(', '));
+  return {
+    source: String(record.source).trim(),
+    sourceDate: String(record.sourceDate).trim(),
+    checkedOn: String(record.checkedOn).trim(),
+    secondImplementation: String(record.secondImplementation).trim(),
+    corpus: String(record.corpus).trim(),
+  };
+}
+
+// What was due by each advance-tax instalment, and how far short each one was.
+//
+// Deliberately NOT the interest. Section 234C charges 1% a month for underpayment at a specific instalment, and the
+// number of months charged per instalment is a mechanic this lane has not yet read from an official source. A page
+// that guessed it would state a rupee figure the reader might pay against, so the page states the shortfall, which
+// the official schedule does give, and says plainly that the interest is not computed here.
+
+
+// The four cumulative percentages and their dates, from the Income Tax Department's "Advance Tax" PDF read on
+// 17 December 2026: 15% by 15 June, 45% by 15 September, 75% by 15 December, 100% by 15 March.
+var INSTALMENTS = [
+  { label: '15 June', percent: 15, month: 6, day: 15 },
+  { label: '15 September', percent: 45, month: 9, day: 15 },
+  { label: '15 December', percent: 75, month: 12, day: 15 },
+  { label: '15 March', percent: 100, month: 3, day: 15 },
+];
+
+const toPaise = (rupees) => {
+  const s = String(rupees).trim().replace(/[,₹\s]/g, '');
+  if (!/^\d+(\.\d{0,2})?$/.test(s)) return null;
+  const [whole, frac = ''] = s.split('.');
+  return BigInt(whole) * 100n + BigInt((frac + '00').slice(0, 2));
+};
+
+// The instalment dates fall in one financial year: 15 June, 15 September and 15 December in the first year and
+// 15 March in the second, so the year the reader names is the year the financial year STARTS.
+const dateOf = (instalment, startYear) => new Date(Date.UTC(instalment.month >= 4 ? startYear : startYear + 1, instalment.month - 1, instalment.day));
+
+function compute(input) {
+  const tax = toPaise(input.tax);
+  if (tax === null) return { fault: 'Give the year’s estimated tax as an amount, with up to two decimal places.' };
+  if (tax <= 0n) return { fault: 'A tax figure of zero has no instalments to plan.' };
+  const startYear = Number(String(input.year || '').slice(0, 4));
+  if (!Number.isInteger(startYear) || startYear < 2000 || startYear > 2100) return { fault: 'Name the financial year by the calendar year it starts in, for example 2026 for April 2026 to March 2027.' };
+  const paid = [];
+  for (const instalment of INSTALMENTS) {
+    const value = toPaise(input['paid' + instalment.percent] || '0');
+    if (value === null) return { fault: 'Each amount paid has to be an amount, with up to two decimal places.' };
+    paid.push(value);
+  }
+
+  const rows = INSTALMENTS.map((instalment, index) => {
+    const required = (tax * BigInt(instalment.percent) + 50n) / 100n;   // cumulative, rounded once
+    const cumulativePaid = paid.slice(0, index + 1).reduce((a, b) => a + b, 0n);
+    const shortfall = required > cumulativePaid ? required - cumulativePaid : 0n;
+    return {
+      label: instalment.label, percent: instalment.percent, date: dateOf(instalment, startYear).toISOString().slice(0, 10),
+      required, cumulativePaid, shortfall,
+    };
+  });
+
+  const totalShort = rows.reduce((a, r) => a + r.shortfall, 0n);
+  const worst = rows.reduce((a, r) => (r.shortfall > a.shortfall ? r : a), rows[0]);
+  return { fault: null, tax, rows, totalShort, worst, startYear };
+}</script>
+<script>
+(function () {
+  var ids = ['year', 'tax', 'paid15', 'paid45', 'paid75', 'paid100'];
+  var el = {};
+  ids.forEach(function (id) { el[id] = document.getElementById(id); });
+  var out = {
+    head: document.getElementById('verdictHead'), figure: document.getElementById('verdictFigure'),
+    why: document.getElementById('verdictWhy'), err: document.getElementById('err')
+  };
+  function money(paise) { return formatMoney(paise < 0n ? -paise : paise); }
+  function render() {
+    var r = compute({
+      year: el.year.value, tax: el.tax.value,
+      paid15: el.paid15.value, paid45: el.paid45.value, paid75: el.paid75.value, paid100: el.paid100.value
+    });
+    if (r.fault) {
+      out.err.textContent = r.fault;
+      out.head.textContent = 'The instalments cannot be worked out yet';
+      out.figure.textContent = '—';
+      out.why.textContent = r.fault;
+      for (var k = 0; k < 4; k++) { document.getElementById('r' + k + 'due').textContent = '—'; document.getElementById('r' + k + 'short').textContent = '—'; }
+      return;
+    }
+    out.err.textContent = '';
+    r.rows.forEach(function (row, i) {
+      document.getElementById('r' + i + 'due').textContent = money(row.required) + ' due, ' + money(row.cumulativePaid) + ' paid';
+      document.getElementById('r' + i + 'short').textContent = row.shortfall > 0n ? money(row.shortfall) : 'nothing short';
+    });
+    if (r.totalShort === 0n) {
+      out.head.textContent = 'Every instalment was met, so nothing is short';
+      out.figure.textContent = money(0n);
+      out.why.textContent = 'Each of the four cumulative amounts was paid by its date.';
+      return;
+    }
+    out.head.textContent = 'You were short at ' + r.worst.label + ', and short in total';
+    out.figure.textContent = money(r.totalShort);
+    out.why.textContent = 'The largest gap was ' + money(r.worst.shortfall) + ' at the ' + r.worst.label + ' instalment, which asked for '
+      + money(r.worst.required) + ' in total by that date. The shortfalls are counted separately at each date, so this total is what the four dates add up to, not a single debt.';
+  }
+  ids.forEach(function (id) { el[id].addEventListener('input', render); el[id].addEventListener('change', render); });
+  render();
+})();
+</script>
+<!-- suite-nav -->
+<footer class="suite">
+<p class="suite-line"><a href="./">Free calculators and tools</a> · 50 tools · Updated 17 December 2026</p>
+</footer>
+<!-- /suite-nav -->
+</body>
+</html>

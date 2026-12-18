@@ -5,6 +5,9 @@
 <meta name="description" content="Recheck a salary slip against the standard deduction in the Income-tax Act 2025, the 12 per cent PF rate and the tax your regime implies, then send payroll a letter naming the figure. Private, no sign-up.">
 <link rel="canonical" href="https://aeiouvcode.github.io/micro-tools/salary-slip-check.html">
 <style>
+  /* The base size, declared rather than left to the browser default: an element that reaches 16px
+     only because nothing set its size measures as clean while the rule that should have set it is missing. */
+  body{font-size:16px}
 :root{--bg:#f6f5ef;--ink:#2d3227;--muted:#69705f;--accent:#746a38;--line:#e1e0cf;--card:#fff;--bad:#8d2b2b}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -15,16 +18,33 @@ h2{font-size:1.06rem;margin:26px 0 8px}
 label{display:block;font-size:16px;font-weight:650;margin:14px 0 5px}
 input,select,textarea,button{font:inherit;min-height:48px;border-radius:10px}
 input,select{width:100%;background:#fff;border:1px solid var(--line);color:var(--ink);padding:11px 12px;font-size:16px}
+/* The platform's own voice, spoken in this page's palette: the selection wash, the caret, the focus ring on anything
+   that is not a button, the disabled treatment and the autofill wash. Without these the browser paints its own blue
+   and its own grey on a page that has neither. */
+::selection{background:rgba(116,106,56,.24);color:var(--ink)}
+input,select,textarea{caret-color:var(--accent)}
+input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:disabled{background:var(--line);color:var(--muted);cursor:not-allowed}
+input:-webkit-autofill,input:-webkit-autofill:focus,select:-webkit-autofill{-webkit-box-shadow:0 0 0 100px #fff inset;-webkit-text-fill-color:var(--ink)}
 button{border:0;background:var(--accent);color:#fff;padding:9px 15px;font-weight:650;cursor:pointer}
+/* A secondary control, not a second primary: transparent ground, ink text, a hairline in the accent. */
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--accent)}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .card{padding:14px;border:1px solid var(--line);border-radius:13px;background:#fff}
 .card small{display:block;color:var(--muted);font-size:.79rem}
-.card strong{display:block;font-size:1.2rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+/* The headline is the delta in one line at body weight, not the largest type in the card: the badge carries the
+   verdict and the row label carries the name. */
+.card strong{display:block;font-size:1rem;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .note{color:var(--muted);font-size:.88rem}
 /* A label under a section heading is the heading's label, not a second heading: same words, visibly subordinate. */
-.sub-label{font-size:14px;font-weight:400;color:var(--muted);margin:2px 0 6px}
+.sub-label{font-size:16px;font-weight:400;color:var(--muted);margin:2px 0 6px}
 .err{color:var(--bad);min-height:20px;font-size:.9rem;margin:6px 0}
 table{border-collapse:collapse;width:100%;font-size:.86rem}
+.framing{font-size:16px;color:var(--muted);margin:0 0 8px;max-width:62ch}
+/* The reader finishes typing at the bottom of the form and the verdict is at the top of the page, so the verdict is
+   restated once where they are, in the form's own type, with the way back to the card. */
+.status{margin:12px 0 0;font-size:16px;color:var(--ink)}
+.status a{color:var(--accent)}
 th,td{padding:8px 5px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
 th:first-child,td:first-child{text-align:left}
 #message,#statement{display:block;width:100%;min-height:170px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto;resize:vertical}
@@ -34,41 +54,76 @@ footer{color:var(--muted);font-size:.77rem;margin-top:30px}
 /* Below 480px the line table is a stacked definition list, the same pattern as the invoice page: the line name as a
    sentence-case heading, each figure under its own 14px label at 18px, and the verdict as a caption. A four-column
    table at 390px forces the figures to 12.8px, and the figures are the product. */
-@media(max-width:480px){.grid{gap:7px}.card{padding:10px}.card strong{font-size:1.5rem}.card small{font-size:14px}
+@media(max-width:480px){.grid{gap:7px}.card{padding:10px}.card strong{font-size:1.05rem}.card small{font-size:14px}
   .grid>div:first-child{grid-column:1/-1}
   table{font-size:1rem}th,td{padding:7px 3px;overflow-wrap:anywhere}
   thead{display:none}
-  #lines tr{display:grid;grid-template-columns:1fr;gap:3px;padding:12px 0;border-bottom:1px solid var(--line)}
-  #lines td{border:0;padding:0;text-align:left;font-size:18px;font-variant-numeric:tabular-nums}
-  #lines td:first-child{grid-column:auto;text-align:left;font-weight:600;font-size:15px;color:var(--ink);margin-bottom:2px}
-  #lines td:nth-child(2)::before{content:'Slip';display:block;font-size:14px;color:var(--muted);font-weight:400}
-  #lines td:nth-child(3)::before{content:'Computed';display:block;font-size:14px;color:var(--muted);font-weight:400}
-  #lines td:nth-child(4){grid-column:auto;text-align:left;font-size:14px;color:var(--muted)}}
+  /* Two rows of two: the label sits beside the figure it names, and the computed figure sits beside the verdict.
+     Four fields with the label above each is eight line positions, which is why the first result row fell 631px
+     below the fold. The Slip and Computed labels stay inline rather than as blocks above their figures. */
+  /* The table stops being a table at this width, so the grid inside a row is what sets the width and a long verdict
+     cannot push the row past the page. */
+  #lines{display:block;width:100%}
+  /* A flex row that reflows, not a two-column grid with a fixed split. Two money figures sit in this row and both
+     are unbreakable, so any percentage split is wrong for some figure: capping the right-hand column at 40% made a
+     long verdict wrap as intended but pushed the Slip figure ten pixels past the row's right edge, and leaving the
+     column at the verdict's own width made the computed figure draw straight through the verdict. Here the two money
+     cells keep their own width, the label gives way, and the verdict is the cell that shrinks and wraps its text;
+     when it cannot shrink far enough it takes a line of its own, right aligned. */
+  #lines tr{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 10px;padding:11px 0;border-bottom:1px solid var(--line)}
+  #lines td{border:0;padding:0;text-align:left;font-size:17px;min-width:0;font-variant-numeric:tabular-nums}
+  /* A percentage basis, because flex breaks lines on the item's hypothetical size before it shrinks anything: with
+     an auto basis the label's own one-line width filled the row and pushed the Slip figure to a line of its own. */
+  #lines td:first-child{order:1;flex:1 1 50%;text-align:left;font-weight:600;font-size:15px;color:var(--ink);white-space:normal}
+  #lines td:nth-child(2){order:2;flex:0 0 auto;margin-left:auto;text-align:right;white-space:nowrap}
+  #lines td:nth-child(2)::before{content:'Slip ';font-size:13px;color:var(--muted);font-weight:400}
+  #lines td:nth-child(3){order:3;flex:0 0 auto;text-align:left;white-space:normal;overflow-wrap:normal}
+  /* The figure itself never breaks, whatever the cell width: the break opportunity is the space after "Computed". */
+  /* The figure column is nowrap so the rupees do not break mid-number at normal sizes; a fifteen-digit figure is
+     wider than the cell at 320, so below 430 the cell may break it rather than push the page sideways. */
+  #lines td:nth-child(3) .fig{white-space:nowrap}
+  /* The figure cell is flex:0 0 auto so the number never breaks; a fifteen-digit figure cannot fit that at 320,
+     so below 430 it takes its own line and may break rather than pushing the page sideways. */
+  @media(max-width:430px){#lines td:nth-child(3){flex:1 1 100%;min-width:0}#lines td:nth-child(3) .fig{white-space:normal;overflow-wrap:anywhere}}
+  #lines td:nth-child(3)::before{content:'Computed ';font-size:13px;color:var(--muted);font-weight:400}
+  #lines td:nth-child(2),#lines td:nth-child(4){padding-right:5px}
+  #lines td:nth-child(4){order:4;flex:0 1 auto;min-width:6em;margin-left:auto;text-align:right;font-size:13px;color:var(--muted);white-space:normal;overflow-wrap:anywhere}}
 </style></head><body><main class="wrap">
 <h1>Salary slip check</h1>
-<p class="sub">Three checks on your salary slip: the standard deduction the Act gives you, the PF rate, and the tax your regime implies. Then a letter to payroll that sets out what was checked and what differs.</p>
-<h2>The slip</h2>
-<p class="note">The figures in these boxes are a worked example. Replace them with the figures on your own slip before you send anything.</p>
-<div class="grid">
-  <div><label for="regime">Regime</label>
-    <select id="regime"><option value="new">New, section 202(1)</option><option value="old">Old</option></select></div>
-  <div><label for="annualGross">Annual gross salary (₹)</label><input id="annualGross" inputmode="decimal" value="1800000"></div>
-  <div><label for="ptAnnual">Professional tax for the year (₹), old regime only</label><input id="ptAnnual" inputmode="decimal" value="2500"></div>
-  <div><label for="pfWages">PF wages, basic plus DA for the year (₹)</label><input id="pfWages" inputmode="decimal" value="900000"></div>
-  <div><label for="pfPrinted">PF employee contribution on the slip, annual (₹)</label><input id="pfPrinted" inputmode="decimal" value="108000"></div>
-  <div><label for="tdsAnnual">TDS on the slip, annualised (₹)</label><input id="tdsAnnual" inputmode="decimal" value="90000"></div>
-</div>
-<p class="note">The standard deduction is not asked for: it is computed from section 19(1), Table, Sl. No. 2 of the Income-tax Act, 2025 for the regime you pick. Professional tax is deducted from the gross only in the old regime: section 202(2)(a)(iv) of the Income-tax Act, 2025 excludes the section 19(1) Table Sl. No. 1 deduction where tax is computed under section 202(1), which is why the new-regime figure ignores it. Its rate is your state's and is not checked here.</p>
-<p class="err" id="err" role="status"></p>
-
+<p class="sub">This page starts from the salary slip you already have, not from a salary you type in to build one. Put the slip's own figures in and it checks them: the standard deduction the Act gives you, the PF rate, and the tax your regime implies. Then a letter to payroll that sets out what was checked and what differs.</p>
 <h2>The three checks</h2>
-<div class="card" aria-live="polite">
-  <small id="verdictLabel">Checked on the figures above</small>
+<p class="framing" id="framing">This is the check on the figures in the form below. Those figures are this page's worked example, not your slip.</p>
+<div class="card" id="verdictCard" aria-live="polite">
+  <small id="verdictLabel">Checked on the figures in the form below</small>
   <strong id="verdictFigure">—</strong>
   <small id="verdictNote">Fill the slip's figures and the checks build here.</small>
 </div>
 <p class="note" id="surchargeNote" hidden></p>
 <table><thead><tr><th>Line</th><th>Slip</th><th>Computed</th><th>Verdict</th></tr></thead><tbody id="lines"></tbody></table>
+<h2>The slip</h2>
+<p class="note" id="exampleNote">The figures in these boxes are a worked example. Replace them with the figures on your own slip before you send anything.</p>
+<div class="grid">
+  <div><label for="regime">Regime</label>
+    <select id="regime"><option value="new">New, section 202(1)</option><option value="old">Old</option></select></div>
+  <div><label for="annualGross">Annual gross salary (₹)</label><input id="annualGross" inputmode="decimal" value="1800000"></div>
+  <div><label for="ptAnnual">Professional tax for the year (₹), old regime only</label><input id="ptAnnual" inputmode="decimal" value="2500">
+    <p class="note" id="ptRead">Leave this as it is, or let the page work it out from the state on your slip below.</p></div>
+  <div><label for="ptState">Professional tax: the state on your slip</label>
+    <select id="ptState"><option value="">None: type it above</option><option value="MH">Maharashtra</option><option value="other">Another state</option></select>
+    <p class="note">The page can only check a state whose rate schedule it has read. It will not guess a rate for a state it has not.</p></div>
+  <div><label for="ptCategory">Which category the schedule applies to you</label>
+    <select id="ptCategory"><option value="men">Lower exemption limit</option><option value="women">Higher exemption limit</option></select>
+    <p class="note">It asks because <strong>the exemption limit differs by category in the schedule</strong>, not to collect anything: nothing you type leaves this page.</p></div>
+  <div><label for="pfWages">PF wages, basic plus DA for the year (₹)</label><input id="pfWages" inputmode="decimal" value="900000"></div>
+  <div><label for="pfPrinted">PF employee contribution on the slip, annual (₹)</label><input id="pfPrinted" inputmode="decimal" value="108000"></div>
+  <div><label for="tdsAnnual">TDS on the slip, annualised (₹)</label><input id="tdsAnnual" inputmode="decimal" value="90000"></div>
+</div>
+<p class="status" id="formStatus"><a href="#verdictCard">The full check is above.</a></p>
+<p class="note" id="storeNote">The figures stay in this tab until it closes or you clear them. They are never sent anywhere.</p>
+<button type="button" class="ghost" id="clearSaved">Clear these figures</button>
+<p class="note">The standard deduction is not asked for: it is computed from section 19(1), Table, Sl. No. 2 of the Income-tax Act, 2025 for the regime you pick. Professional tax is deducted from the gross only in the old regime: section 202(2)(a)(iv) of the Income-tax Act, 2025 excludes the section 19(1) Table Sl. No. 1 deduction where tax is computed under section 202(1), which is why the new-regime figure ignores it. Its rate is your state's and is not checked here.</p>
+<p class="err" id="err" role="status"></p>
+
 <h2>The letter to send</h2>
 <label for="message" class="sub-label">The letter, as text</label>
 <textarea id="message" readonly placeholder="The letter appears here once the figures are in."></textarea>
@@ -134,18 +189,50 @@ function paint() {
   document.getElementById('verdictLabel').textContent = differing.length
     ? (differing.length === 1 ? 'One figure differs' : differing.length + ' figures differ')
     : (result.surchargeApplies ? 'Every figure compared agrees, before surcharge' : 'Every figure compared agrees');
+  // The head is three parts: the badge carries the verdict, the headline carries the delta, and the note under it
+  // carries the diagnosis. The headline used to name the row - "Tax computed from the slip's figures" - in the
+  // largest bold type in the card, and the same seven words appear again as that row's label in the breakdown below.
+  // The row keeps its name in the breakdown, once, and the headline says what changed: which figure differs and by how
+  // much. With more than one difference the badge carries the count and the headline carries the largest, because the
+  // note under it already names each one.
+  var shortName = { tax: 'The tax', pf: 'The PF contribution', standard: 'The standard deduction' };
+  var deltaOf = function (l) { return formatMoney(l.diffPaise < 0n ? -l.diffPaise : l.diffPaise); };
+  var biggest = differing.slice().sort(function (a, b) {
+    var x = a.diffPaise < 0n ? -a.diffPaise : a.diffPaise;
+    var y = b.diffPaise < 0n ? -b.diffPaise : b.diffPaise;
+    return x > y ? -1 : x < y ? 1 : 0;
+  })[0];
   document.getElementById('verdictFigure').textContent = differing.length
-    ? differing.map(function (l) { return l.label; }).join(', ')
+    ? (shortName[biggest.key] || biggest.label) + ' differs by ' + deltaOf(biggest) + '.'
     : formatMoney(result.tax.total) + ' of tax';
+  // The meta says what happens next. It used to say each figure "differs", which the eyebrow and the headline have
+  // both already said: three statements of the verdict in three consecutive lines. It now names the figure and the
+  // question the letter asks about it, and leaves the word differs to the two places that own it.
   var reasons = differing.map(function (l) {
-    return l.key === 'pf' ? 'the PF contribution differs, and the letter asks which PF wages payroll applied'
-      : l.key === 'tax' ? 'the tax differs, and the letter asks which investment declaration payroll holds'
-        : l.label + ' differs';
+    return l.key === 'pf' ? 'the PF contribution, and asks which PF wages payroll applied'
+      : l.key === 'tax' ? 'the tax, and asks which investment declaration payroll holds'
+        : l.label;
   });
   var rounding = differing.some(function (l) { return l.key === 'tax'; }) && result.taxRounding ? ' ' + result.taxRounding.charAt(0).toUpperCase() + result.taxRounding.slice(1) + '.' : '';
   document.getElementById('verdictNote').textContent = differing.length
-    ? 'The letter below names each one: ' + reasons.join('; ') + '.' + rounding
+    ? 'The letter below sets out ' + reasons.join('; ') + '.' + rounding
     : 'The standard deduction was computed from the Act, not compared with the slip. The PF rate and the tax agree with the slip.';
+  // The verdict is at the top of the page and the reader is at the bottom of the form when they finish typing, so it
+  // is restated here in one line. It carries the same qualifier the headline carries: above the surcharge threshold
+  // the tax figure is the tax before surcharge, and a line here saying the figures agree without that qualifier would
+  // be the page being less careful where it is read last.
+  var statusText = differing.length === 1
+    ? (shortName[differing[0].key] || differing[0].label) + ' differs by ' + deltaOf(differing[0]) + '.'
+    : differing.length
+      ? differing.length + ' figures differ.'
+      : (result.surchargeApplies ? 'Every figure compared agrees, before surcharge.' : 'Every figure compared agrees.');
+  document.getElementById('formStatus').innerHTML = '';
+  document.getElementById('formStatus').appendChild(document.createTextNode(statusText + ' '));
+  var back = document.createElement('a');
+  back.href = '#verdictCard';
+  back.textContent = 'The full check is above.';
+  document.getElementById('formStatus').appendChild(back);
+
   var rows = '';
   result.lines.forEach(function (l) {
     var printed = l.printedPaise === null ? '\u2014' : formatMoney(l.printedPaise);
@@ -168,7 +255,7 @@ function paint() {
           ? 'DIFFERS, BEFORE SURCHARGE'
           : 'DIFFERS ' + formatMoney(l.diffPaise < 0n ? -l.diffPaise : l.diffPaise))
         : 'NOT ON SLIP';
-    rows += '<tr><td>' + l.label + '</td><td>' + printed + '</td><td>' + formatMoney(l.expectedPaise) + '</td><td>' + verdict + '</td></tr>';
+    rows += '<tr><td>' + l.label + '</td><td>' + printed + '</td><td><span class="fig">' + formatMoney(l.expectedPaise) + '</span></td><td>' + verdict + '</td></tr>';
   });
   document.getElementById('lines').innerHTML = rows;
   var surcharge = document.getElementById('surchargeNote');
@@ -186,12 +273,25 @@ function paint() {
   document.getElementById('statement').value = statementText(result);
   grow(document.getElementById('message'));
   grow(document.getElementById('statement'));
+  saveFigures();
+}
+
+// The verdict sits above the form, so it is read before anything is typed. The framing line says what it describes,
+// and once the reader has changed a figure it stops calling those figures the page's example, because they are not.
+var edited = false;
+function markEdited() {
+  if (edited) return;
+  edited = true;
+  document.getElementById('framing').textContent = 'This is the check on the figures in the form below.';
+  // The worked-example note is about the example. Once the figures are the reader's it is describing something that
+  // is no longer on the page.
+  document.getElementById('exampleNote').hidden = true;
 }
 
 ['regime', 'annualGross', 'ptAnnual', 'pfWages', 'pfPrinted', 'tdsAnnual'].forEach(function (id) {
   var el = document.getElementById(id);
-  el.addEventListener('input', paint);
-  el.addEventListener('change', paint);
+  el.addEventListener('input', function () { markEdited(); paint(); });
+  el.addEventListener('change', function () { markEdited(); paint(); });
 });
 
 document.getElementById('copy').addEventListener('click', function () {
@@ -211,6 +311,71 @@ document.getElementById('copy').addEventListener('click', function () {
   else fallback();
 });
 
+// sessionStorage, not localStorage: a reload and a back-navigation both keep the figures, and closing the tab clears
+// them, so a slip with a salary on it does not sit at rest on a shared phone. The page promises nothing leaves the
+// device and this keeps that promise inside the tab.
+var STORE = 'salary-slip-check.form.v1';
+var FIELDS = ['regime', 'annualGross', 'ptAnnual', 'pfWages', 'pfPrinted', 'tdsAnnual'];
+var DEFAULTS = { regime: 'new', annualGross: '1800000', ptAnnual: '2500', pfWages: '900000', pfPrinted: '108000', tdsAnnual: '90000' };
+function saveFigures() {
+  if (!edited) return;
+  var figures = {};
+  FIELDS.forEach(function (id) { figures[id] = document.getElementById(id).value; });
+  try { sessionStorage.setItem(STORE, JSON.stringify(figures)); } catch (error) { /* a blocked or full store must not break the page */ }
+}
+function restoreFigures() {
+  var saved = null;
+  try { saved = JSON.parse(sessionStorage.getItem(STORE) || 'null'); } catch (error) { saved = null; }
+  if (!saved) return false;
+  var any = false;
+  FIELDS.forEach(function (id) {
+    if (typeof saved[id] === 'string') { document.getElementById(id).value = saved[id]; any = true; }
+  });
+  if (!any) return false;
+  edited = true;
+  document.getElementById('framing').textContent = 'This is the check on the figures in the form below.';
+  document.getElementById('exampleNote').hidden = true;
+  return true;
+}
+document.getElementById('clearSaved').addEventListener('click', function () {
+  try { sessionStorage.removeItem(STORE); } catch (error) { /* nothing to clear */ }
+  edited = false;
+  FIELDS.forEach(function (id) { document.getElementById(id).value = DEFAULTS[id]; });
+  document.getElementById('framing').textContent = "This is the check on the figures in the form below. Those figures are this page's worked example, not your slip.";
+  document.getElementById('exampleNote').hidden = false;
+  paint();
+});
+// Professional tax, where the state's schedule has been read. The monthly salary the schedule charges on is the
+// annual gross on the slip divided by twelve; the page sets the figure rather than making the reader look it up.
+function ptRefresh() {
+  var state = document.getElementById('ptState').value;
+  var read = document.getElementById('ptRead');
+  var field = document.getElementById('ptAnnual');
+  if (state === 'MH') {
+    var monthly = Number(String(document.getElementById('annualGross').value).replace(/[^0-9.]/g, '')) / 12;
+    var r = professionalTax({ state: 'MH', category: document.getElementById('ptCategory').value, monthlySalary: String(monthly || 0) });
+    if (r.refused) { read.textContent = r.reason; paint(); return; }
+    field.value = String(Number(r.annual) / 100);
+    // February is shown beside the monthly figure because it is the one month a reader comparing against their
+    // slip would see a difference and conclude the page is wrong.
+    read.textContent = r.state + ': ' + formatMoney(r.perMonth) + ' a month, ' + formatMoney(r.february) + ' in February, ' + formatMoney(r.annual) + ' for the year.';
+  } else if (state === 'other') {
+    var refusal = professionalTax({ state: 'your state', category: 'men', monthlySalary: '1' });
+    read.textContent = refusal.reason + ' Type the professional tax from your slip in the box above instead.';
+  } else {
+    read.textContent = 'Leave this as it is, or let the page work it out from the state on your slip below.';
+  }
+  paint();
+}
+['ptState', 'ptCategory'].forEach(function (id) {
+  document.getElementById(id).addEventListener('change', function () { ptRefresh(); saveFigures(); });
+});
+document.getElementById('annualGross').addEventListener('input', function () {
+  if (document.getElementById('ptState').value === 'MH') ptRefresh();
+});
+
+restoreFigures();
+ptRefresh();
 paint();
 </script>
 </body></html>

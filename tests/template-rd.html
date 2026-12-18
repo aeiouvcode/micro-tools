@@ -47,7 +47,7 @@ ul.lines li .what{flex:1 1 auto;min-width:0}
 ul.lines li .what b{display:block;font-weight:600;overflow-wrap:anywhere}
 ul.lines li .what small{display:block;color:var(--muted);font-size:.85rem;overflow-wrap:anywhere}
 ul.lines li .amt{flex:0 0 auto;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600;text-align:right;max-width:52%}
-ul.lines li .amt em{display:block;font-style:normal;font-size:.78rem;font-weight:700;letter-spacing:.02em}
+ul.lines li .amt em{display:block;white-space:normal;overflow-wrap:anywhere;font-style:normal;font-size:.78rem;font-weight:700;letter-spacing:.02em}
 ul.lines li .amt em.match{color:var(--ok)}
 ul.lines li .amt em.differs{color:var(--warn)}
 ul.lines li .amt em.cannot-check{color:var(--muted)}
@@ -63,7 +63,7 @@ ul.lines li.total{border-top:2px solid var(--ink);margin-top:4px;padding-top:12p
 button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:9px;padding:14px 18px;min-height:48px;cursor:pointer;width:100%}
 button.secondary{background:#fff;color:var(--accent);border:1px solid var(--accent)}
 button[disabled]{opacity:.55;cursor:default}
-.said{color:var(--muted);font-size:.9rem;margin:10px 0 0}
+.said{color:var(--muted);font-size:16px;margin:10px 0 0}
 details{border-top:1px solid var(--line);padding:12px 0 0;margin:0 0 12px}
 summary{font-weight:600;cursor:pointer;min-height:32px}
 details p,details li{color:var(--ink);font-size:.95rem}
@@ -142,7 +142,7 @@ table.sched th{font-size:.8rem;color:var(--muted);font-weight:600}
           <option value="10">10%</option>
           <option value="20">20%</option>
           <option value="custom">Another whole rate I type</option>
-          <option value="amount">The amount on my Form 26AS</option>
+          <option value="amount">Amount on my Form 26AS</option>
         </select>
         <p class="err" id="err-tdsMode"></p>
         <p class="hint">The page does not assume a rate and does not work out your tax position. It uses the figure you give.</p>

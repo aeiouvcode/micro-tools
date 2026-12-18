@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="nav" content="Pay, tax and settlements">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notice pay: is the pay for notice you did not work on your settlement?</title>
+<meta name="description" content="Work out notice pay owed to you: the notice the contract asks for, the days served, the divisor the letter uses, and whether the figure runs to you or to nothing at all. No tax, no take-home guess. Nothing is uploaded.">
+<link rel="canonical" href="https://aeiouvcode.github.io/micro-tools/notice-payout.html"><link rel="icon" href="favicon.ico">
+<style>
+  /* The base size, declared rather than left to the browser default: an element that reaches 16px
+     only because nothing set its size measures as clean while the rule that should have set it is missing. */
+  body{font-size:16px}
+:root{--paper:#faf7f2;--ink:#22201d;--muted:#6b6459;--line:#ded6c9;--card:#fffdf9;--ok:#1f5a33;--bad:#8d2b2b;--warn:#8a4b12;--accent:#8a3b2a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 ui-serif,Georgia,"Times New Roman",serif}
+main{max-width:720px;margin:0 auto;padding:26px 16px 64px}
+h1{font-size:clamp(1.5rem,5vw,2.1rem);line-height:1.15;margin:0 0 6px}
+h2{font-size:1.02rem;margin:26px 0 8px}
+.sub{color:var(--muted);margin:0 0 18px}
+label{display:block;font-size:16px;color:var(--muted);margin:10px 0 4px}
+.framing{font-size:16px;color:var(--muted);margin:0 0 8px;max-width:62ch}
+input,select,button,textarea{font:inherit;font-size:16px}
+input[type=text],input[type=number],select,textarea{width:100%;min-height:48px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-size:16px}
+textarea{min-height:180px;line-height:1.5}
+input:focus,input:focus-visible,select:focus,select:focus-visible,textarea:focus,textarea:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+::selection{background:rgba(138,59,42,.22);color:var(--ink)}
+input,select,textarea{caret-color:var(--accent)}
+button:disabled{background:var(--line);color:var(--muted);cursor:not-allowed}
+input[aria-invalid="true"],select[aria-invalid="true"]{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad) inset}
+.row{display:grid;gap:10px}
+.row.two{grid-template-columns:1fr 1fr}
+@media(max-width:520px){.row.two{grid-template-columns:1fr}}
+.line{border:1px solid var(--line);border-radius:10px;padding:10px;margin:0 0 8px;background:var(--card)}
+.line .head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:1rem;color:var(--muted)}
+.line .amt{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:650}
+.line.key{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+button{border:0;background:var(--accent);color:#fff;border-radius:10px;padding:9px 15px;min-height:48px;font-weight:650;cursor:pointer}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:8px}
+.verdict{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:14px;margin:14px 0}
+.verdict .big{font-size:1.5rem;font-variant-numeric:tabular-nums;font-weight:650;margin:2px 0 4px}
+.verdict .which{color:var(--muted);margin:0}
+.note{font-size:.9rem;color:var(--muted)}
+.flag{color:var(--warn)}
+.bad{color:var(--bad)}
+.good{color:var(--ok)}
+ul{padding-left:1.15em}
+li{margin:0 0 6px}
+details{margin:10px 0 0}
+summary{cursor:pointer;color:var(--accent)}
+hr{border:0;border-top:1px solid var(--line);margin:26px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Notice pay owed to you</h1>
+<p class="sub">Work out the pay for a notice period that was not served - a termination with immediate effect, or a release before the notice ran out - on the days and the divisor the letter uses. Nothing is uploaded.</p>
+
+<p class="framing" id="framing">This is the check on the figures in the form below. Those figures are this page's worked example, not your settlement.</p>
+
+<h2>The settlement</h2>
+<div class="row two">
+  <div>
+    <label for="salary">Salary the notice pay is worked out on, per month (₹)</label>
+    <input type="text" id="salary" inputmode="decimal" value="60000" autocomplete="off">
+  </div>
+  <div>
+    <label for="notice">Notice the contract asks for (days)</label>
+    <input type="text" id="notice" inputmode="numeric" value="60" autocomplete="off">
+  </div>
+</div>
+<div class="row two">
+  <div>
+    <label for="served">Notice actually served (days, half days fine)</label>
+    <input type="text" id="served" inputmode="decimal" value="30" autocomplete="off">
+  </div>
+  <div>
+    <label for="divisor">Days in the month divisor the letter uses</label>
+    <input type="text" id="divisor" inputmode="numeric" value="30" autocomplete="off">
+  </div>
+</div>
+<label for="letter">Notice pay the letter credits (₹)</label>
+<input type="text" id="letter" inputmode="decimal" placeholder="leave empty if it credits none" autocomplete="off">
+<p class="note">The notice period and the divisor are the contract's and the letter's numbers, not this page's: type the ones that apply and the statement prints them back.</p>
+
+<div class="verdict" id="verdict" aria-live="polite">
+  <p class="which" id="verdictLead">Fill in the salary, the notice period and the days served to see the figure.</p>
+  <p class="big" id="verdictAmount">-</p>
+  <p class="which" id="verdictWhich"></p>
+</div>
+
+<h2>How the days were counted</h2>
+<div id="rows"></div>
+
+<h2>The letter against the arithmetic</h2>
+<p id="letterLine" class="note">-</p>
+
+<h2>The statement to send</h2>
+<p class="note" id="copyHelp"><strong>Tap the box and its whole text is selected; copy it.</strong> That path works on every phone and browser, whether or not the browser lets a page use the clipboard.</p>
+<label for="statement">Paste this into the email to payroll</label>
+<textarea id="statement" readonly></textarea>
+<p><button type="button" id="copy">Copy it for me</button> <span class="note" id="copyMsg" role="status"></span></p>
+<p class="note" id="storeNote">The figures stay in this tab until it closes or you clear them. They are never sent anywhere.</p>
+<button type="button" class="ghost" id="clearSaved">Clear these figures</button>
+
+<h2>What this checks, and what it does not</h2>
+<ul>
+  <li>It works out the days of the notice period the employer did not give, and the pay for them as a daily rate on the divisor you type, with one rounding at the end. It prints that divisor on the statement.</li>
+  <li>It states the direction in words: owed to you, nothing due, or more notice served than the contract asks for. It never shows a negative payment.</li>
+  <li>Where you served more than the contract asks for, it says no notice pay is due and that the extra days are ordinary salary it does not price. That is a different question and this page does not answer it.</li>
+  <li><strong>It does not compute take-home pay, and it does not decide the tax on a termination payment.</strong> Whether a payment is taxable depends on the scheme and the reason the employment ended, and that is your tax question.</li>
+  <li>It does not decide whether the termination was lawful, whether notice could be paid in lieu, or whether garden leave counts as served.</li>
+  <li>It does not read the settlement letter.</li>
+</ul>
+
+<details>
+  <summary>Why this page and the recovery page are two pages</summary>
+  <p class="note">A notice period cuts both ways. If you served less than the contract asks for, the employer may recover salary in lieu: that is <a href="notice-period-recovery.html">notice period recovery</a>. If the employer ended the employment without working the notice out, the pay is owed to you: that is this page. The arithmetic is the same and the direction is opposite, and a single page with a signed figure would leave the reader to work out which way it runs.</p>
+</details>
+
+<hr>
+<p class="note">Every figure above is computed on your device from what you typed. Nothing is sent anywhere.</p>
+</main>
+<script>__ENGINE__</script>
+<script>
+(function () {
+  'use strict';
+  var byId = function (id) { return document.getElementById(id); };
+  var STORE = 'notice-payout.form.v1';
+  var FIELDS = ['salary', 'notice', 'served', 'divisor', 'letter'];
+  var DEFAULTS = { salary: '60000', notice: '60', served: '30', divisor: '30', letter: '' };
+  var edited = false;
+
+  function readClaim() {
+    return noticePayout({
+      salaryMonthlyPaise: toPaise(byId('salary').value),
+      noticeDays: toDays(byId('notice').value),
+      servedTenths: toDayCount(byId('served').value),
+      divisorDays: toDays(byId('divisor').value),
+      letterPaise: byId('letter').value.trim() === '' ? null : toPaise(byId('letter').value)
+    });
+  }
+
+  function statementText(result) {
+    var lines = [];
+    lines.push('Notice pay on my settlement, computed from the figures on the letter.');
+    lines.push('');
+    lines.push('Notice the contract asks for: ' + result.noticeDays + ' days.');
+    lines.push('Notice served: ' + daysText(result.servedTenths) + ' days.');
+    lines.push('Days not served: ' + daysText(result.owedTenths) + '.');
+    lines.push('Divisor used for a day\'s pay: ' + result.divisorDays + ' days in the month.');
+    lines.push('Salary the notice pay is worked out on: ' + formatMoney(result.salaryMonthlyPaise) + ' a month.');
+    lines.push('Notice pay worked out: ' + formatMoney(result.payoutPaise) + '.');
+    lines.push(directionSentence(result));
+    lines.push('');
+    if (result.verdict === 'UNVERIFIED') {
+      lines.push('The letter credits no notice pay, so there is nothing to compare with.');
+    } else if (result.verdict === 'MATCH') {
+      lines.push('The letter credits ' + formatMoney(result.letterPaise) + ', which matches this figure.');
+    } else {
+      lines.push('The letter credits ' + formatMoney(result.letterPaise) + ', which is ' + formatMoney(result.differencePaise < 0n ? -result.differencePaise : result.differencePaise) + (result.differencePaise > 0n ? ' less than' : ' more than') + ' this figure.');
+      lines.push('Could you confirm the notice period, the days served and the divisor a day\'s pay was worked out on?');
+    }
+    lines.push('');
+    lines.push('This is the notice pay and nothing else: tax on a termination payment is outside it.');
+    return lines.join('\n');
+  }
+
+  function render() {
+    var result = readClaim();
+    var lead = byId('verdictLead');
+    var amount = byId('verdictAmount');
+    var which = byId('verdictWhich');
+    var letterLine = byId('letterLine');
+    var rowsHost = byId('rows');
+    var statement = byId('statement');
+
+    if (!result) {
+      lead.textContent = 'Fill in the salary, the notice period and the days served to see the figure.';
+      amount.textContent = '-';
+      which.textContent = '';
+      rowsHost.innerHTML = '';
+      letterLine.textContent = '-';
+      letterLine.className = 'note';
+      statement.value = '';
+      statement.style.height = '';
+      return;
+    }
+
+    lead.textContent = result.direction === 'OWED' ? 'Owed to you for the notice not served:' : 'No notice pay is due:';
+    amount.textContent = formatMoney(result.payoutPaise);
+    which.textContent = directionSentence(result);
+
+    rowsHost.innerHTML = '';
+    [
+      ['Notice the contract asks for', result.noticeDays + ' days'],
+      ['Notice served', daysText(result.servedTenths) + ' days'],
+      ['Days not served', daysText(result.owedTenths)],
+      ['Divisor for a day\'s pay', result.divisorDays + ' days in the month'],
+      ['A day\'s pay', formatMoney((2n * result.salaryMonthlyPaise + result.divisorDays) / (2n * result.divisorDays))]
+    ].forEach(function (pair) {
+      var box = document.createElement('div');
+      box.className = 'line' + (pair[0] === 'Days not served' ? ' key' : '');
+      var head = document.createElement('div');
+      head.className = 'head';
+      var name = document.createElement('span');
+      name.textContent = pair[0];
+      var amt = document.createElement('span');
+      amt.className = 'amt';
+      amt.textContent = pair[1];
+      head.appendChild(name);
+      head.appendChild(amt);
+      box.appendChild(head);
+      rowsHost.appendChild(box);
+    });
+
+    if (result.verdict === 'UNVERIFIED') {
+      letterLine.className = 'note flag';
+      letterLine.textContent = 'The letter credits no notice pay, so there is nothing to compare with. That is not agreement.';
+    } else if (result.verdict === 'MATCH') {
+      letterLine.className = 'note good';
+      letterLine.textContent = 'The letter credits ' + formatMoney(result.letterPaise) + '. That matches the arithmetic.';
+    } else {
+      letterLine.className = 'note bad';
+      letterLine.textContent = 'The letter credits ' + formatMoney(result.letterPaise) + ', which is ' + formatMoney(result.differencePaise < 0n ? -result.differencePaise : result.differencePaise) + (result.differencePaise > 0n ? ' less than' : ' more than') + ' the arithmetic. The difference is the finding, not an error in either figure.';
+    }
+
+    statement.value = statementText(result);
+    statement.style.height = 'auto';
+    statement.style.height = (statement.scrollHeight + 4) + 'px';
+    save();
+  }
+
+  function save() {
+    if (!edited) return;
+    var figures = {};
+    FIELDS.forEach(function (id) { figures[id] = byId(id).value; });
+    try { sessionStorage.setItem(STORE, JSON.stringify(figures)); } catch (error) { /* a blocked store must not break the page */ }
+  }
+
+  function restore() {
+    var saved = null;
+    try { saved = JSON.parse(sessionStorage.getItem(STORE) || 'null'); } catch (error) { saved = null; }
+    if (!saved) return false;
+    var any = false;
+    FIELDS.forEach(function (id) {
+      if (typeof saved[id] === 'string') { byId(id).value = saved[id]; any = true; }
+    });
+    if (!any) return false;
+    edited = true;
+    byId('framing').textContent = 'This is the check on the figures in the form below.';
+    return true;
+  }
+
+  FIELDS.forEach(function (id) {
+    byId(id).addEventListener('input', function () { edited = true; render(); });
+    byId(id).addEventListener('change', function () { edited = true; render(); });
+  });
+
+  byId('clearSaved').addEventListener('click', function () {
+    try { sessionStorage.removeItem(STORE); } catch (error) { /* nothing to clear */ }
+    edited = false;
+    FIELDS.forEach(function (id) { byId(id).value = DEFAULTS[id]; });
+    byId('framing').textContent = "This is the check on the figures in the form below. Those figures are this page's worked example, not your settlement.";
+    render();
+  });
+
+  byId('copy').addEventListener('click', function () {
+    var box = byId('statement');
+    var msg = byId('copyMsg');
+    var done = function () { msg.textContent = 'Copied.'; };
+    var failed = function () { msg.textContent = 'Selected the text - copy it now.'; };
+    box.focus();
+    box.select();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(box.value).then(done, function () {
+        try { document.execCommand('copy') ? done() : failed(); } catch (e) { failed(); }
+      });
+    } else {
+      try { document.execCommand('copy') ? done() : failed(); } catch (e) { failed(); }
+    }
+  });
+
+  restore();
+  render();
+})();
+</script>
+</body>
+</html>

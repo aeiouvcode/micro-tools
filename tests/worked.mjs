@@ -19,10 +19,12 @@
 // wide enough to swallow anything would pass the first run and the mutated one alike; the selftest
 // is what tells those apart from a comparator that works.
 import { createServer } from 'node:http';
+import { execFileSync } from 'node:child_process';
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer-core';
+import { decideScope } from './scope-decision.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(here, '..');
@@ -30,10 +32,59 @@ const CHROME = process.env.CHROME_BIN || '/usr/bin/google-chrome';
 const cases = JSON.parse(readFileSync(join(here, 'worked-cases.json'), 'utf8'));
 const only = process.argv.includes('--tool') ? process.argv[process.argv.indexOf('--tool') + 1] : null;
 const selftest = process.argv.includes('--selftest');
+const planOnly = process.argv.includes('--plan-only');
+const baseArg = process.argv.includes('--base') ? process.argv[process.argv.indexOf('--base') + 1] : (process.env.WORKED_BASE || 'origin/main');
+
+// SCOPING, AND EVERY WAY IT CAN FAIL OPEN TO THE FULL SET.
+// The 36 pages this suite drives are standalone - measured, not assumed: no external script src, no stylesheet link and
+// no non-relative import anywhere among them - so an untouched page cannot break because something it shares changed.
+// That is what makes it safe to run only the pages a diff touches. The scoping exists because eleven seconds across 35
+// pages that cannot have changed is the kind of cost that gets a check skipped, and a check people skip is a check that
+// cannot fail, arriving by another route.
+//
+// EVERY FALLBACK RUNS THE FULL POPULATION AND SAYS WHY. A fallback that runs everything silently is indistinguishable
+// from scoping being broken the other way, and an empty diff that scoped to zero cases would make this suite green by
+// running nothing - the worst outcome available to a check whose purpose is catching regressions.
+const gitOut = (args) => {
+  try {
+    return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  } catch { return null; }
+};
+const allTools = [...new Set(cases.filter((c) => c.retired === undefined).map((c) => c.tool))];
+const scope = (() => {
+  const baseResolves = baseArg ? gitOut(['rev-parse', '--verify', `${baseArg}^{commit}`]) !== null : false;
+  const merges = baseResolves ? gitOut(['rev-list', '--merges', `${baseArg}..HEAD`]) : '';
+  const changed = baseResolves && merges !== null ? gitOut(['diff', '--name-only', `${baseArg}..HEAD`]) : null;
+  return decideScope({
+    only,
+    base: baseArg,
+    baseResolves,
+    mergeCount: merges === null ? 0 : merges.split('\n').filter(Boolean).length,
+    diffKnown: changed !== null,
+    changedPages: changed === null ? [] : changed.split('\n').filter(Boolean),
+    allTools,
+  });
+})();
+if (planOnly) {
+  console.log(JSON.stringify({ pages: scope.tools.length, of: allTools.length, why: scope.why, tools: scope.tools }, null, 1));
+  process.exit(0);
+}
+console.error(`worked: ${scope.why} (${scope.tools.length} of ${allTools.length} pages)`);
 
 // A case whose expectation is not attached to a read compares undefined with a value and reports a
 // mismatch nobody can act on. So the case file is checked before any page is opened: every expect
 // and match label must be read, and an empty case list is a failure, not a pass.
+// A case marked retired is kept for the record and not run: the page it drives was retired, so the fields it sets no
+// longer exist and the figure it reads is no longer on the page. Every retired case must say why, in the case file,
+// because "not run" without a reason is how a case quietly stops checking anything.
+function retiredCases(list) {
+  const retired = (list || []).filter((c) => c.retired !== undefined);
+  for (const c of retired) {
+    if (typeof c.retired !== 'string' || c.retired.trim().length < 40) throw new Error(`worked: the retired case for ${c.tool} carries no reason`);
+  }
+  return retired;
+}
+
 function validateCases(list) {
   const faults = [];
   if (!Array.isArray(list) || list.length === 0) faults.push('the case file holds no cases');
@@ -168,17 +219,36 @@ const runCase = async (c) => {
   return { problems, got };
 };
 
+const skipped = retiredCases(cases);
+if (skipped.length) console.log(`worked: ${skipped.length} case(s) retired with a reason in the case file: ${[...new Set(skipped.map((c) => c.tool))].join(', ')}`);
+
 for (const c of cases) {
-  if (only && c.tool !== only) continue;
+  if (c.retired !== undefined) continue;
+  if (!scope.tools.includes(c.tool)) continue;
   const { problems, got } = await runCase(c);
   results.push({ tool: c.tool, note: c.note, pass: problems.length === 0, problems, got });
+}
+
+// THE PLAN AND THE EXECUTION ARE TWO DIFFERENT COMPUTATIONS, AND THIS IS THE ASSERTION THAT THEY AGREE. A runner that
+// plans one set and runs another looks correct in both numbers separately - it happened here: the scope was computed as
+// one page and the loop ran all 35, and the summary said "76 of 76 pass over 35 pages" after one page had run. The
+// failure is silent in either direction, so it is an assertion rather than a habit.
+{
+  const planned = [...new Set(scope.tools)].sort();
+  const executed = [...new Set(results.map((r) => r.tool))].sort();
+  const same = planned.length === executed.length && planned.every((t, i) => t === executed[i]);
+  if (!same) {
+    console.error(`worked: the plan and the run disagree - planned ${planned.length} page(s) (${planned.join(', ')}) and executed ${executed.length} (${executed.join(', ')})`);
+    process.exit(1);
+  }
 }
 
 // The oracle selftest: one expected number made deliberately impossible, per case.
 const blind = [];
 if (selftest) {
   for (const c of cases) {
-    if (only && c.tool !== only) continue;
+    if (c.retired !== undefined) continue;
+    if (!scope.tools.includes(c.tool)) continue;
     const labels = Object.keys(c.expect || {}).filter((k) => typeof c.expect[k] === 'number');
     if (!labels.length) continue;
     const label = labels[0];
