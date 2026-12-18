@@ -602,8 +602,8 @@
     el.p05.textContent = fmt(p05, 1);
     el.p95.textContent = fmt(p95, 1);
     el.jank.textContent = String(jank);
-    el.frames.textContent = jank + (jank === 1 ? ' frame' : ' frames') + ' over 50 ms, of ' + rec.n + ' measured \u00b7 ' +
-                            fmt(rec.n / (MEASURE_MS/1000), 1) + ' frames a second delivered';
+    el.frames.textContent = jank + (jank === 1 ? ' frame' : ' frames') + ' over 50 ms, of ' + rec.n +
+                            ' measured in ' + fmt(MEASURE_MS/1000, 1) + ' s';
 
     var d = { view: vw + ' \u00d7 ' + vh + ' px \u00b7 DPR ' + (Math.round((window.devicePixelRatio||1)*100)/100) +
                     ' \u00b7 canvas DPR ' + dpr,
