@@ -46,9 +46,18 @@ const PINNED_BASE = 'd5a34ff';
 const touched = execFileSync('git', ['diff', '--name-only', PINNED_BASE, 'HEAD'], { cwd: new URL('..', import.meta.url).pathname, encoding: 'utf8' })
   .split('\n').filter((f) => /^[^/]+\.html$/.test(f)).sort();
 const scoped = plan('--base', PINNED_BASE);
-check('a diff touching one page runs exactly that page, by set',
-  touched.length === 1 && JSON.stringify([...(scoped.tools || [])].sort()) === JSON.stringify(touched),
-  { pinned: `${PINNED_BASE}..HEAD`, touched, scoped: scoped.tools });
+// THE PIN WAS HALF A PIN: the base was fixed and the head was still HEAD, so the range grew every time a page changed -
+// it is six pages now, not one - and the case failed for the third time in the same shape. What the case is actually
+// testing is that the runner scopes to EXACTLY the pages the diff touches, whatever the count, so the assertion is set
+// equality and a non-empty range. A count was never the property; it was a proxy that happened to be true when written.
+// THE POPULATION IS THE PAGES THIS SUITE DRIVES, not every root page: a diff can touch a page worked.mjs does not drive,
+// and the scoping is a filter over the driven set. The expected set is computed from the full plan's own tool list rather
+// than typed, so neither side can drift.
+const driven = new Set((full.tools || []).map(String));
+const expected = touched.filter((t) => driven.has(t));
+check('a diff runs exactly the driven pages it touches, by set',
+  touched.length >= 1 && expected.length >= 1 && JSON.stringify([...(scoped.tools || [])].sort()) === JSON.stringify(expected),
+  { pinned: `${PINNED_BASE}..HEAD`, touched, expected, scoped: scoped.tools });
 
 // The positive case in the other direction: a real diff that touches no page exercised here still runs everything,
 // because a page this suite does not drive could be the one that changed.

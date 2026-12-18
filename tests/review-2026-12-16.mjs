@@ -4,6 +4,7 @@
 // synthetic document: an instrument that can only ever look at pages it already knows cannot be shown to fire.
 import puppeteer from 'puppeteer-core';
 import { mkdirSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -87,3 +88,48 @@ for (const [page, fill] of Object.entries(PAGES)) {
 }
 await browser.close();
 console.log(JSON.stringify(out, null, 1));
+
+// ---- --gate: the instrument becomes a check, with thresholds taken from the held pages' own numbers ----------------
+//
+// The numbers that set these limits, measured on 18 December 2026 at 390 and 1280 (eight observations, four pages):
+//   maxPer where it could be measured   57.0 .. 77.0      (three of the eight rows have no multi-line paragraph)
+//   medianPer                           40.3 .. 74.3
+//   overflow                            0 at every width, every page
+//   the planted defect (a 1200px column) 167.4 per line, 236px of overflow at 390
+//   the planted clean page (38em column) 88.6 per line, 0 overflow
+//
+// SO THE LINE IS NOT A ROUND NUMBER SOMEBODY LIKED: 90 sits 13 above the largest real page and 2 above the nearest known
+// clean sample, and the defect is 167.4 - nearly twice it. Overflow has NO tolerance because every observation of it is
+// zero, and a tolerance for a quantity whose largest observed value is zero is a tolerance for nothing.
+//
+// If a page is ever rebuilt with a genuinely wider column the threshold has to move deliberately, with its numbers, and
+// that is the point of writing them here rather than encoding a bare 90.
+if (process.argv.includes('--gate')) {
+  const MAX_PER = 90;
+  const MAX_MEDIAN = 80;
+  let bad = 0;
+  for (const [page, byWidth] of Object.entries(out)) {
+    for (const [tag, m] of Object.entries(byWidth)) {
+      const faults = [];
+      if (m.overflow > 0) faults.push(`overflows by ${m.overflow}px`);
+      if (m.maxPer !== null && m.maxPer > MAX_PER) faults.push(`widest paragraph runs ${m.maxPer} chars/line (limit ${MAX_PER})`);
+      if (m.medianPer !== null && m.medianPer > MAX_MEDIAN) faults.push(`median ${m.medianPer} chars/line (limit ${MAX_MEDIAN})`);
+      if (faults.length) bad += 1;
+      console.log(`${faults.length ? 'FAIL' : 'ok  '} ${page} at ${tag}: maxPer ${m.maxPer}, median ${m.medianPer}, overflow ${m.overflow}${faults.length ? ' - ' + faults.join('; ') : ''}`);
+    }
+  }
+  // THE PLANT, RUN EVERY TIME: a threshold that has never been seen to fail is a threshold nobody knows is connected.
+  const plant = execFileSync('node', [fileURLToPath(import.meta.url), '--root', join(here, '..', 'ledger-runs', 'plant'),
+    '--cases', join(here, '..', 'ledger-runs', 'plant', 'cases.json'), '--shots', join(shotDir, 'plant')], { encoding: 'utf8' });
+  const pj = JSON.parse(plant.slice(plant.indexOf('{')));
+  const wide = pj['wide.html'] && pj['wide.html'].phone;
+  const clean = pj['clean.html'] && pj['clean.html'].phone;
+  const fires = wide && wide.maxPer > MAX_PER && wide.overflow > 0;
+  const quiet = clean && clean.maxPer <= MAX_PER && clean.overflow === 0;
+  if (!fires) bad += 1;
+  if (!quiet) bad += 1;
+  console.log(`${fires ? 'ok  ' : 'FAIL'} plant: a 1200px column reads ${wide && wide.maxPer} chars/line with ${wide && wide.overflow}px overflow, which must exceed the limit`);
+  console.log(`${quiet ? 'ok  ' : 'FAIL'} plant: a 38em column reads ${clean && clean.maxPer} chars/line with ${clean && clean.overflow}px overflow, which must stay under it`);
+  console.log(`review-gate: ${bad ? `${bad} breach(es)` : 'every held page inside the limits and the plant still fires'}`);
+  process.exit(bad ? 1 : 0);
+}

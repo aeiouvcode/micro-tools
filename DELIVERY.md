@@ -131,6 +131,21 @@ NOT theirs ("not your settlement"). That is the one place the pronoun is doing w
 and a set made uniform for its own sake is how a correct sentence gets changed to match an incorrect one. The suite
 strips that phrase before scanning, deliberately and in writing.
 
+## How to read a deploy: the ref is the answer, not ancestry
+
+Deploys in this repo put the lane's TREE onto `main` as a new commit whose parent is the previous `main` tip, because the
+lane branch and `main` have separate histories and a deploy must be a fast-forward rather than a force. The consequence
+is that `main` and the lane branch diverge again the moment a deploy lands, and every deploy repeats the shape.
+
+SO DO NOT INFER WHAT IS LIVE FROM `git log` OR FROM ANCESTRY. A reader who runs `git log main..lane/micro-tools` and sees
+hundreds of commits will conclude the lane is undeployed; a reader who sees `main` is not an ancestor of the lane will
+conclude `main` is behind. Both are wrong. WHAT IS LIVE IS THE COMMIT NAMED BY `refs/deploy/<date>-<sha>`, read back from
+the remote, and the served bytes compared against that tree.
+
+Deploy of 18 December 2026: live commit 83e1768fe22159bcafa3dbf4f01b148ba175d645 on micro-tools `main`, parent 683d5ab9,
+immutable ref `refs/deploy/2026-12-18-83e1768` read back equal, five pages read back byte-identical (credit-card 51944 B,
+electricity 55198 B, hospital 51362 B, recurring-deposit 65055 B, salary-slip 52339 B).
+
 ## Deployed 16 December 2026, 14:52 IST: the example state speaks in the third person
 
 Score at deploy: set 9.5, minimum 9.5, all four pages - the owner's full bar, and the second page on the fleet to

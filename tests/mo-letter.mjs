@@ -192,5 +192,53 @@ console.log(`     ${CASES.length} settlements produced a letter`);
   server.close();
 }
 
+// ---- The state line: what the page may say about the law, and what it must not ----
+//
+// The assertion that matters here is NEGATIVE. A positive check ("Delhi's line mentions deposits") passes while a cap
+// sentence rides along beside it, and a cap sentence in a state whose Act has none is the one error that would put a
+// false right in front of a tenant. So every state is checked for what its line must NOT contain, and the letter is
+// checked for statutory language in every state - it stays law-free by design (settlementMessage), so a section number
+// appearing in it means the branch leaked into the thing the landlord reads.
+{
+  const server = createServer((request, response) => {
+    const name = String(request.url || '/').split('?')[0].replace(/^\//, '') || PAGE;
+    try {
+      response.writeHead(200, { 'content-type': name.endsWith('.html') ? 'text/html; charset=utf-8' : 'application/octet-stream' });
+      response.end(readFileSync(join(root, name)));
+    } catch { response.writeHead(404); response.end('not here'); }
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new', args: ['--no-sandbox', '--disable-gpu'] });
+  const page = await browser.newPage();
+  await page.setViewport({ width: 390, height: 900, deviceScaleFactor: 2, isMobile: true });
+  await page.goto(`${origin}/${PAGE}`, { waitUntil: 'load' });
+  await page.evaluate(() => {
+    const set = (id, value) => { const el = document.getElementById(id); el.value = value; el.dispatchEvent(new Event('input', { bubbles: true })); };
+    set('rent', '45000'); set('lastDay', '2026-03-31'); set('rentPaid', '0'); set('deposit', '135000');
+  });
+
+  const lineFor = async (key) => {
+    await page.evaluate((k) => { const el = document.getElementById('state'); el.value = k; el.dispatchEvent(new Event('change', { bubbles: true })); }, key);
+    return page.evaluate(() => ({ line: document.getElementById('lawLine').textContent, letter: document.getElementById('message').value }));
+  };
+
+  const CAP = /two months/i;
+  const SECTION = /\bs(?:ection)?\.?\s?1[16]\b|section 16\(2\)|s\.11\(1\)\(a\)|s\.11\(2\)/i;
+  const out = {};
+  for (const key of ['none', 'delhi', 'karnataka', 'uttarakhand', 'arunachal']) out[key] = await lineFor(key);
+
+  check('the state line: Delhi says the Act has no deposit provision', /no security-deposit provision/i.test(out.delhi.line), out.delhi.line);
+  check('the state line: Delhi claims NO cap and borrows NO receipt section', !CAP.test(out.delhi.line) && !SECTION.test(out.delhi.line), out.delhi.line);
+  check('the state line: Karnataka cites s.16(2) and claims NO cap', /s\.16\(2\)/i.test(out.karnataka.line) && !CAP.test(out.karnataka.line), out.karnataka.line);
+  check('the state line: Uttarakhand cites the cap and the refund sections', CAP.test(out.uttarakhand.line) && /s\.11\(1\)\(a\)/.test(out.uttarakhand.line) && /s\.11\(2\)/.test(out.uttarakhand.line), out.uttarakhand.line);
+  check('the state line: Arunachal cites its own Act and both sections', CAP.test(out.arunachal.line) && /Arunachal Pradesh Tenancy Act, 2022/.test(out.arunachal.line), out.arunachal.line);
+  check('the state line: a state not listed claims nothing from a statute', /does not carry your state/i.test(out.none.line) && !CAP.test(out.none.line) && !SECTION.test(out.none.line), out.none.line);
+  const leaks = Object.entries(out).filter(([, v]) => CAP.test(v.letter) || SECTION.test(v.letter)).map(([k]) => k);
+  check('the letter stays law-free in every state: no cap and no section number reaches it', leaks.length === 0, { leaks, sample: out.karnataka.letter.slice(0, 160) });
+  await browser.close();
+  server.close();
+}
+
 console.log(fails === 0 ? '\nmo-letter: the letter and the statement are one unit, measured against the pre-registration' : `\nmo-letter: ${fails} check(s) failed`);
 process.exit(fails === 0 ? 0 : 1);

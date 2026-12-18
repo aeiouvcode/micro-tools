@@ -1,0 +1,1302 @@
+{
+ "key": "21434ebd|origin/main",
+ "rows": [
+  {
+   "index": 1,
+   "name": "guards self-test",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 55,
+   "at": "2026-12-18T07:48:53.712Z"
+  },
+  {
+   "index": 2,
+   "name": "guards mutant population",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 55,
+   "at": "2026-12-18T07:48:53.713Z"
+  },
+  {
+   "index": 3,
+   "name": "guards mutant probe",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 55,
+   "at": "2026-12-18T07:48:53.713Z"
+  },
+  {
+   "index": 4,
+   "name": "guards mutant compare",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 52,
+   "at": "2026-12-18T07:48:53.713Z"
+  },
+  {
+   "index": 5,
+   "name": "guards mutant fetch",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 54,
+   "at": "2026-12-18T07:49:07.733Z"
+  },
+  {
+   "index": 6,
+   "name": "guards mutant cachebust",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 53,
+   "at": "2026-12-18T07:49:07.733Z"
+  },
+  {
+   "index": 7,
+   "name": "worked.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 11304,
+   "at": "2026-12-18T07:49:07.733Z"
+  },
+  {
+   "index": 8,
+   "name": "probe-calculators.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 2464,
+   "at": "2026-12-18T07:49:07.733Z"
+  },
+  {
+   "index": 9,
+   "name": "probe control",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 5525,
+   "at": "2026-12-18T07:49:14.587Z"
+  },
+  {
+   "index": 10,
+   "name": "index-cards.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1140,
+   "at": "2026-12-18T07:49:14.587Z"
+  },
+  {
+   "index": 11,
+   "name": "fleet-count.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 26,
+   "at": "2026-12-18T07:49:14.587Z"
+  },
+  {
+   "index": 12,
+   "name": "the check-page shell",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 21,
+   "at": "2026-12-18T07:49:14.587Z"
+  },
+  {
+   "index": 13,
+   "name": "generators-idempotent.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 359,
+   "at": "2026-12-18T07:49:18.714Z"
+  },
+  {
+   "index": 14,
+   "name": "nav --check",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 67,
+   "at": "2026-12-18T07:49:18.714Z"
+  },
+  {
+   "index": 15,
+   "name": "the capital-gains page",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1776,
+   "at": "2026-12-18T07:49:18.714Z"
+  },
+  {
+   "index": 16,
+   "name": "the advance-tax planner",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1769,
+   "at": "2026-12-18T07:49:18.714Z"
+  },
+  {
+   "index": 17,
+   "name": "the section 156 rebate page",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1793,
+   "at": "2026-12-18T07:49:24.307Z"
+  },
+  {
+   "index": 18,
+   "name": "the home-loan caps page",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1635,
+   "at": "2026-12-18T07:49:24.307Z"
+  },
+  {
+   "index": 19,
+   "name": "the professional tax table",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 44,
+   "at": "2026-12-18T07:49:24.307Z"
+  },
+  {
+   "index": 20,
+   "name": "the professional tax block on the payslip page",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1918,
+   "at": "2026-12-18T07:49:24.307Z"
+  },
+  {
+   "index": 21,
+   "name": "nav dangling-link detector selftest",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 37,
+   "at": "2026-12-18T07:49:25.707Z"
+  },
+  {
+   "index": 22,
+   "name": "build --check (move-out)",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 23,
+   "at": "2026-12-18T07:49:25.707Z"
+  },
+  {
+   "index": 23,
+   "name": "build-cc --check (credit card)",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 23,
+   "at": "2026-12-18T07:49:25.707Z"
+  },
+  {
+   "index": 24,
+   "name": "the credit card page by dispatched touch at 412x915",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1149,
+   "at": "2026-12-18T07:49:25.707Z"
+  },
+  {
+   "index": 25,
+   "name": "the credit card engine against the exact-fraction oracle",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 7132,
+   "at": "2026-12-18T07:49:39.955Z"
+  },
+  {
+   "index": 26,
+   "name": "the copy control on the move-out page: clipboard, fallback, and the text itself",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 4001,
+   "at": "2026-12-18T07:49:39.955Z"
+  },
+  {
+   "index": 27,
+   "name": "the claim block and the page fit at five widths",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1655,
+   "at": "2026-12-18T07:49:39.955Z"
+  },
+  {
+   "index": 28,
+   "name": "the CSV reconciliation",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1312,
+   "at": "2026-12-18T07:49:39.955Z"
+  },
+  {
+   "index": 29,
+   "name": "the fee page",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1849,
+   "at": "2026-12-18T07:49:42.065Z"
+  },
+  {
+   "index": 30,
+   "name": "the hand-worked fixtures",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 26,
+   "at": "2026-12-18T07:49:42.065Z"
+  },
+  {
+   "index": 31,
+   "name": "page hashes against tests/updated.json",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 64,
+   "at": "2026-12-18T07:49:42.065Z"
+  },
+  {
+   "index": 32,
+   "name": "build-dm --check (deposit maturity)",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 24,
+   "at": "2026-12-18T07:49:42.065Z"
+  },
+  {
+   "index": 33,
+   "name": "build-hb --check (hospital bill)",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 26,
+   "at": "2026-12-18T07:49:46.669Z"
+  },
+  {
+   "index": 34,
+   "name": "hb-page.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 2464,
+   "at": "2026-12-18T07:49:46.670Z"
+  },
+  {
+   "index": 35,
+   "name": "hb-crosscheck.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 346,
+   "at": "2026-12-18T07:49:46.670Z"
+  },
+  {
+   "index": 36,
+   "name": "hb-gates.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1626,
+   "at": "2026-12-18T07:49:46.670Z"
+  },
+  {
+   "index": 37,
+   "name": "money-format.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 28,
+   "at": "2026-12-18T07:50:09.192Z"
+  },
+  {
+   "index": 38,
+   "name": "no-static-figures.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 4752,
+   "at": "2026-12-18T07:50:09.192Z"
+  },
+  {
+   "index": 39,
+   "name": "no-clipped-text.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 4798,
+   "at": "2026-12-18T07:50:09.192Z"
+  },
+  {
+   "index": 40,
+   "name": "select-fit.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 12793,
+   "at": "2026-12-18T07:50:09.192Z"
+  },
+  {
+   "index": 41,
+   "name": "the deposit page at five widths, empty and with the widest figure",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1689,
+   "at": "2026-12-18T07:50:12.819Z"
+  },
+  {
+   "index": 42,
+   "name": "the move-out settlement against the independent oracle",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 707,
+   "at": "2026-12-18T07:50:12.819Z"
+  },
+  {
+   "index": 43,
+   "name": "the paid-back claim block against the three conventions",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 648,
+   "at": "2026-12-18T07:50:12.819Z"
+  },
+  {
+   "index": 44,
+   "name": "the statement wording properties",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 435,
+   "at": "2026-12-18T07:50:12.819Z"
+  },
+  {
+   "index": 45,
+   "name": "the electricity bill page",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1860,
+   "at": "2026-12-18T07:50:42.382Z"
+  },
+  {
+   "index": 46,
+   "name": "every page serves the paths it states",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 17817,
+   "at": "2026-12-18T07:51:00.342Z"
+  },
+  {
+   "index": 47,
+   "name": "the recurring deposit page at its widths with 120 instalments",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1865,
+   "at": "2026-12-18T07:51:02.350Z"
+  },
+  {
+   "index": 48,
+   "name": "touch-loop.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 14349,
+   "at": "2026-12-18T07:51:16.858Z"
+  },
+  {
+   "index": 49,
+   "name": "head-check.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 29,
+   "at": "2026-12-18T07:51:17.026Z"
+  },
+  {
+   "index": 50,
+   "name": "example-voice.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 3007,
+   "at": "2026-12-18T07:51:20.171Z"
+  },
+  {
+   "index": 51,
+   "name": "epf-interest.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 31,
+   "at": "2026-12-18T07:51:20.347Z"
+  },
+  {
+   "index": 52,
+   "name": "epf-page.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 2580,
+   "at": "2026-12-18T07:51:23.071Z"
+  },
+  {
+   "index": 53,
+   "name": "render-diff selftest",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 5480,
+   "at": "2026-12-18T07:51:28.691Z"
+  },
+  {
+   "index": 54,
+   "name": "render-diff population selftest",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 85693,
+   "at": "2026-12-18T07:53:51.276Z"
+  },
+  {
+   "index": 55,
+   "name": "gate ledger self-test",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 30,
+   "at": "2026-12-18T07:53:51.478Z"
+  },
+  {
+   "index": 56,
+   "name": "oracle selftest",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 15506,
+   "at": "2026-12-18T07:54:28.097Z"
+  },
+  {
+   "index": 57,
+   "name": "ps-ceiling.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 27,
+   "at": "2026-12-18T07:54:28.277Z"
+  },
+  {
+   "index": 58,
+   "name": "ps-message.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1455,
+   "at": "2026-12-18T07:54:29.881Z"
+  },
+  {
+   "index": 59,
+   "name": "ps-page.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 2607,
+   "at": "2026-12-18T07:54:32.656Z"
+  },
+  {
+   "index": 60,
+   "name": "ps-crosscheck.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 464,
+   "at": "2026-12-18T07:54:33.272Z"
+  },
+  {
+   "index": 61,
+   "name": "ps-hash.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 61,
+   "at": "2026-12-18T07:54:33.476Z"
+  },
+  {
+   "index": 62,
+   "name": "ps-netpay.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 26,
+   "at": "2026-12-18T07:54:33.648Z"
+  },
+  {
+   "index": 63,
+   "name": "ps-blankrate.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 24,
+   "at": "2026-12-18T07:54:33.818Z"
+  },
+  {
+   "index": 64,
+   "name": "ps-example.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 30,
+   "at": "2026-12-18T07:54:33.996Z"
+  },
+  {
+   "index": 65,
+   "name": "crosslink.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1484,
+   "at": "2026-12-18T07:54:35.639Z"
+  },
+  {
+   "index": 66,
+   "name": "lq-letter.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1428,
+   "at": "2026-12-18T07:54:37.217Z"
+  },
+  {
+   "index": 67,
+   "name": "dm-letter.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1741,
+   "at": "2026-12-18T07:54:39.114Z"
+  },
+  {
+   "index": 68,
+   "name": "mo-letter.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1723,
+   "at": "2026-12-18T07:54:41.005Z"
+  },
+  {
+   "index": 69,
+   "name": "eb-letter.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 2336,
+   "at": "2026-12-18T07:54:43.520Z"
+  },
+  {
+   "index": 70,
+   "name": "cc-letter.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 2318,
+   "at": "2026-12-18T07:54:46.017Z"
+  },
+  {
+   "index": 71,
+   "name": "rd-letter.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1405,
+   "at": "2026-12-18T07:54:47.584Z"
+  },
+  {
+   "index": 72,
+   "name": "hb-letter.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1347,
+   "at": "2026-12-18T07:54:49.075Z"
+  },
+  {
+   "index": 73,
+   "name": "numerals.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 29,
+   "at": "2026-12-18T07:54:49.250Z"
+  },
+  {
+   "index": 74,
+   "name": "loan-engine.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 91,
+   "at": "2026-12-18T07:54:49.494Z"
+  },
+  {
+   "index": 75,
+   "name": "refinance-engine.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1198,
+   "at": "2026-12-18T07:54:50.841Z"
+  },
+  {
+   "index": 76,
+   "name": "fee-engine.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 51,
+   "at": "2026-12-18T07:54:51.040Z"
+  },
+  {
+   "index": 77,
+   "name": "invoice-engine.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 39,
+   "at": "2026-12-18T07:54:51.230Z"
+  },
+  {
+   "index": 78,
+   "name": "build-invoice --check (invoice cash now)",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 22,
+   "at": "2026-12-18T07:54:51.394Z"
+  },
+  {
+   "index": 79,
+   "name": "build-fee-financing --check (refinance fee financing)",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 23,
+   "at": "2026-12-18T07:54:51.564Z"
+  },
+  {
+   "index": 80,
+   "name": "build-refinance --check (loan refinance break-even)",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 23,
+   "at": "2026-12-18T07:54:51.732Z"
+  },
+  {
+   "index": 81,
+   "name": "build-loan --check (loan offer comparison)",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 23,
+   "at": "2026-12-18T07:54:51.900Z"
+  },
+  {
+   "index": 82,
+   "name": "slip-engine.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 27,
+   "at": "2026-12-18T07:54:52.073Z"
+  },
+  {
+   "index": 83,
+   "name": "build-slip --check (salary slip)",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 29,
+   "at": "2026-12-18T07:54:52.244Z"
+  },
+  {
+   "index": 84,
+   "name": "slip-check.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1222,
+   "at": "2026-12-18T07:54:53.610Z"
+  },
+  {
+   "index": 85,
+   "name": "rates-drift.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 47,
+   "at": "2026-12-18T07:54:53.800Z"
+  },
+  {
+   "index": 86,
+   "name": "gst-page.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1170,
+   "at": "2026-12-18T07:54:55.114Z"
+  },
+  {
+   "index": 87,
+   "name": "states.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1605,
+   "at": "2026-12-18T07:54:56.867Z"
+  },
+  {
+   "index": 88,
+   "name": "emi-page.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1181,
+   "at": "2026-12-18T07:54:58.199Z"
+  },
+  {
+   "index": 89,
+   "name": "pw-page.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1073,
+   "at": "2026-12-18T07:54:59.414Z"
+  },
+  {
+   "index": 90,
+   "name": "analytics-flag.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 284,
+   "at": "2026-12-18T07:54:59.842Z"
+  },
+  {
+   "index": 91,
+   "name": "no-external.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 19184,
+   "at": "2026-12-18T07:55:19.167Z"
+  },
+  {
+   "index": 92,
+   "name": "dm-page.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 2806,
+   "at": "2026-12-18T07:55:22.133Z"
+  },
+  {
+   "index": 93,
+   "name": "cc-page.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 3271,
+   "at": "2026-12-18T07:55:25.564Z"
+  },
+  {
+   "index": 94,
+   "name": "loan schedule: the engine against the exact-Fraction oracle",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 29617,
+   "at": "2026-12-18T07:56:30.196Z"
+  },
+  {
+   "index": 95,
+   "name": "loan schedule page",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1847,
+   "at": "2026-12-18T07:56:30.197Z"
+  },
+  {
+   "index": 96,
+   "name": "runner self-test",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 241,
+   "at": "2026-12-18T07:56:30.197Z"
+  },
+  {
+   "index": 97,
+   "name": "rate-rounding.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 21,
+   "at": "2026-12-18T07:56:30.197Z"
+  },
+  {
+   "index": 98,
+   "name": "rate-solve.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1576,
+   "at": "2026-12-18T07:56:34.647Z"
+  },
+  {
+   "index": 99,
+   "name": "gst-midpoint.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 23,
+   "at": "2026-12-18T07:56:34.647Z"
+  },
+  {
+   "index": 100,
+   "name": "tax-oracle.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 2011,
+   "at": "2026-12-18T07:56:34.647Z"
+  },
+  {
+   "index": 101,
+   "name": "claim-crosscheck.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 692,
+   "at": "2026-12-18T07:56:34.647Z"
+  },
+  {
+   "index": 102,
+   "name": "dm-crosscheck.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 224,
+   "at": "2026-12-18T07:56:39.033Z"
+  },
+  {
+   "index": 103,
+   "name": "ff-crosscheck.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 2570,
+   "at": "2026-12-18T07:56:39.033Z"
+  },
+  {
+   "index": 104,
+   "name": "lq-crosscheck.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 456,
+   "at": "2026-12-18T07:56:39.033Z"
+  },
+  {
+   "index": 105,
+   "name": "rd-crosscheck.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 987,
+   "at": "2026-12-18T07:56:39.033Z"
+  },
+  {
+   "index": 106,
+   "name": "cc-predictions.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 25,
+   "at": "2026-12-18T07:57:22.149Z"
+  },
+  {
+   "index": 107,
+   "name": "eb-crosscheck.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 2548,
+   "at": "2026-12-18T07:57:22.149Z"
+  },
+  {
+   "index": 108,
+   "name": "hh-crosscheck.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 6697,
+   "at": "2026-12-18T07:57:22.149Z"
+  },
+  {
+   "index": 109,
+   "name": "phone gate: no page that passed the 16px floor has regressed",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 33694,
+   "at": "2026-12-18T07:57:22.149Z"
+  },
+  {
+   "index": 110,
+   "name": "ssc-fit: every file lands inside the window and holds the shape",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 3593,
+   "at": "2026-12-18T07:57:29.173Z"
+  },
+  {
+   "index": 111,
+   "name": "served: the last deploy, read back from the live site",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1418,
+   "at": "2026-12-18T07:57:29.173Z"
+  },
+  {
+   "index": 112,
+   "name": "hash-structural: every page date against the manifest",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 67,
+   "at": "2026-12-18T07:57:29.173Z"
+  },
+  {
+   "index": 113,
+   "name": "layout.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1794,
+   "at": "2026-12-18T07:57:29.173Z"
+  },
+  {
+   "index": 114,
+   "name": "ff-layout.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1678,
+   "at": "2026-12-18T07:57:35.132Z"
+  },
+  {
+   "index": 115,
+   "name": "pw-layout.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1149,
+   "at": "2026-12-18T07:57:35.132Z"
+  },
+  {
+   "index": 116,
+   "name": "rows-390: no cell draws over its neighbour, for every verdict the row can carry",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 2894,
+   "at": "2026-12-18T07:57:35.132Z"
+  },
+  {
+   "index": 117,
+   "name": "conflict-markers: no file carries conflict markers",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 80,
+   "at": "2026-12-18T07:57:35.132Z"
+  },
+  {
+   "index": 118,
+   "name": "store: the tab keeps the figures and the clear control removes them",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 2084,
+   "at": "2026-12-18T07:58:11.758Z"
+  },
+  {
+   "index": 119,
+   "name": "css-audit: every rule in every stylesheet proved in effect or named",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 21459,
+   "at": "2026-12-18T07:58:11.758Z"
+  },
+  {
+   "index": 120,
+   "name": "css-audit planted properties",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 2271,
+   "at": "2026-12-18T07:58:11.758Z"
+  },
+  {
+   "index": 121,
+   "name": "build-rh --check (rent receipt and HRA claim)",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 26,
+   "at": "2026-12-18T07:58:11.758Z"
+  },
+  {
+   "index": 122,
+   "name": "rh-page.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1780,
+   "at": "2026-12-18T07:58:15.675Z"
+  },
+  {
+   "index": 123,
+   "name": "rh-crosscheck.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 208,
+   "at": "2026-12-18T07:58:15.675Z"
+  },
+  {
+   "index": 124,
+   "name": "build-gr --check (gratuity)",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 28,
+   "at": "2026-12-18T07:58:15.675Z"
+  },
+  {
+   "index": 125,
+   "name": "gr-page.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1747,
+   "at": "2026-12-18T07:58:15.675Z"
+  },
+  {
+   "index": 126,
+   "name": "gr-prorata.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1714,
+   "at": "2026-12-18T07:58:17.738Z"
+  },
+  {
+   "index": 127,
+   "name": "gr-crosscheck.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 142,
+   "at": "2026-12-18T07:58:17.738Z"
+  },
+  {
+   "index": 128,
+   "name": "build-np --check (notice period recovery)",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 24,
+   "at": "2026-12-18T07:58:17.738Z"
+  },
+  {
+   "index": 129,
+   "name": "build-epf --check (EPF passbook interest check)",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 25,
+   "at": "2026-12-18T07:58:17.738Z"
+  },
+  {
+   "index": 130,
+   "name": "np-page.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1818,
+   "at": "2026-12-18T07:58:21.541Z"
+  },
+  {
+   "index": 131,
+   "name": "np-crosscheck.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 94,
+   "at": "2026-12-18T07:58:21.541Z"
+  },
+  {
+   "index": 132,
+   "name": "build-le --check (leave encashment)",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 23,
+   "at": "2026-12-18T07:58:21.541Z"
+  },
+  {
+   "index": 133,
+   "name": "le-page.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1711,
+   "at": "2026-12-18T07:58:21.541Z"
+  },
+  {
+   "index": 134,
+   "name": "le-crosscheck.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 101,
+   "at": "2026-12-18T07:58:25.498Z"
+  },
+  {
+   "index": 135,
+   "name": "build-agg --check (settlement lines)",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 27,
+   "at": "2026-12-18T07:58:25.498Z"
+  },
+  {
+   "index": 136,
+   "name": "agg-page.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 3655,
+   "at": "2026-12-18T07:58:25.498Z"
+  },
+  {
+   "index": 137,
+   "name": "build-lop --check (leave without pay)",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 25,
+   "at": "2026-12-18T07:58:25.498Z"
+  },
+  {
+   "index": 138,
+   "name": "lop-page.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1444,
+   "at": "2026-12-18T07:58:29.075Z"
+  },
+  {
+   "index": 139,
+   "name": "lop-crosscheck.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 82,
+   "at": "2026-12-18T07:58:29.075Z"
+  },
+  {
+   "index": 140,
+   "name": "build-npo --check (notice pay)",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 24,
+   "at": "2026-12-18T07:58:29.075Z"
+  },
+  {
+   "index": 141,
+   "name": "npo-page.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1881,
+   "at": "2026-12-18T07:58:29.075Z"
+  },
+  {
+   "index": 142,
+   "name": "npo-crosscheck.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 92,
+   "at": "2026-12-18T07:58:30.908Z"
+  },
+  {
+   "index": 143,
+   "name": "build-pm --check (part-month pay)",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 24,
+   "at": "2026-12-18T07:58:30.908Z"
+  },
+  {
+   "index": 144,
+   "name": "pm-page.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1469,
+   "at": "2026-12-18T07:58:30.908Z"
+  },
+  {
+   "index": 145,
+   "name": "pm-crosscheck.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 97,
+   "at": "2026-12-18T07:58:30.908Z"
+  },
+  {
+   "index": 146,
+   "name": "build-lb --check (leave balance)",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 29,
+   "at": "2026-12-18T07:58:32.845Z"
+  },
+  {
+   "index": 147,
+   "name": "lb-page.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1636,
+   "at": "2026-12-18T07:58:32.845Z"
+  },
+  {
+   "index": 148,
+   "name": "lb-crosscheck.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 98,
+   "at": "2026-12-18T07:58:32.845Z"
+  },
+  {
+   "index": 149,
+   "name": "build-dg --check (deductions against gross)",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 23,
+   "at": "2026-12-18T07:58:32.845Z"
+  },
+  {
+   "index": 150,
+   "name": "dg-page.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1853,
+   "at": "2026-12-18T07:58:36.630Z"
+  },
+  {
+   "index": 151,
+   "name": "dg-crosscheck.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 158,
+   "at": "2026-12-18T07:58:36.630Z"
+  },
+  {
+   "index": 152,
+   "name": "build-eg --check (earnings against gross)",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 27,
+   "at": "2026-12-18T07:58:36.630Z"
+  },
+  {
+   "index": 153,
+   "name": "eg-page.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1599,
+   "at": "2026-12-18T07:58:36.630Z"
+  },
+  {
+   "index": 154,
+   "name": "eg-crosscheck.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 158,
+   "at": "2026-12-18T07:58:49.831Z"
+  },
+  {
+   "index": 155,
+   "name": "page-errors: every page loads without raising",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 11607,
+   "at": "2026-12-18T07:58:49.831Z"
+  },
+  {
+   "index": 156,
+   "name": "dead-helpers: every user-facing control is referred to",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 93,
+   "at": "2026-12-18T07:58:49.831Z"
+  },
+  {
+   "index": 157,
+   "name": "packet-check: nothing leaves this clone that should not",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 1187,
+   "at": "2026-12-18T07:58:49.831Z"
+  },
+  {
+   "index": 158,
+   "name": "list-premise: every entry in a decision list still has a true premise",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 28892,
+   "at": "2026-12-18T08:00:00.596Z"
+  },
+  {
+   "index": 159,
+   "name": "the loan payoff quote page",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 2018,
+   "at": "2026-12-18T08:00:02.766Z"
+  },
+  {
+   "index": 160,
+   "name": "the recurring deposit page",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 3785,
+   "at": "2026-12-18T08:00:06.704Z"
+  },
+  {
+   "index": 161,
+   "name": "the household split page: cases that split, refusals that must not",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 2367,
+   "at": "2026-12-18T08:00:09.249Z"
+  },
+  {
+   "index": 162,
+   "name": "the copy button hands over the letter it says it copies, read back from a real clipboard",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 3133,
+   "at": "2026-12-18T08:00:12.540Z"
+  }
+ ],
+ "lastCacheLine": "0 of 1 cacheable suite(s) served from cache because their own inputs are unchanged"
+}

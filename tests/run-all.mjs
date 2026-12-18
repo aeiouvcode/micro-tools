@@ -276,6 +276,7 @@ const SUITES = [
   ['rd-page.mjs', [], 'the recurring deposit page'],
   ['hh-page.mjs', [], 'the household split page: cases that split, refusals that must not'],
   ['copy-real.mjs', [], 'the copy button hands over the letter it says it copies, read back from a real clipboard'],
+  ['review-2026-12-16.mjs', ['--gate'], 'the held pages prose column and overflow, with the plant that proves the limits fire'],
   ['worked-scope.mjs', [], 'worked-scope: the worked-example scoping fails open'],
 ];
 // A slice, for a runner that does not fit one shell window: --from N --count M over the same ordered list.
@@ -295,7 +296,7 @@ const SLICE = pool.slice(from - 1, from - 1 + count);
 // The size of a full run, written down rather than counted from the list above: a list that has quietly lost a
 // suite runs every suite it still has and would otherwise report a clean sweep. Bump this in the same commit
 // that adds or removes a suite.
-const EXPECTED_SUITES = 163;
+const EXPECTED_SUITES = 164;
 if (SUITES.length !== EXPECTED_SUITES) {
   console.error(`run-all: the suite list holds ${SUITES.length} suites, and this runner expects ${EXPECTED_SUITES}. A suite was added or removed without the number being brought with it.`);
   process.exit(1);

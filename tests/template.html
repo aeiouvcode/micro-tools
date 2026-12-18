@@ -76,6 +76,15 @@ footer a{color:var(--accent)}
   <div><label for="currency">Currency</label>
     <select id="currency"><option value="₹">₹ rupee</option><option value="$">$ dollar</option><option value="€">€ euro</option><option value="£">£ pound</option></select>
   </div>
+  <div><label for="state">Your state</label>
+    <select id="state">
+      <option value="none">Not listed</option>
+      <option value="delhi">Delhi</option>
+      <option value="karnataka">Karnataka</option>
+      <option value="uttarakhand">Uttarakhand</option>
+      <option value="arunachal">Arunachal</option>
+    </select>
+  </div>
   <div><label for="rent">Monthly rent</label>
     <input id="rent" type="text" inputmode="decimal" autocomplete="off" placeholder="45,000">
     <p class="err" id="err-rent" role="alert"></p>
@@ -148,6 +157,7 @@ footer a{color:var(--accent)}
 </div>
 
 <h2>The letter to send</h2>
+<p class="hint" id="lawLine">This page does not carry your state's rent law.</p>
 <label for="message" class="lbl">The letter, as text</label>
 <textarea id="message" readonly placeholder="The letter appears here once the figures are filled in."></textarea>
 <p class="hint">This is the whole letter. Every figure is written out in it, so whoever reads it can check the numbers without opening this page.</p>
@@ -416,6 +426,10 @@ footer a{color:var(--accent)}
     var state=renderAll(readValues());
     if(!touched) state={errors:{},result:state.result,statement:state.statement};
     paint(state);
+    // The state line is about the law, not about the figures, so it is set on every update - including before the
+    // reader has typed anything. It is the one place the page says what a statute does or does not give them.
+    var j=jurisdictionLine(byId('state').value);
+    byId('lawLine').textContent=j.cite?(j.line+' '+j.cite):j.line;
   }
 
   byId('addDeduction').addEventListener('click',function(){ touched=true; addRow('deduction'); update(); });

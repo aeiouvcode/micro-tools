@@ -231,6 +231,40 @@ if (args.includes('--manifest-stub')) {
   console.log(`manifest call-site check: ${total} of ${total} cases passed before any gate ran`);
 }
 
+// THE EXCLUSION'S PREMISE, ASSERTED. tests/tree-key.mjs leaves ledger-runs/ and root-level *.md out of the tree key,
+// because a key that moved when a note or a doc changed is a key nobody could use and the cost of not excluding docs was
+// measured tonight - a one-paragraph DELIVERY.md edit forced a full 163-row re-key. That is only safe while no suite
+// READS an excluded file. A mention is not a read, so this errs toward refusing: if any suite names an excluded file, the
+// run stops and asks for a decision rather than assuming the mention is harmless.
+{
+  const docs = readdirSync(root).filter((f) => /^[^/]+\.md$/.test(f));
+  // A MENTION IS NOT A READ. The first version of this guard refused on any occurrence of a doc's name, and it refused
+  // immediately: half the suites cite PRE-REGISTRATION.md in a comment, which is exactly what a suite should do and
+  // exactly what does not make the file an input. So the guard looks for the file being OPENED - a readFileSync,
+  // readFile, existsSync, import or require naming it, on a line that is not a comment - and prints the citation count
+  // beside the verdict so a reader can see the difference between "named" and "read".
+  const reads = [];
+  const cited = [];
+  for (const f of readdirSync(here)) {
+    if (!f.endsWith('.mjs') || f === 'tree-key.mjs') continue;
+    const lines = readFileSync(join(here, f), 'utf8').split('\n');
+    for (const line of lines) {
+      const code = line.split('//')[0];
+      const isComment = line.trim().startsWith('//') || line.trim().startsWith('*');
+      for (const d of docs) {
+        if (!line.includes(d)) continue;
+        if (!isComment && /readFileSync|readFile|existsSync|import |require\(/.test(code)) reads.push(`${f} reads ${d}`);
+        else cited.push(`${f} cites ${d}`);
+      }
+    }
+  }
+  if (reads.length) {
+    console.error(`gate-ledger: REFUSING TO RUN - the tree key excludes a file a suite READS, so the exclusion is a lie: ${reads.slice(0, 4).join('; ')}`);
+    process.exit(1);
+  }
+  console.log(`tree-key exclusion: ${docs.length} root doc(s) excluded, ${cited.length} citation(s) of them in comments and none read`);
+}
+
 // The two halves of the resumable G7, pulled out so each can be asserted without spending a run. A guard proved only
 // by a completed run is a guard that costs five calls to test and is therefore tested rarely; these two are pure, so
 // the selftest can check them in milliseconds. loadRunnerState answers "is this state about this tree"; runnerProgress
@@ -645,7 +679,15 @@ reviewGate('G4', 'desktop design review', desktopFrames, 'desktop-frame');
     }
   } catch (e) {
     if (timedOut(e)) { verdict = 'unknown'; evidence = `the runner did not finish inside its ceiling (${String(e.signal || e.code || 'killed')}); nothing about the suites is established`; }
-    else { verdict = 'fail'; evidence = String((e.stdout || '') + (e.message || e)).slice(-200); }
+    else {
+      // THE CHILD'S OWN WORDS, NOT execFileSync's. This used to report e.message, which for a non-zero exit is the single
+      // line "Command failed: node ... --from 163 --count 1" - a failure that carries no reason, which is a runner you
+      // cannot debug and which forced a hand run to find out what the suite had said. The exit status and the last three
+      // lines of the child's output are the minimum a failure has to carry.
+      const tail = String((e.stdout || '') + (e.stderr || '')).trim().split('\n').filter(Boolean).slice(-3).join(' / ');
+      verdict = 'fail';
+      evidence = `exit ${e.status === undefined ? '?' : e.status}${tail ? ': ' + tail.slice(-260) : ' with no output'}`;
+    }
   }
   record('G7', 'every suite passes, in a run that executed', verdict, evidence);
 }
@@ -716,6 +758,6 @@ if (refused) {
   const frameKey = (f) => (f && existsSync(`${f}.key`) ? readFileSync(`${f}.key`, 'utf8').trim() : 'none');
   const frames = [...phoneFrames, ...desktopFrames, ...touchFrame].map(frameKey);
   const framesAgree = frames.length > 0 && frames.every((k) => k === treeNow);
-  console.log(`\nLEDGER: ${gates.length} pre-push gate(s) passed. app tree ${treeNow}, gate hash ${gateHash}, ledger ${ledgerHash}, frames captured against tree ${frames.length ? [...new Set(frames)].join('/') : 'none'}${framesAgree ? ' (the three agree)' : ' - THE FRAMES DO NOT AGREE WITH THE APP TREE'}. The push may go, and P1 is owed the moment it lands.`);
+  console.log(`\nLEDGER: ${gates.length} pre-push gate(s) passed. app tree ${treeNow}, gate hash ${gateHash}, ledger ${ledgerHash}, frames captured against tree ${frames.length ? [...new Set(frames)].join('/') : 'none'}${framesAgree ? ' (the frames agree with the app tree)' : ' - THE FRAMES DO NOT AGREE WITH THE APP TREE'}. The push may go, and P1 is owed the moment it lands.`);
   if (!framesAgree) process.exitCode = 1;
 }

@@ -193,7 +193,14 @@ const copied = await page.evaluate(() => navigator.clipboard.readText());
 // page as the record, so the two assertions split: the clipboard carries the letter and no URL, and the
 // statement in its own box still carries the URL, every label and the verdict.
 check('P10 the clipboard carries the letter', copied.length > 0 && copied === (await read()).message && /^Subject: the maturity value of my recurring deposit/.test(copied), copied.slice(0, 60));
-check('P10 the letter points at nothing the branch cannot see, and carries no URL', !copied.includes(TOOL_URL) && /\?/.test(copied), copied.slice(-160));
+// CHANGED 18 DECEMBER: this used to require the copied letter to carry NO tool URL. The decision was reversed for every
+// page whose letter asks the recipient to confirm figures - a letter that asks for confirmation and gives no way to check
+// cannot be verified by the person it is addressed to. The letter now offers the working in one sentence with exactly one
+// URL; what this still checks is that it points at nothing else and asks a question. See
+// ledger-runs/DECISION-2026-12-18-letter-reference.md. This was the EIGHTH check holding the old decision and the only
+// one outside the letter suites - found because a page suite ran after the letters were rebuilt.
+check('P10 the letter offers the working once and points at nothing the branch cannot see',
+  (copied.match(/https?:\/\//g) || []).length === 1 && copied.includes(TOOL_URL) && /\?/.test(copied), copied.slice(-160));
 const statementShown = (await read()).statement;
 check('P10 the statement still carries the URL, the labels and the verdict', statementShown.includes(TOOL_URL) && ['Instalments paid in', 'Interest to maturity', 'Tax deducted at source', 'Maturity value'].every((label) => statementShown.includes(label)) && /DIFFERS ₹494\.11/.test(statementShown), statementShown.slice(-160));
 

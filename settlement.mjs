@@ -445,6 +445,49 @@ export function settlementMessage(result) {
     return out.join('\n');
 }
 
+/**
+ * What the page may say about the reader's rent law, and nothing more.
+ *
+ * TWO RULES DECIDE EVERY ENTRY, and both come from ledger-runs/RESEARCH-move-out-jurisdiction-2026-12-18.md:
+ *
+ * 1. A row may CITE a provision only when that provision was read in a primary copy with clean text - India Code's own
+ *    document for the Act. A copy whose OCR mangles the clause ("tw'o rnonth$") is a lead, not a source, however official
+ *    the domain it sits on, so Assam and Lakshadweep are absent from this table until a clean copy is read.
+ * 2. A state whose Act does not address security deposits is SILENT. The page says so, and cites only what that Act does
+ *    give the reader - never a cap, and never another state's section borrowed across a border.
+ *
+ * The letter stays law-free on purpose (see settlementMessage): this line sits on the page, where a statement about the
+ * law can carry its section, its Act and the date it was checked.
+ */
+export const JURISDICTIONS = {
+  none: {
+    line: 'This page does not carry your state\'s rent law, so it claims nothing from a statute.',
+    cite: '',
+  },
+  uttarakhand: {
+    line: 'Uttarakhand Tenancy Act, 2021: deposit capped at two months\' rent (s.11(1)(a)); refunded when you hand over possession, less what you owe (s.11(2)).',
+    cite: 'Act read 18 Dec 2026.',
+  },
+  arunachal: {
+    line: 'Arunachal Pradesh Tenancy Act, 2022: deposit capped at two months\' rent (s.11(1)(a)); refunded when you hand over possession, less what you owe (s.11(2)).',
+    cite: 'Act read 18 Dec 2026.',
+  },
+  delhi: {
+    line: 'Delhi Rent Control Act, 1958: no security-deposit provision, so nothing here is claimed from a statute.',
+    cite: 'Act read 18 Dec 2026.',
+  },
+  karnataka: {
+    line: 'Karnataka Rent Act, 1999: no security-deposit provision, but s.16(2) gives you a written receipt for every payment.',
+    cite: 'Act read 18 Dec 2026. Not a cap.',
+  },
+};
+
+/** The page line for one state, or the not-listed line for anything unrecognised. */
+export function jurisdictionLine(key) {
+    const row = JURISDICTIONS[key] || JURISDICTIONS.none;
+    return { line: row.line, cite: row.cite };
+}
+
 /** One rupee, the same tolerance the deposit pages use, in paise. */
 export const CLAIM_TOLERANCE_PAISE = 100n;
 

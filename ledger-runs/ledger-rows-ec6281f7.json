@@ -848,6 +848,38 @@
    "provenance": "measured",
    "ms": 28,
    "at": "2026-12-18T04:59:27.344Z"
+  },
+  {
+   "index": 107,
+   "name": "eb-crosscheck.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 2668,
+   "at": "2026-12-18T05:01:17.629Z"
+  },
+  {
+   "index": 108,
+   "name": "hh-crosscheck.mjs",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 6896,
+   "at": "2026-12-18T05:01:17.630Z"
+  },
+  {
+   "index": 109,
+   "name": "phone gate: no page that passed the 16px floor has regressed",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 34596,
+   "at": "2026-12-18T05:01:17.630Z"
+  },
+  {
+   "index": 110,
+   "name": "ssc-fit: every file lands inside the window and holds the shape",
+   "ok": true,
+   "provenance": "measured",
+   "ms": 3511,
+   "at": "2026-12-18T05:01:17.630Z"
   }
  ],
  "lastCacheLine": "0 of 4 cacheable suite(s) served from cache because their own inputs are unchanged"
